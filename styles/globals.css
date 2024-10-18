@@ -2,7 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+@import url('https://fonts.cdnfonts.com/css/brush-king');
+
+@layer base {
+  @font-face {
+    font-family: 'Brush King';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Brush King'), url('https://fonts.cdnfonts.com/s/32180/Brush King.woff') format('woff');
+  }
+  @font-face{
+    font-family:roboto;
+    font-style:normal;
+    font-weight:400;
+    src:local('Roboto'),url(https://fonts.cdnfonts.com/s/12165/Roboto-Regular.woff) format('woff')
+  }
+}
+
+/* :root {
   --background: #ffffff;
   --foreground: #171717;
 }
@@ -24,4 +41,4 @@ body {
   .text-balance {
     text-wrap: balance;
   }
-}
+} */
