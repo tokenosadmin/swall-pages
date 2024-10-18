@@ -60,9 +60,13 @@ export const MULTISIG_CREATE_KV_ROUTE = '/api/multisig/createkv'
 export const MULTISIG_RETRIEVE_KV_ROUTE = '/api/multisig/getkv'
 
 // passkey
-export const PASSKEY_CREATE_ROUTE = '/api/passkey/create'
-export const PASSKEY_CREATE_KV_ROUTE = '/api/passkey/createkv'
-export const PASSKEY_RETRIEVE_KV_ROUTE = '/api/passkey/getkv'
+export const PASSKEY_SUFFIX = '_passkey'
+export const PASSKEY_CREATE_API_ROUTE = '/api/passkey/create'
+export const PASSKEY_CREATE_KV_API_ROUTE = '/api/passkey/createkv'
+export const PASSKEY_RETRIEVE_KV_API_ROUTE = '/api/passkey/getkv'
+export const PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE = '/api/passkey/getbyaddress'
+export const PASSKEY_REMOVE_KV_API_ROUTE = '/api/passkey/removekv'
+export const PASSKEY_CREATE_ROUTE = '/passkey/create'
 
 // nostr
 export const NOSTR_RETRIEVE_KV_ROUTE = '/api/nostr/getkv'

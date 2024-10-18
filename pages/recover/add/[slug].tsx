@@ -109,10 +109,10 @@ export default withZkLoginSessionRequired( ({session, multisig, recovery} : {ses
         const addRecovery = async () => {
             const storedRecoveries = window.sessionStorage.getItem('identifiers');
             if (storedRecoveries) { 
-              const parsedRecoveries = JSON.parse(storedRecoveries);
-              if (parsedRecoveries.length > 0) {
-                setIdentifiers(parsedRecoveries)
-              }
+                const parsedRecoveries = JSON.parse(storedRecoveries);
+                if (parsedRecoveries.length > 0) {
+                    setIdentifiers(parsedRecoveries)
+                }
             }
             if (user) {
                 const isFirstLoad = sessionStorage.getItem('isFirstLoad') === null;
@@ -128,9 +128,7 @@ export default withZkLoginSessionRequired( ({session, multisig, recovery} : {ses
                         //console.log('recovery', JSON.stringify(recovery))
                         setDuplicate(true);
                         return
-                    }
-
-                                      
+                    }               
                     // TODO get identifiers from session storage
                     const newIdentifier = {
                         provider: user.oidProvider,
@@ -153,15 +151,13 @@ export default withZkLoginSessionRequired( ({session, multisig, recovery} : {ses
                     if (storedIdentifiers) {
                         updatedIdentifiers = JSON.parse(storedIdentifiers);
                     }
-                    //if(!recoveryData.recovery && !multisig) {
+                    if(!recovery && !multisig) {
                         let newRecover = await createRecoveryKV({current_address: user.wallet, recovery: newIdentifier})
                         updatedIdentifiers.push(newIdentifier);
                         window.sessionStorage.setItem('identifiers', JSON.stringify(updatedIdentifiers));
-
                         setIdentifiers(updatedIdentifiers);
-                   // }
+                    }
                 }
-  
             }
             // TODO set identifiers
         }
