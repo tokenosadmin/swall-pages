@@ -11,7 +11,7 @@ import { API_HOST } from "lib/api/move";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    //console.log('in account slug ' + JSON.stringify(context.query))
+    console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
     // let redirectTo = ''
     // if ( context.query.redirectTo ) {
@@ -28,11 +28,11 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
         body: JSON.stringify({ wallet }),
     })
     const multisigResponse = await mreponse.json()
+    console.log('in revoer add slug ' + JSON.stringify(multisigResponse))
     let multisig = ''
     if (multisigResponse) {
         multisig = multisigResponse.multisig
     }
-    console.log('in revoer add slug ' + JSON.stringify(multisig))
     const rresponse = await fetch(`${API_HOST}${RECOVERY_RETRIEVE_KV_ROUTE}`, {
         method: 'POST',
         headers: {
@@ -41,12 +41,13 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
         body: JSON.stringify({ wallet }),
     })
     const recoveryResponse = await rresponse.json()
+    console.log('in revoer add slug ' + JSON.stringify(recoveryResponse))
     let recovery = ''
     if (recoveryResponse) {
         recovery = recoveryResponse.recovery
     }
 
-    console.log('in revoer add slug ' + JSON.stringify(recovery))
+   
     return { props: { multisig: multisig, recovery: recovery } };
 }
 
