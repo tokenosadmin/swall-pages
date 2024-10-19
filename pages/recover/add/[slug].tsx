@@ -20,25 +20,34 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     // }
     //let metadata = null
     let wallet = slug
-    const reponse = await fetch(`${API_HOST}${MULTISIG_RETRIEVE_KV_ROUTE}`, {
+    const mreponse = await fetch(`${API_HOST}${MULTISIG_RETRIEVE_KV_ROUTE}`, {
         method: 'POST',
         headers: {
         'Content-Type': 'application/json',
         },
         body: JSON.stringify({ wallet }),
     })
-    const multisig = await reponse.json()
-    
-    const recoveryResponse = await fetch(`${API_HOST}${RECOVERY_RETRIEVE_KV_ROUTE}`, {
+    const multisigResponse = await mreponse.json()
+    let multisig = ''
+    if (multisigResponse) {
+        multisig = multisigResponse.multisig
+    }
+    console.log('in revoer add slug ' + JSON.stringify(multisig))
+    const rresponse = await fetch(`${API_HOST}${RECOVERY_RETRIEVE_KV_ROUTE}`, {
         method: 'POST',
         headers: {
         'Content-Type': 'application/json',
         },
         body: JSON.stringify({ wallet }),
     })
-    const recovery = await recoveryResponse.json()
-    //console.log('in revoer add slug ' + JSON.stringify(recovery.recovery))
-    return { props: { multisig: multisig.multisig, recovery: recovery.recovery } };
+    const recoveryResponse = await rresponse.json()
+    let recovery = ''
+    if (recoveryResponse) {
+        recovery = recoveryResponse.recovery
+    }
+
+    console.log('in revoer add slug ' + JSON.stringify(recovery))
+    return { props: { multisig: multisig, recovery: recovery } };
 }
 
 export default withZkLoginSessionRequired( ({session, multisig, recovery} : {session: any, multisig: any, recovery: any}) => {
