@@ -12,6 +12,7 @@ export const getRecoveryKV = async (current_address: string) => {
         body: JSON.stringify({ wallet: current_address }),
     });
     const result = await response.json();
+    console.log('in getRecoveryKV response ' + response.ok)
     console.log('recovery ' + current_address + ' ' + JSON.stringify(result))
     return result
 }
