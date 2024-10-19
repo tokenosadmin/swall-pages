@@ -8,6 +8,8 @@ import { MULTISIG_CREATE_KV_ROUTE, MULTISIG_CREATE_ROUTE, MULTISIG_RETRIEVE_KV_R
     RECOVERY_CREATE_KV_ROUTE, RECOVERY_REMOVE_KV_ROUTE, RECOVERY_RETRIEVE_KV_ROUTE } from "const";
 import { GetServerSideProps } from "next";
 import { API_HOST } from "lib/api/move";
+import { getMultisigKV } from "client/multisig";
+import { getRecoveryKV } from "client/recover";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -20,27 +22,29 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     // }
     //let metadata = null
     let wallet = slug
-    const mreponse = await fetch(`${API_HOST}${MULTISIG_RETRIEVE_KV_ROUTE}`, {
-        method: 'POST',
-        headers: {
-        'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ wallet }),
-    })
-    const multisigResponse = await mreponse.json()
+    const multisigResponse = await getMultisigKV(slug)
+    // const mreponse = await fetch(`${API_HOST}${MULTISIG_RETRIEVE_KV_ROUTE}`, {
+    //     method: 'POST',
+    //     headers: {
+    //     'Content-Type': 'application/json',
+    //     },
+    //     body: JSON.stringify({ wallet }),
+    // })
+    // const multisigResponse = await mreponse.json()
     console.log('in revoer add slug ' + JSON.stringify(multisigResponse))
     let multisig = ''
     if (multisigResponse) {
         multisig = multisigResponse.multisig
     }
-    const rresponse = await fetch(`${API_HOST}${RECOVERY_RETRIEVE_KV_ROUTE}`, {
-        method: 'POST',
-        headers: {
-        'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ wallet }),
-    })
-    const recoveryResponse = await rresponse.json()
+    // const rresponse = await fetch(`${API_HOST}${RECOVERY_RETRIEVE_KV_ROUTE}`, {
+    //     method: 'POST',
+    //     headers: {
+    //     'Content-Type': 'application/json',
+    //     },
+    //     body: JSON.stringify({ wallet }),
+    // })
+    // const recoveryResponse = await rresponse.json()
+    const recoveryResponse = await getRecoveryKV(slug)
     console.log('in revoer add slug ' + JSON.stringify(recoveryResponse))
     let recovery = ''
     if (recoveryResponse) {

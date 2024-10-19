@@ -19,6 +19,8 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             console.log('multisig', JSON.stringify(multisig.multisig))
             if(multisig.multisig) {
                 router.push(`${PASSKEY_CREATE_ROUTE}/${multisig.multisig}`);
+            } else {
+                router.push(`/recover/add/${user.wallet}`);
             }
         }
         checkMultisig();

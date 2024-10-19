@@ -1,7 +1,8 @@
 import { MULTISIG_RETRIEVE_KV_ROUTE } from 'const'
+import { API_HOST } from 'lib/api/move'
 
 export const getMultisigKV = async (current_address: string) => {
-    const response = await fetch(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
+    const response = await fetch(`${API_HOST}${MULTISIG_RETRIEVE_KV_ROUTE}`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
