@@ -42,6 +42,16 @@ if (!process.env.NEXT_PUBLIC_RPID) {
   console.warn("Warning: RPID is not set");
 }
 
+export const KV_REST_API_URL = process.env.KV_REST_API_URL || '';
+if (!process.env.KV_REST_API_URL) {
+  console.warn("Warning: API_KV_REST_API_URL is not set");
+}
+
+export const KV_REST_API_TOKEN = process.env.KV_REST_API_TOKEN || '';
+if (!process.env.KV_REST_API_TOKEN) {
+  console.warn("Warning: KV_REST_API_TOKEN is not set");
+}
+
 // const getEnvVariable = (key: string): string => {
 //   if (typeof window === 'undefined') {
 //     // Server-side
