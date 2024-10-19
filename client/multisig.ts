@@ -9,6 +9,7 @@ export const getMultisigKV = async (current_address: string) => {
         },
         body: JSON.stringify({ wallet: current_address }),
     });
+    console.log('in getMultisigKV response ' + JSON.stringify(response))
     if (!response.ok) {
         throw new Error('Failed to retrieve multisig');
     }
