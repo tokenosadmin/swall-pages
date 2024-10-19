@@ -64,7 +64,7 @@ export default withZkLoginSessionRequired( ({session, multisig, recovery} : {ses
     const router = useRouter();
 
     const getMultisigKV = async () => {
-        const response = await fetch(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
+        const response = await fetch(`${API_HOST}${MULTISIG_RETRIEVE_KV_ROUTE}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

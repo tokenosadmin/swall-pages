@@ -6,6 +6,7 @@ import {PublicKey } from '@mysten/sui/cryptography';
 import { toZkLoginPublicIdentifier } from '@mysten/sui/zklogin';
 import { MULTISIG_CREATE_KV_ROUTE, MULTISIG_CREATE_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
     RECOVERY_CREATE_KV_ROUTE, RECOVERY_REMOVE_KV_ROUTE, RECOVERY_RETRIEVE_KV_ROUTE } from "const";
+import { API_HOST } from "lib/api/move";
 
 
 
@@ -18,7 +19,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     const router = useRouter();
 
     const getMultisigKV = async () => {
-        const response = await fetch(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
+        const response = await fetch(`${API_HOST}${MULTISIG_RETRIEVE_KV_ROUTE}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
