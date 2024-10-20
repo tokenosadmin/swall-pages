@@ -1,3 +1,4 @@
+import { getMultisigKV } from "client/multisig";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
@@ -9,14 +10,21 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     
     useEffect(() => {
         // TODO: check if multisig exists based on user.wallet
-        if(user) {
-            router.push(`/recover/add/${user.wallet}`);
+        const checkMultisig = async () => {
+            const multisig = await getMultisigKV(user.wallet);
+            console.log('multisig', JSON.stringify(multisig.multisig))
+            if(multisig.multisig) {
+                alert('Multisig already exists')
+            } else {
+                router.push(`/recover/add/${user.wallet}`);
+            }
         }
+        checkMultisig();
     }, [user]);
     
     return (
         <div>
-            <h1>Recover</h1>
+            <h1>Loading Multisig Address</h1>
         </div>
     )
 })

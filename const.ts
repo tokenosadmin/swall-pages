@@ -8,8 +8,9 @@ export const DEFAULT_RELAYS: any = {
     'wss://relay.damus.io': {read: true, write: false},
     'wss://relay.snort.social': {read: true, write: false},
     'wss://nos.lol': {read: true, write: false},
-    'ws://68.183.185.57:8008': {read: true, write: true},
-    //'ws://localhost:8008': {read: true, write: true},
+    //'ws://68.183.185.57:8008': {read: true, write: true},
+    'wss://balancer.swall.xyz': {read: true, write: true},
+    // 'ws://localhost:8008': {read: true, write: true},
 };
 
 
@@ -58,6 +59,7 @@ export const MULTISIG_SUFFIX = '_multisig'
 export const MULTISIG_CREATE_ROUTE = '/api/multisig/create'
 export const MULTISIG_CREATE_KV_ROUTE = '/api/multisig/createkv'
 export const MULTISIG_RETRIEVE_KV_ROUTE = '/api/multisig/getkv'
+export const MULTISIG_RETRIEVE_BY_MULTISIG_ADDRESS_API_ROUTE = '/api/multisig/getbymultisig'
 
 // passkey
 export const PASSKEY_SUFFIX = '_passkey'
@@ -69,11 +71,16 @@ export const PASSKEY_REMOVE_KV_API_ROUTE = '/api/passkey/removekv'
 export const PASSKEY_CREATE_ROUTE = '/passkey/create'
 
 // nostr
-export const NOSTR_RETRIEVE_KV_ROUTE = '/api/nostr/getkv'
+export const NOSTR_RETRIEVE_KV_API_ROUTE = '/api/nostr/getkv'
+export const NOSTR_CREATE_ROUTE = '/nostr/create'
+export const NOSTR_SUFFIX = '_nostr'
+export const NOSTR_CREATE_KV_API_ROUTE = '/api/nostr/createkv'
 
 // profile
-export const PROFILE_CREATE_ROUTE = '/api/profile/create'
-export const PROFILE_RETRIEVE_KV_ROUTE = '/api/profile/getkv'
+export const PROFILE_CREATE_API_ROUTE = '/api/profile/create'
+export const PROFILE_RETRIEVE_KV_API_ROUTE = '/api/profile/getkv'
+export const PROFILE_CREATE_API_KV_ROUTE = '/api/profile/createkv'
+export const PROFILE_SUFFIX = '_profile'
 
 // channel
 export const CHANNEL_CREATE_ROUTE = '/api/channel/create'

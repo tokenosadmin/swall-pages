@@ -9,8 +9,11 @@ const KeysProvider = (props: { children: React.ReactNode }) => {
     useEffect(() => {
         getKeys().then(setKeys);
     }, []);
+    if (keys == undefined || keys == null) {
+        console.log('keys not found');
+    }
 
-    if (keys === undefined) return null; // Wait until we find keys from storage
+    //if (keys === undefined) return null; // Wait until we find keys from storage
 
     return <>
         {props.children}

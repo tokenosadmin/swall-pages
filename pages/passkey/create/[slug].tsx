@@ -114,6 +114,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
           console.log('passkey kv', data);
     }
 
+
     const createPasskey = async () => {
         const nanoid = customAlphabet(
             '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',

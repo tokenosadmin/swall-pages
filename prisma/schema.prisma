@@ -74,22 +74,7 @@ model passkey_credentials {
   @@index([externalId])
 }
 
-model events {
-  id              String  @id @default(uuid())
-  event_id        Bytes  @unique
-  event_pubkey    Bytes
-  event_kind        Int
-  event_created_at  Int
-  event_content     String
-  event_tags       String
-  event_signature  Bytes
-  first_seen       DateTime?  
-  deleted_at       DateTime?  
-  event_deduplication  String?
-  remote_address   String    @db.Inet
-  expires_at       Int?
-  tx_hash          String?
-}
+
 
 model profiles {
   id            String  @id @default(uuid())
