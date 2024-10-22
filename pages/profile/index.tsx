@@ -1,5 +1,4 @@
 import { getMultisigKV } from "client/multisig";
-import { NOSTR_CREATE_ROUTE, PASSKEY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
 import { useEffect } from "react";

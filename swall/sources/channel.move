@@ -1,0 +1,396 @@
+/*
+/// Module: swall
+module swall::swall;
+*/
+#[allow(unused_use)]
+// #[lint_allow(self_transfer)]
+module swall::channel {
+   // use sui::object::{Self, ID, UID};
+    use std::string::{Self, String};
+    use sui::coin::{Self, Coin};
+    use sui::sui::SUI;
+    use sui::object_table::{Self, ObjectTable};
+    use sui::balance::{Self, Balance};
+    use sui::tx_context::{sender};
+    use sui::clock::{Self, Clock};
+    use sui::event;
+    use std::debug;
+    use swall::channel_price::getChannelPrice;
+    use swall::protocol::{Self, Interval};
+    use swall::protocol::get_protocol_fee;
+    use sui::package;
+
+    // struct Channel has key {
+    //     id: UID,
+    //     owner: address,
+    public struct Channel has key {
+        id: UID,
+        owner: address,
+        name: String,
+        description: String,
+        avatar: String,
+    }
+
+    public struct ChannelPool has key {
+        id: UID,
+        channel_id: ID,
+        initial_price: u64,
+        price: u64,
+        last_price: u64,
+        balance: Balance<SUI>,
+        owner: address,
+        param: Param,
+        no_of_licenses: u64,
+        licenses: ObjectTable<address, LicenseMetadata>,
+    }
+
+
+
+    // public struct ChannelMetadata has key, store {
+    //     id: UID,
+    //     channel_id: ID,
+    //     channel_pool_id: ID,
+    //     timestamp_ms: u64
+    // }
+
+    public struct License has key, store {
+        id: UID,
+        channel_id: ID,
+        price: u64,
+        owner: address,
+        timestamp_ms: u64
+    }
+
+    public struct LicenseMetadata has key, store {
+        id: UID,
+        license_id: ID,
+        channel_pool_id: ID,
+        price: u64,
+        owner: address,
+        timestamp_ms: u64
+    }
+
+    public struct ChannelCreated has copy, drop {
+        id: ID,
+        channel_id: ID,
+        channel_pool_id: ID,
+        timestamp_ms: u64
+    }
+
+    public struct LicenseCreated has copy, drop {
+        license_meta_id: ID,
+        license_id: ID,
+        channel_pool_id: ID,
+        price: u64,
+        buyer: address,
+        buy_subject_fee: u64,
+        coefficient: u64,
+        timestamp_ms: u64
+    }
+
+    public struct LicenseSold has copy, drop {
+        license_id: ID,
+        channel_pool_id: ID,
+        price: u64,
+        sell_subject_fee: u64,
+        protocol_fee: u64,
+        coefficient: u64,
+        seller: address,
+        timestamp_ms: u64
+    }
+
+    public struct ParamUpdated has copy, drop {
+        old_buy_subject_fee: u64,
+        old_sell_subject_fee: u64,
+        old_coefficient: u64,
+        new_buy_subject_fee: u64,
+        new_sell_subject_fee: u64,
+        new_coefficient: u64,
+        timestamp_ms: u64
+    }
+
+    public struct Param has store {
+        buy_subject_fee: u64,
+        sell_subject_fee: u64,
+        coefficient: u64,
+        channel_fee: u64,
+    }
+
+    const INSUFFICIENT_FUND: u64 = 1;
+      const LICENSE_EXISTS: u64 = 3;
+    const VALUE_TOO_SMALL: u64 = 4;
+    const LICENSE_NOT_FOUND: u64 = 5;
+
+    public struct CHANNEL has drop {}
+
+    fun init(otw: CHANNEL, ctx: &mut TxContext) {
+        // Claim the `Publisher` for the package!
+        let publisher = package::claim(otw, ctx);
+        transfer::public_transfer(publisher, sender(ctx));
+        // create global, make it share object
+    }
+
+    public entry fun create_channel(
+        name: vector<u8>, 
+        description: vector<u8>, 
+        avatar: vector<u8>,
+        protocol_destination: address,
+        payment: Coin<SUI>,
+        clock: &Clock,
+        ctx: &mut TxContext
+    ) {
+        let id = object::new(ctx);
+        let inner_id = object::uid_to_inner(&id);
+        let pool_id = object::new(ctx);
+        let inner_pool_id = object::uid_to_inner(&pool_id);
+        let license_id = object::new(ctx);
+        let inner_license_id = object::uid_to_inner(&license_id);
+        let license_metadata_id = object::new(ctx);
+        let license_metadata_inner_id = object::uid_to_inner(&license_metadata_id);
+
+        let param = Param{
+            buy_subject_fee: 0,
+            sell_subject_fee: 5,
+            coefficient: 10,
+            channel_fee: 2000000000,
+        };
+        let value = coin::value(&payment);
+        let channel_fee = param.channel_fee;
+
+        // debug::print(&value);
+        // debug::print(&channel_fee);
+        assert!(value >= channel_fee, INSUFFICIENT_FUND);
+
+        let channel = Channel {
+            id: id,
+            owner: sender(ctx),
+            name: string::utf8(name),
+            description: string::utf8(description),
+            avatar: string::utf8(avatar),
+        };
+
+        let mut channel_pool = ChannelPool {
+            id: pool_id,
+            channel_id: inner_id,
+            initial_price: 0,
+            price: 0,
+            last_price: 0,
+            balance: balance::zero(),
+            owner: sender(ctx),
+            param: param,
+            no_of_licenses: 0,
+            licenses: object_table::new(ctx),
+        };
+        event::emit(
+            ChannelCreated {
+                id: inner_id,
+                channel_id: inner_id,
+                channel_pool_id: inner_pool_id,
+                timestamp_ms: clock.timestamp_ms(),
+            }
+        );
+        let license = License {
+            id: license_id,
+            channel_id: inner_id,
+            price: 0,
+            owner: sender(ctx),
+            timestamp_ms: clock.timestamp_ms(),
+        };
+        let license_metadata = LicenseMetadata {
+            id: license_metadata_id,
+            license_id: inner_license_id,
+            channel_pool_id: inner_pool_id,
+            price: 0,
+            owner: sender(ctx),
+            timestamp_ms: clock.timestamp_ms(),
+        };
+        event::emit(
+            LicenseCreated {
+                license_meta_id: license_metadata_inner_id,
+                license_id: inner_license_id,
+                channel_pool_id: inner_pool_id,
+                price: 0,
+                buyer: sender(ctx),
+                buy_subject_fee: channel_pool.param.buy_subject_fee,
+                coefficient: channel_pool.param.coefficient,
+                timestamp_ms: clock.timestamp_ms(),
+            }
+        );
+        // debug::print(&sender(ctx));
+        // debug::print(&license_metadata);
+        // channel create event
+        object_table::add(&mut channel_pool.licenses, sender(ctx), license_metadata);
+        channel_pool.no_of_licenses = 1;
+        channel_pool.price = getChannelPrice(1, 10);
+        transfer::public_transfer( payment, protocol_destination);
+        transfer::transfer( license, sender(ctx));
+        transfer::transfer( channel, sender(ctx));
+        transfer::share_object(channel_pool);
+    }
+
+
+
+    public fun update_param(_: &Channel, pool: &mut ChannelPool, mut buy_fee: u64, 
+        mut sell_fee: u64, mut coefficient: u64, clock: &Clock) {
+        assert!(coefficient >= pool.param.coefficient, VALUE_TOO_SMALL);
+        if (buy_fee > 20) {
+            buy_fee = 20;
+        };
+        if (sell_fee > 20) {
+            sell_fee = 20;
+        };
+        if (coefficient > 100) {
+            coefficient = 100;
+        };
+        if (coefficient < 1) {
+            coefficient = 1;
+        };
+        pool.param.buy_subject_fee = buy_fee;
+        pool.param.sell_subject_fee = sell_fee;
+        pool.param.coefficient = coefficient;
+        event::emit(ParamUpdated{
+            old_buy_subject_fee: pool.param.buy_subject_fee,
+            old_sell_subject_fee: pool.param.sell_subject_fee,
+            old_coefficient: pool.param.coefficient,
+            new_buy_subject_fee: buy_fee,
+            new_sell_subject_fee: sell_fee,
+            new_coefficient: coefficient,
+            timestamp_ms: clock::timestamp_ms(clock),
+        })
+    }
+
+    public entry fun buy_license(
+        mut payment: Coin<SUI>, 
+        channel_pool: &mut ChannelPool, 
+        clock: &Clock,
+        ctx: &mut TxContext) {
+            let licenseExists = object_table::contains(&channel_pool.licenses, sender(ctx));
+            assert!(!licenseExists, LICENSE_EXISTS);
+            let license_id = object::new(ctx);
+            let inner_license_id = object::uid_to_inner(&license_id);
+            let license_metadata_id = object::new(ctx);
+            let license_metadata_inner_id = object::uid_to_inner(&license_metadata_id);
+            let value = coin::value(&payment);
+            
+            let license_subject_fee_percent = channel_pool.param.buy_subject_fee;
+            let coefficient = channel_pool.param.coefficient;
+            let current_price = getChannelPrice(channel_pool.no_of_licenses, coefficient);
+            let subjectFee = current_price * license_subject_fee_percent / 100;
+            let amount = current_price + subjectFee;
+
+            assert!(value >= amount, INSUFFICIENT_FUND);
+
+            let price_coin = coin::split(&mut payment, current_price, ctx);
+        
+            balance::join(&mut channel_pool.balance, coin::into_balance(price_coin));
+            debug::print(&channel_pool.balance);
+            //transfer::public_transfer(coin::split(&mut payment, current_price, ctx), object::uid_to_address(&pool.id));
+            transfer::public_transfer(coin::split(&mut payment, subjectFee, ctx), channel_pool.owner);
+            transfer::public_transfer(payment, tx_context::sender(ctx));
+
+            let license = License {
+                id: license_id,
+                channel_id: object::uid_to_inner(&channel_pool.id),
+                price: 0,
+                owner: sender(ctx),
+                timestamp_ms: clock.timestamp_ms(),
+            };
+            let license_metadata = LicenseMetadata {
+                id: license_metadata_id,
+                license_id: inner_license_id,
+                channel_pool_id: object::uid_to_inner(&channel_pool.id),
+                price: current_price,
+                owner: sender(ctx),
+                timestamp_ms: clock.timestamp_ms(),
+            };
+            event::emit(
+                LicenseCreated {
+                    license_meta_id: license_metadata_inner_id,
+                    license_id: inner_license_id,
+                    channel_pool_id: object::uid_to_inner(&channel_pool.id),
+                    price: current_price,
+                    buyer: sender(ctx),
+                    buy_subject_fee: channel_pool.param.buy_subject_fee,
+                    coefficient: channel_pool.param.coefficient,
+                    timestamp_ms: clock.timestamp_ms(),
+                }
+            );
+            object_table::add(&mut channel_pool.licenses, sender(ctx), license_metadata);
+            channel_pool.no_of_licenses = channel_pool.no_of_licenses + 1;
+            channel_pool.last_price = current_price;
+            channel_pool.price = getChannelPrice(channel_pool.no_of_licenses, channel_pool.param.coefficient);
+            transfer::transfer(license, sender(ctx));
+        }
+    
+    public entry fun sell_license(
+        protocol_destination: address,
+        channel_pool: &mut ChannelPool, 
+        clock: &Clock, 
+        interval: &Interval,
+        ctx: &mut TxContext) {
+            let licenseExists = object_table::contains(&channel_pool.licenses, sender(ctx));
+            assert!(licenseExists, LICENSE_NOT_FOUND);
+
+            let sell_subject_fee_percent = channel_pool.param.sell_subject_fee;
+            let coefficient = channel_pool.param.coefficient;
+
+            let bought_ms = object_table::borrow(&channel_pool.licenses, sender(ctx)).timestamp_ms;
+            let sold_ms = clock::timestamp_ms(clock);
+
+            let protocol_fee_percent = get_protocol_fee(interval, bought_ms, sold_ms);
+
+            let current_price = getChannelPrice(channel_pool.no_of_licenses - 1, coefficient);
+            let subjectFee = current_price * sell_subject_fee_percent / 100;
+            let protocolFee = current_price * protocol_fee_percent / 100;
+
+            debug::print(&channel_pool.balance);
+            debug::print(&current_price);
+            debug::print(&subjectFee);
+            debug::print(&protocolFee);
+            // remove coin from pool
+            let mut revenue = balance::split(&mut channel_pool.balance, current_price -  subjectFee -  protocolFee);
+
+            let subject = balance::split(&mut revenue, subjectFee);
+            let subject_coin = coin::from_balance(subject, ctx);
+            let protocol = balance::split(&mut revenue, protocolFee);
+            let protocol_coin = coin::from_balance(protocol, ctx);
+
+            let revenue_coin = coin::from_balance(revenue, ctx);
+
+            transfer::public_transfer(revenue_coin, sender(ctx));
+            transfer::public_transfer(subject_coin, channel_pool.owner);
+            transfer::public_transfer(protocol_coin, protocol_destination);
+
+            let licensenft = object_table::remove(&mut channel_pool.licenses, sender(ctx));
+            
+            let LicenseMetadata {
+                id: license_id,
+                license_id:  _,
+                channel_pool_id:  _,
+                price: _,
+                owner: _,
+                timestamp_ms: _
+            } = licensenft;
+            let inner_license_id = object::uid_to_inner(&license_id);
+            
+            event::emit(LicenseSold{
+                license_id: inner_license_id,
+                channel_pool_id: object::uid_to_inner(&channel_pool.id),
+                price: current_price,
+                seller: sender(ctx),
+                sell_subject_fee: channel_pool.param.sell_subject_fee,
+                protocol_fee: protocol_fee_percent,
+                coefficient: channel_pool.param.coefficient,
+                timestamp_ms: clock.timestamp_ms(),
+            });
+            object::delete(license_id);
+            channel_pool.no_of_licenses = channel_pool.no_of_licenses - 1;
+            channel_pool.last_price = current_price;
+            channel_pool.price = getChannelPrice(channel_pool.no_of_licenses, channel_pool.param.coefficient);    
+    }
+
+    #[test_only]
+    public fun init_for_testing(otw: CHANNEL, ctx: &mut TxContext) {
+        init(otw, ctx);
+    }
+}

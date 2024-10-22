@@ -1,5 +1,40 @@
 import { Infer, array, coerce, integer, object, string } from "superstruct";
 
+
+export const CommonResponse = object({
+  txDigest: string(),
+})
+export type CommonResponse = Infer<typeof CommonResponse>
+
+export const ChannelRequest = object({
+  multisigAddress: string(),
+  coin_count: string(),
+  name: string(),
+  description: string(),
+  avatar: string(),
+  protocol_destination: string()
+})
+export type ChannelRequest = Infer<typeof ChannelRequest>
+
+export const BuyRequest = object({
+  name: string(),
+  global: string(),
+  bio: string(),
+  avatar: string(),
+  impact: string()
+})
+export type BuyRequest = Infer<typeof BuyRequest>
+
+export const SellRequest = object({
+  name: string(),
+  global: string(),
+  bio: string(),
+  avatar: string(),
+  impact: string()
+})
+export type SellRequest = Infer<typeof SellRequest>
+
+
 export const AddRequest = object({
   x: integer(),
   y: integer(),

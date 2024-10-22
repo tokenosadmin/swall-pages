@@ -27,6 +27,16 @@ export const EXAMPLE_MOVE_PACKAGE_ID = process.env.NEXT_PUBLIC_EXAMPLE_MOVE_PACK
 if (!process.env.NEXT_PUBLIC_EXAMPLE_MOVE_PACKAGE_ID) {
   console.warn("Warning: EXAMPLE_MOVE_PACKAGE_ID is not set");
 }
+
+export const SWALL_MOVE_PACKAGE_ID = process.env.NEXT_PUBLIC_SWALL_MOVE_PACKAGE_ID || '';
+if (!process.env.NEXT_PUBLIC_SWALL_MOVE_PACKAGE_ID) {
+  console.warn("Warning: SWALL_MOVE_PACKAGE_ID is not set");
+}
+
+export const INTERVAL_OBJECT_ID = process.env.NEXT_PUBLIC_INTERVAL_OBJECT_ID || '';
+if (!process.env.NEXT_PUBLIC_INTERVAL_OBJECT_ID) {
+  console.warn("Warning: INTERVAL_OBJECT_ID is not set");
+}
 //console.log('process.env.API_HOST ', JSON.stringify(process.env.API_HOST))
 export const API_HOST = process.env.NEXT_PUBLIC_API_HOST || '';
 if (!process.env.NEXT_PUBLIC_API_HOST) {

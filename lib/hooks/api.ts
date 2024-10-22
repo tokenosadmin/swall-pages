@@ -1,7 +1,6 @@
 import {
   ApiError,
   WithKeyPair,
-  WithMultisigAddress,
   apiTxExecMutationFn,
 } from "lib/zklogin/client";
 import {
@@ -14,8 +13,29 @@ import { mask } from "superstruct";
 import {
   AddRequest,
   AddResponse,
+  CommonResponse,
+  ChannelRequest,
   RecentTxsResponse,
 } from "../shared/interfaces";
+import { CHANNEL_MUTATE_API_ROUTE } from "const";
+
+export function useChannelMutation(): UseMutationResult<
+  CommonResponse,
+  ApiError,
+  ChannelRequest & WithKeyPair
+> {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: apiTxExecMutationFn({
+      baseUri: () => `${CHANNEL_MUTATE_API_ROUTE}`,
+      body: ({ keyPair, ...req }) => req,
+      resultSchema: CommonResponse,
+    }),
+    onSuccess: ({txDigest}) => {
+      console.log('success ' + txDigest)
+    },
+  });
+}
 
 /**
  * An example mutation to execute a Sui transaction.
@@ -28,7 +48,7 @@ import {
 export function useAddMutation(): UseMutationResult<
   AddResponse,
   ApiError,
-  AddRequest & WithKeyPair & WithMultisigAddress
+  AddRequest & WithKeyPair
 > {
   const qc = useQueryClient();
   return useMutation({

@@ -44,6 +44,27 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/deploym
 ```bash
 npx prisma generate
 npx prisma migrate dev
+sui --version
+git rev-parse <short-hash>
 
+current sui version and commit hash
+34416bfce4f949c7ba07e08a47535f15f59dbf4a
+sui 1.35.1-f176dc2599f0
+
+sui client publish --gas-budget 1000000000
+
+
+curl --location --request POST 'https://faucet.testnet.sui.io/v1/gas' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "FixedAmountRequest": {
+        "recipient": "0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b"
+    }
+}'
+
+sui client publish --gas-budget 1000000000
+
+# remove all keys in redis
+redis-cli FLUSHALL
 
 ```

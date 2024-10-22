@@ -26,6 +26,7 @@ export default withZkLoginUserRequired(sui, async function handler(
           multisig_address_raw: req.body.msAddressRaw,
           email: m.email,
           name: m.name,
+          avatar: m.avatar,
           index: m.index,
           create_at: new Date(),
           update_at: new Date(),

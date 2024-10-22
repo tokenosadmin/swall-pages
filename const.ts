@@ -42,6 +42,8 @@ export const DEFAULT_THEME: any = 'light';
 
 export const CKB_SHANOON = 100000000
 
+export const SUI_MIST = 1000000000
+
 // recover
 export const RECOVERY_SUFFIX = '_recovery'
 export const RECOVERY_CREATE_KV_ROUTE = '/api/recover/createkv'
@@ -56,7 +58,7 @@ export const APPLE_REMOVE_KV_ROUTE = '/api/apple/removekv'
 
 // multisig
 export const MULTISIG_SUFFIX = '_multisig'
-export const MULTISIG_CREATE_ROUTE = '/api/multisig/create'
+export const MULTISIG_MUTATE_API_ROUTE = '/api/multisig/mutate'
 export const MULTISIG_CREATE_KV_ROUTE = '/api/multisig/createkv'
 export const MULTISIG_RETRIEVE_KV_ROUTE = '/api/multisig/getkv'
 export const MULTISIG_RETRIEVE_BY_MULTISIG_ADDRESS_API_ROUTE = '/api/multisig/getbymultisig'
@@ -83,8 +85,19 @@ export const PROFILE_CREATE_API_KV_ROUTE = '/api/profile/createkv'
 export const PROFILE_SUFFIX = '_profile'
 
 // channel
-export const CHANNEL_CREATE_ROUTE = '/api/channel/create'
-export const CHANNEL_RETRIEVE_KV_ROUTE = '/api/channel/getkv'
+export const CHANNEL_CREATE_API_ROUTE = '/api/channel/create'
+export const CHANNEL_RETRIEVE_KV_API_ROUTE = '/api/channel/getkv'
+export const CHANNEL_MUTATE_API_ROUTE = '/api/channel/mutate'
+export const CHANNEL_CREATE_KV_API_ROUTE = '/api/channel/createkv'
+export const CHANNEL_MUTATEDB_API_ROUTE = '/api/channel/mutatedb'
+export const CHANNEL_SUFFIX = '_channel'
+
+
+// license
+export const LICENSE_CREATE_API_ROUTE = '/api/license/create'
+export const LICENSE_MUTATEDB_API_ROUTE = '/api/license/mutatedb'
+export const LICENSE_CREATE_KV_API_ROUTE = '/api/license/createkv'
+export const LICENSE_SUFFIX = '_license'
 
 // message
 export const MESSAGE_CREATE_ROUTE = '/api/message/create'

@@ -16,7 +16,6 @@ export type Keys = {
 } | null;
 
 
-
 export type Metadata = {
     name: string,
     about: string,
@@ -54,3 +53,21 @@ export type Reaction = { id: string, message: string, peer: string, content: str
 export type ReactionCombined = { symbol: string, authors: string[], count: number, userReaction: Reaction | undefined };
 
 export type ReadMarkMap = Record<string, number>;
+
+export type ChannelCreated = {
+    id: string,
+    channel_id: string,
+    channel_pool_id: string,
+    timestamp_ms: number
+}
+
+export type LicenseCreated = {
+    license_id: string,
+    channel_pool_id: string,
+    license_meta_id: string,
+    price: number,
+    buyer: string,
+    buy_subject_fee: number,
+    coefficient: number,
+    timestamp_ms: number
+}
