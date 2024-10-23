@@ -395,9 +395,13 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         return this.publish(Kind.ChannelCreation, tags, JSON.stringify(meta));
     }
 
-    public async createLicense(event: Event) {
+    public async createOnChainEvent(kind: number, meta: any, tags: any[]) {
+        return this.publish(kind, tags, JSON.stringify(meta));
+    }
 
-        return this.publishSignedEvent(event);
+    public async createLicense(meta: any, txHash: string, tags: any[]) {
+        tags.push(['tx_hash', txHash])
+        return this.publish(Kind.LicenseCreation, tags, JSON.stringify(meta));
     }
 
     public async updateChannel(channel: Channel, meta: Metadata) {

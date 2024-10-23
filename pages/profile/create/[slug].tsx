@@ -117,11 +117,12 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
         //console.log('in account ' + JSON.stringify(result))
         try {
            let event = await raven?.updateProfile({full_name: selectedMethod.name, email: selectedMethod.email, website: ''});
-            console.log('event', JSON.stringify(event))
+            //console.log('current address', user.wallet)
             let profile = {
                 pubkey: multisigAddress,
                 event_id: event?.id,
-                ckb_address: multisigAddress,
+                multisig_address: multisigAddress,
+                current_address: user.wallet || '',
                 code: code,
                 parent_code: '',
                 full_name: selectedMethod.name,
@@ -200,7 +201,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
                 alert("Decryption failed. Please try again.");
             }
         }
-      }
+    }
+
+    console.log('user', JSON.stringify(user.wallet))
 
     return (
         <div>

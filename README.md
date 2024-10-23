@@ -57,9 +57,9 @@ sui client publish --gas-budget 1000000000
 curl --location --request POST 'https://faucet.testnet.sui.io/v1/gas' \
 --header 'Content-Type: application/json' \
 --data-raw '{
-    "FixedAmountRequest": {
-        "recipient": "0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b"
-    }
+    "FixedAmountRequest": { 
+        "recipient": "0xa6a263a5e790e2915ccca4cf48a9bcacb32673e7ebdd09da28c08490261e1bf0" 
+    } 
 }'
 
 sui client publish --gas-budget 1000000000

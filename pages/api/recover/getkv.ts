@@ -10,7 +10,7 @@ export default async function handler(
 ) {
 
  
-  const recovery = await kvclient.get(`${request.body.wallet}${RECOVERY_SUFFIX}`);
+  const recovery = await kvclient.get(`${request.body.wallet}:${RECOVERY_SUFFIX}`);
  
 
  

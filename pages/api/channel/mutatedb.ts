@@ -24,7 +24,7 @@ export default async function handler(
     try {
         if (req.method === 'POST') {
             const {
-                multisig_address, 
+                owner, 
                 digest,
                 channel_id,  
                 channel_pool_id,
@@ -37,14 +37,14 @@ export default async function handler(
            // console.log('in access save or update ' + JSON.stringify(req.body))
         
             try {
-              const tx = await prisma.channel_metadata.upsert({
+              const tx = await prisma.channels.upsert({
                 where: {
                   // Use your @@unique fields here as a composite identifier
                   digest: digest
                 },
                 update: {
                   // Fields to update if the account exists
-                    multisig_address, 
+                    owner, 
                     channel_id,  
                     channel_pool_id,
                     channel_meta_id,
@@ -54,7 +54,7 @@ export default async function handler(
                 },
                 create: {
                   // Fields to create a new account if it doesn't exist
-                    multisig_address, 
+                    owner, 
                     digest,
                     channel_id,  
                     channel_pool_id,

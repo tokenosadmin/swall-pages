@@ -29,7 +29,7 @@ export default async function handler(
            // console.log('in access save or update ' + JSON.stringify(req.body))
         
             try {
-              const tx = await prisma.license_metadata.upsert({
+              const tx = await prisma.licenses.upsert({
                 where: {
                   // Use your @@unique fields here as a composite identifier
                   digest: digest

@@ -19,7 +19,7 @@ export default async function handler(
   for (let address of addresses) {
     //console.log('address key ', `${address}${MULTISIG_SUFFIX}`)
     //console.log('value ', request.body.multisig_address)
-    const newdata = await kvclient.set(`${address}${MULTISIG_SUFFIX}`, request.body.msAddress);
+    const newdata = await kvclient.set(`${address}:${MULTISIG_SUFFIX}`, request.body.msAddress);
       result.push(newdata)
   }
  

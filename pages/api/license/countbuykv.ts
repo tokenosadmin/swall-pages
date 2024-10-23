@@ -12,7 +12,8 @@ export default async function handler(
  
   //const multisig = await kvclient.get(`${request.body.wallet}_multisig`);
 
-  const data = await kvclient.set(`${request.body.multisigAddress}${request.body.txDigest}${CHANNEL_SUFFIX}`, request.body.channel);
+//  const data = await kvclient.set(`${request.body.multisigAddress}:${request.body.channelID}:${request.body.channelPoolID}:${CHANNEL_SUFFIX}`, request.body.channel);
+  const data = await kvclient.set(`${request.body.multisigAddress}:${request.body.channelEventID}:${CHANNEL_SUFFIX}:buy`, request.body.channel);
  
 
  

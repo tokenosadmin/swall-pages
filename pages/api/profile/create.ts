@@ -17,7 +17,8 @@ export default async function handler(
             const {
               pubkey,
               event_id,
-              ckb_address,
+              current_address,
+              multisig_address,
               code,
               parent_code,
               full_name,
@@ -31,7 +32,7 @@ export default async function handler(
               created_at,
               updated_at
             } = req.body;
-           // console.log('in access save or update ' + JSON.stringify(req.body))
+            console.log('in access save or update ' + JSON.stringify(req.body))
         
             try {
               const tx = await prisma.profiles.upsert({
@@ -43,7 +44,8 @@ export default async function handler(
                   // Fields to update if the account exists
                   pubkey,
                   event_id,
-                  ckb_address,
+                  current_address,
+                  multisig_address,
                   code,
                   parent_code,
                   full_name,
@@ -60,7 +62,8 @@ export default async function handler(
                   // Fields to create a new account if it doesn't exist
                   pubkey,
                   event_id,
-                  ckb_address,
+                  current_address,
+                  multisig_address,
                   code,
                   parent_code,
                   full_name,

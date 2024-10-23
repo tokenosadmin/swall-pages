@@ -82,30 +82,22 @@ model profiles {
 }
 
 model channels {
-  id            String  @id @default(uuid())
-  digest       String  @unique
-  pubkey        String
-  event_id      String  @unique
-  current_address String 
-  multisig_address   String 
-  banner        String?
-  channel_name  String
-  channel_description  String?
-  created_at    DateTime
-  updated_at    DateTime
-}
-
-model channel_metadata {
-  id                String  @id @default(cuid())
-  multisig_address  String 
-  digest            String @unique
-  channel_id        String  
-  channel_pool_id   String
-  channel_meta_id   String
-  package_id        String
-  interval_id       String
-  created_at        DateTime
-  updated_at        DateTime
+  id                  String  @id @default(uuid())
+  digest              String  @unique
+  owner    String 
+  pubkey              String?
+  event_id            String?  @unique
+  current_address     String 
+  banner              String?
+  channel_name        String?
+  channel_description String?
+  channel_id          String  
+  channel_pool_id     String
+  channel_meta_id     String
+  package_id          String
+  interval_id         String
+  created_at          DateTime
+  updated_at          DateTime
 }
 
 model posts {
@@ -158,39 +150,32 @@ model members {
   current_address String
 	multisig_address   String
   channel_event_id  String 
-  status        String
+  status            String   @default("ACTIVE")
 	created_at    DateTime
   updated_at    DateTime
-  @@unique(name: "identifier", [pubkey, channel_event_id])
+  @@unique(name: "identifier", [pubkey, channel_event_id, status])
 }
 
 model licenses {
-	id            String  @id @default(uuid())
-	pubkey        String
-  current_address String
-	multisig_address   String
-	event_id      String  @unique
-  channel_event_id  String 
-	lower_budget_price         Int?
-	higher_buget_price         Int?
-  digest       String @unique
-	created_at    DateTime
-  updated_at    DateTime
-}
-
-model license_metadata {
-  id                String  @id @default(cuid())
-  digest            String  @unique
-  license_id        String  
-  channel_pool_id   String
-  license_meta_id   String
-  price             String
-  type              String
-  package_id        String
-  interval_id       String
-  created_at        DateTime
-  updated_at        DateTime
-  status            Boolean @default(true)
+	id                  String  @id @default(uuid())
+	pubkey              String?
+  digest              String  @unique
+  current_address     String
+  owner               String
+	event_id            String?  @unique
+  channel_event_id    String?
+	lower_budget_price  String?
+	higher_buget_price  String?
+  license_id          String  
+  channel_pool_id     String
+  license_meta_id     String
+  price               String
+  type                String
+  package_id          String
+  interval_id         String
+	created_at          DateTime
+  updated_at          DateTime
+  status              Boolean @default(true)
 }
 
 model contacts {

@@ -58,7 +58,11 @@ export type ChannelCreated = {
     id: string,
     channel_id: string,
     channel_pool_id: string,
-    timestamp_ms: number
+    timestamp_ms: number,
+    owner: string,  
+    name: string,
+    description: string,
+    avatar: string
 }
 
 export type LicenseCreated = {
@@ -68,6 +72,17 @@ export type LicenseCreated = {
     price: number,
     buyer: string,
     buy_subject_fee: number,
+    coefficient: number,
+    timestamp_ms: number
+}
+
+export type LicenseSold = {
+    license_id: string,
+    channel_pool_id: string,
+    price: number,
+    seller: string,
+    sell_subject_fee: number,
+    protocol_fee: number,
     coefficient: number,
     timestamp_ms: number
 }

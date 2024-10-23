@@ -74,6 +74,10 @@ module swall::channel {
         id: ID,
         channel_id: ID,
         channel_pool_id: ID,
+        owner: address,
+        name: String,
+        description: String,
+        avatar: String,
         timestamp_ms: u64
     }
 
@@ -186,6 +190,10 @@ module swall::channel {
                 id: inner_id,
                 channel_id: inner_id,
                 channel_pool_id: inner_pool_id,
+                owner: sender(ctx),
+                name: string::utf8(name),
+                description: string::utf8(description),
+                avatar: string::utf8(avatar),
                 timestamp_ms: clock.timestamp_ms(),
             }
         );

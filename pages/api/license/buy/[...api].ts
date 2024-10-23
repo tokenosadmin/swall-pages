@@ -1,0 +1,141 @@
+
+// submit on-chain tx
+
+// insert channel metadata
+
+// insert channel kv
+
+import { gas, sui } from "lib/api/shinami";
+import { SWALL_MOVE_PACKAGE_ID, INTERVAL_OBJECT_ID, API_HOST,  } from 'lib/api/move'
+import { buildGaslessTransaction } from "@shinami/clients/sui";
+import { first } from "lib/shared/utils";
+import {
+    GaslessTransactionBuilder,
+    InvalidRequest,
+    TransactionResponseParser,
+    zkLoginSponsoredTxExecHandler,
+    zkLoginTxExecHandler,
+} from "lib/zklogin/server/pages";
+import { mask, validate } from "superstruct";
+import {  BuyLicenseRequest, LicenseResponse, } from "lib/shared/interfaces";
+import { CHANNEL_MUTATEDB_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE } from "const";
+import { ChannelCreated, LicenseCreated } from "types";
+import { fetchPost } from "client";
+
+
+const buildTx: GaslessTransactionBuilder = async ( req ) => {
+    const [error, body] = validate(req.body, BuyLicenseRequest);
+    if (error) throw new InvalidRequest(error.message);
+
+    let multisigAddress = req.body.multisigAddress
+  
+    console.log("Preparing create buy tx for zkLogin wallet", multisigAddress);
+
+    let coindata = await sui.getCoins({owner: multisigAddress})
+
+    return await buildGaslessTransaction((txb) => {
+        txb.setSender(body.multisigAddress)
+
+        if (parseInt(body.coin_count) > 1) {
+            let len = coindata.data.length;
+            let i = 1;
+            let base = coindata.data[0].coinObjectId;
+            while (i < len) {
+                let tobeMerged = coindata.data[i].coinObjectId;
+                txb.mergeCoins(txb.object(base), [txb.object(tobeMerged)]);
+                i = i + 1;   
+            }
+        }
+        //console.log("txb.setSender", req.body.multisigAddress);
+        // Source code for this example Move function:
+        // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
+        txb.moveCall({
+            target: `${SWALL_MOVE_PACKAGE_ID}::channel::create_channel`,
+            arguments: [
+                txb.object(coindata.data[0].coinObjectId),
+                txb.object(body.channel_pool_id),
+                txb.object('0x6'),
+            ],
+        });
+    }, {
+        sender: body.multisigAddress,
+        sui: sui,
+        gasBudget: 100_000_000
+    })
+};
+
+const parseTxRes: TransactionResponseParser<LicenseResponse> = async (req, txRes, user) => {
+    // Requires "showEvents: true" in tx response options.
+    const event = first(txRes.events);
+    if (!event) throw new Error("Event missing from tx response");
+
+    // let channelCreatedData = txRes.events?.at(0)?.parsedJson as ChannelCreated;
+    // let body = {
+    //         owner: channelCreatedData.owner,
+    //         digest: txRes.digest,
+    //         channel_id: channelCreatedData.channel_id,
+    //         channel_pool_id: channelCreatedData.channel_pool_id,
+    //         channel_meta_id: channelCreatedData.id,
+    //         package_id: `${SWALL_MOVE_PACKAGE_ID}`,
+    //         interval_id: `${INTERVAL_OBJECT_ID}`,
+    //         created_at: new Date(),
+    //         updated_at: new Date()
+    // }
+    // const channelRes = await fetchPost(`${API_HOST}${CHANNEL_MUTATEDB_API_ROUTE}`, body)
+    // const channelRes = await fetch(`${API_HOST}${CHANNEL_MUTATEDB_API_ROUTE}`, {
+    //     method: 'POST',
+    //     headers: {
+    //         'Content-Type': 'application/json',
+    //     },
+    //     body: JSON.stringify(body)
+    // })
+    //let channelJson = await channelRes.json()
+    let licenseCreatedData = txRes.events?.at(0)?.parsedJson as LicenseCreated;
+    let licenseBody = {
+        digest: txRes.digest,
+        license_id: licenseCreatedData.license_id,
+        channel_pool_id: licenseCreatedData.channel_pool_id,
+        license_meta_id: licenseCreatedData.license_meta_id,
+        owner: licenseCreatedData.buyer,
+        current_address: user.wallet,
+        price: licenseCreatedData.price,
+        type: 'buy',
+        package_id: `${SWALL_MOVE_PACKAGE_ID}`,
+        interval_id: `${INTERVAL_OBJECT_ID}`,
+        created_at: new Date(),
+        updated_at: new Date()
+    }
+    const licenseRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
+    // // const licenseRes = await fetch(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, {
+    // //     method: 'POST',
+    //     headers: {
+    //         'Content-Type': 'application/json',
+    //     },
+    //     body: JSON.stringify(followBody)
+    // })
+    // let licenseJson = await licenseRes.json()
+    // await fetch(`${CHANNEL_CREATE_KV_API_ROUTE}`, {
+    //     method: "POST",
+    //     body: JSON.stringify({ channel, multisigAddress, txDigest: tx.txDigest }),
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //     },
+    // }),
+    // await fetch(`${LICENSE_CREATE_KV_API_ROUTE}`, {
+    //     method: "POST",
+    //     body: JSON.stringify({ license, multisigAddress, txDigest: tx.txDigest }),
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //     },
+    // })
+
+    return { txDigest: txRes.digest, license: licenseRes };
+};
+
+
+export default zkLoginSponsoredTxExecHandler(sui, gas, buildTx, parseTxRes, {
+    showEvents: true,
+    showEffects: true,
+    showObjectChanges: true,
+    showBalanceChanges: true,
+});

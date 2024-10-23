@@ -4,11 +4,11 @@ import useTranslation from "hooks/use-translation";
 import Joi from "joi";
 import { useAtom } from "jotai";
 import React, { useContext, useEffect, useMemo } from "react";
-import { RPID } from "lib/api/move";
+import { API_HOST, RPID } from "lib/api/move";
 import { useState } from "react";
 import ImageUploading from 'react-images-uploading'
 import { Drawer } from "vaul";
-import { CHANNEL_CREATE_KV_API_ROUTE, CKB_SHANOON, LICENSE_CREATE_KV_API_ROUTE, SUI_MIST } from 'const';
+import { CHANNEL_CREATE_KV_API_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, CKB_SHANOON, LICENSE_CREATE_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST } from 'const';
 import { cropImage } from "utils/crop";
 import Cropper from "react-easy-crop";
 import {
@@ -24,6 +24,10 @@ import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useChannelMutation } from "lib/hooks/api";
 import { supported, create, get } from "@github/webauthn-json";
 import { sui } from 'lib/api/shinami';
+import { getNostrKV } from "client/nostr";
+import { GetServerSideProps } from "next";
+import { fetchPost } from "client";
+import { Kind } from "nostr-tools";
 
 
 
@@ -96,10 +100,23 @@ const ImageCropper = ({
       </Dialog>
     );
   };
+export const getServerSideProps: GetServerSideProps = async (context: any) => {
+    //console.log('in account slug ' + JSON.stringify(context.query))
+    const { slug } = context.params as { slug: string };
+    // let redirectTo = ''
+    // if ( context.query.redirectTo ) {
+    //   redirectTo = context.query.redirectTo as string
+    //   console.log('in redirect redirectTo ' + redirectTo)
+    // }
+    
+    let multisigAddress = slug
+    let nostr = await getNostrKV(slug)
+    return { props: { multisigAddress, nostr: nostr.nostr } };
+}
 
-  export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} 
+export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} 
     : {session: any, multisigAddress: string, nostr: any}) => {
-    const {localSession} = session
+    const {localSession, user} = session
     const [error, setError] = useState('');
     const [t,] = useTranslation();
     const [banner, setBanner] = useState('')
@@ -120,7 +137,6 @@ const ImageCropper = ({
     const [zoom, setZoom] = useState(1);
     const [price , setPrice] = useState(0)
     const router = useRouter()
-    const [userName, setUserName] = useState("");
     const [challenge, setChallenge] = useState("");
     const {mutateAsync: createChannel, isPending: isCreating } = useChannelMutation()
     const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
@@ -258,15 +274,14 @@ const ImageCropper = ({
 
     const handleConfirm = async () => {
         setInbalance(false)
+        console.log('multisig address', multisigAddress)
         let balance = await sui.getBalance({owner: multisigAddress})
         if (parseInt(balance.totalBalance) < SUI_MIST * 2) {
+            console.log('in balance', balance.totalBalance)
+            console.log('required balance', SUI_MIST * 2)
             setInbalance(true)
             return 
         }
-        // if (parseInt(rbalance.toString()) < parseInt(required_balance.toString())) {
-        //     setInbalance(true)
-        //     return 
-        // }
         setError("");
         const credential = await get({
             publicKey: {
@@ -275,11 +290,12 @@ const ImageCropper = ({
               userVerification: "required",
               rpId: RPID,
             },
-          });
-      
-        const verifyRes = await fetch("/api/auth/login", {
+        });
+        // console.log('challenge', challenge)
+        // console.log('userName', userName)
+        const verifyRes = await fetch("/api/passkey/verify", {
             method: "POST",
-            body: JSON.stringify({ userName, challenge }),
+            body: JSON.stringify({ credential }),
             headers: {
               "Content-Type": "application/json",
             },
@@ -307,58 +323,141 @@ const ImageCropper = ({
                 name: channelName,
                 description: description,
                 avatar: result.url,
-                protocol_destination: '',
+                protocol_destination: '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b',
                 keyPair: localSession.ephemeralKeyPair,
             })
-            
-            let event = await raven!.createPaidChannel(channel, tx.txDigest, [])
-            //console.log(txHash)
+            // channel 
+            let channelEventTags = []
+            channelEventTags.push(['tx_hash', tx.txDigest])
+            channelEventTags.push(['channel_id', tx.channel.channel_id])
+            channelEventTags.push(['owner', multisigAddress])
+            channelEventTags.push(['channel_pool_id', tx.channel.channel_pool_id])
+            let channelEvent = await raven!.createOnChainEvent(Kind.ChannelCreation, channel, channelEventTags)
+            let channelRes = tx.channel
+            let channelBody = {
+                digest: channelRes.digest,
+                owner: multisigAddress,
+                pubkey: nostr.pubkey,
+                event_id : channelEvent.id || '',
+                current_address: user.wallet,
+                banner:  result.url || '',
+                channel_name: channelName,
+                channel_description: description,
+                channel_id: channelRes.channel_id,
+                channel_pool_id: channelRes.channel_pool_id,
+                channel_meta_id: channelRes.channel_meta_id,
+                package_id: channelRes.package_id,
+                interval_id: channelRes.interval_id,
+                created_at: new Date(),
+                updated_at: new Date()
+            }
+            let channelDbRes = await fetchPost(`${API_HOST}${CHANNEL_MUTATEDB_API_ROUTE}`, channelBody)
+            let channelKVBody = {
+                channel: channelDbRes,
+                multisigAddress: multisigAddress,
+                eventID: channelEvent.id,
+            }
+            let channelKVRes = await fetchPost(`${API_HOST}${CHANNEL_MUTATEKV_API_ROUTE}`, channelKVBody)
+            console.log('in channel kv', JSON.stringify(channelKVRes))
 
-            // on-chain tx
-
-            // nostr evnet
-
-            // channel
+            // license
             let license = {
                 price: 0,
                 channel_id: tx.txDigest,
                 owner: multisigAddress,
                 timestamp_ms: new Date().getTime(),
             }
+            let licenseEventTags = []
+            licenseEventTags.push(['tx_hash', tx.txDigest])
+            licenseEventTags.push(['owner', multisigAddress])
+            licenseEventTags.push(['license_id', tx.license.license_id])
+            let licenseEvent = await raven!.createOnChainEvent(Kind.LicenseCreation, license, licenseEventTags)
+            let licenseRes = tx.license
+            let licenseBody = { 
+                pubkey: nostr.pubkey,
+                digest: licenseRes.digest,
+                current_address: user.wallet,
+                owner: multisigAddress,
+                event_id: licenseEvent.id || '',
+                channel_event_id: licenseRes.channel_event_id,
+                lower_budget_price: '',
+                higher_buget_price: '',
+                license_id: licenseRes.license_id,
+                channel_pool_id: licenseRes.channel_pool_id,
+                license_meta_id: licenseRes.license_meta_id,
+                price: licenseRes.price,
+                type: licenseRes.type,
+                package_id: licenseRes.package_id,
+                interval_id: licenseRes.interval_id,
+                created_at: new Date(),
+                updated_at: new Date()
+            }
+            let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
+            let licenseKVBody = {
+                license: licenseDbRes,
+                multisigAddress: multisigAddress,
+                eventID: licenseEvent.id,
+            }
+            let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKVBody)
+            console.log('in license kv', JSON.stringify(licenseKVRes))
 
-            Promise.all([
-                fetch('/api/channel/upsert', {
-                    method: 'POST',
-                    headers: {
-                    'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        tx_hash: tx.txDigest,
-                        pubkey: keys!.pub,
-                        event_id : event.id,
-                        ckb_address: multisigAddress,
-                        banner:  result.url,
-                        channel_name: channelName,
-                        channel_description: description,
-                        tx_status: 'PENDING',
-                        created_at: new Date(),
-                        updated_at: new Date()
-                    }),
-                }),
-                fetch('/api/member/upsert', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        },
-                    body: JSON.stringify({
-                        pubkey: keys!.pub,
-                        ckb_address: multisigAddress,
-                        channel_event_id: event.id,
-                        status: 'ACTIVE',
-                        created_at: new Date(),
-                        updated_at: new Date()
-                    }),
-                }),
+            // member
+            let memberBody = {
+                pubkey: nostr.pubkey,
+                current_address: user.wallet,
+                multisig_address: multisigAddress,
+                channel_event_id: channelEvent.id,
+                status: 'ACTIVE',
+                created_at: new Date(),
+                updated_at: new Date()
+            }
+            let memberDbRes = await fetchPost(`${API_HOST}${MEMBER_MUTATEDB_API_ROUTE}`, memberBody)
+            // create kv
+            // let channelKVBody = {
+            //     multisigAddress: multisigAddress,
+            //     channelPoolID: channelRes.channel_pool_id,
+            //     eventID: channelEvent.id,
+            //     channel: channelBody,
+            // }
+            // let licenseKVBody = {
+            //     multisigAddress: multisigAddress,
+            //     licenseID: licenseRes.license_id,
+            //     eventID: licenseEvent.id,
+            //     license: licenseBody,
+            // }
+            //Promise.all([
+                // fetch('/api/channel/upsert', {
+                //     method: 'POST',
+                //     headers: {
+                //     'Content-Type': 'application/json',
+                //     },
+                //     body: JSON.stringify({
+                //         tx_hash: tx.txDigest,
+                //         pubkey: keys!.pub,
+                //         event_id : event.id,
+                //         ckb_address: multisigAddress,
+                //         banner:  result.url,
+                //         channel_name: channelName,
+                //         channel_description: description,
+                //         tx_status: 'PENDING',
+                //         created_at: new Date(),
+                //         updated_at: new Date()
+                //     }),
+                // }),
+                // fetch('/api/member/upsert', {
+                //     method: 'POST',
+                //     headers: {
+                //         'Content-Type': 'application/json',
+                //         },
+                //     body: JSON.stringify({
+                //         pubkey: keys!.pub,
+                //         ckb_address: multisigAddress,
+                //         channel_event_id: event.id,
+                //         status: 'ACTIVE',
+                //         created_at: new Date(),
+                //         updated_at: new Date()
+                //     }),
+                // }),
                 // fetch(`${CHANNEL_CREATE_KV_API_ROUTE}`, {
                 //     method: "POST",
                 //     body: JSON.stringify({ channel, multisigAddress, txDigest: tx.txDigest }),
@@ -374,14 +473,14 @@ const ImageCropper = ({
                 //     },
                 // })
                 // raven!.createPaidChannel(signedEvent)
-            ]).then((res) => {
-                console.log(JSON.stringify(res))
-            }).catch(err => {
-                console.error(err)
-            })
+            // ]).then((res) => {
+            //     console.log(JSON.stringify(res))
+            // }).catch(err => {
+            //     console.error(err)
+            // })
             //let result = await reponse.json()
 
-            window.location.href = '/channel/mychannels'
+            //window.location.href = '/channel/mychannels'
         } else {
             const { message } = await verifyRes.json();
             setError(message);

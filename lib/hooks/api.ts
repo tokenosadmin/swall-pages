@@ -16,11 +16,15 @@ import {
   CommonResponse,
   ChannelRequest,
   RecentTxsResponse,
+  ChannelResponse,
+  LicenseResponse,
+  BuyLicenseRequest,
+  SellLicenseRequest,
 } from "../shared/interfaces";
-import { CHANNEL_MUTATE_API_ROUTE } from "const";
+import { CHANNEL_MUTATE_API_ROUTE, LICENSE_BUY_API_ROUTE, LICENSE_SELL_API_ROUTE } from "const";
 
 export function useChannelMutation(): UseMutationResult<
-  CommonResponse,
+  ChannelResponse,
   ApiError,
   ChannelRequest & WithKeyPair
 > {
@@ -29,7 +33,7 @@ export function useChannelMutation(): UseMutationResult<
     mutationFn: apiTxExecMutationFn({
       baseUri: () => `${CHANNEL_MUTATE_API_ROUTE}`,
       body: ({ keyPair, ...req }) => req,
-      resultSchema: CommonResponse,
+      resultSchema: ChannelResponse,
     }),
     onSuccess: ({txDigest}) => {
       console.log('success ' + txDigest)
@@ -37,6 +41,41 @@ export function useChannelMutation(): UseMutationResult<
   });
 }
 
+export function useLicenseBuyMutation(): UseMutationResult<
+  LicenseResponse,
+  ApiError,
+  BuyLicenseRequest & WithKeyPair
+> {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: apiTxExecMutationFn({
+      baseUri: () => `${LICENSE_BUY_API_ROUTE}`,
+      body: ({ keyPair, ...req }) => req,
+      resultSchema: LicenseResponse,
+    }),
+    onSuccess: ({txDigest}) => {
+      console.log('success ' + txDigest)
+    },
+  });
+}
+
+export function useLicenseSellMutation(): UseMutationResult<
+  LicenseResponse,
+  ApiError,
+  SellLicenseRequest & WithKeyPair
+> {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: apiTxExecMutationFn({
+      baseUri: () => `${LICENSE_SELL_API_ROUTE}`,
+      body: ({ keyPair, ...req }) => req,
+      resultSchema: LicenseResponse,
+    }),
+    onSuccess: ({txDigest}) => {
+      console.log('success ' + txDigest)
+    },
+  });
+}
 /**
  * An example mutation to execute a Sui transaction.
  *

@@ -45,26 +45,26 @@ export const CKB_SHANOON = 100000000
 export const SUI_MIST = 1000000000
 
 // recover
-export const RECOVERY_SUFFIX = '_recovery'
+export const RECOVERY_SUFFIX = 'recovery'
 export const RECOVERY_CREATE_KV_ROUTE = '/api/recover/createkv'
 export const RECOVERY_RETRIEVE_KV_ROUTE = '/api/recover/getkv'
 export const RECOVERY_REMOVE_KV_ROUTE = '/api/recover/removekv'
 
 // apple
-export const APPLE_SUFFIX = '_apple'
+export const APPLE_SUFFIX = 'apple'
 export const APPLE_CREATE_KV_ROUTE = '/api/apple/createkv'
 export const APPLE_RETRIEVE_KV_ROUTE = '/api/apple/getkv'
 export const APPLE_REMOVE_KV_ROUTE = '/api/apple/removekv'
 
 // multisig
-export const MULTISIG_SUFFIX = '_multisig'
+export const MULTISIG_SUFFIX = 'multisig'
 export const MULTISIG_MUTATE_API_ROUTE = '/api/multisig/mutate'
 export const MULTISIG_CREATE_KV_ROUTE = '/api/multisig/createkv'
 export const MULTISIG_RETRIEVE_KV_ROUTE = '/api/multisig/getkv'
 export const MULTISIG_RETRIEVE_BY_MULTISIG_ADDRESS_API_ROUTE = '/api/multisig/getbymultisig'
 
 // passkey
-export const PASSKEY_SUFFIX = '_passkey'
+export const PASSKEY_SUFFIX = 'passkey'
 export const PASSKEY_CREATE_API_ROUTE = '/api/passkey/create'
 export const PASSKEY_CREATE_KV_API_ROUTE = '/api/passkey/createkv'
 export const PASSKEY_RETRIEVE_KV_API_ROUTE = '/api/passkey/getkv'
@@ -75,14 +75,14 @@ export const PASSKEY_CREATE_ROUTE = '/passkey/create'
 // nostr
 export const NOSTR_RETRIEVE_KV_API_ROUTE = '/api/nostr/getkv'
 export const NOSTR_CREATE_ROUTE = '/nostr/create'
-export const NOSTR_SUFFIX = '_nostr'
+export const NOSTR_SUFFIX = 'nostr'
 export const NOSTR_CREATE_KV_API_ROUTE = '/api/nostr/createkv'
 
 // profile
 export const PROFILE_CREATE_API_ROUTE = '/api/profile/create'
 export const PROFILE_RETRIEVE_KV_API_ROUTE = '/api/profile/getkv'
 export const PROFILE_CREATE_API_KV_ROUTE = '/api/profile/createkv'
-export const PROFILE_SUFFIX = '_profile'
+export const PROFILE_SUFFIX = 'profile'
 
 // channel
 export const CHANNEL_CREATE_API_ROUTE = '/api/channel/create'
@@ -90,17 +90,38 @@ export const CHANNEL_RETRIEVE_KV_API_ROUTE = '/api/channel/getkv'
 export const CHANNEL_MUTATE_API_ROUTE = '/api/channel/mutate'
 export const CHANNEL_CREATE_KV_API_ROUTE = '/api/channel/createkv'
 export const CHANNEL_MUTATEDB_API_ROUTE = '/api/channel/mutatedb'
-export const CHANNEL_SUFFIX = '_channel'
+export const CHANNEL_MUTATEKV_API_ROUTE = '/api/channel/mutatekv'
+export const CHANNEL_SUFFIX = 'channel'
+
+// member
+export const MEMBER_CREATE_API_ROUTE = '/api/member/create'
+export const MEMBER_RETRIEVE_KV_API_ROUTE = '/api/member/getkv'
+export const MEMBER_MUTATE_API_ROUTE = '/api/member/mutate'
+export const MEMBER_CREATE_KV_API_ROUTE = '/api/member/createkv'
+export const MEMBER_MUTATEDB_API_ROUTE = '/api/member/mutatedb'
+export const MEMBER_MUTATEKV_API_ROUTE = '/api/member/mutatekv'
+export const MEMBER_SUFFIX = 'member'
 
 
 // license
 export const LICENSE_CREATE_API_ROUTE = '/api/license/create'
+export const LICENSE_BUY_API_ROUTE = '/api/license/buy'
+export const LICENSE_SELL_API_ROUTE = '/api/license/sell'
 export const LICENSE_MUTATEDB_API_ROUTE = '/api/license/mutatedb'
+export const LICENSE_MUTATEFALSE_API_ROUTE = '/api/license/mutatefalse'
+export const LICENSE_MUTATEKV_API_ROUTE = '/api/license/mutatekv'
 export const LICENSE_CREATE_KV_API_ROUTE = '/api/license/createkv'
-export const LICENSE_SUFFIX = '_license'
+export const LICENSE_CREATE_BUY_KV_API_ROUTE = '/api/license/createbuykv'
+export const LICENSE_REMOVE_BUY_KV_API_ROUTE = '/api/license/removebuykv'
+export const LICENSE_COUNT_BUY_KV_API_ROUTE = '/api/license/countbuykv'
+export const LICENSE_CREATE_SELL_KV_API_ROUTE = '/api/license/createsellkv'
+export const LICENSE_REMOVE_SELL_KV_API_ROUTE = '/api/license/removesellkv'
+export const LICENSE_COUNT_SELL_KV_API_ROUTE = '/api/license/countsellkv'
+export const LICENSE_SUFFIX = 'license'
 
 // message
 export const MESSAGE_CREATE_ROUTE = '/api/message/create'
 export const MESSAGE_RETRIEVE_KV_ROUTE = '/api/message/getkv'
+
 
 

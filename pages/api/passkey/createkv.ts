@@ -12,7 +12,7 @@ export default async function handler(
  
   //const multisig = await kvclient.get(`${request.body.wallet}_multisig`);
 
-  const data = await kvclient.set(`${request.body.multisigAddress}${PASSKEY_SUFFIX}`, request.body.passkey);
+  const data = await kvclient.set(`${request.body.multisigAddress}:${PASSKEY_SUFFIX}`, request.body.passkey);
  
 
  

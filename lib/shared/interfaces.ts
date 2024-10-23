@@ -16,23 +16,40 @@ export const ChannelRequest = object({
 })
 export type ChannelRequest = Infer<typeof ChannelRequest>
 
-export const BuyRequest = object({
-  name: string(),
-  global: string(),
-  bio: string(),
-  avatar: string(),
-  impact: string()
+export const ChannelResponse = object({
+  txDigest: string(),
+  channel: object(),
+  license: object()
 })
-export type BuyRequest = Infer<typeof BuyRequest>
+export type ChannelResponse = Infer<typeof ChannelResponse>
 
-export const SellRequest = object({
-  name: string(),
-  global: string(),
-  bio: string(),
-  avatar: string(),
-  impact: string()
+
+// export const LicenseRequest = object({
+//   multisigAddress: string(),
+//   coin_count: string(),
+//   channel_pool_id: string()
+// })
+// export type LicenseRequest = Infer<typeof LicenseRequest>
+
+export const LicenseResponse = object({
+  txDigest: string(),
+  license: object()
 })
-export type SellRequest = Infer<typeof SellRequest>
+export type LicenseResponse = Infer<typeof LicenseResponse>
+
+export const BuyLicenseRequest = object({
+  multisigAddress: string(),
+  coin_count: string(),
+  channel_pool_id: string(),
+})
+export type BuyLicenseRequest = Infer<typeof BuyLicenseRequest>
+
+export const SellLicenseRequest = object({
+  multisigAddress: string(),
+  protocol_destination: string(),
+  channel_pool_id: string(),
+})
+export type SellLicenseRequest = Infer<typeof SellLicenseRequest>
 
 
 export const AddRequest = object({

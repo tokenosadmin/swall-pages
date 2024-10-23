@@ -231,10 +231,9 @@ export default withZkLoginSessionRequired( ({session, multisig, recovery} : {ses
             if (!response.ok) {
                 throw new Error('Failed to create recovery');
             }
-
             const result = await response.json();
             console.log('result', JSON.stringify(result))
-
+            return result
         } catch (error) {
             console.error('Error creating recovery:', error);
         }
