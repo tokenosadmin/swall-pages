@@ -7,7 +7,7 @@ module swall::channel_test {
     use sui::sui::SUI;
     use sui::object_table;
     use sui::clock::{Self, Clock};
-    use swall::protocol::{Self, Interval};
+    use swall::subject::{Self, Interval};
     use sui::coin;
     use std::debug;
 
@@ -27,7 +27,7 @@ module swall::channel_test {
                 test_utils::create_one_time_witness<CHANNEL>(), 
                 ts::ctx(&mut ts)
             );
-            protocol::create_interval(ts::ctx(&mut ts));
+            subject::create_interval(ts::ctx(&mut ts));
         };
         {
             ts::next_tx(&mut ts, ALICE);
@@ -73,7 +73,7 @@ module swall::channel_test {
             let mut channel_pool: ChannelPool = ts::take_shared(&ts);
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
             let coin = coin::mint_for_testing<SUI>(MINIMUM_FUND, ts::ctx(&mut ts));
-            channel::buy_license(
+            channel::buy_license(PROTOCOL,
                 coin, &mut channel_pool, &clock, ts::ctx(&mut ts));
             ts::return_shared<ChannelPool>(channel_pool);
             clock::destroy_for_testing(clock);
@@ -89,7 +89,7 @@ module swall::channel_test {
             let interval: Interval = ts::take_shared(&ts);
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
             channel::sell_license(
-                ADMIN, 
+                PROTOCOL, 
             &mut channel_pool, &clock, 
             &interval, ts::ctx(&mut ts));
             ts::return_shared<ChannelPool>(channel_pool);

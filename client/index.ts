@@ -20,9 +20,10 @@ export const fetchPost = async (url: string, body: any) => {
             body: JSON.stringify(body)
         });
 
-        if (!response.ok) {
-            throw new Error('Failed to post');
-        }
+        // if (!response.ok) {
+        //     console.error('in fetchPost ' + JSON.stringify(response))
+        //     return {ok: false}
+        // }
 
         const result = await response.json();
         //console.log('result', JSON.stringify(result))

@@ -16,8 +16,8 @@ module swall::channel {
     use sui::event;
     use std::debug;
     use swall::channel_price::getChannelPrice;
-    use swall::protocol::{Self, Interval};
-    use swall::protocol::get_protocol_fee;
+    use swall::subject::{Self, Interval};
+    use swall::subject::get_subject_fee;
     use sui::package;
 
     // struct Channel has key {
@@ -87,6 +87,7 @@ module swall::channel {
         channel_pool_id: ID,
         price: u64,
         buyer: address,
+        buy_protocol_fee: u64,
         buy_subject_fee: u64,
         coefficient: u64,
         timestamp_ms: u64
@@ -104,26 +105,37 @@ module swall::channel {
     }
 
     public struct ParamUpdated has copy, drop {
+        old_buy_protocol_fee: u64,
+        old_sell_protocol_fee: u64,
         old_buy_subject_fee: u64,
-        old_sell_subject_fee: u64,
         old_coefficient: u64,
+        new_buy_protocol_fee: u64,
+        new_sell_protocol_fee: u64,
         new_buy_subject_fee: u64,
-        new_sell_subject_fee: u64,
         new_coefficient: u64,
         timestamp_ms: u64
     }
 
     public struct Param has store {
+        buy_protocol_fee: u64,
+        sell_protocol_fee: u64,
         buy_subject_fee: u64,
-        sell_subject_fee: u64,
         coefficient: u64,
         channel_fee: u64,
     }
 
     const INSUFFICIENT_FUND: u64 = 1;
-      const LICENSE_EXISTS: u64 = 3;
-    const VALUE_TOO_SMALL: u64 = 4;
+    const LICENSE_EXISTS: u64 = 3;
+    const NEW_COEFFICIENT_TOO_SMALL: u64 = 4;
     const LICENSE_NOT_FOUND: u64 = 5;
+    const BUY_SUBJECT_FEE_TOO_HIGH: u64 = 6;
+    const BUY_PROTOCOL_FEE_TOO_HIGH: u64 = 8;
+    const SELL_PROTOCOL_FEE_TOO_HIGH: u64 = 9;
+    const COEFFICIENT_TOO_HIGH: u64 = 10;
+    const COEFFICIENT_TOO_LOW: u64 = 11;
+    const BUY_SUBJECT_FEE_TOO_LOW: u64 = 12;
+    const BUY_PROTOCOL_FEE_TOO_LOW: u64 = 14;
+    const SELL_PROTOCOL_FEE_TOO_LOW: u64 = 15;
 
     public struct CHANNEL has drop {}
 
@@ -152,9 +164,10 @@ module swall::channel {
         let license_metadata_id = object::new(ctx);
         let license_metadata_inner_id = object::uid_to_inner(&license_metadata_id);
 
-        let param = Param{
-            buy_subject_fee: 0,
-            sell_subject_fee: 5,
+        let param = Param {
+            buy_protocol_fee: 5,
+            sell_protocol_fee: 5,
+            buy_subject_fee: 5,
             coefficient: 10,
             channel_fee: 2000000000,
         };
@@ -219,6 +232,7 @@ module swall::channel {
                 channel_pool_id: inner_pool_id,
                 price: 0,
                 buyer: sender(ctx),
+                buy_protocol_fee: channel_pool.param.buy_protocol_fee,
                 buy_subject_fee: channel_pool.param.buy_subject_fee,
                 coefficient: channel_pool.param.coefficient,
                 timestamp_ms: clock.timestamp_ms(),
@@ -238,36 +252,44 @@ module swall::channel {
 
 
 
-    public fun update_param(_: &Channel, pool: &mut ChannelPool, mut buy_fee: u64, 
-        mut sell_fee: u64, mut coefficient: u64, clock: &Clock) {
-        assert!(coefficient >= pool.param.coefficient, VALUE_TOO_SMALL);
-        if (buy_fee > 20) {
-            buy_fee = 20;
-        };
-        if (sell_fee > 20) {
-            sell_fee = 20;
-        };
-        if (coefficient > 100) {
-            coefficient = 100;
-        };
-        if (coefficient < 1) {
-            coefficient = 1;
-        };
-        pool.param.buy_subject_fee = buy_fee;
-        pool.param.sell_subject_fee = sell_fee;
+    public fun update_param(_: &Channel, pool: &mut ChannelPool, 
+            buy_protocol_fee: u64, 
+            sell_protocol_fee: u64, 
+            buy_subject_fee: u64, 
+            coefficient: u64, 
+            clock: &Clock) {
+        assert!(buy_protocol_fee <= 20, BUY_PROTOCOL_FEE_TOO_HIGH);
+        assert!(buy_protocol_fee >= 1, BUY_PROTOCOL_FEE_TOO_LOW);
+        
+        assert!(buy_subject_fee <= 20, BUY_SUBJECT_FEE_TOO_HIGH);
+        assert!(buy_subject_fee >= 1, BUY_SUBJECT_FEE_TOO_LOW);
+        
+        assert!(sell_protocol_fee <= 20, SELL_PROTOCOL_FEE_TOO_HIGH);
+        assert!(sell_protocol_fee >= 1, SELL_PROTOCOL_FEE_TOO_LOW);
+
+        assert!(coefficient >= pool.param.coefficient, NEW_COEFFICIENT_TOO_SMALL);
+        assert!(coefficient <= 100, COEFFICIENT_TOO_HIGH);
+        assert!(coefficient >= 1, COEFFICIENT_TOO_LOW);
+
+        pool.param.buy_protocol_fee = buy_protocol_fee;
+        pool.param.sell_protocol_fee = sell_protocol_fee;
+        pool.param.buy_subject_fee = buy_subject_fee;
         pool.param.coefficient = coefficient;
         event::emit(ParamUpdated{
+            old_buy_protocol_fee: pool.param.buy_protocol_fee,
+            old_sell_protocol_fee: pool.param.sell_protocol_fee,
             old_buy_subject_fee: pool.param.buy_subject_fee,
-            old_sell_subject_fee: pool.param.sell_subject_fee,
             old_coefficient: pool.param.coefficient,
-            new_buy_subject_fee: buy_fee,
-            new_sell_subject_fee: sell_fee,
+            new_buy_protocol_fee: buy_protocol_fee,
+            new_sell_protocol_fee: sell_protocol_fee,
+            new_buy_subject_fee: buy_subject_fee,
             new_coefficient: coefficient,
             timestamp_ms: clock::timestamp_ms(clock),
         })
     }
 
     public entry fun buy_license(
+        protocol_destination: address,
         mut payment: Coin<SUI>, 
         channel_pool: &mut ChannelPool, 
         clock: &Clock,
@@ -278,22 +300,28 @@ module swall::channel {
             let inner_license_id = object::uid_to_inner(&license_id);
             let license_metadata_id = object::new(ctx);
             let license_metadata_inner_id = object::uid_to_inner(&license_metadata_id);
+
             let value = coin::value(&payment);
+            let current_price = getChannelPrice(channel_pool.no_of_licenses, channel_pool.param.coefficient);
+            assert!(value >= current_price, INSUFFICIENT_FUND);
             
             let license_subject_fee_percent = channel_pool.param.buy_subject_fee;
-            let coefficient = channel_pool.param.coefficient;
-            let current_price = getChannelPrice(channel_pool.no_of_licenses, coefficient);
             let subjectFee = current_price * license_subject_fee_percent / 100;
-            let amount = current_price + subjectFee;
+            let subject_coin = coin::split(&mut payment, subjectFee, ctx);
+            transfer::public_transfer(subject_coin, channel_pool.owner);
 
-            assert!(value >= amount, INSUFFICIENT_FUND);
+            let protocol_fee_percent = channel_pool.param.buy_protocol_fee;
+            let protocolFee = current_price * protocol_fee_percent / 100;
+            let protocol_coin = coin::split(&mut payment, protocolFee, ctx);
+            transfer::public_transfer(protocol_coin, protocol_destination);
 
-            let price_coin = coin::split(&mut payment, current_price, ctx);
-        
+            //let amount = current_price + subjectFee + protocolFee;
+            let price_coin = coin::split(&mut payment, current_price - subjectFee - protocolFee, ctx);
             balance::join(&mut channel_pool.balance, coin::into_balance(price_coin));
-            debug::print(&channel_pool.balance);
+            
+            //debug::print(&channel_pool.balance);
             //transfer::public_transfer(coin::split(&mut payment, current_price, ctx), object::uid_to_address(&pool.id));
-            transfer::public_transfer(coin::split(&mut payment, subjectFee, ctx), channel_pool.owner);
+            //transfer::public_transfer(coin::split(&mut payment, subjectFee, ctx), channel_pool.owner);
             transfer::public_transfer(payment, tx_context::sender(ctx));
 
             let license = License {
@@ -318,7 +346,8 @@ module swall::channel {
                     channel_pool_id: object::uid_to_inner(&channel_pool.id),
                     price: current_price,
                     buyer: sender(ctx),
-                    buy_subject_fee: channel_pool.param.buy_subject_fee,
+                    buy_subject_fee: license_subject_fee_percent,
+                    buy_protocol_fee: protocol_fee_percent,
                     coefficient: channel_pool.param.coefficient,
                     timestamp_ms: clock.timestamp_ms(),
                 }
@@ -338,23 +367,22 @@ module swall::channel {
         ctx: &mut TxContext) {
             let licenseExists = object_table::contains(&channel_pool.licenses, sender(ctx));
             assert!(licenseExists, LICENSE_NOT_FOUND);
-
-            let sell_subject_fee_percent = channel_pool.param.sell_subject_fee;
-            let coefficient = channel_pool.param.coefficient;
-
+             
             let bought_ms = object_table::borrow(&channel_pool.licenses, sender(ctx)).timestamp_ms;
             let sold_ms = clock::timestamp_ms(clock);
+            let sell_subject_fee_percent = get_subject_fee(interval, bought_ms, sold_ms);
 
-            let protocol_fee_percent = get_protocol_fee(interval, bought_ms, sold_ms);
+            let protocol_fee_percent = channel_pool.param.sell_protocol_fee;
+            let coefficient = channel_pool.param.coefficient;
 
             let current_price = getChannelPrice(channel_pool.no_of_licenses - 1, coefficient);
             let subjectFee = current_price * sell_subject_fee_percent / 100;
             let protocolFee = current_price * protocol_fee_percent / 100;
 
-            debug::print(&channel_pool.balance);
-            debug::print(&current_price);
-            debug::print(&subjectFee);
-            debug::print(&protocolFee);
+            // debug::print(&channel_pool.balance);
+            // debug::print(&current_price);
+            // debug::print(&subjectFee);
+            // debug::print(&protocolFee);
             // remove coin from pool
             let mut revenue = balance::split(&mut channel_pool.balance, current_price -  subjectFee -  protocolFee);
 
@@ -386,9 +414,9 @@ module swall::channel {
                 channel_pool_id: object::uid_to_inner(&channel_pool.id),
                 price: current_price,
                 seller: sender(ctx),
-                sell_subject_fee: channel_pool.param.sell_subject_fee,
+                sell_subject_fee: sell_subject_fee_percent,
                 protocol_fee: protocol_fee_percent,
-                coefficient: channel_pool.param.coefficient,
+                coefficient: coefficient,
                 timestamp_ms: clock.timestamp_ms(),
             });
             object::delete(license_id);
