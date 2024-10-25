@@ -209,7 +209,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                 licenseEventTags.push(['tx_hash', tx.txDigest])
                 licenseEventTags.push(['owner', multisigAddress])
                 licenseEventTags.push(['license_id', tx.license.license_id])
-                let licenseEvent = await raven!.createOnChainEvent(Kind.LicenseCreation, license, licenseEventTags)
+                let licenseEvent = await raven!.createOnChainEvent(40, license, licenseEventTags)
                 
                 // update db
                 let licenseRes = tx.license
