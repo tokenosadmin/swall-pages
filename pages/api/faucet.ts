@@ -2,11 +2,9 @@ import prisma from "lib/prisma";
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { requestSuiFromFaucetV1 } from "@mysten/sui/faucet";
 import { sui } from "lib/api/shinami";
-import { NetworkName, requestSuiFromFaucet } from '@polymedia/suits';
 
 export default async function handler( req: NextApiRequest, res: NextApiResponse) {
 
-    const NETWORK: NetworkName = 'testnet';
     const msAddress = '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'
 
         

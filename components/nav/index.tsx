@@ -13,7 +13,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { ChevronDownIcon, MagnifyingGlassIcon } from '@heroicons/react/20/solid'
 import BottomNav from "./BottomNav";
-import UserDropdown from "components/user-drop.tsx";
+//import UserDropdown from "components/user-drop.tsx";
 
 
 const navigation = [
@@ -131,7 +131,7 @@ export default function Nav({children, bottomIndex, leftIndex, user} : {children
                     <span className="sr-only">Open sidebar</span>
                     <Bars4Icon className="h-6 w-6" aria-hidden="true" />
                 </button>
-                <UserDropdown user={user}/>
+                {/* <UserDropdown user={user}/> */}
             </div>
             <div className="mb-14">
                 {children}

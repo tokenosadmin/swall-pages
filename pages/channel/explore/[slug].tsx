@@ -88,7 +88,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
                     showDots={true} swipeable
                     itemClass="">
                     {items && items.length > 0 && items.map((i: any) => (
-                        <ChannelCarouselGrid channel={i}/>
+                        <ChannelCarouselGrid channel={i} nostr={nostr} multisigAddress={multisigAddress}/>
                     ))}
                 </Carousel>
             </div>
