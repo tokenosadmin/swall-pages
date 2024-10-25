@@ -29,7 +29,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         channel_id = context.query.channel_id as string
         console.log('in channel details ' + channel_id)
     }
-    //let channel = await getChannelKV(multisigAddress, channel_id)
+    let channel = await getChannelKV(multisigAddress, channel_id)
     let profile = await getProfileKV(multisigAddress)
     let checkRoleRes = await fetchPost('/api/auth/check', { pubkey: nostr.nostr.pubkey, channel_event_id: channel.event_id })
     let checkRole = {

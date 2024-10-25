@@ -19,6 +19,7 @@
     "@mysten/zklogin": "^0.7.22",
     "@noble/secp256k1": "^1.7.1",
     "@prisma/client": "^5.21.0",
+    "@radix-ui/react-dialog": "^1.1.2",
     "@radix-ui/react-popover": "^1.1.2",
     "@radix-ui/react-progress": "^1.1.0",
     "@radix-ui/react-radio-group": "^1.2.1",
