@@ -401,7 +401,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
 
     public async createLicense(meta: any, txHash: string, tags: any[]) {
         tags.push(['tx_hash', txHash])
-        return this.publish(Kind.LicenseCreation, tags, JSON.stringify(meta));
+        return this.publish(40, tags, JSON.stringify(meta));
     }
 
     public async updateChannel(channel: Channel, meta: Metadata) {
