@@ -3,6 +3,7 @@ import { sui } from "lib/api/shinami";
 import { useState } from "react";
 import { NetworkName, requestSuiFromFaucet } from '@polymedia/suits';
 import { fetchPost } from "client";
+import { kv } from '@vercel/kv';
 
 export default function Test() {
 
@@ -32,16 +33,16 @@ export default function Test() {
         }
     }
 
+    const getKV = async () => {
+        //let res = await kv.keys('*')
+        let res = await fetchPost("/api/kvkeys", {matchkey: '0xe7501fd1eed001954a5397c43d79cc5ae826ba0c357d03afde2945fd5d93fed8:*:channel'})
+        console.log('in test ' + res)
+    }
+
 
     return <div>
-        <button onClick={getFaucet}>Get Faucet</button>
-        {/* <button className='btn-faucet' onClick={() => {
-                requestSuiFromFaucet(NETWORK, msAddress);
-                setModalContent('💰 Requesting SUI from faucet. This will take a few seconds...');
-                setTimeout(() => { setModalContent('') }, 3000);
-            }}>
-                Use faucet
-        </button> */}
+        {/* <button onClick={getFaucet}>Get Faucet</button> */}
+        <button onClick={getKV}>Get KV Keys</button>
         {error && <div>{error}</div>}
         {faucet && <div>{JSON.stringify(faucet)}</div>}
         {balance && <div>{JSON.stringify(balance)}</div>}

@@ -10,7 +10,7 @@ export default async function handler(
 ) {
 
  
-  const nostr = await kvclient.get(`${request.body.multisig}${NOSTR_SUFFIX}`);
+  const nostr = await kvclient.get(`${request.body.multisig}:${NOSTR_SUFFIX}`);
  
 
  

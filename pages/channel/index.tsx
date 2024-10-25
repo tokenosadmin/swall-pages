@@ -13,7 +13,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             const multisig = await getMultisigKV(user.wallet);
             console.log('multisig', JSON.stringify(multisig.multisig))
             if(multisig.multisig) {
-                router.push(`/channel/create/${multisig.multisig}`);
+                router.push(`/channel/overview/${multisig.multisig}`);
             } else {
                 router.push(`/recover/add/${user.wallet}`);
             }

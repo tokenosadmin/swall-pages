@@ -1,7 +1,6 @@
 import { withIronSessionApiRoute } from "iron-session/next";
 import { sessionOptions } from "lib/session";
 import { NextApiRequest, NextApiResponse } from "next";
-//import { login } from "lib/auth";
 import prisma from "lib/prisma";
 import { withZkLoginUserRequired } from "lib/zklogin/server/pages";
 import { sui } from "lib/api/shinami";

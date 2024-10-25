@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { MultiSigPublicKey } from '@mysten/sui/multisig';
 import {PublicKey } from '@mysten/sui/cryptography';
 import { toZkLoginPublicIdentifier } from '@mysten/sui/zklogin';
-import { MULTISIG_CREATE_KV_ROUTE, MULTISIG_CREATE_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
+import { MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
     RECOVERY_CREATE_KV_ROUTE, RECOVERY_REMOVE_KV_ROUTE, RECOVERY_RETRIEVE_KV_ROUTE } from "const";
 import { API_HOST } from "lib/api/move";
 
@@ -329,7 +329,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
 
     const createMultisig = async (msAddress: string, msAddressRawBase64: string) => {
         try {
-            const response = await fetch(`${MULTISIG_CREATE_ROUTE}`, {
+            const response = await fetch(`${MULTISIG_MUTATE_API_ROUTE}`, {
                 method: 'POST',
                 headers: {
                 'Content-Type': 'application/json',

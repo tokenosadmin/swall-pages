@@ -64,6 +64,8 @@ curl --location --request POST 'https://faucet.testnet.sui.io/v1/gas' \
 
 sui client publish --gas-budget 1000000000
 
+sui client publish --skip-dependency-verification
+
 # remove all keys in redis
 redis-cli FLUSHALL
 

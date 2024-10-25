@@ -42,9 +42,9 @@ export const getChannelKV = async (current_address: string, channel_event_id: st
         body: JSON.stringify({ multisig: current_address, eventID: channel_event_id }),
     });
     console.log('in getChannelKV response ' + response.ok)
-    if (!response.ok) {
-        throw new Error('Failed to retrieve channel');
-    }
+    // if (!response.ok) {
+    //     throw new Error('Failed to retrieve channel');
+    // }
     
 
     const result = await response.json();

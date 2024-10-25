@@ -111,6 +111,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     
     let multisigAddress = slug
     let nostr = await getNostrKV(slug)
+    //console.log('in create', JSON.stringify(nostr))
     return { props: { multisigAddress, nostr: nostr.nostr } };
 }
 
@@ -151,7 +152,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             .then((res) => {
                 //console.log(JSON.stringify(res.data))
                 if (res.data && res.data.length > 0) {
-                    let pr = res.data.filter((p: any) => p.symbol === 'CKBUSDT')
+                    let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
                     //console.log(pr[0])
                     setPrice(pr[0].price)
                 }
@@ -286,7 +287,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
         const credential = await get({
             publicKey: {
               challenge,
-              timeout: 60000,
+              timeout: 6000,
               userVerification: "required",
               rpId: RPID,
             },
@@ -337,7 +338,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             let channelBody = {
                 digest: channelRes.digest,
                 owner: multisigAddress,
-                pubkey: nostr.pubkey,
+                pubkey: nostr.pub,
                 event_id : channelEvent.id || '',
                 current_address: user.wallet,
                 banner:  result.url || '',
@@ -371,17 +372,17 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             licenseEventTags.push(['tx_hash', tx.txDigest])
             licenseEventTags.push(['owner', multisigAddress])
             licenseEventTags.push(['license_id', tx.license.license_id])
-            let licenseEvent = await raven!.createOnChainEvent(Kind.LicenseCreation, license, licenseEventTags)
+            let licenseEvent = await raven!.createOnChainEvent(Kind.ChannelCreation, license, licenseEventTags)
             let licenseRes = tx.license
             let licenseBody = { 
-                pubkey: nostr.pubkey,
+                pubkey: nostr.pub,
                 digest: licenseRes.digest,
                 current_address: user.wallet,
                 owner: multisigAddress,
                 event_id: licenseEvent.id || '',
                 channel_event_id: licenseRes.channel_event_id,
-                lower_budget_price: '',
-                higher_buget_price: '',
+                lower_budget_price: '0',
+                higher_buget_price: '0',
                 license_id: licenseRes.license_id,
                 channel_pool_id: licenseRes.channel_pool_id,
                 license_meta_id: licenseRes.license_meta_id,
@@ -390,7 +391,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 package_id: licenseRes.package_id,
                 interval_id: licenseRes.interval_id,
                 created_at: new Date(),
-                updated_at: new Date()
+                updated_at: new Date(),
+                status: "ACTIVE"
             }
             let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
             let licenseKVBody = {
@@ -403,7 +405,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
 
             // member
             let memberBody = {
-                pubkey: nostr.pubkey,
+                pubkey: nostr.pub,
                 current_address: user.wallet,
                 multisig_address: multisigAddress,
                 channel_event_id: channelEvent.id,
@@ -631,26 +633,25 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                         <Drawer.Title className="text-white">Payment</Drawer.Title>
                         <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
                             <div className="text-white text-xl font-bold font-default p-2">Payment confirm</div>
-                            <div className="flex justify-between text-white text-sm font-normal font-default px-10">
+                            {/* <div className="flex justify-between text-white text-sm font-normal font-default px-10">
                                 <div>Storage</div>
                                 <div>{price * 160} USD</div>
-                            </div>
-                            <div className="flex justify-between text-white text-sm font-normal font-default px-10">
-                                <div>Network Fee</div>
-                                <div>{price * 40} USD</div>
-                            </div>
+                            </div> */}
                             <div className="flex justify-between text-white text-base font-bold font-default px-10">
+                                <div>Network Fee</div>
+                                <div>{price * 2} USD</div>
+                            </div>
+                            {/* <div className="flex justify-between text-white text-base font-bold font-default px-10">
                                 <div>Total Amout</div>
                                 <div>{price * (160 + 40)} USD</div>
-                            </div>
+                            </div> */}
                             <div className="bg-white w-40 mx-auto rounded-xl text-center mt-4">
                                 <div className="text-purpple">Select a Token</div>
                                 <select value={token} onChange={handleTokenChange} className="bg-white rounded-xl focus:outline-none">
-                                    <option value='ckb'>CKB</option>
-                                    <option value='ckb2'>CKB 2</option>
+                                    <option value='sui'>SUI</option>
                                 </select>
                             </div>
-                            <div className="px-10 mt-4 text-white">To create a new channel, there is a fee of {price * 40} USD. Please confirm your payment to complete the process and activate your channel.</div>
+                            <div className="px-10 mt-4 text-white">To create a new channel, there is a fee of {price * 2} USD. Please confirm your payment to complete the process and activate your channel.</div>
                             <div className="flex justify-around mt-4">
                                 {/* <button className="bg-sky py-3 rounded-xl">
                                     <span className="font-bold text-white px-10">Confirm</span>
@@ -666,30 +667,28 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                                         <Drawer.Title className="text-white">Payment</Drawer.Title>
                                             <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
                                             <div className="text-white text-xl font-bold font-default p-2">Payment confirm</div>
-                                            <div className="flex justify-between text-white text-sm font-normal font-default px-10">
+                                            {/* <div className="flex justify-between text-white text-sm font-normal font-default px-10">
                                                 <div>Storage</div>
                                                 <div>160 CKB</div>
-                                            </div>
-                                            <div className="flex justify-between text-white text-sm font-normal font-default px-10">
-                                                <div>Network Fee</div>
-                                                <div>40 CKB</div>
-                                            </div>
+                                            </div> */}
                                             <div className="flex justify-between text-white text-base font-bold font-default px-10">
+                                                <div>Network Fee</div>
+                                                <div>{price * 2} USD</div>
+                                            </div>
+                                            {/* <div className="flex justify-between text-white text-base font-bold font-default px-10">
                                                 <div>Total Amout</div>
                                                 <div>200 CKB</div>
-                                            </div>
+                                            </div> */}
                                             <div className="bg-white w-40 mx-auto rounded-xl text-center mt-4">
                                                 <div className="text-purpple">Select a Token</div>
-                                                <select value={token} onChange={handleTokenChange} className="bg-white rounded-xl focus:outline-none">
-                                                    <option value='ckb'>CKB</option>
-                                                    <option value='ckb2'>CKB 2</option>
-                                                </select>
+                                                <select disabled value={token} onChange={handleTokenChange} className="bg-white rounded-xl focus:outline-none">
+                                                    <option value='sui'>SUI</option>                                               </select>
                                             </div>
-                                            <div className="px-10 mt-4 text-white">To create a new channel, there is a fee of 40 CKB. Please confirm your payment to complete the process and activate your channel.</div>
+                                            <div className="px-10 mt-4 text-white">To create a new channel, there is a fee of {price * 2} USD. Please confirm your payment to complete the process and activate your channel.</div>
                                             <div className="px-10 mt-4 text-yellow">Insufficient Balance</div>
                                             <div className="flex justify-around mt-4">
-                                                <button onClick={handleConfirm} className="bg-sky py-3 rounded-xl">
-                                                    <span className="font-bold text-white px-10">Confirm</span>
+                                                <button onClick={() => router.push('/wallet')} className="bg-sky py-3 rounded-xl">
+                                                    <span className="font-bold text-white px-10">Go To Wallet</span>
                                                 </button>
                                                 <button onClick={handleInBalanceCancel} className="bg-white py-3 rounded-xl">
                                                     <span className="font-bold text-purpple px-10">Cancel</span>

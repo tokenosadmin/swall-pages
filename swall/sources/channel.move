@@ -174,8 +174,8 @@ module swall::channel {
         let value = coin::value(&payment);
         let channel_fee = param.channel_fee;
 
-        // debug::print(&value);
-        // debug::print(&channel_fee);
+        debug::print(&value);
+        debug::print(&channel_fee);
         assert!(value >= channel_fee, INSUFFICIENT_FUND);
 
         let channel = Channel {

@@ -16,7 +16,7 @@ module swall::channel_test {
     const BOB: address = @0xB;
     const PROTOCOL: address = @0xC;
 
-    const MINIMUM_FUND: u64 = 5000000000;
+    const MINIMUM_FUND: u64 = 2000000000;
 
     #[test]
     fun test_create() { 

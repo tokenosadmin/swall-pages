@@ -16,6 +16,6 @@ export const getNostrKV = async (current_address: string) => {
     
 
     const result = await response.json();
-    // console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
+    console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
     return result
 }

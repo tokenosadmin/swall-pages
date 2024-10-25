@@ -32,7 +32,7 @@ export default async function handler(
               created_at,
               updated_at
             } = req.body;
-            console.log('in access save or update ' + JSON.stringify(req.body))
+           // console.log('in access save or update ' + JSON.stringify(req.body))
         
             try {
               const tx = await prisma.profiles.upsert({

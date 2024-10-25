@@ -10,6 +10,17 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model event {
+  id          String @id
+  pubkey      String
+  kind        Int
+  tags        Json
+  content     String
+  created_at  Int
+  sig         String
+  tagvalues   String[]
+}
+
 
 model auth_recovery {
   id String @id @default(cuid())

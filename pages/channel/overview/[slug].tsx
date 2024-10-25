@@ -80,6 +80,10 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     
     let multisigAddress = slug
     let nostr = await getNostrKV(slug)
+    // if (!nostr) {
+    //     return { props: { multisigAddress, nostr: null } };
+    // }
+    console.log('in overview ' + JSON.stringify(nostr))
     return { props: { multisigAddress, nostr: nostr.nostr } };
 }
 
@@ -95,7 +99,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
           //console.log('in my transaction ' + currentPage)
           //await fetchPost('/api/channel/mychannels', { pubkey: nostr.pub,  currentPage: 1, pageSize: 5 })
             axios
-              .post('/api/channel/mychannels', { pubkey: nostr.pub,  currentPage: 1, pageSize: 5 })
+              .post('/api/channel/mychannels', { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 5 })
               .then((res: any) =>{
                 //console.log(res.data.channels)
                 setItems(res.data.channels)
@@ -117,7 +121,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
         }
         getData();
         setLoading(false)
-      }, [nostr.pub]);
+      }, [nostr.pubkey]);
 
     const router = useRouter()
     return (
@@ -130,7 +134,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                     <div className="text-white text-lg font-bold font-default leading-snug">My Channels</div>
                     <div className="flex gap-x-2">
                         <MagnifyingGlassIcon className="w-6 h-6 text-white"/>
-                        <PlusCircleIcon onClick={() => router.push('/channel/create')} className="w-6 h-6 text-white"/>  
+                        <PlusCircleIcon onClick={() => router.push(`/channel/create/${multisigAddress}`)} className="w-6 h-6 text-white"/>  
                     </div>
                 </div>
                 <div className="px-2 w-screen">
@@ -145,7 +149,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                         showDots={true} swipeable
                         itemClass="">
                         {items && items.length > 0 && items.map((i: any) => (
-                            <ChannelCarouselGrid key={i.id} channel={i}/>
+                            <ChannelCarouselGrid key={i.id} nostr={nostr} multisigAddress={multisigAddress} channel={i}/>
                         ))}
                     </Carousel>
                     : 

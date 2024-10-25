@@ -12,7 +12,7 @@ export default async function handler(
     let addresses = request.body.addresses
     console.log('addresses', JSON.stringify(addresses))
     for (let address of addresses) {
-        let deleted = await kvclient.getdel(`${address}${RECOVERY_SUFFIX}`)
+        let deleted = await kvclient.getdel(`${address}:${RECOVERY_SUFFIX}`)
         result.push(deleted)
     }
 

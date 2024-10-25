@@ -15,16 +15,23 @@ export default async function handler(
         if (req.method === 'POST') {
             const {
                 digest,
+                pubkey,
+                current_address,
+                owner,
+                event_id,
+                channel_event_id,
+                lower_budget_price,
+                higher_buget_price,
                 license_id,
                 channel_pool_id,
                 license_meta_id,
                 price,
-                owner,
                 type,
                 package_id,
                 interval_id,
                 created_at,
-                updated_at
+                updated_at,
+                status
             } = req.body;
            // console.log('in access save or update ' + JSON.stringify(req.body))
         
@@ -36,29 +43,44 @@ export default async function handler(
                 },
                 update: {
                   // Fields to update if the account exists
+                    digest,
+                    pubkey,
+                    current_address,
+                    owner,
+                    event_id,
+                    channel_event_id,
+                    lower_budget_price,
+                    higher_buget_price,
                     license_id,
                     channel_pool_id,
                     license_meta_id,
                     price,
-                    owner,
                     type,
                     package_id,
                     interval_id,
-                    updated_at
+                    updated_at,
+                    status
                 },
                 create: {
                   // Fields to create a new account if it doesn't exist
                     digest,
+                    pubkey,
+                    current_address,
+                    owner,
+                    event_id,
+                    channel_event_id,
+                    lower_budget_price,
+                    higher_buget_price,
                     license_id,
                     channel_pool_id,
                     license_meta_id,
                     price,
-                    owner,
                     type,
                     package_id,
-                    interval_id,  
+                    interval_id, 
                     created_at,    
-                    updated_at 
+                    updated_at,
+                    status
                 },
               });
               res.status(200).json(tx);

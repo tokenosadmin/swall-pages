@@ -6,7 +6,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 
 
-export default function ChannelCarouselGrid({channel}: {channel: any}) {
+export default function ChannelCarouselGrid({nostr, multisigAddress, channel}: {nostr: any, multisigAddress: any, channel: any}) {
     const router = useRouter()
     const [keys] = useAtom(keysAtom)
     const [memberTotal, setMemberTotal] = useState(0)
@@ -18,7 +18,7 @@ export default function ChannelCarouselGrid({channel}: {channel: any}) {
         const getData = async () => {
 
             axios
-              .post('/api/member/total', { pubkey: keys!.pub, channel_event_id: channel.channel_event_id })
+              .post('/api/member/total', { multisigAddress: multisigAddress, channel_event_id: channel.channel_event_id })
               .then((res) => {
                 //console.log(res.data)
                 setMemberTotal(res.data.total) 
@@ -26,7 +26,7 @@ export default function ChannelCarouselGrid({channel}: {channel: any}) {
               .catch((err) => console.log(err))
 
             axios
-              .post('/api/license/total', { pubkey: keys!.pub, channel_event_id: channel.channel_event_id })
+              .post('/api/license/total', { multisigAddress: multisigAddress, channel_event_id: channel.channel_event_id })
               .then((res) => {
                 //console.log(res.data)
                 setLicenseTotal(res.data.total)

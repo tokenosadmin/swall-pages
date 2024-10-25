@@ -46,6 +46,7 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 i = i + 1;   
             }
         }
+        const [payment] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [2000000000])
         //console.log("txb.setSender", req.body.multisigAddress);
         // Source code for this example Move function:
         // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
@@ -56,7 +57,8 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 txb.pure.string(req.body.description),
                 txb.pure.string(req.body.avatar),
                 txb.pure.address(req.body.protocol_destination),
-                txb.object(coindata.data[0].coinObjectId),
+                //txb.object(coindata.data[0].coinObjectId),
+                payment,
                 txb.object('0x6'),
             ],
         });
@@ -78,6 +80,7 @@ const parseTxRes: TransactionResponseParser<ChannelResponse> = async (req, txRes
             digest: txRes.digest,
             channel_id: channelCreatedData.channel_id,
             channel_pool_id: channelCreatedData.channel_pool_id,
+            current_address: user.wallet,
             channel_meta_id: channelCreatedData.id,
             package_id: `${SWALL_MOVE_PACKAGE_ID}`,
             interval_id: `${INTERVAL_OBJECT_ID}`,
