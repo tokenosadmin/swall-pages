@@ -6,22 +6,22 @@ export default function Index() {
     const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
     const [showInstallButton, setShowInstallButton] = useState(false);
 
-    useEffect(() => {
-        // Listen for the 'beforeinstallprompt' event
-        const handler = (e: any) => {
-            //console.log('in promote handler')
-            e.preventDefault(); // Prevent the mini-infobar from appearing
-            setDeferredPrompt(e); // Store the event for triggering later
-            setShowInstallButton(true); // Show the install button in your UI
-        };
+    // useEffect(() => {
+    //     // Listen for the 'beforeinstallprompt' event
+    //     const handler = (e: any) => {
+    //         //console.log('in promote handler')
+    //         e.preventDefault(); // Prevent the mini-infobar from appearing
+    //         setDeferredPrompt(e); // Store the event for triggering later
+    //         setShowInstallButton(true); // Show the install button in your UI
+    //     };
     
-        window.addEventListener('beforeinstallprompt', handler);
+    //     window.addEventListener('beforeinstallprompt', handler);
     
-        // Cleanup the event listener when the component unmounts
-        return () => {
-          window.removeEventListener('beforeinstallprompt', handler);
-        };
-      }, []);
+    //     // Cleanup the event listener when the component unmounts
+    //     return () => {
+    //       window.removeEventListener('beforeinstallprompt', handler);
+    //     };
+    //   }, []);
     
       const handleInstallClick = () => {
         if (deferredPrompt) {

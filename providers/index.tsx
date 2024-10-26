@@ -11,9 +11,9 @@ const Providers = (props: { children: React.ReactNode }) => {
         <KeysProvider>
             <RemoteDataProvider>
                 <RavenProviderWrapper>
-                    <PWAProvider>
+                    {/* <PWAProvider> */}
                         {props.children}
-                    </PWAProvider>
+                    {/* </PWAProvider> */}
                 </RavenProviderWrapper>
             </RemoteDataProvider>
         </KeysProvider>                               
