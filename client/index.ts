@@ -2,12 +2,14 @@
 import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
 import { CHANNEL_RETRIEVE_KV_API_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from 'const';
-//import * as passkey from './passkey'
+import * as passkey from './passkey'
+import * as nostr from './nostr'
 
 export {
     //recover,
     multisig,
-   // passkey
+    nostr,
+    passkey
 }
 
 export const fetchPost = async (url: string, body: any) => {

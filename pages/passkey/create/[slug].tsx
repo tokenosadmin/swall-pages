@@ -9,26 +9,37 @@ import { AUTH_API_BASE } from "lib/zklogin/env";
 import Link from "next/link";
 import { useAtom } from "jotai";
 import { multiSigAtom } from "atoms";
-import { MULTISIG_RETRIEVE_KV_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE } from "const";
+import { MAIN_SUFFIX, MULTISIG_RETRIEVE_KV_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
 import { generateChallenge } from "lib/passkey";
 import { customAlphabet } from 'nanoid'
+import * as Separator from "@radix-ui/react-separator";
+import { CheckCircleIcon, EllipsisHorizontalCircleIcon,  XCircleIcon} from "@heroicons/react/24/outline";
+import { fetchPost } from "client";
+import moment from "moment";
+import { getNostrKV } from "client/nostr";
+import { getPasskeyKV } from "client/passkey";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
-    // let redirectTo = ''
-    // if ( context.query.redirectTo ) {
-    //   redirectTo = context.query.redirectTo as string
-    //   console.log('in redirect redirectTo ' + redirectTo)
-    // }
-    //let metadata = null
+    let redirectTo = ''
+    if ( context.query.redirectTo ) {
+      redirectTo = context.query.redirectTo as string
+      console.log('in redirect redirectTo ' + redirectTo)
+    }
+    let newPasskey = ''
+    if ( context.query.newPasskey ) {
+        newPasskey = context.query.newPasskey as string
+        console.log('in newPasskey ' + newPasskey)
+    }
     let multisigAddress = slug
+    let passkey = await getPasskeyKV(multisigAddress)
     //console.log('in passkey create slug ' + JSON.stringify(slug))
-    return { props: { multisigAddress } };
+    return { props: { multisigAddress, redirectTo, newPasskey, passkey } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress} : {session: any, multisigAddress: string}) => {
+export default withZkLoginSessionRequired( ({session, multisigAddress, redirectTo, newPasskey, passkey} : 
+  {session: any, multisigAddress: string, redirectTo: string, newPasskey: string, passkey: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const router = useRouter();
     const [passkeys, setPasskeys] = useState<any[]>([]);
@@ -36,7 +47,50 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
     const [finished, setFinished] = useState(false);
     const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
     const [challenge, setChallenge] = useState<string | null>(null);
+    const [main, setMain] = useState<any>(null);
+    const [username, setUsername] = useState<any>(null);
     const [loading, setLoading] = useState(false);
+
+    //let username: any = null
+
+    const passkeyNew: boolean = newPasskey ? true : false
+
+    useEffect(() => {
+        const addPasskey = async () => {
+            //const storedMain = window.sessionStorage.getItem(MAIN_SUFFIX);
+            const redirectURL = window.location.origin + '/passkey/create/' + multisigAddress + '?redirectTo=' + redirectTo
+            if (user) {
+                //let getPasskey = await fetchPost(PASSKEY_RETRIEVE_KV_API_ROUTE, {multisigAddress: multisigAddress})
+                console.log('passkeyNew', !passkey.data, passkeyNew)
+                if (passkeyNew && !passkey.data) {
+                    // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
+
+                   // await createPasskey()
+                    //getUserName()
+                    const today = moment().format('YYYYMMDD')
+                    const nanoid = customAlphabet(
+                        '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+                        10
+                    )
+                    let username = 'Swall-' + today + nanoid()
+                    
+                    window.sessionStorage.setItem('passkey', username)
+                    router.push(redirectURL, undefined, { shallow: true })
+                }
+                let getMain = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
+                console.log('getResult', getMain.data)
+                if (getMain) {
+                    //let mainJSON = JSON.parse(getMain)
+                    setMain(getMain.data)
+                }
+                let username = window.sessionStorage.getItem('passkey')
+                setUsername(username)
+                console.log('username', username)
+                router.push(redirectURL, undefined, { shallow: true })
+            }
+        }
+        addPasskey()
+    }, [user, passkeyNew])
 
     useEffect(() => {
         const checkAvailability = async () => {
@@ -71,21 +125,21 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
         setPasskeys(data);
     };
 
-    useEffect(() => {
-        const fetchPasskeys = async () => {
-          const response = await fetch(`${PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE}`, {
-            method: 'POST',
-            body: JSON.stringify({ multisigAddress }),
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          });
-          const data = await response.json();
-          console.log('passkeys', data);
-          setPasskeys(data);
-        };
-        fetchPasskeys();
-      }, [loading]);
+    // useEffect(() => {
+    //     const fetchPasskeys = async () => {
+    //       const response = await fetch(`${PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE}`, {
+    //         method: 'POST',
+    //         body: JSON.stringify({ multisigAddress }),
+    //         headers: {
+    //           'Content-Type': 'application/json',
+    //         },
+    //       });
+    //       const data = await response.json();
+    //       console.log('passkeys', data);
+    //       setPasskeys(data);
+    //     };
+    //     fetchPasskeys();
+    //   }, [passkey]);
 
     const createPasskeyRecord = async ( displayname: string, username: string, credential: any, 
         challenge: string, multisigAddress: string ) => {
@@ -116,11 +170,12 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
 
 
     const createPasskey = async () => {
-        const nanoid = customAlphabet(
-            '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
-            7
-        )
-        const username = 'swall-' + nanoid()
+        // const today = moment().format('YYYYMMDD')
+        // const nanoid = customAlphabet(
+        //     '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+        //     10
+        // )
+        // const username = 'Swall-' + today + nanoid()
         const displayname = username
         const credential = await create({
             publicKey: {
@@ -143,11 +198,16 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                 },
             },
         });
-        let passkey = await createPasskeyRecord(displayname, username, credential, challenge as string, multisigAddress);
-        console.log('passkey', JSON.stringify(passkey));
+        let result = await createPasskeyRecord(displayname, username, credential, challenge as string, multisigAddress);
+       // console.log('passkey', JSON.stringify(result));
+        let passkey = {
+            id: result?.userId,
+            username: username,
+        }
         await createPasskeyKV(passkey, multisigAddress);
+        window.sessionStorage.removeItem('passkey')
        // await fetchPasskeys();
-        setLoading(!loading);
+       // setLoading(!loading);
     }
 
     // if(loading) {
@@ -155,35 +215,97 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
     // }
 
     return (
-        <div>
-            <h1>Create Passkey</h1>
-            <p>Multisig Address: {multisigAddress}</p>
-            <ul>
-            <h3>Passkeys List in DB</h3>
-            {/* {loading ? <div>Loading...</div> : passkeys.length > 0 ? passkeys.map((passkey) => (
-                <li key={passkey.id} className="flex flex-row">
-                <div className="px-5">id: {passkey.id}</div>
-                <div className="px-5">username: {passkey.username}</div>
-                <div className="px-5">displayname: {passkey.displayname}</div>
-                </li>
-            )) : <p>No passkeys found</p>}
-            </ul> */}
+    <div className="w-screen h-screen bg-gradient-to-b bg-yellow flex flex-col items-center justify-center px-10 pt-6">
+        <div className="w-full h-auto bg-white rounded-xl">
+            <div className="flex flex-col items-center justify-center">
+                {/* {JSON.parse(main)} */}
+                <div className="w-20 h-20 rounded-full bg-gray-200 mt-4">
+                    {main ? <img src={main.picture}  className="rounded-full"/> 
+                    : 
+                    <img src='https://abs.twimg.com/sticky/default_profile_images/default_profile.png'  className="rounded-full"/>}
+                </div>
+                <div className="text-center text-violet-950 text-xl font-bold font-default mt-2">
+                    {main && main.name}
+                </div>
+                <div className="text-center text-violet-950 text-xs font-normal font-default my-2">
+                    {main && main.email}
+                </div>
+            </div>
+            <div className="w-full px-5 mt-4">
+                <Separator.Root decorative className="h-px bg-yellow border-1" /> 
+            </div>
+            <div className="w-full">
+                <div className="text-center text-violet-950 text-3xl font-bold font-default mt-4">Welcome</div>
+                <div className="text-center text-violet-950 text-base font-normal font-default mt-2">Secure your transactions!</div>
+                <div className="text-center text-violet-950 text-xs font-normal font-default mt-2 px-2">
+                To ensure the security of your transactions, please create your Swall Passkey. This unique passkey will act as your personal authorization tool, allowing only you to sign off on transactions securely.
+                </div>
+            </div>
+            <div className="w-full px-5 mt-4">
+                <div className=" text-violet-950 text-base font-bold font-default mt-2">Passkey Name</div>
+                <div className=" text-violet-950 text-base font-normal font-default mt-2">{username}</div>
+            </div>
+            <div className="mt-4">
+                <div className="text-center text-violet-950 text-lg font-bold font-default">Setup Progress</div>
+                <div className="flex justify-between mt-2 px-2">
+                    <div className="text-center text-violet-950 text-lg font-bold font-default flex justify-between items-center">
+                        <div>Step 1</div>
+                        <div>
+                            <CheckCircleIcon className="w-10 h-10 text-violet-950"/>
+                        </div>
 
-            {passkeys.length > 0 ? passkeys.map((passkey) => (
-                <li key={passkey.id} className="flex flex-row">
-                <div className="px-5">id: {passkey.id}</div>
-                <div className="px-5">username: {passkey.username}</div>
-                <div className="px-5">displayname: {passkey.displayname}</div>
-                </li>
-            )) : <p>No passkeys found</p>}
-            </ul>
-            
-            {isAvailable ? (
-                <button onClick={createPasskey} className="bg-blue-600">Create Passkey</button>
-            ): (<div>Passkey is not available</div>)}
-            {error != null ? <pre>{error}</pre> : null}
-            
-            
+                    </div>
+                    <div className="text-center text-violet-950 text-lg font-bold font-default flex justify-between items-center">
+                        <div>Step 2</div>
+                        <div>
+                            <EllipsisHorizontalCircleIcon className="w-10 h-10 text-violet-950"/>
+                        </div>
+                    </div>
+                    <div className="text-center text-violet-950 text-lg font-bold font-default flex justify-betwee items-center">
+                        <div>Step 3</div>
+                        <div>
+                            <XCircleIcon className="w-10 h-10 text-violet-950"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div className="w-full px-5 my-4">
+                <div onClick={createPasskey} className="bg-sky py-2.5 rounded-lg flex justify-center">
+                    <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                </div>
+            </div>
+
         </div>
+    </div>
+        // <div>
+        //     <h1>Create Passkey</h1>
+        //     <p>Multisig Address: {multisigAddress}</p>
+        //     <ul>
+        //     <h3>Passkeys List in DB</h3>
+        //     {/* {loading ? <div>Loading...</div> : passkeys.length > 0 ? passkeys.map((passkey) => (
+        //         <li key={passkey.id} className="flex flex-row">
+        //         <div className="px-5">id: {passkey.id}</div>
+        //         <div className="px-5">username: {passkey.username}</div>
+        //         <div className="px-5">displayname: {passkey.displayname}</div>
+        //         </li>
+        //     )) : <p>No passkeys found</p>}
+        //     </ul> */}
+
+        //     {passkeys.length > 0 ? passkeys.map((passkey) => (
+        //         <li key={passkey.id} className="flex flex-row">
+        //         <div className="px-5">id: {passkey.id}</div>
+        //         <div className="px-5">username: {passkey.username}</div>
+        //         <div className="px-5">displayname: {passkey.displayname}</div>
+        //         </li>
+        //     )) : <p>No passkeys found</p>}
+        //     </ul>
+            
+        //     {isAvailable ? (
+        //         <button onClick={createPasskey} className="bg-blue-600">Create Passkey</button>
+        //     ): (<div>Passkey is not available</div>)}
+        //     {error != null ? <pre>{error}</pre> : null}
+            
+            
+        // </div>
     )
 })

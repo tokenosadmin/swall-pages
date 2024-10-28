@@ -61,7 +61,7 @@ export default withZkLoginSessionRequired( (
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [identifiers, setIdentifiers] = useState<any[]>([]);
     const [msAddress, setMsAddress] = useState<string>('');
-    const [duplicate, setDuplicate] = useState<boolean>(false);
+    const [duplicate, setDuplicate] = useState<any>(null);
     const [used, setUsed] = useState<any>(null);
     const [main, setMain] = useState<any>(null);
     const [email1, setEmail1] = useState<any>(null);
@@ -69,7 +69,9 @@ export default withZkLoginSessionRequired( (
     const router = useRouter();
     const [email1Delete, setEmail1Delete] = useState<boolean>(false);
     const [email2Delete, setEmail2Delete] = useState<boolean>(false);
-    const [loading, setLoading] = useState<boolean>(true);
+    const [mainError, setMainError] = useState<any>(null);
+    const [email1Error, setEmail1Error] = useState<any>(null);
+    const [email2Error, setEmail2Error] = useState<any>(null);
     const email1new: boolean = router.query.email1 ? true : false
     const email2new: boolean = router.query.email2 ? true : false
     const mainnew: boolean = router.query.main ? true : false
@@ -80,8 +82,26 @@ export default withZkLoginSessionRequired( (
             const redirectURL = window.location.origin + '/recover/add/' + user.wallet + '?redirectTo=' + redirectTo
             if (user) {
                 if (mainnew) {
-                    let check = await checkEmail(redirectURL) 
-                    if (check) {
+                    //let check = await checkEmail(redirectURL, false, true, true) 
+                    //if (check) {
+                        if (multisigCheck) {
+                            setUsed(multisigCheck);
+                            // remove URL newIdentifier param
+                            router.push(redirectURL, undefined, { shallow: true })
+                            return
+                        }
+                        if (email1Check) {
+                            setDuplicate(true);
+                            console.log('email1Check', email1Check)
+                            router.push(redirectURL, undefined, { shallow: true })
+                            return
+                        }
+                        if (email2Check) {
+                            setDuplicate(true);
+                            console.log('email2Check', email2Check)
+                            router.push(redirectURL, undefined, { shallow: true })
+                            return
+                        }
                         window.sessionStorage.removeItem(MAIN_SUFFIX)
                         let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
                         console.log('removeResult', removeResult)
@@ -97,16 +117,15 @@ export default withZkLoginSessionRequired( (
                             email: user.email,
                             picture: user.picture,
                             name: user.name,
-                            key: `${user.wallet}:${RECOVERY_SUFFIX}`,
+                            key: `${user.wallet}:${MAIN_SUFFIX}`,
                         };
                         // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
                         let createResult = await fetchPost(RECOVERY_MAIN_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
-                        console.log('createResult', createResult)
+                        //console.log('createResult', createResult)
                         window.sessionStorage.setItem(MAIN_SUFFIX, JSON.stringify(newrecord))
                         router.push(redirectURL, undefined, { shallow: true })
-                    }
+                   // }
                 }
-                //const retrieveResult = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: user.wallet})
                 const retrieveResult = window.sessionStorage.getItem(MAIN_SUFFIX)
                 //console.log('get main', retrieveResult)
                 if (retrieveResult) {
@@ -118,7 +137,7 @@ export default withZkLoginSessionRequired( (
         addMain()
     }, [user, mainnew])
 
-    const checkEmail = async (redirectURL: string) => {
+    const checkEmail = async (redirectURL: string, checkMain: boolean, checkEmail1: boolean, checkEmail2: boolean) => {
         let result = true
         if (multisigCheck) {
             setUsed(multisigCheck);
@@ -126,18 +145,21 @@ export default withZkLoginSessionRequired( (
             router.push(redirectURL, undefined, { shallow: true })
             result = false
         }
-        if (mainCheck) {
+        if (checkMain) {
             setDuplicate(true);
+            console.log('mainCheck', checkMain)
             router.push(redirectURL, undefined, { shallow: true })
             result = false
         }
-        if (email1Check) {
+        if (checkEmail1) {
             setDuplicate(true);
+            console.log('email1Check', checkEmail1)
             router.push(redirectURL, undefined, { shallow: true })
             result = false
         }
-        if (email2Check) {
+        if (checkEmail2) {
             setDuplicate(true);
+            console.log('email2Check', checkEmail2)
             router.push(redirectURL, undefined, { shallow: true })
             result = false
         }
@@ -149,8 +171,26 @@ export default withZkLoginSessionRequired( (
             const redirectURL = window.location.origin + '/recover/add/' + user.wallet + '?redirectTo=' + redirectTo
             if (user) {
                 if (email1new) {
-                    let check = await checkEmail(redirectURL) 
-                    if (check) {
+                    //let check = await checkEmail(redirectURL, true, false, true) 
+                    //if (check) {
+                        if (multisigCheck) {
+                            setUsed(multisigCheck);
+                            // remove URL newIdentifier param
+                            router.push(redirectURL, undefined, { shallow: true })
+                            return
+                        }
+                        if (mainCheck) {
+                            setDuplicate(true);
+                            console.log('mainCheck', mainCheck)
+                            router.push(redirectURL, undefined, { shallow: true })
+                            return
+                        }
+                        if (email2Check) {
+                            setDuplicate(true);
+                            console.log('email2Check', email2Check)
+                            router.push(redirectURL, undefined, { shallow: true })
+                            return
+                        }
                         const newrecord = {
                             provider: user.oidProvider,
                             identifier: user.identifier,
@@ -163,16 +203,16 @@ export default withZkLoginSessionRequired( (
                             email: user.email,
                             avatar: user.picture,
                             name: user.name,
-                            key: `${user.wallet}:${RECOVERY_SUFFIX}`,
+                            key: `${user.wallet}:${EMAIL1_SUFFIX}`,
                         };
                         let createResult = await fetchPost(RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
                         console.log('createResult', createResult)
                         window.sessionStorage.setItem(EMAIL1_SUFFIX, JSON.stringify(newrecord))
                         router.push(redirectURL, undefined, { shallow: true })
-                    }
+                   // }
                 }
                 const retrieveResult = window.sessionStorage.getItem(EMAIL1_SUFFIX)
-                console.log('retrieveResult', retrieveResult)
+                //console.log('retrieveResult', retrieveResult)
                 if (retrieveResult) {
                     let email1 = JSON.parse(retrieveResult)
                     setEmail1(email1)
@@ -187,8 +227,26 @@ export default withZkLoginSessionRequired( (
             const redirectURL = window.location.origin + '/recover/add/' + user.wallet + '?redirectTo=' + redirectTo
             if (user) {
                 if (email2new) {
-                    let check = await checkEmail(redirectURL) 
-                    if (check) {
+                    //let check = await checkEmail(redirectURL, true, true, false) 
+                    //if (check) {
+                        if (multisigCheck) {
+                            setUsed(multisigCheck);
+                            // remove URL newIdentifier param
+                            router.push(redirectURL, undefined, { shallow: true })
+                            return
+                        }
+                        if (email1Check) {
+                            setDuplicate(true);
+                            console.log('email1Check', email1Check)
+                            router.push(redirectURL, undefined, { shallow: true })
+                            return
+                        }
+                        if (mainCheck) {
+                            setDuplicate(true);
+                            console.log('mainCheck', mainCheck)
+                            router.push(redirectURL, undefined, { shallow: true })
+                            return
+                        }
                         const newrecord = {
                             provider: user.oidProvider,
                             identifier: user.identifier,
@@ -201,15 +259,15 @@ export default withZkLoginSessionRequired( (
                             email: user.email,
                             avatar: user.picture,
                             name: user.name,
-                            key: `${user.wallet}:${RECOVERY_SUFFIX}`,
+                            key: `${user.wallet}:${EMAIL2_SUFFIX}`,
                         };
                         await fetchPost(RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
                         window.sessionStorage.setItem(EMAIL2_SUFFIX, JSON.stringify(newrecord))
                         router.push(redirectURL, undefined, { shallow: true })
-                    }
+                   // }
                 }
                 const retrieveResult = window.sessionStorage.getItem(EMAIL2_SUFFIX)
-                console.log('retrieveResult', retrieveResult)
+                //console.log('retrieveResult', retrieveResult)
                 if (retrieveResult) {
                     let email2 = JSON.parse(retrieveResult)
                     setEmail2(email2)
@@ -219,37 +277,36 @@ export default withZkLoginSessionRequired( (
         addEmail2()
     }, [user, email2new])
 
-    const removeRecoveryKV = async (addresses: string[]) => {
-        const response = await fetch(`${RECOVERY_REMOVE_KV_ROUTE}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ addresses: addresses }),
-        });
-        const result = await response.json();
-        console.log('recovery ' + user.wallet + ' ' + JSON.stringify(result))
-        return result
-    }
-
-    async function toMultisigAddress(): Promise<void> {
+    const toMultisigAddress = async () => {
+        if (!main) {
+            setMainError('Main not added')
+            return
+        }
+        if (!email1) {
+            setEmail1Error('Email 1 not added')
+            return
+        }   
+        if (!email2) {
+            setEmail2Error('Email 2 not added')
+            return
+        }
         let pks: { publicKey: PublicKey; weight: number }[] = [];
         let identifiersToSave: string[] = []
         identifiers.map(i => identifiersToSave.push(i.identifier))
-        const main = window.sessionStorage.getItem(MAIN_SUFFIX)
+        const mainSession = window.sessionStorage.getItem(MAIN_SUFFIX)
         let mainrecord = null
-        if (main) {
-            mainrecord = JSON.parse(main)
+        if (mainSession) {
+            mainrecord = JSON.parse(mainSession)
         }
-        const email1 = window.sessionStorage.getItem(EMAIL1_SUFFIX)
+        const email1Session = window.sessionStorage.getItem(EMAIL1_SUFFIX)
         let email1record = null
-        if (email1) {
-            email1record = JSON.parse(email1)
+        if (email1Session) {
+            email1record = JSON.parse(email1Session)
         }
-        const email2 = window.sessionStorage.getItem(EMAIL2_SUFFIX)
+        const email2Session = window.sessionStorage.getItem(EMAIL2_SUFFIX)
         let email2record = null
-        if (email2) {
-            email2record = JSON.parse(email2)
+        if (email2Session) {
+            email2record = JSON.parse(email2Session)
         }
         if (mainrecord && email1record && email2record) {
             let pkMain = toZkLoginPublicIdentifier(
@@ -276,57 +333,27 @@ export default withZkLoginSessionRequired( (
             setMsAddress(msAddress)
             console.log('multiSigPublicKey raw bytes', multiSigPublicKey.toRawBytes());
             const msAddressRawBase64 = btoa(String.fromCharCode.apply(null, Array.from(multiSigPublicKey.toRawBytes())));
-            await createMultisig(msAddress, msAddressRawBase64)
+            //await createMultisig(msAddress, msAddressRawBase64)
             let addresses: string[] = []
             addresses.push(mainrecord.address)
             addresses.push(email1record.address)
             addresses.push(email2record.address)
-            await createMultisigKV(addresses, msAddress)
-            const removedmain = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
-            const removedemail1 = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {})
-            const removedemail2 = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {})
-            console.log('removedmain', JSON.stringify(removedmain))
-            console.log('removedemail1', JSON.stringify(removedemail1))
-            console.log('removedemail2', JSON.stringify(removedemail2))
-            sessionStorage.removeItem(MAIN_SUFFIX)
-            sessionStorage.removeItem(EMAIL1_SUFFIX)
-            sessionStorage.removeItem(EMAIL2_SUFFIX)
+           await createMultisigKV(addresses, msAddress)
+           const removedmain = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
+           const removedemail1 = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {})
+           const removedemail2 = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {})
+           await fetchPost(RECOVERY_MAIN_CREATE_KV_API_ROUTE, {current_address: msAddress, newrecord: mainrecord})
+            // console.log('removedmain', JSON.stringify(removedmain))
+            // console.log('removedemail1', JSON.stringify(removedemail1))
+            // console.log('removedemail2', JSON.stringify(removedemail2))
+           sessionStorage.removeItem(MAIN_SUFFIX)
+           sessionStorage.removeItem(EMAIL1_SUFFIX)
+           sessionStorage.removeItem(EMAIL2_SUFFIX)
             setMain(null)
             setEmail1(null)
             setEmail2(null)
         }
-        identifiers.forEach((item: any) => {
-            let pk = toZkLoginPublicIdentifier(
-                BigInt(item.addressSeed),
-                item.iss,
-            )
-            //const pk = toPkIdentifier(item);
-            pks.push({ publicKey: pk, weight: 1 });
-        });
-
-        const multiSigPublicKey = MultiSigPublicKey.fromPublicKeys({
-            threshold: 1,
-            publicKeys: pks
-        });
-        //console.log(multiSigPublicKey.toSuiAddress());
-        //user?.multisigAddress = multiSigPublicKey.toSuiAddress();setMsAddress
-        console.log('multiSigPublicKey raw bytes', multiSigPublicKey.toRawBytes());
-
-        const msAddressRawBase64 = btoa(String.fromCharCode.apply(null, Array.from(multiSigPublicKey.toRawBytes())));
-
-        setMsAddress(multiSigPublicKey.toSuiAddress());
-        const msAddress = multiSigPublicKey.toSuiAddress();
-        const addresses: string[] = []
-        identifiers.map(i => addresses.push(i.address))
-        await createMultisig(msAddress, msAddressRawBase64)
-        await createMultisigKV(addresses, msAddress)
-        const removed = await removeRecoveryKV(addresses)
-        setIdentifiers([])
-        sessionStorage.removeItem('identifiers');
-        sessionStorage.removeItem('isFirstLoad');
-        console.log('keys removed', JSON.stringify(removed));
         //router.push('/passkey/create')
-        
     }
 
     const createMultisig = async (msAddress: string, msAddressRawBase64: string) => {
@@ -413,41 +440,6 @@ export default withZkLoginSessionRequired( (
     if (isLoading) return <p>Loading zkLogin session...</p>;
 
     return (
-        // <div>
-        //     {duplicate ? <h3 className="mt-5 text-red-500">{user.oidProvider} {user.email} already added</h3> : null}
-        //     {used && (
-        //         <p className="mt-5 text-red-500">Account {user.oidProvider} {user.email} Used By Address: {used}</p>
-        //     )}
-        //     {identifiers.length > 0 ? (
-        //     <ul >
-        //         {identifiers.map((identifier: any, index: any) => (
-        //             <div>
-        //                 <li key={index}>
-        //                     <p>Provider: {identifier.provider}</p>
-        //                     <p>Email: {identifier.email}</p>
-        //                     {/* {identifier.picture && <img src={identifier.picture} width={100} height={100} className="rounded-full"/>} */}
-        //                     <p>Picture: {identifier.picture}</p>
-        //                     {/* <img src="https://lh3.googleusercontent.com/a/ACg8ocIv5Hkus7DuuncBhNULGJcbLuKGP82RYyH4FrHyjqq0NO6TmXs_=s96-c" width={100} height={100}/> */}
-        //                     <p>Full Name: {identifier.name}</p>
-        //                     <p>Identifier: {identifier.identifier}</p>
-        //                     <p>Address: {identifier.address}</p>
-        //                 </li>
-        //                 <button onClick={() => handleDelete(identifier)}>Delete</button>
-        //             </div>
-        //         ))}
-        //     </ul>
-        //     ) : (<div></div>)}
-        //               <div>
-        //       <button onClick={handleAdd}>Add recovery</button>
-        //     </div>
-        //     { identifiers.length < 3 ? 
-        //         (<div>
-        //         <button disabled>Confirm disabled</button>
-        //         </div>): (<div>
-        //         <button onClick={toMultisigAddress}>Confirm</button>
-        //         </div>)
-        //     }
-        // </div>
     <div className="w-screen h-screen bg-gradient-to-b bg-yellow flex flex-col items-center justify-center px-10 pt-6">
         <div className="w-full h-auto bg-white rounded-xl">
             <div className="flex flex-col items-center justify-center">
@@ -536,7 +528,7 @@ export default withZkLoginSessionRequired( (
                                     <button onClick={handleDeleteEmail2} className="bg-sky py-3 rounded-xl">
                                         <span className="font-bold text-white px-10">Confirm</span>
                                     </button>
-                                    <button onClick={() => setEmail1Delete(false)} className="bg-white py-3 rounded-xl">
+                                    <button onClick={() => setEmail2Delete(false)} className="bg-white py-3 rounded-xl">
                                         <span className="font-bold text-purpple px-10">Cancel</span>
                                     </button>
                                 </div>
@@ -582,15 +574,24 @@ export default withZkLoginSessionRequired( (
                     </div>
                 </div>
             </div>
-            {duplicate ? <h3 className="mt-5 text-red-500">{user.oidProvider} {user.email} already added</h3> : null}
+            {duplicate && <h3 className="mt-5 text-red-500">{user.oidProvider} {user.email} already added</h3>}
             {used && (
                 <p className="mt-5 text-red-500">Account {user.oidProvider} {user.email} Used By Address: {used}</p>
             )}
             {msAddress && (
                 <p className="mt-5 text-red-500">Multi-signature address: {msAddress}</p>
             )}
+            {mainError && (
+                <p className="mt-5 text-red-500">{mainError}</p>
+            )}
+            {email1Error && (
+                <p className="mt-5 text-red-500">{email1Error}</p>
+            )}
+            {email2Error && (
+                <p className="mt-5 text-red-500">{email2Error}</p>
+            )}
             <div className="w-full px-5 my-4">
-                <div className="bg-sky py-2.5 rounded-lg flex justify-center">
+                <div onClick={toMultisigAddress} className="bg-sky py-2.5 rounded-lg flex justify-center">
                     <span className="text-white text-base text-center font-bold font-default">Proceed</span>
                 </div>
             </div>
