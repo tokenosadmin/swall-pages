@@ -1,7 +1,7 @@
 //import * as recover from './recover'
 import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
-import { CHANNEL_RETRIEVE_KV_API_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE } from 'const';
+import { CHANNEL_RETRIEVE_KV_API_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from 'const';
 //import * as passkey from './passkey'
 
 export {
@@ -42,15 +42,52 @@ export const getChannelKV = async (current_address: string, channel_event_id: st
         body: JSON.stringify({ multisig: current_address, eventID: channel_event_id }),
     });
     console.log('in getChannelKV response ' + response.ok)
-    // if (!response.ok) {
-    //     throw new Error('Failed to retrieve channel');
-    // }
-    
-
     const result = await response.json();
     // console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
     return result
 }
+
+export const getMainKV = async (current_address: string) => {
+    const response = await fetch(`${API_HOST}${RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ current_address: current_address }),
+    });
+    console.log('in getMainKV response ' + JSON.stringify(response))
+    const result = await response.json();
+    // console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
+    return result
+}
+
+export const getEmail1KV = async (current_address: string) => {
+    const response = await fetch(`${API_HOST}${RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ current_address: current_address }),
+    });
+    console.log('in getEmail1KV response ' + response.ok)
+    const result = await response.json();
+    // console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
+    return result
+}
+
+export const getEmail2KV = async (current_address: string) => {
+    const response = await fetch(`${API_HOST}${RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ current_address: current_address }),
+    });
+    console.log('in getEmail2KV response ' + response.ok)
+    const result = await response.json();
+    // console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
+    return result
+}   
 
 export const getProfileKV = async (current_address: string) => {
     const response = await fetch(`${API_HOST}${PROFILE_RETRIEVE_KV_API_ROUTE}`, {

@@ -4,107 +4,220 @@ import { useEffect, useState } from "react";
 import { MultiSigPublicKey } from '@mysten/sui/multisig';
 import {PublicKey } from '@mysten/sui/cryptography';
 import { toZkLoginPublicIdentifier } from '@mysten/sui/zklogin';
-import { MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
-    RECOVERY_CREATE_KV_ROUTE, RECOVERY_REMOVE_KV_ROUTE, RECOVERY_RETRIEVE_KV_ROUTE } from "const";
+import { EMAIL1_SUFFIX, EMAIL2_SUFFIX, MAIN_SUFFIX, MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
+    RECOVERY_CREATE_KV_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_REMOVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, RECOVERY_REMOVE_KV_ROUTE, RECOVERY_RETRIEVE_KV_ROUTE, 
+    RECOVERY_SUFFIX} from "const";
 import { GetServerSideProps } from "next";
 import { API_HOST } from "lib/api/move";
 import { getMultisigKV } from "client/multisig";
-import { getRecoveryKV } from "client/recover";
-
+import * as Separator from "@radix-ui/react-separator";
+import { CheckCircleIcon, EllipsisHorizontalCircleIcon, MinusCircleIcon, PlusCircleIcon, XCircleIcon } from "@heroicons/react/24/outline";
+import { fetchPost, getEmail1KV, getEmail2KV, getMainKV } from "client";
+import { Drawer } from "vaul";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    console.log('in account slug ' + JSON.stringify(context.query))
+    //console.log('in recover add slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
-    // let redirectTo = ''
-    // if ( context.query.redirectTo ) {
-    //   redirectTo = context.query.redirectTo as string
-    //   console.log('in redirect redirectTo ' + redirectTo)
-    // }
+    let redirectTo = ''
+    if ( context.query.redirectTo ) {
+      redirectTo = context.query.redirectTo as string
+      console.log('in redirect redirectTo ' + redirectTo)
+    }
+    let newIdentifier = ''
+    if ( context.query.newIdentifier ) {
+        newIdentifier = context.query.newIdentifier as string
+        console.log('in newIdentifier ' + newIdentifier)
+    }
     //let metadata = null
     let wallet = slug
+    let multisigCheck = null
     const multisigResponse = await getMultisigKV(slug)
-    // const mreponse = await fetch(`${API_HOST}${MULTISIG_RETRIEVE_KV_ROUTE}`, {
-    //     method: 'POST',
-    //     headers: {
-    //     'Content-Type': 'application/json',
-    //     },
-    //     body: JSON.stringify({ wallet }),
-    // })
-    // const multisigResponse = await mreponse.json()
-    console.log('in revoer add slug ' + JSON.stringify(multisigResponse))
-    let multisig = ''
     if (multisigResponse) {
-        multisig = multisigResponse.multisig
+        multisigCheck = multisigResponse.multisig
     }
-    // const rresponse = await fetch(`${API_HOST}${RECOVERY_RETRIEVE_KV_ROUTE}`, {
-    //     method: 'POST',
-    //     headers: {
-    //     'Content-Type': 'application/json',
-    //     },
-    //     body: JSON.stringify({ wallet }),
-    // })
-    // const recoveryResponse = await rresponse.json()
-    const recoveryResponse = await getRecoveryKV(slug)
-    console.log('in revoer add slug ' + JSON.stringify(recoveryResponse))
-    let recovery = ''
-    if (recoveryResponse) {
-        recovery = recoveryResponse.recovery
+    let mainCheck = null
+    const mainChcekResponse  = await getMainKV(slug)
+    if (mainChcekResponse) {
+        mainCheck = mainChcekResponse.data
+    }
+    let email1Check = null
+    const email1CheckResponse = await getEmail1KV(slug)
+    if (email1CheckResponse) {
+        email1Check = email1CheckResponse.data
+    }
+    let email2Check = null
+    const email2CheckResponse = await getEmail2KV(slug)
+    if (email2CheckResponse) {
+        email2Check = email2CheckResponse.data
     }
 
-   
-    return { props: { multisig: multisig, recovery: recovery } };
+    return { props: { multisigCheck: multisigCheck, mainCheck: mainCheck, 
+        email1Check: email1Check, email2Check: email2Check, redirectTo : redirectTo } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisig, recovery} : {session: any, multisig: any, recovery: any}) => {
+export default withZkLoginSessionRequired( (
+    {session, multisigCheck, mainCheck, email1Check, email2Check, redirectTo } 
+    : {session: any, multisigCheck: any, mainCheck: any, email1Check: any, email2Check: any, redirectTo: string }) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [identifiers, setIdentifiers] = useState<any[]>([]);
     const [msAddress, setMsAddress] = useState<string>('');
     const [duplicate, setDuplicate] = useState<boolean>(false);
     const [used, setUsed] = useState<any>(null);
+    const [main, setMain] = useState<any>(null);
+    const [email1, setEmail1] = useState<any>(null);
+    const [email2, setEmail2] = useState<any>(null);
     const router = useRouter();
+    const [email1Delete, setEmail1Delete] = useState<boolean>(false);
+    const [email2Delete, setEmail2Delete] = useState<boolean>(false);
+    const [loading, setLoading] = useState<boolean>(true);
+    const email1new: boolean = router.query.email1 ? true : false
+    const email2new: boolean = router.query.email2 ? true : false
+    const mainnew: boolean = router.query.main ? true : false
 
-    const getMultisigKV = async () => {
-        const response = await fetch(`${API_HOST}${MULTISIG_RETRIEVE_KV_ROUTE}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ wallet: user.wallet }),
-        });
-        if (!response.ok) {
-            throw new Error('Failed to retrieve multisig');
+    useEffect(() => {
+        const addMain = async () => {
+            //const storedMain = window.sessionStorage.getItem(MAIN_SUFFIX);
+            const redirectURL = window.location.origin + '/recover/add/' + user.wallet + '?redirectTo=' + redirectTo
+            if (user) {
+                if (mainnew) {
+                    let check = await checkEmail(redirectURL) 
+                    if (check) {
+                        window.sessionStorage.removeItem(MAIN_SUFFIX)
+                        let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
+                        console.log('removeResult', removeResult)
+                        const newrecord = {
+                            provider: user.oidProvider,
+                            identifier: user.identifier,
+                            addressSeed: user.addressSeed,
+                            iss: user.iss,
+                            aud: user.id.aud,
+                            keyClaimName: user.id.keyClaimName,
+                            keyClaimValue: user.id.keyClaimValue,
+                            address: user.wallet,
+                            email: user.email,
+                            picture: user.picture,
+                            name: user.name,
+                            key: `${user.wallet}:${RECOVERY_SUFFIX}`,
+                        };
+                        // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
+                        let createResult = await fetchPost(RECOVERY_MAIN_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
+                        console.log('createResult', createResult)
+                        window.sessionStorage.setItem(MAIN_SUFFIX, JSON.stringify(newrecord))
+                        router.push(redirectURL, undefined, { shallow: true })
+                    }
+                }
+                //const retrieveResult = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: user.wallet})
+                const retrieveResult = window.sessionStorage.getItem(MAIN_SUFFIX)
+                //console.log('get main', retrieveResult)
+                if (retrieveResult) {
+                    let main = JSON.parse(retrieveResult)
+                    setMain(main)
+                }
+            }
         }
+        addMain()
+    }, [user, mainnew])
 
-        const result = await response.json();
-        console.log('multisig ' +  user.wallet + ' ' +  JSON.stringify(result))
+    const checkEmail = async (redirectURL: string) => {
+        let result = true
+        if (multisigCheck) {
+            setUsed(multisigCheck);
+            // remove URL newIdentifier param
+            router.push(redirectURL, undefined, { shallow: true })
+            result = false
+        }
+        if (mainCheck) {
+            setDuplicate(true);
+            router.push(redirectURL, undefined, { shallow: true })
+            result = false
+        }
+        if (email1Check) {
+            setDuplicate(true);
+            router.push(redirectURL, undefined, { shallow: true })
+            result = false
+        }
+        if (email2Check) {
+            setDuplicate(true);
+            router.push(redirectURL, undefined, { shallow: true })
+            result = false
+        }
         return result
     }
 
-    const getRecoveryKV = async () => {
-        const response = await fetch(`${RECOVERY_RETRIEVE_KV_ROUTE}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ wallet: user.wallet }),
-        });
-        const result = await response.json();
-        console.log('multisig ' + user.wallet + ' ' + JSON.stringify(result))
-        return result
-    }
+    useEffect(() => {
+        const addEmail1 = async () => {
+            const redirectURL = window.location.origin + '/recover/add/' + user.wallet + '?redirectTo=' + redirectTo
+            if (user) {
+                if (email1new) {
+                    let check = await checkEmail(redirectURL) 
+                    if (check) {
+                        const newrecord = {
+                            provider: user.oidProvider,
+                            identifier: user.identifier,
+                            addressSeed: user.addressSeed,
+                            iss: user.iss,
+                            aud: user.id.aud,
+                            keyClaimName: user.id.keyClaimName,
+                            keyClaimValue: user.id.keyClaimValue,
+                            address: user.wallet,
+                            email: user.email,
+                            avatar: user.picture,
+                            name: user.name,
+                            key: `${user.wallet}:${RECOVERY_SUFFIX}`,
+                        };
+                        let createResult = await fetchPost(RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
+                        console.log('createResult', createResult)
+                        window.sessionStorage.setItem(EMAIL1_SUFFIX, JSON.stringify(newrecord))
+                        router.push(redirectURL, undefined, { shallow: true })
+                    }
+                }
+                const retrieveResult = window.sessionStorage.getItem(EMAIL1_SUFFIX)
+                console.log('retrieveResult', retrieveResult)
+                if (retrieveResult) {
+                    let email1 = JSON.parse(retrieveResult)
+                    setEmail1(email1)
+                }
+            }
+        }
+        addEmail1()
+    }, [user,email1new])
 
-    const createRecoveryKV = async (recovery: any) => {
-        const response = await fetch(`${RECOVERY_CREATE_KV_ROUTE}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ current_address: user.wallet, recovery: recovery }),
-        });
-        const result = await response.json();
-        console.log('recovery ' + user.wallet + ' ' + JSON.stringify(result))
-        return result
-    }
+    useEffect(() => {
+        const addEmail2 = async () => {
+            const redirectURL = window.location.origin + '/recover/add/' + user.wallet + '?redirectTo=' + redirectTo
+            if (user) {
+                if (email2new) {
+                    let check = await checkEmail(redirectURL) 
+                    if (check) {
+                        const newrecord = {
+                            provider: user.oidProvider,
+                            identifier: user.identifier,
+                            addressSeed: user.addressSeed,
+                            iss: user.iss,
+                            aud: user.id.aud,
+                            keyClaimName: user.id.keyClaimName,
+                            keyClaimValue: user.id.keyClaimValue,
+                            address: user.wallet,
+                            email: user.email,
+                            avatar: user.picture,
+                            name: user.name,
+                            key: `${user.wallet}:${RECOVERY_SUFFIX}`,
+                        };
+                        await fetchPost(RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
+                        window.sessionStorage.setItem(EMAIL2_SUFFIX, JSON.stringify(newrecord))
+                        router.push(redirectURL, undefined, { shallow: true })
+                    }
+                }
+                const retrieveResult = window.sessionStorage.getItem(EMAIL2_SUFFIX)
+                console.log('retrieveResult', retrieveResult)
+                if (retrieveResult) {
+                    let email2 = JSON.parse(retrieveResult)
+                    setEmail2(email2)
+                }
+            }
+        }
+        addEmail2()
+    }, [user, email2new])
 
     const removeRecoveryKV = async (addresses: string[]) => {
         const response = await fetch(`${RECOVERY_REMOVE_KV_ROUTE}`, {
@@ -119,71 +232,69 @@ export default withZkLoginSessionRequired( ({session, multisig, recovery} : {ses
         return result
     }
 
-    useEffect(() => {
-        const addRecovery = async () => {
-            const storedRecoveries = window.sessionStorage.getItem('identifiers');
-            if (storedRecoveries) { 
-                const parsedRecoveries = JSON.parse(storedRecoveries);
-                if (parsedRecoveries.length > 0) {
-                    setIdentifiers(parsedRecoveries)
-                }
-            }
-            if (user) {
-                const isFirstLoad = sessionStorage.getItem('isFirstLoad') === null;
-               // console.log('isFirstLoad', isFirstLoad)
-                if (isFirstLoad) {
-                    window.sessionStorage.setItem('isFirstLoad', 'false');
-                    if (multisig) {
-                        setUsed(multisig);
-                        return;
-                    }
-
-                    if (recovery) {
-                        //console.log('recovery', JSON.stringify(recovery))
-                        setDuplicate(true);
-                        return
-                    }               
-                    // TODO get identifiers from session storage
-                    const newIdentifier = {
-                        provider: user.oidProvider,
-                        identifier: user.identifier,
-                        addressSeed: user.addressSeed,
-                        iss: user.iss,
-                        aud: user.id.aud,
-                        keyClaimName: user.id.keyClaimName,
-                        keyClaimValue: user.id.keyClaimValue,
-                        address: user.wallet,
-                        email: user.email,
-                        avatar: user.picture,
-                        name: user.name,
-                        key: `${user.wallet}_recovery`,
-                        index: identifiers?.length || 0,
-                    };
-                    const storedIdentifiers = window.sessionStorage.getItem('identifiers');
-                    let updatedIdentifiers = [];
-    
-                    if (storedIdentifiers) {
-                        updatedIdentifiers = JSON.parse(storedIdentifiers);
-                    }
-                    if(!recovery && !multisig) {
-                        let newRecover = await createRecoveryKV({current_address: user.wallet, recovery: newIdentifier})
-                        updatedIdentifiers.push(newIdentifier);
-                        window.sessionStorage.setItem('identifiers', JSON.stringify(updatedIdentifiers));
-                        setIdentifiers(updatedIdentifiers);
-                    }
-                }
-            }
-            // TODO set identifiers
-        }
-        addRecovery()
-    }, [user])
-
-    
     async function toMultisigAddress(): Promise<void> {
         let pks: { publicKey: PublicKey; weight: number }[] = [];
         let identifiersToSave: string[] = []
         identifiers.map(i => identifiersToSave.push(i.identifier))
-
+        const main = window.sessionStorage.getItem(MAIN_SUFFIX)
+        let mainrecord = null
+        if (main) {
+            mainrecord = JSON.parse(main)
+        }
+        const email1 = window.sessionStorage.getItem(EMAIL1_SUFFIX)
+        let email1record = null
+        if (email1) {
+            email1record = JSON.parse(email1)
+        }
+        const email2 = window.sessionStorage.getItem(EMAIL2_SUFFIX)
+        let email2record = null
+        if (email2) {
+            email2record = JSON.parse(email2)
+        }
+        if (mainrecord && email1record && email2record) {
+            let pkMain = toZkLoginPublicIdentifier(
+                BigInt(mainrecord.addressSeed),
+                mainrecord.iss,
+            )
+            let pkEmail1 = toZkLoginPublicIdentifier(
+                BigInt(email1record.addressSeed),
+                email1record.iss,
+            )
+            let pkEmail2 = toZkLoginPublicIdentifier(
+                BigInt(email2record.addressSeed),
+                email2record.iss,
+            )
+            const multiSigPublicKey = MultiSigPublicKey.fromPublicKeys({
+                threshold: 1,
+                publicKeys: [
+                    { publicKey: pkMain, weight: 1 },
+                    { publicKey: pkEmail1, weight: 1 },
+                    { publicKey: pkEmail2, weight: 1 },
+                ],
+            });
+            const msAddress = multiSigPublicKey.toSuiAddress();
+            setMsAddress(msAddress)
+            console.log('multiSigPublicKey raw bytes', multiSigPublicKey.toRawBytes());
+            const msAddressRawBase64 = btoa(String.fromCharCode.apply(null, Array.from(multiSigPublicKey.toRawBytes())));
+            await createMultisig(msAddress, msAddressRawBase64)
+            let addresses: string[] = []
+            addresses.push(mainrecord.address)
+            addresses.push(email1record.address)
+            addresses.push(email2record.address)
+            await createMultisigKV(addresses, msAddress)
+            const removedmain = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
+            const removedemail1 = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {})
+            const removedemail2 = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {})
+            console.log('removedmain', JSON.stringify(removedmain))
+            console.log('removedemail1', JSON.stringify(removedemail1))
+            console.log('removedemail2', JSON.stringify(removedemail2))
+            sessionStorage.removeItem(MAIN_SUFFIX)
+            sessionStorage.removeItem(EMAIL1_SUFFIX)
+            sessionStorage.removeItem(EMAIL2_SUFFIX)
+            setMain(null)
+            setEmail1(null)
+            setEmail2(null)
+        }
         identifiers.forEach((item: any) => {
             let pk = toZkLoginPublicIdentifier(
                 BigInt(item.addressSeed),
@@ -210,7 +321,7 @@ export default withZkLoginSessionRequired( ({session, multisig, recovery} : {ses
         await createMultisig(msAddress, msAddressRawBase64)
         await createMultisigKV(addresses, msAddress)
         const removed = await removeRecoveryKV(addresses)
-        setIdentifiers([]);
+        setIdentifiers([])
         sessionStorage.removeItem('identifiers');
         sessionStorage.removeItem('isFirstLoad');
         console.log('keys removed', JSON.stringify(removed));
@@ -261,64 +372,230 @@ export default withZkLoginSessionRequired( ({session, multisig, recovery} : {ses
         }
     }
 
-
-    const handleDelete = async (identifierToDelete: any) => {
-        const storedIdentifiers = window.sessionStorage.getItem('identifiers');
-        
-        if (storedIdentifiers) {
-            let updatedIdentifiers = JSON.parse(storedIdentifiers);
-            updatedIdentifiers = updatedIdentifiers.filter((item: any) => item.identifier !== identifierToDelete.identifier);
-            window.sessionStorage.setItem('identifiers', JSON.stringify(updatedIdentifiers));
-            await removeRecoveryKV([identifierToDelete.key])
-            setIdentifiers(updatedIdentifiers);
-            setDuplicate(false)
-            setUsed(null)
+    const handleDeleteEmail1 = async () => {
+        const storedEmail1: any = window.sessionStorage.getItem('email1');
+        if (storedEmail1) {
+            window.sessionStorage.removeItem('email1');
+            let result = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {})
+            console.log('result', JSON.stringify(result))
+            setEmail1(null)
         }
-    };
-
-
-    const handleAdd = () => {
-        sessionStorage.removeItem('isFirstLoad');
-        router.push('/authzk/login')
+        setEmail1Delete(false)
     }
+
+    const handleDeleteEmail2 = async () => {
+        const storedEmail2: any = window.sessionStorage.getItem('email2');
+        if (storedEmail2) {
+            window.sessionStorage.removeItem('email2');
+            let result = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {})
+            console.log('result', JSON.stringify(result))
+            setEmail2(null)
+        }
+        setEmail2Delete(false)
+    }
+
+    const handleMainChange = () => {
+        router.push('/authzk/login?redirectTo=' + redirectTo + '&main=true')
+    }
+
+    const handleAddEmail1 = () => {
+       // sessionStorage.removeItem('isFirstLoad');
+        router.push('/authzk/login?redirectTo=' + redirectTo + '&email1=true')
+    }
+
+    const handleAddEmail2 = () => {
+        // sessionStorage.removeItem('isFirstLoad');
+         router.push('/authzk/login?redirectTo=' + redirectTo + '&email2=true')
+    }
+
+    //if (loading) return <p>Loading...</p>;
 
     if (isLoading) return <p>Loading zkLogin session...</p>;
 
     return (
-        <div>
+        // <div>
+        //     {duplicate ? <h3 className="mt-5 text-red-500">{user.oidProvider} {user.email} already added</h3> : null}
+        //     {used && (
+        //         <p className="mt-5 text-red-500">Account {user.oidProvider} {user.email} Used By Address: {used}</p>
+        //     )}
+        //     {identifiers.length > 0 ? (
+        //     <ul >
+        //         {identifiers.map((identifier: any, index: any) => (
+        //             <div>
+        //                 <li key={index}>
+        //                     <p>Provider: {identifier.provider}</p>
+        //                     <p>Email: {identifier.email}</p>
+        //                     {/* {identifier.picture && <img src={identifier.picture} width={100} height={100} className="rounded-full"/>} */}
+        //                     <p>Picture: {identifier.picture}</p>
+        //                     {/* <img src="https://lh3.googleusercontent.com/a/ACg8ocIv5Hkus7DuuncBhNULGJcbLuKGP82RYyH4FrHyjqq0NO6TmXs_=s96-c" width={100} height={100}/> */}
+        //                     <p>Full Name: {identifier.name}</p>
+        //                     <p>Identifier: {identifier.identifier}</p>
+        //                     <p>Address: {identifier.address}</p>
+        //                 </li>
+        //                 <button onClick={() => handleDelete(identifier)}>Delete</button>
+        //             </div>
+        //         ))}
+        //     </ul>
+        //     ) : (<div></div>)}
+        //               <div>
+        //       <button onClick={handleAdd}>Add recovery</button>
+        //     </div>
+        //     { identifiers.length < 3 ? 
+        //         (<div>
+        //         <button disabled>Confirm disabled</button>
+        //         </div>): (<div>
+        //         <button onClick={toMultisigAddress}>Confirm</button>
+        //         </div>)
+        //     }
+        // </div>
+    <div className="w-screen h-screen bg-gradient-to-b bg-yellow flex flex-col items-center justify-center px-10 pt-6">
+        <div className="w-full h-auto bg-white rounded-xl">
+            <div className="flex flex-col items-center justify-center">
+                <div className="w-20 h-20 rounded-full bg-gray-200 mt-4">
+                    {main ? <img src={main.picture}  className="rounded-full"/> 
+                    : 
+                    <img src='https://abs.twimg.com/sticky/default_profile_images/default_profile.png'  className="rounded-full"/>}
+                </div>
+                <div className="text-center text-violet-950 text-xl font-bold font-default mt-2">
+                    {main && main.name}
+                </div>
+                <div className="text-center text-violet-950 text-xs font-normal font-default my-2">
+                    {main && main.email}
+                </div>
+            </div>
+            <div className="flex justify-center">
+                <button onClick={handleMainChange} className="text-center text-violet-950 text-xs font-normal font-default">Change</button>
+            </div>
+            <div className="w-full px-5 mt-4">
+                <Separator.Root decorative className="h-px bg-yellow border-1" /> 
+            </div>
+            <div className="w-full">
+                <div className="text-center text-violet-950 text-3xl font-bold font-default mt-4">Welcome</div>
+                <div className="text-center text-violet-950 text-base font-normal font-default mt-2">We’re thrilled to have you join us!</div>
+                <div className="text-center text-violet-950 text-xs font-normal font-default mt-2 px-2">Let’s set up your multi-signature wallet. The next step is to add two recovery emails for enhanced security. These emails will act as a safeguard, ensuring you can recover access to your wallet if needed.</div>
+            </div>
+            <div className="w-full px-5 flex flex-col gap-y-4 mt-4">
+                {email1 ? 
+                    <Drawer.Root dismissible={false} open={email1Delete}>
+                        <Drawer.Trigger className="w-full">
+                        <div className="flex justify-between items-center w-full">
+                            <div onClick={() => setEmail1Delete(true)} className="flex justify-between items-center w-full">
+                                <div className="text-violet-950 text-base font-normal font-default">{email1.email}</div>
+                                <div className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
+                                    <MinusCircleIcon className="w-6 h-6 text-white"/>
+                                </div> 
+                            </div>
+                        </div>
+                        </Drawer.Trigger>
+                        <Drawer.Portal>
+                            <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
+                            <Drawer.Title className="text-white">Payment</Drawer.Title>
+                            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
+                                <div className="text-white text-xl font-bold font-default p-5">Delete Recovery Email</div>
+                                <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to delete this recovery email?</div>
+                                <div className="text-white text-sm font-normal font-default px-5 mt-2">Deleting this email will remove it from your security setup. To keep your multi-signature protection active, you’ll need to add a new recovery email after the deletion.</div>
+                                <div className="flex justify-around mt-20">
+                                    <button onClick={handleDeleteEmail1} className="bg-sky py-3 rounded-xl">
+                                        <span className="font-bold text-white px-10">Confirm</span>
+                                    </button>
+                                    <button onClick={() => setEmail1Delete(false)} className="bg-white py-3 rounded-xl">
+                                        <span className="font-bold text-purpple px-10">Cancel</span>
+                                    </button>
+                                </div>
+                            </Drawer.Content>
+                        </Drawer.Portal>
+                    </Drawer.Root>
+                    : 
+                    <div className="flex justify-between items-center w-full">
+                        <div className="text-violet-950 text-base font-normal font-default">Recovery Email <span className="text-red-500">*</span></div>
+                        <div onClick={handleAddEmail1} className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
+                            <PlusCircleIcon className="w-6 h-6 text-white"/>
+                        </div>
+                    </div>
+                }
+                {email2 ? 
+                    <Drawer.Root dismissible={false} open={email2Delete}>
+                        <Drawer.Trigger className="w-full">
+                            <div className="flex justify-between items-center w-full">
+                                <div onClick={() => setEmail2Delete(true)} className="flex justify-between items-center w-full">
+                                    <div className="text-violet-950 text-base font-normal font-default">{email2.email}</div>
+                                    <div className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
+                                        <MinusCircleIcon className="w-6 h-6 text-white"/>
+                                    </div> 
+                                </div>
+                            </div>
+                        </Drawer.Trigger>
+                        <Drawer.Portal>
+                            <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
+                            <Drawer.Title className="text-white">Payment</Drawer.Title>
+                            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
+                                <div className="text-white text-xl font-bold font-default p-5">Delete Recovery Email</div>
+                                <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to delete this recovery email?</div>
+                                <div className="text-white text-sm font-normal font-default px-5 mt-2">Deleting this email will remove it from your security setup. To keep your multi-signature protection active, you’ll need to add a new recovery email after the deletion.</div>
+                                <div className="flex justify-around mt-20">
+                                    <button onClick={handleDeleteEmail2} className="bg-sky py-3 rounded-xl">
+                                        <span className="font-bold text-white px-10">Confirm</span>
+                                    </button>
+                                    <button onClick={() => setEmail1Delete(false)} className="bg-white py-3 rounded-xl">
+                                        <span className="font-bold text-purpple px-10">Cancel</span>
+                                    </button>
+                                </div>
+                            </Drawer.Content>
+                        </Drawer.Portal>
+                    </Drawer.Root> 
+                    : 
+                    <div className="flex justify-between items-center w-full">
+                        <div className="text-violet-950 text-base font-normal font-default">Recovery Email <span className="text-red-500">*</span></div>
+                        <div onClick={handleAddEmail2} className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
+                            <PlusCircleIcon className="w-6 h-6 text-white"/>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div className="mt-4">
+                <div className="text-center text-violet-950 text-lg font-bold font-default">Setup Progress</div>
+                <div className="flex justify-between mt-2 px-2">
+                    <div className="text-center text-violet-950 text-lg font-bold font-default flex justify-between items-center">
+                        <div>Step 1</div>
+                        {main && email1 && email2 ? 
+                            <div>
+                                <CheckCircleIcon className="w-10 h-10 text-violet-950"/>
+                            </div>
+                        : 
+                            <div>
+                                <EllipsisHorizontalCircleIcon className="w-10 h-10 text-violet-950"/>
+                            </div>
+                        }
+
+                    </div>
+                    <div className="text-center text-violet-950 text-lg font-bold font-default flex justify-between items-center">
+                        <div>Step 2</div>
+                        <div>
+                            <XCircleIcon className="w-10 h-10 text-violet-950"/>
+                        </div>
+                    </div>
+                    <div className="text-center text-violet-950 text-lg font-bold font-default flex justify-betwee items-center">
+                        <div>Step 3</div>
+                        <div>
+                            <XCircleIcon className="w-10 h-10 text-violet-950"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
             {duplicate ? <h3 className="mt-5 text-red-500">{user.oidProvider} {user.email} already added</h3> : null}
             {used && (
                 <p className="mt-5 text-red-500">Account {user.oidProvider} {user.email} Used By Address: {used}</p>
             )}
-            {identifiers.length > 0 ? (
-            <ul >
-                {identifiers.map((identifier: any, index: any) => (
-                    <div>
-                        <li key={index}>
-                            <p>Provider: {identifier.provider}</p>
-                            <p>Email: {identifier.email}</p>
-                            {/* {identifier.picture && <img src={identifier.picture} width={100} height={100} className="rounded-full"/>} */}
-                            <p>Picture: {identifier.picture}</p>
-                            {/* <img src="https://lh3.googleusercontent.com/a/ACg8ocIv5Hkus7DuuncBhNULGJcbLuKGP82RYyH4FrHyjqq0NO6TmXs_=s96-c" width={100} height={100}/> */}
-                            <p>Full Name: {identifier.name}</p>
-                            <p>Identifier: {identifier.identifier}</p>
-                            <p>Address: {identifier.address}</p>
-                        </li>
-                        <button onClick={() => handleDelete(identifier)}>Delete</button>
-                    </div>
-                ))}
-            </ul>
-            ) : (<div></div>)}
-                      <div>
-              <button onClick={handleAdd}>Add recovery</button>
-          </div>
-          { identifiers.length < 3 ? 
-            (<div>
-              <button disabled>Confirm disabled</button>
-            </div>): (<div>
-              <button onClick={toMultisigAddress}>Confirm</button>
-            </div>)
-          }
+            {msAddress && (
+                <p className="mt-5 text-red-500">Multi-signature address: {msAddress}</p>
+            )}
+            <div className="w-full px-5 my-4">
+                <div className="bg-sky py-2.5 rounded-lg flex justify-center">
+                    <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                </div>
+            </div>
+
+        </div>
     </div>
     )
 })

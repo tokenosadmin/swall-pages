@@ -7,6 +7,9 @@ import { toZkLoginPublicIdentifier } from '@mysten/sui/zklogin';
 import { MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
     RECOVERY_CREATE_KV_ROUTE, RECOVERY_REMOVE_KV_ROUTE, RECOVERY_RETRIEVE_KV_ROUTE } from "const";
 import { API_HOST } from "lib/api/move";
+import * as Separator from "@radix-ui/react-separator";
+import { CheckCircleIcon, PlusCircleIcon, XCircleIcon } from "@heroicons/react/24/outline";
+
 
 
 
@@ -138,98 +141,6 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
         }
         addRecovery()
     }, [user])
-
-    // useEffect(() => {
-    //     const addRecovery = async () => {
-    //         const storedIdentifiers = sessionStorage.getItem('identifiers');
-    //         if (storedIdentifiers) { 
-    //           const parsedIdentifiers = JSON.parse(storedIdentifiers);
-    //           if (parsedIdentifiers.length > 0) {
-    //             setIdentifiers(parsedIdentifiers)
-    //           }
-    //         }
-    //         //console.log('user ', JSON.stringify(user))
-    //         if (user) {
-    //           // Check if this is the first time loading the page
-    //             const isFirstLoad = sessionStorage.getItem('isFirstLoad') === null;
-    //               //console.log('isFirstLoad', isFirstLoad)
-    //             if (isFirstLoad) {
-    //                 const newIdentifier = {
-    //                     provider: user.oidProvider,
-    //                     identifier: user.identifier,
-    //                     addressSeed: user.addressSeed,
-    //                     iss: user.iss,
-    //                     aud: user.id.aud,
-    //                     keyClaimName: user.id.keyClaimName,
-    //                     keyClaimValue: user.id.keyClaimValue,
-    //                     address: user.wallet,
-    //                     email: user.email,
-    //                     picture: user.picture,
-    //                     name: user.name,
-    //                     index: identifiers?.length || 0,
-    //                 };
-    //                   // Set the flag in sessionStorage
-    //                 sessionStorage.setItem('isFirstLoad', 'false');
-    //                 // Push new identifier into session storage identifier array
-    //                 const storedIdentifiers = sessionStorage.getItem('identifiers');
-    //                 let updatedIdentifiers = [];
-    
-    //                 if (storedIdentifiers) {
-    //                     updatedIdentifiers = JSON.parse(storedIdentifiers);
-    //                 }
-    
-    //                 // check if the identifier already exists in the session storage
-    //                 const identifierExists = updatedIdentifiers.some(
-    //                     (item: any) => item.identifier === newIdentifier.identifier
-    //                 );
-    //                 // TODO check if the identifier already exists in the database
-    //                 if (identifierExists) {
-    //                     setDuplicate(true);
-    //                     return
-    //                 } 
-    //                 // const multisigAddress = await kv.get(`${user.wallet}_multisig`);
-    //                 // console.log('multisigAddress', multisigAddress)
-    //                 // Call recover getmultisig API
-    //                 let multisigAddress = null;
-    //                 try {
-    //                     const response = await fetch(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
-    //                         method: 'POST',
-    //                         headers: {
-    //                             'Content-Type': 'application/json',
-    //                         },
-    //                         body: JSON.stringify({ wallet: user.wallet }),
-    //                     });
-                        
-    //                     if (!response.ok) {
-    //                         throw new Error('Failed to fetch multisig data');
-    //                     }
-                        
-    //                     const data = await response.json();
-    //                     console.log('multisigAddress', JSON.stringify(data.multisig))
-    //                     if (data.multisig) {
-    //                         multisigAddress = data.multisig;
-    //                         setUsed(multisigAddress);
-    //                         return;
-    //                     }
-    //                 } catch (error) {
-    //                     console.error('Error fetching multisig data:', error);
-    //                 }
-                    
-    //                 // if(multisigAddress) {
-    //                 //     setUsed(multisigAddress)
-    //                 //     return
-    //                 // } 
-    //                 if(!identifierExists && !multisigAddress) {
-    //                     updatedIdentifiers.push(newIdentifier);
-    //                     sessionStorage.setItem('identifiers', JSON.stringify(updatedIdentifiers));
-    //                     setIdentifiers(updatedIdentifiers);
-    //                 }    
-    //             }
-    //         };
-    //     }
-    //     addRecovery()
-    // }, [user])
-    
 
 
     async function toMultisigAddress(): Promise<void> {
@@ -395,42 +306,106 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     if (isLoading) return <p>Loading zkLogin session...</p>;
 
     return (
-        <div>
-            {duplicate ? <h3 className="mt-5 text-red-500">{user.oidProvider} {user.email} already added</h3> : null}
-            {used && (
-                <p className="mt-5 text-red-500">Account {user.oidProvider} {user.email} Used By Address: {used}</p>
-            )}
-            {identifiers.length > 0 ? (
-            <ul>
-                {identifiers.map((identifier: any, index: any) => (
-                    <div>
-                        <li key={index}>
-                            <p>Provider: {identifier.provider}</p>
-                            <p>Email: {identifier.email}</p>
-                            {/* {identifier.picture && <img src={identifier.picture} width={100} height={100} className="rounded-full"/>} */}
-                            <p>Picture: {identifier.picture}</p>
-                            {/* <img src="https://lh3.googleusercontent.com/a/ACg8ocIv5Hkus7DuuncBhNULGJcbLuKGP82RYyH4FrHyjqq0NO6TmXs_=s96-c" width={100} height={100}/> */}
-                            <p>Full Name: {identifier.name}</p>
-                            {/* <p>Given Name: {identifier.given_name}</p>
-                            <p>Family Name: {identifier.family_name}</p> */}
-                            <p>Identifier: {identifier.identifier}</p>
-                            <p>Address: {identifier.address}</p>
-                        </li>
-                        <button onClick={() => handleDelete(identifier)}>Delete</button>
+        // <div>
+        //     {duplicate ? <h3 className="mt-5 text-red-500">{user.oidProvider} {user.email} already added</h3> : null}
+        //     {used && (
+        //         <p className="mt-5 text-red-500">Account {user.oidProvider} {user.email} Used By Address: {used}</p>
+        //     )}
+        //     {identifiers.length > 0 ? (
+        //     <ul>
+        //         {identifiers.map((identifier: any, index: any) => (
+        //             <div>
+        //                 <li key={index}>
+        //                     <p>Provider: {identifier.provider}</p>
+        //                     <p>Email: {identifier.email}</p>
+        //                     {/* {identifier.picture && <img src={identifier.picture} width={100} height={100} className="rounded-full"/>} */}
+        //                     <p>Picture: {identifier.picture}</p>
+        //                     {/* <img src="https://lh3.googleusercontent.com/a/ACg8ocIv5Hkus7DuuncBhNULGJcbLuKGP82RYyH4FrHyjqq0NO6TmXs_=s96-c" width={100} height={100}/> */}
+        //                     <p>Full Name: {identifier.name}</p>
+        //                     {/* <p>Given Name: {identifier.given_name}</p>
+        //                     <p>Family Name: {identifier.family_name}</p> */}
+        //                     <p>Identifier: {identifier.identifier}</p>
+        //                     <p>Address: {identifier.address}</p>
+        //                 </li>
+        //                 <button onClick={() => handleDelete(identifier)}>Delete</button>
+        //             </div>
+        //         ))}
+        //     </ul>
+        //     ) : (<div></div>)}
+        //               <div>
+        //       <button onClick={handleAdd}>Add recovery</button>
+        //     </div>
+        //     { identifiers.length < 3 ? 
+        //         (<div>
+        //         <button disabled>Confirm disabled</button>
+        //         </div>): (<div>
+        //         <button onClick={toMultisigAddress}>Confirm</button>
+        //         </div>)
+        //     }
+        // </div>
+        <div className="w-screen h-screen bg-gradient-to-b bg-yellow flex flex-col items-center justify-center px-10 pt-6">
+            <div className="w-full h-auto bg-white rounded-xl">
+                <div className="flex flex-col items-center justify-center">
+                    <div className="w-20 h-20 rounded-full bg-yellow mt-4">
                     </div>
-                ))}
-            </ul>
-            ) : (<div></div>)}
-                      <div>
-              <button onClick={handleAdd}>Add recovery</button>
-          </div>
-          { identifiers.length < 3 ? 
-            (<div>
-              <button disabled>Confirm disabled</button>
-            </div>): (<div>
-              <button onClick={toMultisigAddress}>Confirm</button>
-            </div>)
-          }
-    </div>
+                    <div className="text-center text-violet-950 text-xl font-bold font-default mt-2">
+                        Roy William
+                    </div>
+                    <div className="text-center text-violet-950 text-xs font-normal font-default my-2">
+                        roywilliam@gmail.com
+                    </div>
+                </div>
+                <div className="w-full px-5 mt-4">
+                    <Separator.Root decorative className="h-px bg-yellow border-1" /> 
+                </div>
+                <div className="w-full">
+                    <div className="text-center text-violet-950 text-3xl font-bold font-default mt-4">Welcome</div>
+                    <div className="text-center text-violet-950 text-base font-normal font-default mt-2">We’re thrilled to have you join us!</div>
+                    <div className="text-center text-violet-950 text-xs font-normal font-default mt-2 px-2">Let’s set up your multi-signature wallet. The next step is to add two recovery emails for enhanced security. These emails will act as a safeguard, ensuring you can recover access to your wallet if needed.</div>
+                </div>
+                <div className="w-full px-5 flex flex-col gap-y-4 mt-4">
+                    <div className="flex justify-between items-center">
+                        <div className="text-violet-950 text-base font-normal font-default">Recovery Email</div>
+                        <div className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
+                            <PlusCircleIcon className="w-6 h-6 text-white"/>
+                        </div>
+                    </div>
+                    <div className="flex justify-between items-center">
+                        <div className="text-violet-950 text-base font-normal font-default">Recovery Email</div>
+                        <div className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
+                            <PlusCircleIcon className="w-6 h-6 text-white"/>
+                        </div>
+                    </div>
+                </div>
+                <div className="mt-4">
+                    <div className="text-center text-violet-950 text-lg font-bold font-default">Setup Progress</div>
+                    <div className="flex justify-between mt-2 px-2">
+                        <div className="text-center text-violet-950 text-lg font-bold font-default flex justify-between items-center">
+                            <div>Step 1</div>
+                            <div>
+                                <CheckCircleIcon className="w-10 h-10 text-violet-950"/>
+                            </div>
+                        </div>
+                        <div className="text-center text-violet-950 text-lg font-bold font-default flex justify-between items-center">
+                            <div>Step 2</div>
+                            <div>
+                                <XCircleIcon className="w-10 h-10 text-violet-950"/>
+                            </div>
+                        </div>
+                        <div className="text-center text-violet-950 text-lg font-bold font-default flex justify-betwee items-center">
+                            <div>Step 3</div>
+                            <div>
+                                <XCircleIcon className="w-10 h-10 text-violet-950"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div className="w-full px-5 my-4">
+                    <div className="bg-sky py-2.5 rounded-lg flex justify-center">
+                        <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     )
 })

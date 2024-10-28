@@ -47,8 +47,20 @@ export const SUI_MIST = 1000000000
 // recover
 export const RECOVERY_SUFFIX = 'recovery'
 export const RECOVERY_CREATE_KV_ROUTE = '/api/recover/createkv'
+export const RECOVERY_MAIN_CREATE_KV_API_ROUTE = '/api/recover/main/createkv'
+export const RECOVERY_MAIN_REMOVE_KV_API_ROUTE = '/api/recover/main/removekv'
+export const RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE = '/api/recover/main/getkv'
+export const RECOVERY_EMAIL1_CREATE_KV_API_ROUTE = '/api/recover/email1/createkv'
+export const RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE = '/api/recover/email1/removekv'
+export const RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE = '/api/recover/email1/getkv'
+export const RECOVERY_EMAIL2_CREATE_KV_API_ROUTE = '/api/recover/email2/createkv'
+export const RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE = '/api/recover/email2/removekv'
+export const RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE = '/api/recover/email2/getkv'
 export const RECOVERY_RETRIEVE_KV_ROUTE = '/api/recover/getkv'
 export const RECOVERY_REMOVE_KV_ROUTE = '/api/recover/removekv'
+export const MAIN_SUFFIX = 'main'
+export const EMAIL1_SUFFIX = 'email1'
+export const EMAIL2_SUFFIX = 'email2'
 
 // apple
 export const APPLE_SUFFIX = 'apple'

@@ -1,7 +1,7 @@
 import { requestSuiFromFaucetV1 } from "@mysten/sui/faucet";
 import { sui } from "lib/api/shinami";
 import { useState } from "react";
-import { NetworkName, requestSuiFromFaucet } from '@polymedia/suits';
+//import { NetworkName, requestSuiFromFaucet } from '@polymedia/suits';
 import { fetchPost } from "client";
 import { kv } from '@vercel/kv';
 
@@ -12,7 +12,7 @@ export default function Test() {
     const [modalContent, setModalContent] = useState<string>('');
     const [error, setError] = useState<string>('');
 
-    const NETWORK: NetworkName = 'testnet';
+   // const NETWORK: NetworkName = 'testnet';
     const msAddress = '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'
 
     const getFaucet = async () => {
