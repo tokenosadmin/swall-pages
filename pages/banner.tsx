@@ -36,15 +36,14 @@ export default function Banner() {
                         <div className="w-[270px] text-center text-[#e5e900] text-base font-normal font-['Roboto'] mx-auto leading-tight">
                         fun with financial rewards.
                         </div>
-                        <div className="fixed bottom-14">
-                            <div className="flex flex-1 w-screen justify-around items-center">
-                                <Link href='/authzk/login' className="bg-white rounded-full p-2 text-center text-[#351c75] text-base font-normal font-default">Skip</Link>
-                                <div className="flex items-center gap-2">
-                                    <div className="w-4 h-4 rounded-full bg-white"></div>
+                        <div className="fixed bottom-8">
+                            <div className="flex flex-col w-screen justify-center items-center gap-y-4">
+                                <div className="flex items-center gap-2 justify-center">
                                     <div className="w-2 h-2 rounded-full bg-white"></div>
-                                    <div className="w-2 h-2 rounded-full bg-white"></div>
+                                    <div className="w-2 h-2 rounded-full bg-gray-600"></div>
+                                    <div className="w-2 h-2 rounded-full bg-gray-600"></div>
                                 </div>
-                                <div></div>
+                                <Link href='/authzk/login' className="bg-sky rounded-full p-2 text-center text-white text-base font-normal font-default">Skip</Link>
                             </div> 
                         </div>  
                     </div>
@@ -69,15 +68,14 @@ export default function Banner() {
                         <div className="w-[270px] text-center text-[#e5e900] text-base font-normal font-['Roboto'] mx-auto">
                         supportive community. 
                         </div>
-                        <div className="fixed bottom-14">
-                            <div className="flex flex-1 w-screen justify-around items-center">
-                                <Link href='/authzk/login' className="bg-white rounded-full p-2 text-center text-[#351c75] text-base font-normal font-default">Skip</Link>
-                                <div className="flex items-center gap-2">
+                        <div className="fixed bottom-8">
+                            <div className="flex flex-col w-screen justify-center items-center gap-y-4">
+                                <div className="flex items-center gap-2 justify-center">
+                                    <div className="w-2 h-2 rounded-full bg-gray-600"></div>
                                     <div className="w-2 h-2 rounded-full bg-white"></div>
-                                    <div className="w-4 h-4 rounded-full bg-white"></div>
-                                    <div className="w-2 h-2 rounded-full bg-white"></div>
+                                    <div className="w-2 h-2 rounded-full bg-gray-600"></div>
                                 </div>
-                                <div></div>
+                                <Link href='/authzk/login' className="bg-sky rounded-full p-2 text-center text-white text-base font-normal font-default">Skip</Link>
                             </div> 
                         </div>  
                     </div>
@@ -99,17 +97,16 @@ export default function Banner() {
                         <div className="w-[270px] text-center text-[#e5e900] text-base font-normal font-['Roboto'] mx-auto leading-tight">
                         and partner communities.
                         </div>
-                        <div className="fixed bottom-14">
-                            <div className="flex flex-1 w-screen justify-around items-center">
-                                <Link href='/authzk/login' className="bg-white rounded-full p-2 text-center text-[#351c75] text-base font-normal font-default">Skip</Link>
-                                <div className="flex items-center gap-2">
+                        <div className="fixed bottom-8">
+                            <div className="flex flex-col w-screen justify-center items-center gap-y-4">
+                                <div className="flex items-center gap-2 justify-center">
+                                    <div className="w-2 h-2 rounded-full bg-gray-600"></div>
+                                    <div className="w-2 h-2 rounded-full bg-gray-600"></div>
                                     <div className="w-2 h-2 rounded-full bg-white"></div>
-                                    <div className="w-2 h-2 rounded-full bg-white"></div>
-                                    <div className="w-4 h-4 rounded-full bg-white"></div>
                                 </div>
-                                <div></div>
+                                <Link href='/authzk/login' className="bg-sky rounded-full p-2 text-center text-white text-base font-normal font-default">Skip</Link>
                             </div> 
-                        </div> 
+                        </div>
                     </div>
                 </div>
             </Carousel>
