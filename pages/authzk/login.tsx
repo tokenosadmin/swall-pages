@@ -142,7 +142,7 @@ export default withNewZkLoginSession(
     }
     // Render sign-in options based on what's configured.
     return (
-        <div className="w-screen h-screen bg-gradient-to-b from-[#e5e900] to-[#828282] flex flex-col items-center justify-center">
+        <div className="w-screen h-screen bg-yellow flex flex-col items-center justify-center">
             <img src="/images/swall.png" width={119} height={76}/>
             <div className="w-[358px] h-auto p-6 bg-white rounded-xl flex-col justify-start items-start gap-6 inline-flex">
                 <div className="self-stretch h-[62px] flex-col justify-center items-center gap-3 flex">
