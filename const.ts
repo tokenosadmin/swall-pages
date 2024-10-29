@@ -90,6 +90,9 @@ export const NOSTR_CREATE_ROUTE = '/nostr/create'
 export const NOSTR_SUFFIX = 'nostr'
 export const NOSTR_CREATE_KV_API_ROUTE = '/api/nostr/createkv'
 
+// confirm
+export const CONFIRM_ROUTE = '/confirm'
+
 // profile
 export const PROFILE_CREATE_API_ROUTE = '/api/profile/create'
 export const PROFILE_RETRIEVE_KV_API_ROUTE = '/api/profile/getkv'
