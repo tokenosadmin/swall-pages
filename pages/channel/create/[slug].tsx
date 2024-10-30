@@ -8,7 +8,7 @@ import { API_HOST, RPID } from "lib/api/move";
 import { useState } from "react";
 import ImageUploading from 'react-images-uploading'
 import { Drawer } from "vaul";
-import { CHANNEL_CREATE_KV_API_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, CKB_SHANOON, LICENSE_CREATE_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST } from 'const';
+import { CHANNEL_CREATE_KV_API_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, CHANNEL_OVERVIEW_ROUTE, CKB_SHANOON, LICENSE_CREATE_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST } from 'const';
 import { cropImage } from "utils/crop";
 import Cropper from "react-easy-crop";
 import {
@@ -112,7 +112,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let multisigAddress = slug
     let nostr = await getNostrKV(slug)
     //console.log('in create', JSON.stringify(nostr))
-    return { props: { multisigAddress, nostr: nostr.nostr } };
+    return { props: { multisigAddress, nostr: nostr } };
 }
 
 export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} 
@@ -519,7 +519,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
     return (
         <div className="w-screen h-auto">
             <div className="flex justify-between items-center px-2 py-2">
-                <div onClick={() => router.back()} className="text-sky w-5 h-5 ">
+                <div onClick={() => router.push(`${CHANNEL_OVERVIEW_ROUTE}`)} className="text-sky w-5 h-5 ">
                     <ArrowLeftIcon/>
                 </div>
                 <div className="text-sky text-lg font-bold font-default leading-snug">Add Channel</div>

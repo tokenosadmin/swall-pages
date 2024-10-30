@@ -2,14 +2,16 @@ import { NOSTR_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
-import { generatePrivateKey, getPublicKey } from "nostr-tools";
+import { generatePrivateKey, getPublicKey, nip19 } from "nostr-tools";
 import OtpInput from 'react-otp-input';
 import { useEffect, useState } from "react";
 import { getNostrKV } from "client/nostr";
 import { fetchPost, nostr, passkey } from "client";
-import { EllipsisHorizontalCircleIcon, XCircleIcon } from "@heroicons/react/24/outline";
+import { EllipsisHorizontalCircleIcon, LockClosedIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import * as Separator  from "@radix-ui/react-separator";
+import Image from 'next/image'
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { Drawer } from "vaul";
 
 
 
@@ -46,6 +48,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
     const [otp, setOtp] = useState('');
     const [doubleOtp, setDoubleOtp] = useState('');
     const [decryptOtp, setDecryptOtp] = useState('');
+    const [firstOptOpen, setFirstOptOpen] = useState(false);
+    const [secondOptOpen, setSecondOptOpen] = useState(false);
+    const [firstOpt, setFirstOpt] = useState('');
+    const [secondOpt, setSecondOpt] = useState('');
     const [encryptedPrivateKey, setEncryptedPrivateKey] = useState<string | null>(null);
     const [iv, setIv] = useState<string | null>(null);
     const [decryptedPrivateKey, setDecryptedPrivateKey] = useState<string | null>(null);
@@ -83,15 +89,32 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                     setPublicKey(keys.pub);
                     console.log('keys', keys)
                 }
-                
                 router.push(redirectURL, undefined, { shallow: true })
             }
         }
         addNostr()
     }, [user, nostr])
 
+    const createNostr = async () => {
+        if (!encryptedPrivateKey || !publicKey || !iv) {
+            alert("Please encrypt your private key first.");
+            return;
+        }
+        if (!otp || otp.length !== 6) {
+            alert("Please enter a 6-digit recovery PIN.");
+            return;
+        }
+        if (!doubleOtp || doubleOtp.length !== 6) {
+            alert("Please re-enter your 6-digit recovery PIN.");
+            return;
+        }
+        await createNostrKV(multisigAddress, {priv: encryptedPrivateKey, pub: publicKey, iv: iv})
+        router.push(`/confirm?redirectTo=${redirectTo}`)
+        
+    }
+
     
-    const createNostrKV = async ( nostr: any, multisigAddress: string ) => {
+    const createNostrKV = async ( multisigAddress: string, nostr: any ) => {
         const result = await fetch(`${NOSTR_CREATE_KV_API_ROUTE}`, {
             method: "POST",
             body: JSON.stringify({ nostr, multisigAddress }),
@@ -129,7 +152,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
         } else {
             alert("Please generate a private key and enter a 6-digit recovery PIN first.");
         }
-        setRecovery(false);
+        setSecondOptOpen(false);
         //setOtp('');
       }
     
@@ -166,9 +189,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
             <div className="flex flex-col items-center justify-center">
                 {/* {JSON.parse(main)} */}
                 <div className="w-20 h-20 rounded-full bg-gray-200 mt-4">
-                    {main ? <img src={main.picture}  className="rounded-full"/> 
+                    {main ? <Image src={main.picture} width={500} height={500}  className="rounded-full" alt="profile"/> 
                     : 
-                    <img src='https://abs.twimg.com/sticky/default_profile_images/default_profile.png'  className="rounded-full"/>}
+                    <Image src='https://abs.twimg.com/sticky/default_profile_images/default_profile.png' width={500} height={500}  className="rounded-full" alt="profile"/>}
                 </div>
                 <div className="text-center text-violet-950 text-xl font-bold font-default mt-2">
                     {main && main.name}
@@ -189,18 +212,122 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
             </div>
             <div className="w-full px-5 mt-4">
                 <div className=" text-violet-950 text-base font-bold font-default mt-2">Private Key</div>
-                <div className=" text-violet-950 text-base font-normal font-default mt-2">{privateKey}</div>
+                <div className=" text-violet-950 text-base font-normal font-default mt-2 break-words">{privateKey && nip19.nsecEncode(privateKey)}</div>
             </div>
             <div className="w-full px-5 mt-4">
                 <div className=" text-violet-950 text-base font-bold font-default mt-2">KeyGuard PIN</div>
-                {/* <div className=" text-violet-950 text-base font-normal font-default mt-2">{privateKey}</div> */}
-                <OtpInput
-                    value={otp}
-                    onChange={(otp) => setOtp(otp)}
-                    numInputs={6}
-                    renderSeparator={<span>-</span>}
-                    renderInput={(props) => <input {...props} />}
-                />
+                <div className="flex justify-center items-center gap-x-1 mt-2">
+                    <div className="w-8 h-8 rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                        {doubleOtp.length > 0 ? doubleOtp[0] : '-'}
+                    </div>
+                    <div className="w-8 h-8 rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                        {doubleOtp.length > 1 ? doubleOtp[1] : '-'}
+                    </div>
+                    <div className="w-8 h-8 rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                        {doubleOtp.length > 2 ? doubleOtp[2] : '-'}
+                    </div>
+                    <div className="w-8 h-8 rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                        {doubleOtp.length > 3 ? doubleOtp[3] : '-'}
+                    </div>
+                    <div className="w-8 h-8 rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                        {doubleOtp.length > 4 ? doubleOtp[4] : '-'}
+                    </div>
+                    <div className="w-8 h-8 rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                        {doubleOtp.length > 5 ? doubleOtp[5] : '-'}
+                    </div>
+                    {/* <div className="w-9 h-9  rounded-full bg-sky flex justify-center items-center">
+                        <LockClosedIcon className="w-6 h-6 text-white"/>
+                    </div> */}
+                    <Drawer.Root>
+                        <Drawer.Trigger>
+                            <div className="flex justify-around">
+                                <div onClick={() => setFirstOptOpen(true)} className="h-8 w-8 rounded-full bg-sky flex justify-center items-center">
+                                    <LockClosedIcon className="w-5 h-5 text-white"/>
+                                </div>
+                            </div>
+                        </Drawer.Trigger>
+                        <Drawer.Portal>
+                            <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
+                            <Drawer.Title className="text-white">Recovery PIN</Drawer.Title>
+                            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
+                                <div className="text-white text-xl font-bold font-default p-5">Create Your 6-Digit Pin</div>
+                                <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">This PIN will be required to safeguard your private key and keep your interactions secure.</div>
+                                <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Enter your new PIN to continue.</div>
+                                <div className="text-white text-sm font-normal font-default px-5 mt-2">KeyGuard PIN</div>
+                                <div className="flex justify-center mt-4">
+                                    <OtpInput
+                                        inputStyle={{
+                                            width: '3rem',
+                                            height: '3rem',
+                                            fontSize: '1.5rem',
+                                            borderRadius: '0.5rem',
+                                            border: '1px solid #ccc',
+                                            backgroundColor: '#fff',
+                                            color: '#000',
+                                        }}
+                                        inputType='number'
+                                        value={otp}
+                                        onChange={setOtp}
+                                        numInputs={6}
+                                        renderSeparator={<span className="mx-1"></span>}
+                                        renderInput={(props) => <input {...props}/>}
+                                    />
+                                </div>
+                               
+                                    {/* <button onClick={() => setSecondOpt(true)} className="bg-sky py-3 rounded-xl">
+                                        <span className="font-bold text-white px-10">Continue</span>
+                                    </button> */}
+                                    <Drawer.Root>
+                                        <Drawer.Trigger className="w-full">
+                                            <div className="flex justify-around mt-20">
+                                                <button onClick={() => setSecondOptOpen(true)} className="bg-sky py-3 rounded-xl">
+                                                    <span className="font-bold text-white px-10">Continue</span>
+                                                </button>
+                                            </div>
+                                        </Drawer.Trigger>
+                                        <Drawer.Portal>
+                                            <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
+                                            <Drawer.Title className="text-white">Payment</Drawer.Title>
+                                            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
+                                            <div className="text-white text-xl font-bold font-default p-5">Create Your 6-Digit Pin</div>
+                                            <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">Your PIN cannot be recovered if forgotten. However, you can reset it anytime in the settings. Please ensure you remember your new PIN for future use.</div>
+                                            <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Re-enter your PIN to confirm.</div>
+                                            <div className="text-white text-sm font-normal font-default px-5 mt-2">KeyGuard PIN</div>
+                                            <div className="flex justify-center mt-4">
+                                                <OtpInput
+                                                    inputStyle={{
+                                                        width: '3rem',
+                                                        height: '3rem',
+                                                        fontSize: '1.5rem',
+                                                        borderRadius: '0.5rem',
+                                                        border: '1px solid #ccc',
+                                                        backgroundColor: '#fff',
+                                                        color: '#000',
+                                                    }}
+                                                    inputType='number'
+                                                    value={doubleOtp}
+                                                    onChange={setDoubleOtp}
+                                                    numInputs={6}
+                                                    renderSeparator={<span className="mx-1"></span>}
+                                                    renderInput={(props) => <input {...props}/>}
+                                                />
+                                            </div>
+                                            <div className="flex justify-around mt-20">
+                                                <button onClick={encypt} className="bg-sky py-3 rounded-xl">
+                                                    <span className="font-bold text-white px-10">Confirm</span>
+                                                </button>
+                                            </div>
+                                            {encryptedPrivateKey && <div>Encrypted Private Key: {encryptedPrivateKey}</div>}
+                                            </Drawer.Content>
+                                        </Drawer.Portal>
+                                    </Drawer.Root>
+                                    {/* <button onClick={() => setFirstOptOpen(false)} className="bg-white py-3 rounded-xl">
+                                        <span className="font-bold text-purpple px-10">Cancel</span>
+                                    </button> */}
+                            </Drawer.Content>
+                        </Drawer.Portal>
+                    </Drawer.Root>
+                </div>
             </div>
             <div className="mt-4">
                 <div className="text-center text-violet-950 text-lg font-bold font-default">Setup Progress</div>
@@ -227,7 +354,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                 </div>
             </div>
             <div className="w-full px-5 my-4">
-                <div className="bg-sky py-2.5 rounded-lg flex justify-center">
+                <div onClick={createNostr} className="bg-sky py-2.5 rounded-lg flex justify-center">
                     <span className="text-white text-base text-center font-bold font-default">Proceed</span>
                 </div>
             </div>

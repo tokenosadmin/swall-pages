@@ -14,5 +14,5 @@ export default async function handler(
  
 
  
-  return response.status(200).json({ multisig });
+  return response.status(200).json(multisig);
 }

@@ -26,21 +26,42 @@ export default withNewZkLoginSession(
   ({ session }) => {
     const router = useRouter();
     const [recoveryOpen, setRecoveryOpen] = useState(true);
-    const query = router.query
-    console.log('query', JSON.stringify(query))
+    const asPath = router.asPath
+    console.log('query', JSON.stringify(router.query))
     const redirect = first(router.query.redirectTo);
     const main = first(router.query.main);
     const email1 = first(router.query.email1);
     const email2 = first(router.query.email2);
     let redirectTo = ''
 
-    // TODO redirectTo to redirect page
+
+    // if (redirect && redirect.length > 0 && redirect !== asPath) { 
+    //     redirectTo = window.location.origin + '/redirect?redirectTo=' + redirect
+    // } else {
+    //     redirectTo = window.location.origin +'/redirect'
+    // }
+
+    //let redirectTo = window.location.origin + '/redirect?redirectTo=' + redirect
+
     if (email1) {
-        redirectTo = window.location.origin +'/recover?redirectTo=' + redirect + '&email1=true'
+        if (redirect && redirect.length > 0 && redirect !== asPath) { 
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&email1=true'
+        } else {
+            redirectTo = window.location.origin +'/redirect?email1=true'
+        }
+        
     } else if (email2) {
-        redirectTo = window.location.origin +'/recover?redirectTo=' + redirect +'&email2=true'
+        if (redirect && redirect.length > 0 && redirect !== asPath) { 
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&email2=true'
+        } else {
+            redirectTo = window.location.origin +'/redirect?email2=true'
+        }
     } else {
-        redirectTo = window.location.origin +'/recover?redirectTo=' + redirect + '&main=true'
+        if (redirect && redirect.length > 0 && redirect !== asPath) { 
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&main=true'
+        } else {
+            redirectTo = window.location.origin +'/redirect?main=true'
+        }
     }
 
     if (email1 || email2 || main) {

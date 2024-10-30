@@ -14,5 +14,5 @@ export default async function handler(
  
 
  
-  return response.status(200).json({ nostr });
+  return response.status(200).json(nostr);
 }

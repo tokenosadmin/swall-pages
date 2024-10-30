@@ -1,4 +1,6 @@
 import { getMultisigKV } from "client/multisig";
+import { getNostrKV } from "client/nostr";
+import { getPasskeyKV } from "client/passkey";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
@@ -18,34 +20,81 @@ import { useEffect } from "react";
 //     }
 //     return { props: { redirectTo : redirectTo, email1 : email1 } };
 //}
+// export const getServerSideProps: GetServerSideProps = async (context) => {
+//     // console.log('in redirect ' + JSON.stringify(context.query.redirectTo))
+//     // const { redirectTo } = context.query.redirectTo
+//      let redirectTo = ''
+//      if ( context.query.redirectTo ) {
+//        redirectTo = context.query.redirectTo as string
+//        console.log('in redirect redirectTo ' + redirectTo)
+//      }
+//      return {props: { redirectTo } }
+// }
 
 
-export default withZkLoginSessionRequired( ({session } : {session: any }) => {
+export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const router = useRouter();
-    const redirectTo = router.query.redirectTo;
+    const asPath = router.asPath
+    const redirect = router.query.redirectTo;
     const email1 = router.query.email1;
     const email2 = router.query.email2;
     
     useEffect(() => {
         // TODO: check if multisig exists based on user.wallet
-        const checkMultisig = async () => {
+        const checkOnboarding = async () => {
             const multisig = await getMultisigKV(user.wallet);
-            console.log('multisig', JSON.stringify(multisig.multisig))
-            if(multisig.multisig) {
-                //alert('Multisig already exists')
-                router.push(redirectTo as string)
+            console.log('in redirect checkOnboarding', JSON.stringify(multisig))
+            if(multisig) {
+                alert('Multisig alreadyexists')
+                const passkey = await getPasskeyKV(multisig);
+                if (passkey) {
+                    alert('passkey alreadyexists')
+                    const nostr = await getNostrKV(multisig);
+                    if (nostr) {
+                        alert('nostr alreadyexists')
+                        if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                            router.push(redirect as string);
+                        } else {
+                            router.push(`/channel`);
+                        }
+                    } else {
+                        if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                            router.push(`/nostr?redirectTo=${redirect}&newNostr=true`);
+                        } else {
+                            router.push(`/nostr?newNostr=true`);
+                        }
+                    }
+                } else {
+                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                        router.push(`/passkey?redirectTo=${redirect}&newPasskey=true`);
+                    } else {
+                        router.push(`/passkey?newPasskey=true`);
+                    }
+                }
             } else {
                 if (email1) {
-                    router.push(`/recover/add/${user.wallet}?redirectTo=${redirectTo}&email1=true`);
+                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                        router.push(`/recover/add/${user.wallet}?redirectTo=${redirect}&email1=true`);
+                    } else {
+                        router.push(`/recover/add/${user.wallet}?email1=true`);
+                    }
                 } else if (email2) {
-                    router.push(`/recover/add/${user.wallet}?redirectTo=${redirectTo}&email2=true`);
+                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                        router.push(`/recover/add/${user.wallet}?redirectTo=${redirect}&email2=true`);
+                    } else {
+                        router.push(`/recover/add/${user.wallet}?email2=true`);
+                    }
                 } else {
-                    router.push(`/recover/add/${user.wallet}?redirectTo=${redirectTo}&main=true`);
+                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                        router.push(`/recover/add/${user.wallet}?redirectTo=${redirect}&main=true`);
+                    } else {
+                        router.push(`/recover/add/${user.wallet}?main=true`);
+                    }
                 }
             }
         }
-        checkMultisig();
+        checkOnboarding();
     }, [user]);
     
     return (

@@ -46,6 +46,7 @@ export const SUI_MIST = 1000000000
 
 // recover
 export const RECOVERY_SUFFIX = 'recovery'
+export const RECOVERY_CREATE_ROUTE = '/recover/add'
 export const RECOVERY_CREATE_KV_ROUTE = '/api/recover/createkv'
 export const RECOVERY_MAIN_CREATE_KV_API_ROUTE = '/api/recover/main/createkv'
 export const RECOVERY_MAIN_REMOVE_KV_API_ROUTE = '/api/recover/main/removekv'
@@ -100,6 +101,11 @@ export const PROFILE_CREATE_API_KV_ROUTE = '/api/profile/createkv'
 export const PROFILE_SUFFIX = 'profile'
 
 // channel
+export const CHANNEL_MODULE_ROUTE = '/channel'
+export const CHANNEL_CREATE_ROUTE = '/channel/create'
+export const CHANNEL_OVERVIEW_ROUTE = '/channel/overview'
+export const CHANNEL_EXPLORE_ROUTE = '/channel/explore'
+export const CHANNEL_MYCHANNELS_ROUTE = '/channel/mychannels'
 export const CHANNEL_CREATE_API_ROUTE = '/api/channel/create'
 export const CHANNEL_RETRIEVE_KV_API_ROUTE = '/api/channel/getkv'
 export const CHANNEL_MUTATE_API_ROUTE = '/api/channel/mutate'

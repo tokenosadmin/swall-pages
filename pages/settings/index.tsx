@@ -1,0 +1,93 @@
+import { BellIcon, WalletIcon } from "@heroicons/react/24/outline";
+import * as Dialog from '@radix-ui/react-dialog';
+import BottomNav from "components/nav/BottomNav";
+import { removeJoyId, removeNostr } from "local-storage";
+import { useRouter } from "next/router";
+import { useState } from "react";
+
+export default function Settings () {
+    const [isOpen, setIsOpen] = useState(false);
+    const router = useRouter()
+
+
+    const logout = async () => {
+        // setKeys(undefined)
+        // setCKB(undefined)
+        // setNostr(undefined)
+        router.push('/api/authzk/logout')
+    }
+
+    return (
+        <div>
+            <div className="text-center text-sky text-lg font-bold font-default leading-snug mt-2">Settings</div>
+            <div className="flex flex-col gap-y-3 px-4 mt-4">
+                <div onClick={() => router.push('/wallet')} className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
+                    <WalletIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Wallet</div>
+                </div>
+                <div className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
+                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Notifications</div>
+                </div>
+                <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
+                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Nework</div>
+                </div>
+                <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
+                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Privacy</div>
+                </div>
+                <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
+                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Dark Mode</div>
+                </div>
+                <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
+                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Report</div>
+                </div>
+                <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
+                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white">About App</div>
+                </div>
+                <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
+                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Help Center</div>
+                </div>
+                <div className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
+                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Terms of Use</div>
+                </div>
+                <Dialog.Root open={isOpen} onOpenChange={setIsOpen} >
+
+                    <Dialog.Trigger asChild className="">
+                        <div className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
+                            <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                            <div className="text-sky text-base font-bold font-default group-hover:text-white">Logut</div>
+                        </div>
+                    </Dialog.Trigger>
+                    <Dialog.Portal>
+                        <Dialog.Overlay className="bg-gray-100 data-[state=open]:animate-overlayShow fixed inset-0" />
+                        <Dialog.Content onPointerDownOutside={(event) => event.preventDefault()} className='bg-purpple rounded-2xl data-[state=open]:animate-contentShow fixed right-[20%] left-[20%] top-[30%]'>
+                            <Dialog.Title className="text-center text-white text-lg font-semibold font-default">
+                                Logout
+                            </Dialog.Title>
+                            <Dialog.Description className="text-white text-xs font-normal font-default px-4">
+                                Ready to take a break? Logging out will send you back to the login screen. See you soon! 
+                            </Dialog.Description>
+                            <div className="grid grid-cols-2 mt-2 border-t-2 border-white py-4">
+                                <div onClick={logout} className="border-r-2 border-white flex justify-center">
+                                    <button className="text-white text-base font-bold font-default">Confirm</button>
+                                </div>
+                                <div onClick={() => setIsOpen(false)} className="border-l-2 border-white flex justify-center">
+                                    <button className="text-white text-base font-bold font-default">Cancel</button>
+                                </div>
+                                
+                            </div>
+                        </Dialog.Content>
+                    </Dialog.Portal>
+                </Dialog.Root>
+            </div>
+            <BottomNav index={4} user={null}/>
+        </div>
+    )
+} 

@@ -84,7 +84,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //     return { props: { multisigAddress, nostr: null } };
     // }
     console.log('in overview ' + JSON.stringify(nostr))
-    return { props: { multisigAddress, nostr: nostr.nostr } };
+    return { props: { multisigAddress, nostr: nostr } };
 }
 
 export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} : {session: any, multisigAddress: string, nostr: any}) => {

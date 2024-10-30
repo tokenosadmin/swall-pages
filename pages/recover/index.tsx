@@ -1,4 +1,5 @@
 import { getMultisigKV } from "client/multisig";
+import { RECOVERY_CREATE_KV_ROUTE, RECOVERY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
@@ -23,25 +24,26 @@ import { useEffect } from "react";
 export default withZkLoginSessionRequired( ({session } : {session: any }) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const router = useRouter();
-    const redirectTo = router.query.redirectTo;
-    const email1 = router.query.email1;
-    const email2 = router.query.email2;
+    const redirect = router.query.redirectTo;
+    const asPath = router.asPath;
     
     useEffect(() => {
         // TODO: check if multisig exists based on user.wallet
         const checkMultisig = async () => {
             const multisig = await getMultisigKV(user.wallet);
-            console.log('multisig', JSON.stringify(multisig.multisig))
-            if(multisig.multisig) {
-                //alert('Multisig already exists')
-                router.push(redirectTo as string)
-            } else {
-                if (email1) {
-                    router.push(`/recover/add/${user.wallet}?redirectTo=${redirectTo}&email1=true`);
-                } else if (email2) {
-                    router.push(`/recover/add/${user.wallet}?redirectTo=${redirectTo}&email2=true`);
+            console.log('multisig', JSON.stringify(multisig))
+            if(multisig) {
+                alert('Multisig already exists')
+                if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                    router.push(`${RECOVERY_CREATE_ROUTE}/${multisig.multisig}?redirectTo=${redirect}&newPasskey=true`);
                 } else {
-                    router.push(`/recover/add/${user.wallet}?redirectTo=${redirectTo}&main=true`);
+                    router.push(`${RECOVERY_CREATE_ROUTE}/${multisig.multisig}?newPasskey=true`);
+                }
+            } else {
+                if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                    router.push(`/redirect?redirectTo=${redirect}&main=true`);
+                } else {
+                    router.push(`/redirect?main=true`);
                 }
             }
         }
