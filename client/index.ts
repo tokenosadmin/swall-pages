@@ -71,9 +71,9 @@ export const getEmail1KV = async (current_address: string) => {
         },
         body: JSON.stringify({ current_address: current_address }),
     });
-    console.log('in getEmail1KV response ' + response.ok)
+    //console.log('in getEmail1KV response ' + response.ok)
     const result = await response.json();
-    // console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
+    console.log('email1 kv ' +  current_address + ' ' +  JSON.stringify(result))
     return result
 }
 
@@ -85,9 +85,9 @@ export const getEmail2KV = async (current_address: string) => {
         },
         body: JSON.stringify({ current_address: current_address }),
     });
-    console.log('in getEmail2KV response ' + response.ok)
+    //console.log('in getEmail2KV response ' + response.ok)
     const result = await response.json();
-    // console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
+    console.log('email2 kv ' +  current_address + ' ' +  JSON.stringify(result))
     return result
 }   
 

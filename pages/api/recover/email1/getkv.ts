@@ -12,5 +12,5 @@ export default async function handler(
 ) {
     const data = await kvclient.get(`${request.body.current_address}:${EMAIL1_SUFFIX}`);
     //console.log('in recover email1 getkv', JSON.stringify(data))
-    return response.status(200).json({ data });
+    return response.status(200).json(data);
 }
