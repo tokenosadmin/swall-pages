@@ -27,7 +27,7 @@ const navigation = [
     { id: 1, name: 'Chats', href: '/chats', icon: ChatBubbleLeftIcon },
     { id: 2, name: 'Channels', href: '/channel/mychannels', icon: TvIcon },
     { id: 3, name: 'Contacts', href: '/contacts/list', icon: UserGroupIcon },
-    { id: 4, name: 'Profile', href: '/profile/details', icon: UserCircleIcon },
+    { id: 4, name: 'Profile', href: '/profile', icon: UserCircleIcon },
     { id: 5, name: 'More', href: '/settings', icon: Cog6ToothIcon },
 ]
 

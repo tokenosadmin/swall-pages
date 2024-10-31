@@ -36,9 +36,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
                 //let getPasskey = await fetchPost(PASSKEY_RETRIEVE_KV_API_ROUTE, {multisigAddress: multisigAddress})
                 let getMain = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
                 console.log('getResult', getMain)
-                if (getMain.data) {
+                if (getMain) {
                     //let mainJSON = JSON.parse(getMain)
-                    setMain(getMain.data)
+                    setMain(getMain)
                 }
                 router.push(redirectURL, undefined, { shallow: true })
             }

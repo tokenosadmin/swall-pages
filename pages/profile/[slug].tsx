@@ -11,9 +11,27 @@ import { useRouter } from "next/router";
 import { nip19 } from "nostr-tools";
 import axios from "axios";
 import { truncateMiddle } from "utils/truncate";
+import { GetServerSideProps } from "next";
+import { getProfileKV } from "client";
+import { getNostrKV } from "client/nostr";
 
+export const getServerSideProps: GetServerSideProps = async (context: any) => {
+    //console.log('in account slug ' + JSON.stringify(context.query))
+    const { slug } = context.params as { slug: string };
+    // let redirectTo = ''
+    // if ( context.query.redirectTo ) {
+    //   redirectTo = context.query.redirectTo as string
+    //   console.log('in redirect redirectTo ' + redirectTo)
+    // }
+    
+    let multisigAddress = slug
+    let existingProfile = await getProfileKV(multisigAddress)
+    let nostr = await getNostrKV(slug)
+    return { props: { multisigAddress, nostr: nostr, existingProfile: existingProfile } };
+}
 
-export default withZkLoginSessionRequired( ({session} : {session: any}) => {
+export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, existingProfile} 
+    : {session: any, multisigAddress: string, nostr: any, existingProfile: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [profile, setProfile] = useAtom(profileAtom);
     const [keys] = useAtom(keysAtom);
@@ -23,14 +41,13 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     const [pubCopy, setPubCopy] = useState(false)
     const [privCopy, setPrivCopy] = useState(false)
     const router = useRouter()
-
+    //console.log('profile', JSON.stringify(profile))
     let pub = ''
     if (keys && keys.pub) {
         pub = nip19.npubEncode(keys!.pub)
     }
 
    
-
     const handlePrivCopyClick = () => {
         navigator.clipboard.writeText(keys!.priv) // Write text to clipboard
           .then(() => {
@@ -58,21 +75,25 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     };
 
     useEffect(() => {
-        axios
-            .post('/api/profile/get', { pubkey: keys!.pub })
-            .then((res: any) => {
-                if (res.data && res.data.length > 0) {
-                    setProfile(res.data[0])
-                }
-            })
-            setTimeout(() => {
-                setLoading(false)
-            }, 2000)
+        // axios
+        //     .post('/api/profile/get', { pubkey: keys!.pub })
+        //     .then((res: any) => {
+        //         if (res.data && res.data.length > 0) {
+        //             setProfile(res.data[0])
+        //         }
+        //     })
+        //     setTimeout(() => {
+        //         setLoading(false)
+        //     }, 2000)
+        if (existingProfile) {
+            setProfile(existingProfile)
+        }
+        setLoading(false)
        
     }, [])
 
     return (
-        <div className="w-screen h-screen relative overflow-auto">
+    <div className="w-screen h-screen relative overflow-auto">
         {/* {JSON.stringify(profile)} */}
         <div className="h-fit bg-purpple">
             <div className="flex justify-between">
@@ -91,100 +112,17 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
                 </div>
                 <div className="flex justify-center">
                     {/* <div className="w-20 h-20 rounded-full bg-yellow"></div> */}
-                    <img src={profile.avatar} className="w-20 h-20 rounded-full"/>
+                    <img src="https://lh3.googleusercontent.com/a/ACg8ocIv5Hkus7DuuncBhNULGJcbLuKGP82RYyH4FrHyjqq0NO6TmXs_=s96-c" className="w-20 h-20 rounded-full"/>
+                    
                 </div>
                 <div onClick={() => window.location.href='/profile/qr'} className="flex items-center">
                     <span className="w-16 h-16 text-yellow"><QrCodeIcon/></span>
                 </div>
             </div>
             <div className="flex flex-col justify-center items-center">
-                <div className="text-center text-white text-xl font-bold font-default">{profile.userName}</div>
-                <div className="text-white text-xs font-normal font-default">{profile.status}</div>
-                <div className="text-white text-xs font-normal font-default">{profile.website}</div>
-                <div className="flex justify-between items-center w-screen px-4">
-                    <div className="flex items-center">
-                        <div className="w-4 h-4 text-white"><KeyIcon/></div>
-                        <div className="text-white text-xs font-bold font-default">
-                        Private key
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-x-2 relative">
-                        {eyeOpen ? <div onClick={() => setEyeOpen(!eyeOpen)}  className="text-yellow w-5 h-5 flex items-center">
-                            <EyeIcon/>
-                        </div>
-                        : 
-                        <div onClick={() => setEyeOpen(!eyeOpen)}  className="text-yellow w-5 h-5 flex items-center">
-                            <EyeSlashIcon/>
-                        </div>
-                        }
-
-                        <Toast.Provider swipeDirection="up">
-                            <div onClick={handlePrivCopyClick} className="text-yellow w-5 h-5 flex items-center ">
-                                <ClipboardDocumentIcon/>
-                            </div>
-                            <Toast.Root         
-                                open={privCopy}
-                                onOpenChange={setPrivCopy} duration={3000} className='absolute bottom-10 right-10 flex gap-x-2 items-center shadow-lg bg-sky text-white rounded-xl'>
-                                <Toast.Description className='font-bold px-2 py-1 text-center w-32'>
-                                    <div>Private key</div>
-                                    <div>Copied!</div>
-                                </Toast.Description>
-                            </Toast.Root>
-                            <Toast.Viewport />
-                        </Toast.Provider>
-                    </div>
-                </div>
-                <div className="w-screen px-3">
-                    {eyeOpen?
-                        <input type='text' value={keys?.priv + ' (managed by device)'} disabled className="bg-sky text-white text-sm h-6 rounded-2xl w-full px-2 text-center">
-                        </input>
-                        :
-                        <input type='password' value={keys?.priv + ' (managed by device)'} disabled className="bg-sky text-white h-6 rounded-2xl w-full px-2 text-center">
-                        </input>
-                    }
-                </div>
-                <div className="w-screen px-4">
-                    <div className="text-white text-xs font-normal font-default">
-                    Your private key is crucial for controlling your Nostr account. Keep it secure and never share it with anyone. Use it only for secure storage or logging into another Nostr app. If you used a passkey to create your account, the private key will not be shown.
-                    </div>
-                </div>
-                <div className="flex justify-between items-center w-screen px-4 mt-2">
-                    <div className="flex items-center">
-                        <div className="w-4 h-4 text-white"><KeyIcon/></div>
-                        <div className="text-white text-xs font-bold font-default">
-                            Public key
-                        </div>
-                    </div>
-                    <div className="flex justify-end items-center relative">
-                        {/* <div className="text-yellow w-5 h-5">
-                            <CopyIcon/>
-                        </div> */}
-                        <Toast.Provider swipeDirection="up">
-                            <div onClick={handlePubCopyClick} className="text-yellow w-5 h-5 flex items-center ">
-                                <ClipboardDocumentIcon/>
-                            </div>
-                            <Toast.Root         
-                                open={pubCopy}
-                                onOpenChange={setPubCopy} duration={3000} className='absolute bottom-10 right-10 flex gap-x-2 items-center shadow-lg bg-sky text-white rounded-xl'>
-                                <Toast.Description className='font-bold px-2 py-1 w-32 text-center'>
-                                    <div>Public key</div>
-                                    <div>Copied!</div>
-                                </Toast.Description>
-                            </Toast.Root>
-                            <Toast.Viewport />
-                        </Toast.Provider>
-                    </div>
-                </div>
-                <div className="w-screen px-3">
-                    <div className="bg-sky h-5 rounded-2xl flex items-center justify-center">
-                        <span className="text-center text-white text-xs font-normal font-default leading-3 px-2">{truncateMiddle(pub, 20, '....')}</span>
-                    </div>
-                </div>
-                <div className="w-screen px-4">
-                    <div className="text-white text-xs font-normal font-default">
-                    Your public key allows others on Nostr to find and connect with you. Share it freely wherever you like.
-                    </div>
-                </div>
+                <div className="text-center text-white text-xl font-bold font-default">{profile?.full_name}</div>
+                <div className="text-white text-xs font-normal font-default">{profile?.email}</div>
+                <div className="text-white text-xs font-normal font-default">{profile?.joined}</div>
                 <div className="w-screen px-4 flex justify-evenly items-center my-3">
                     <div className="flex flex-col items-center">
                         <div className="bg-yellow rounded-full h-10 w-10 flex justify-center items-center">
@@ -217,7 +155,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
         <div className="h-auto bg-white w-screen px-4">
             <div className="text-purpple text-base font-bold font-default">Bio</div>
             <div className="text-sky text-sm font-normal font-default h-24">
-                {profile.bio}
+                {/* {profile.bio} */}
             </div>
             <div className="flex justify-between">
                 <div className="text-purpple text-base font-bold font-default">Channels</div>
@@ -231,7 +169,6 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             </div>
             {/* <MyChannels/> */}
         </div>
-        <BottomNav index={3} user={null}/>
     </div>
     )
 })

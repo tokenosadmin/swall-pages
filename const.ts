@@ -88,13 +88,19 @@ export const PASSKEY_CREATE_ROUTE = '/passkey/create'
 // nostr
 export const NOSTR_RETRIEVE_KV_API_ROUTE = '/api/nostr/getkv'
 export const NOSTR_CREATE_ROUTE = '/nostr/create'
+export const NOSTR_IMPORT_ROUTE = '/nostr/import'
 export const NOSTR_SUFFIX = 'nostr'
 export const NOSTR_CREATE_KV_API_ROUTE = '/api/nostr/createkv'
-
+export const NOSTR_CREATE_API_ROUTE = '/api/nostr/create'
 // confirm
 export const CONFIRM_ROUTE = '/confirm'
 
 // profile
+export const PROFILE_CREATE_ROUTE = '/profile/create'
+export const PROFILE_EDIT_ROUTE = '/profile/edit'
+export const PROFILE_QR_ROUTE = '/profile/qr'
+export const PROFILE_DETAILS_ROUTE = '/profile'
+export const PROFILE_INVITE_ROUTE = '/profile/invite'
 export const PROFILE_CREATE_API_ROUTE = '/api/profile/create'
 export const PROFILE_RETRIEVE_KV_API_ROUTE = '/api/profile/getkv'
 export const PROFILE_CREATE_API_KV_ROUTE = '/api/profile/createkv'

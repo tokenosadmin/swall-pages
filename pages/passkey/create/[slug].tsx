@@ -78,10 +78,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
                     router.push(redirectURL, undefined, { shallow: true })
                 }
                 let getMain = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
-                console.log('getResult', getMain.data)
+                console.log('getResult', getMain)
                 if (getMain) {
                     //let mainJSON = JSON.parse(getMain)
-                    setMain(getMain.data)
+                    setMain(getMain)
                 }
                 let username = window.sessionStorage.getItem('passkey')
                 setUsername(username)

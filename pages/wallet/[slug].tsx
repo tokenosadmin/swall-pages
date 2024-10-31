@@ -50,7 +50,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     // }
     let multisigAddress = slug
     let nostr = await getNostrKV(slug)
-    return { props: { multisigAddress, nostr: nostr.nostr } };
+    return { props: { multisigAddress, nostr: nostr } };
 
 }
 

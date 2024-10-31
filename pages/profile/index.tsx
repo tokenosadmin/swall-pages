@@ -1,4 +1,5 @@
 import { getMultisigKV } from "client/multisig";
+import { PROFILE_CREATE_ROUTE, PROFILE_DETAILS_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
@@ -6,16 +7,17 @@ import { useEffect } from "react";
 export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const router = useRouter();
+    const asPath = router.asPath;
     
     useEffect(() => {
         // TODO: check if multisig exists based on user.wallet
         const checkMultisig = async () => {
             const multisig = await getMultisigKV(user.wallet);
-            console.log('multisig', JSON.stringify(multisig.multisig))
-            if(multisig.multisig) {
-                router.push(`/profile/create/${multisig.multisig}`);
+            console.log('multisig', JSON.stringify(multisig))
+            if(multisig) {
+                router.push(`${PROFILE_DETAILS_ROUTE}/${multisig}`);
             } else {
-                router.push(`/recover/add/${user.wallet}`);
+                router.push(`/redirect?redirectTo=${asPath}`);
             }
         }
         checkMultisig();

@@ -1,6 +1,7 @@
 import { getMultisigKV } from "client/multisig";
 import { getNostrKV } from "client/nostr";
 import { getPasskeyKV } from "client/passkey";
+import { CHANNEL_CREATE_ROUTE, NOSTR_CREATE_API_ROUTE, PASSKEY_CREATE_ROUTE, RECOVERY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
@@ -56,40 +57,40 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
                         if (redirect && redirect.length > 0 && redirect !== asPath) { 
                             router.push(redirect as string);
                         } else {
-                            router.push(`/channel`);
+                            router.push(`${CHANNEL_CREATE_ROUTE}`);
                         }
                     } else {
                         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                            router.push(`/nostr?redirectTo=${redirect}&newNostr=true`);
+                            router.push(`${NOSTR_CREATE_API_ROUTE}?redirectTo=${redirect}&newNostr=true`);
                         } else {
-                            router.push(`/nostr?newNostr=true`);
+                            router.push(`${NOSTR_CREATE_API_ROUTE}?newNostr=true`);
                         }
                     }
                 } else {
                     if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                        router.push(`/passkey?redirectTo=${redirect}&newPasskey=true`);
+                        router.push(`${PASSKEY_CREATE_ROUTE}?redirectTo=${redirect}&newPasskey=true`);
                     } else {
-                        router.push(`/passkey?newPasskey=true`);
+                        router.push(`${PASSKEY_CREATE_ROUTE}?newPasskey=true`);
                     }
                 }
             } else {
                 if (email1) {
                     if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                        router.push(`/recover/add/${user.wallet}?redirectTo=${redirect}&email1=true`);
+                        router.push(`${RECOVERY_CREATE_ROUTE}?redirectTo=${redirect}&email1=true`);
                     } else {
-                        router.push(`/recover/add/${user.wallet}?email1=true`);
+                        router.push(`${RECOVERY_CREATE_ROUTE}?email1=true`);
                     }
                 } else if (email2) {
                     if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                        router.push(`/recover/add/${user.wallet}?redirectTo=${redirect}&email2=true`);
+                        router.push(`${RECOVERY_CREATE_ROUTE}?redirectTo=${redirect}&email2=true`);
                     } else {
-                        router.push(`/recover/add/${user.wallet}?email2=true`);
+                        router.push(`${RECOVERY_CREATE_ROUTE}?email2=true`);
                     }
                 } else {
                     if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                        router.push(`/recover/add/${user.wallet}?redirectTo=${redirect}&main=true`);
+                        router.push(`${RECOVERY_CREATE_ROUTE}?redirectTo=${redirect}&main=true`);
                     } else {
-                        router.push(`/recover/add/${user.wallet}?main=true`);
+                        router.push(`${RECOVERY_CREATE_ROUTE}?main=true`);
                     }
                 }
             }

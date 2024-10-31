@@ -32,7 +32,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let nostrRes = await getNostrKV(multisigAddress)
     let nostr = null
     if (nostrRes) {
-        nostr = nostrRes.nostr
+        nostr = nostrRes
     }
     return { props: { multisigAddress, nostr, newNostr, redirectTo } };
 }
@@ -78,9 +78,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                     router.push(redirectURL, undefined, { shallow: true })
                 }
                 let getMain = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
-                console.log('getResult', getMain.data)
-                if (getMain.data) {
-                    setMain(getMain.data)
+                console.log('getResult', getMain)
+                if (getMain) {
+                    setMain(getMain)
                 }
                 let keysString = window.sessionStorage.getItem('keys')
                 if (keysString) {
@@ -154,9 +154,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
         }
         setSecondOptOpen(false);
         //setOtp('');
-      }
+    }
     
-      const encryptSymmetric = async (plaintext: string, key: string) => {
+    const encryptSymmetric = async (plaintext: string, key: string) => {
         // create a random 96-bit initialization vector (IV)
         const iv = crypto.getRandomValues(new Uint8Array(12));
       
@@ -181,7 +181,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
             ciphertext: Buffer.from(ciphertext).toString('base64'),
             iv: Buffer.from(iv).toString('base64')
         });
-      }
+    }
     
     return (
     <div className="w-screen h-screen bg-gradient-to-b bg-yellow flex flex-col items-center justify-center px-10 pt-6">

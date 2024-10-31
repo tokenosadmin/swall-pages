@@ -1,7 +1,7 @@
 //import * as recover from './recover'
 import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
-import { CHANNEL_RETRIEVE_KV_API_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from 'const';
+import { CHANNEL_RETRIEVE_KV_API_ROUTE, PROFILE_CREATE_API_KV_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from 'const';
 import * as passkey from './passkey'
 import * as nostr from './nostr'
 
@@ -100,13 +100,26 @@ export const getProfileKV = async (current_address: string) => {
         body: JSON.stringify({ multisig: current_address }),
     });
     console.log('in getProfileKV response ' + response.ok)
-    if (!response.ok) {
-        throw new Error('Failed to retrieve multisig');
-    }
+    // if (!response.ok) {
+    //     throw new Error('Failed to retrieve multisig');
+    // }
 
     const result = await response.json();
     // console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
-    return result
+    return result.profile
+}
+
+export const createProfileKV = async (  multisigAddress: string, profile: any ) => {
+    const result = await fetch(`${PROFILE_CREATE_API_KV_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({ multisigAddress, profile }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      const data = await result.json();
+      console.log('profile kv', data);
+      return data
 }
 
 // export const fetchPostSetState = async (url: string, body: any, setState: () => void) => {

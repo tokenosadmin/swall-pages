@@ -13,6 +13,8 @@ import Joi from 'joi';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { GetServerSideProps } from "next";
 import useTranslation from "hooks/use-translation";
+import { createProfileKV, getProfileKV } from "client";
+import { NOSTR_IMPORT_ROUTE } from "const";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -24,14 +26,16 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     // }
     
     let multisigAddress = slug
+    let existingProfile = await getProfileKV(multisigAddress)
     let nostr = await getNostrKV(slug)
-    return { props: { multisigAddress, nostr: nostr.nostr } };
+    return { props: { multisigAddress, nostr: nostr, existingProfile: existingProfile } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : {session: any, multisigAddress: string, nostr: any}) => {
+export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, existingProfile} 
+    : {session: any, multisigAddress: string, nostr: any, existingProfile: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
+    const [profile, setProfile] = useAtom(profileAtom);
     const [raven] = useAtom(ravenAtom);
-    const [keys] = useAtom(keysAtom);
     const [t,] = useTranslation();
     const [loading, setLoading] = useState(true)
     const [email, setEmail] = useState('')
@@ -44,6 +48,49 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
     const [avatar, setAvatar] = useState('')
     const [images, setImages] = React.useState([]);
     const [errorMessage, setErrorMessage] = useState('');
+
+    useEffect(() => {
+        console.log('in edit existingProfile', JSON.stringify(existingProfile))
+        if (existingProfile) {
+            setFullName(existingProfile.full_name)
+            setUserName(existingProfile.user_name)
+            setEmail(existingProfile.email)
+            setWebsite(existingProfile.website)
+            setStatus(existingProfile.status)
+            setBio(existingProfile.bio)
+            setAvatar(existingProfile.avatar)
+        }
+        setLoading(false)
+    }, [existingProfile])
+
+    // const handleProfileUpdate = (data: Profile[]) => {
+    //     console.log('in profile handleProfileUpdate', data);
+        
+    //     const profile = data.find(x => x.creator === nostr.pubkey);
+    //     if (profile) {
+    //          setProfile(profile);
+    //          setFullName(profile.fullName)
+    //          setUserName(profile.userName)
+    //          setEmail(profile.email)
+    //          setWebsite(profile.website)
+    //          setStatus(profile.status)
+    //          setBio(profile.bio)
+    //          setAvatar(profile.avatar)
+    //     }
+    //      setLoading(false)
+    //  }
+ 
+    //  useEffect(() => {
+    //      raven?.removeListener(RavenEvents.ProfileUpdate, handleProfileUpdate);
+    //      raven?.addListener(RavenEvents.ProfileUpdate, handleProfileUpdate);
+    //     //  if (!profile) {
+    //     //      setTimeout(() => setLoading(false), 2000)
+    //     //  }
+    //      return () => {
+    //          raven?.removeListener(RavenEvents.ProfileUpdate, handleProfileUpdate);
+    //          //setLoading(false)
+    //      }
+    //  }, [raven, profile]);
 
     const resetError = () => {
         setError('');
@@ -132,14 +179,14 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
             headers: {
             'Content-Type': 'application/json',
             },
-            body: JSON.stringify({pubkey: keys!.pub, email: email, code: code}),
+            body: JSON.stringify({pubkey: nostr.pubkey, email: email, code: code}),
         })
         let result = await reponse.json()
         console.log('in account ' + JSON.stringify(result))
         let event = await raven?.updateProfile(metadata);
 
         let profile = {
-            pubkey: keys!.pub,
+            pubkey: nostr.pubkey,
             event_id: event!.id,
             ckb_address: multisigAddress,
             code: code,
@@ -161,6 +208,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
             body: JSON.stringify(profile),
         })
         let updatedReponse = await updated.json()
+        await createProfileKV(multisigAddress, profile)
         //console.log('in account ' + JSON.stringify(profile))
         // Promise.all()
        // window.location.href = '/profile/details'
@@ -175,9 +223,15 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
     return (
     <div>
         <div className='flex justify-between items-center px-4 mt-2'>
-            <div onClick={() => window.location.href = '/profile/details'} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
+            <div onClick={() => window.location.href = '/profile'} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
             <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Edit Profile</div>
             <img src={avatar} className='h-8 w-8 rounded-full'/>
+        </div>
+        <div className='bg-yellow w-full h-auto flex flex-col justify-center items-center gap-y-2 px-10 py-2'>
+            <div className='text-violet-950 text-xs font-normal font-default'>Already have a Nostr account?</div>
+            <div onClick={() => window.location.href = `${NOSTR_IMPORT_ROUTE}`} className="w-full bg-sky h-atuo px-3.5 py-2.5 bg-sky-400 rounded-xl justify-center items-center inline-flex">
+                <div className=" text-white text-base font-bold font-default">Import Nostr Account</div>
+            </div>
         </div>
         <div className="w-full h-auto p-6 bg-white rounded-xl flex-col justify-start items-start gap-y-8 inline-flex">
             <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
@@ -305,7 +359,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
                 <div onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex">
                     <div className="Label text-center text-white text-base font-bold font-default">Edit</div>
                 </div>
-                <div onClick={() => window.location.href = '/profile/details'} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
+                <div onClick={() => window.location.href = '/profile'} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
                     <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
                 </div>
             </div>

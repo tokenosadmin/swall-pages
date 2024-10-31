@@ -35,9 +35,9 @@ export default withZkLoginSessionRequired( ({session } : {session: any }) => {
             if(multisig) {
                 alert('Multisig already exists')
                 if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                    router.push(`${RECOVERY_CREATE_ROUTE}/${multisig.multisig}?redirectTo=${redirect}&newPasskey=true`);
+                    router.push(`${RECOVERY_CREATE_ROUTE}/${multisig.multisig}?redirectTo=${redirect}`);
                 } else {
-                    router.push(`${RECOVERY_CREATE_ROUTE}/${multisig.multisig}?newPasskey=true`);
+                    router.push(`${RECOVERY_CREATE_ROUTE}/${multisig.multisig}`);
                 }
             } else {
                 if (redirect && redirect.length > 0 && redirect !== asPath) { 
