@@ -40,7 +40,7 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
     const redirect = router.query.redirectTo;
     const email1 = router.query.email1;
     const email2 = router.query.email2;
-    
+    const main = router.query.main;
     useEffect(() => {
         // TODO: check if multisig exists based on user.wallet
         const checkOnboarding = async () => {
