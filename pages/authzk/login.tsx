@@ -30,9 +30,9 @@ export default withNewZkLoginSession(
     const asPath = router.asPath
     console.log('in login asPath', JSON.stringify(asPath))
     const redirect = router.query.redirectTo;
-    const mainChange = router.query.mainChange;
-    const newEmail1 = router.query.newEmail1;
-    const newEmail2 = router.query.newEmail2;
+    const mainChange = router.query[MAIN_CHANGE_IDENTIFIER];
+    const newEmail1 = router.query[NEW_EMAIL1_IDENTIFIER];
+    const newEmail2 = router.query[NEW_EMAIL2_IDENTIFIER];
     let redirectTo = ''
 
 
@@ -48,7 +48,7 @@ export default withNewZkLoginSession(
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
             redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&${NEW_EMAIL1_IDENTIFIER}=true'
         } else {
-            redirectTo = window.location.origin +'/redirect?${NEW_EMAIL1_IDENTIFIER}=true'
+            redirectTo = window.location.origin +`/redirect?${NEW_EMAIL1_IDENTIFIER}=true`
         }
         
     } else if (newEmail2) {
