@@ -9,6 +9,8 @@ import { methodDispatcher } from "../utils";
 import { jwtVerify } from "jose";
 import { oidProviders } from "lib/zklogin/server/providers";
 import { API_HOST } from "lib/api/move";
+import axios from "axios";
+import { APPLE_CREATE_KV_API_ROUTE } from "const";
 class ZkLoginAuthError extends Error {}
 const CallbackData = intersection([
   type({
@@ -38,7 +40,27 @@ const postHandler: NextApiHandler = async (req, res) => {
     throw new ZkLoginAuthError("Bad jwt");
   }
 
-  // if (body.user) {
+  if (body.user) {
+
+      let user = JSON.parse(body.user);
+      console.log('apple user email ' + user.email)
+      console.log('apple user name ' + user.name)
+      axios.post(`${API_HOST}${APPLE_CREATE_KV_API_ROUTE}`, {
+        iss: jwtClaims.iss,
+        aud: jwtClaims.aud,
+        sub: jwtClaims.sub,
+        newrecord: {
+          email: user.email,
+          name: user.name?.firstName + ' ' + user.name?.lastName,
+          first_name: user.name?.firstName,
+          given_name: user.name?.givenName,
+        }
+      }).then(function (response) {
+        console.log('apple user upserted ' + JSON.stringify(response.data))
+      }).catch(function (error) {
+        console.log('apple user upsert error ' + JSON.stringify(error))
+      })
+  }
   //   //TODO: store the user in the database
   //   let user = JSON.parse(body.user);
   //   console.log('user email ' + user.email)

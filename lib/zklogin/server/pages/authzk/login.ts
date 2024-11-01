@@ -33,6 +33,9 @@ import {
 } from "../../providers";
 import { sessionConfig } from "../session";
 import { methodDispatcher } from "../utils";
+import { APPLE_RETRIEVE_KV_API_ROUTE, DEFAULT_PICTURE } from "const";
+import axios from "axios";
+import { API_HOST } from "lib/api/move";
 
 class ZkLoginAuthError extends Error {}
 
@@ -98,7 +101,7 @@ async function getZkLoginUser<T>(
     email = jwtClaims.email as string 
   }
   //console.log('email ' + email)
-  let picture = 'https://abs.twimg.com/sticky/default_profile_images/default_profile.png'
+  let picture = DEFAULT_PICTURE
   if (jwtClaims.picture) {
     picture = jwtClaims.picture as string
   }
@@ -120,6 +123,25 @@ async function getZkLoginUser<T>(
   if (jwtClaims.family_name) {
     family_name = jwtClaims.family_name as string
   }
+
+  let appleUser;
+  if (body.oidProvider === 'apple') {
+    axios.post(`${API_HOST}${APPLE_RETRIEVE_KV_API_ROUTE}`, {
+      iss: jwtClaims.iss,
+      aud: jwtClaims.aud,
+      sub: jwtClaims.sub,
+    }).then(function (response) {
+      if (!email && response.data && response.data.email) {
+          email = response.data.email;
+        }
+        if (!name && response.data && response.data.name) {
+          name = response.data.name;
+        }
+    }).catch(function (error) {
+      console.log('apple user retrieve error ' + JSON.stringify(error))
+    })
+  }
+  
   // Call Apple API to get user
   // let appleUser;
   // if (body.oidProvider === 'apple') {

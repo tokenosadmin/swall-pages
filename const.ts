@@ -13,6 +13,8 @@ export const DEFAULT_RELAYS: any = {
     // 'ws://localhost:8008': {read: true, write: true},
 };
 
+export const DEFAULT_PICTURE = 'https://abs.twimg.com/sticky/default_profile_images/default_profile.png'
+
 
 
 export const MY_CHANNELS = [
@@ -65,8 +67,8 @@ export const EMAIL2_SUFFIX = 'email2'
 
 // apple
 export const APPLE_SUFFIX = 'apple'
-export const APPLE_CREATE_KV_ROUTE = '/api/apple/createkv'
-export const APPLE_RETRIEVE_KV_ROUTE = '/api/apple/getkv'
+export const APPLE_CREATE_KV_API_ROUTE = '/api/apple/createkv'
+export const APPLE_RETRIEVE_KV_API_ROUTE = '/api/apple/getkv'
 export const APPLE_REMOVE_KV_ROUTE = '/api/apple/removekv'
 
 // multisig

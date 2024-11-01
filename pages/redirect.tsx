@@ -7,31 +7,6 @@ import { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 
-// export const getServerSideProps: GetServerSideProps = async (context: any) => {
-//     console.log('in recover index ' + JSON.stringify(context.query))
-//     let redirectTo = ''
-//     if ( context.query.redirectTo ) {
-//       redirectTo = context.query.redirectTo as string
-//       console.log('in redirect redirectTo ' + redirectTo)
-//     }
-//     let email1 = ''
-//     if ( context.query.email1 ) {
-//         email1 = context.query.email1 as string
-//         console.log('in email1 ' + email1)
-//     }
-//     return { props: { redirectTo : redirectTo, email1 : email1 } };
-//}
-// export const getServerSideProps: GetServerSideProps = async (context) => {
-//     // console.log('in redirect ' + JSON.stringify(context.query.redirectTo))
-//     // const { redirectTo } = context.query.redirectTo
-//      let redirectTo = ''
-//      if ( context.query.redirectTo ) {
-//        redirectTo = context.query.redirectTo as string
-//        console.log('in redirect redirectTo ' + redirectTo)
-//      }
-//      return {props: { redirectTo } }
-// }
-
 
 export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;

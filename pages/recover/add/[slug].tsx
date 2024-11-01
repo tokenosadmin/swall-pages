@@ -295,9 +295,9 @@ export default withZkLoginSessionRequired( (
             setEmail2Error('Email 2 not added')
             return
         }
-        let pks: { publicKey: PublicKey; weight: number }[] = [];
-        let identifiersToSave: string[] = []
-        identifiers.map(i => identifiersToSave.push(i.identifier))
+        //let pks: { publicKey: PublicKey; weight: number }[] = [];
+        //let identifiersToSave: string[] = []
+        //identifiers.map(i => identifiersToSave.push(i.identifier))
         const mainSession = window.sessionStorage.getItem(MAIN_SUFFIX)
         let mainrecord = null
         if (mainSession) {
@@ -338,7 +338,7 @@ export default withZkLoginSessionRequired( (
             setMsAddress(msAddress)
             console.log('multiSigPublicKey raw bytes', multiSigPublicKey.toRawBytes());
             const msAddressRawBase64 = btoa(String.fromCharCode.apply(null, Array.from(multiSigPublicKey.toRawBytes())));
-            //await createMultisig(msAddress, msAddressRawBase64)
+            await createMultisig(msAddress, msAddressRawBase64)
             let addresses: string[] = []
             addresses.push(mainrecord.address)
             addresses.push(email1record.address)
