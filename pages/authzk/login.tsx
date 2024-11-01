@@ -29,10 +29,10 @@ export default withNewZkLoginSession(
     const [recoveryOpen, setRecoveryOpen] = useState(true);
     const asPath = router.asPath
     console.log('in login asPath', JSON.stringify(asPath))
-    const redirect = first(router.query.redirectTo);
-    const mainChange = first(router.query[MAIN_CHANGE_IDENTIFIER]);
-    const newEmail1 = first(router.query[NEW_EMAIL1_IDENTIFIER]);
-    const newEmail2 = first(router.query[NEW_EMAIL2_IDENTIFIER]);
+    const redirect = router.query.redirectTo;
+    const mainChange = router.query.mainChange;
+    const newEmail1 = router.query.newEmail1;
+    const newEmail2 = router.query.newEmail2;
     let redirectTo = ''
 
 

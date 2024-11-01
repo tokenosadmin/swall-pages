@@ -106,7 +106,7 @@ export default withZkLoginSessionRequired( (
                     }
                     window.sessionStorage.removeItem(MAIN_SUFFIX)
                     let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
-                    console.log('removeResult', removeResult)
+                    //console.log('removeResult', removeResult)
                     const newrecord = {
                         provider: user.oidProvider,
                         identifier: user.identifier,
