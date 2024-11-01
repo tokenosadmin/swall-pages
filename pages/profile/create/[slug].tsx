@@ -37,16 +37,17 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     }
     
     let multisigAddress = slug
-    let existingProfile = await getProfileKV(multisigAddress)
+    let existingProfile = await getProfileKV(multisigAddress) || null
     let nostr = await getNostrKV(slug)
-    if (!nostr) {
-        return { 
-            redirect: {
-                destination: '/redirect?redirectTo=' + context.resolvedUrl,
-                permanent: false,
-            },
-        }
-    }
+    console.log('in profile create existingProfile', existingProfile)
+    // if (!nostr) {
+    //     return { 
+    //         redirect: {
+    //             destination: '/redirect?redirectTo=' + context.resolvedUrl,
+    //             permanent: false,
+    //         },
+    //     }
+    // }
     return { props: { multisigAddress, nostr: nostr, newProfile: newProfile, existingProfile: existingProfile } };
 }
 
@@ -153,9 +154,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                     //router.push(redirectURL, undefined, { shallow: true })
                 }
                 let profileRes = await getProfileKV(multisigAddress)
-                console.log('profileRes', profileRes.profile)
-                if (profileRes.profile) {
-                    setProfile(profileRes.profile)
+                //console.log('profileRes', profileRes)
+                if (profileRes) {
+                    setProfile(profileRes)
                 }
                 setLoading(false)
                 

@@ -13,5 +13,5 @@ export default async function handler(
   const profile = await kvclient.get(`${request.body.multisig}:${PROFILE_SUFFIX}`);
  
  
-  return response.status(200).json({ profile });
+  return response.status(200).json(profile);
 }

@@ -99,14 +99,14 @@ export const getProfileKV = async (current_address: string) => {
         },
         body: JSON.stringify({ multisig: current_address }),
     });
-    console.log('in getProfileKV response ' + response.ok)
+    //console.log('in getProfileKV response ' + response.ok)
     // if (!response.ok) {
     //     throw new Error('Failed to retrieve multisig');
     // }
 
     const result = await response.json();
-    // console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
-    return result.profile
+    //console.log('profile kv ' +  current_address + ' ' +  JSON.stringify(result))
+    return result
 }
 
 export const createProfileKV = async (  multisigAddress: string, profile: any ) => {

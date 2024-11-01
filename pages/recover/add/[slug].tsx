@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { MultiSigPublicKey } from '@mysten/sui/multisig';
 import {PublicKey } from '@mysten/sui/cryptography';
 import { toZkLoginPublicIdentifier } from '@mysten/sui/zklogin';
-import { AUTH_IDENTIFIER, EMAIL1_SUFFIX, EMAIL2_SUFFIX, MAIN_CHANGE_IDENTIFIER, MAIN_SUFFIX, MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
-    NEW_EMAIL1_IDENTIFIER, 
-    NEW_EMAIL2_IDENTIFIER, 
-    RECOVERY_CREATE_KV_ROUTE, RECOVERY_CREATE_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_REMOVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, RECOVERY_REMOVE_KV_ROUTE, RECOVERY_RETRIEVE_KV_ROUTE, 
-    RECOVERY_SUFFIX} from "const";
+import { AUTH_IDENTIFIER, EMAIL1_SUFFIX, EMAIL2_SUFFIX, MAIN_CHANGE_IDENTIFIER, MAIN_SUFFIX, 
+    MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
+    NEW_EMAIL1_IDENTIFIER,  NEW_EMAIL2_IDENTIFIER, 
+    RECOVERY_CREATE_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, 
+    RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, 
+    RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, 
+    RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_REMOVE_KV_API_ROUTE, } from "const";
 import { GetServerSideProps } from "next";
 import { API_HOST } from "lib/api/move";
 import { getMultisigKV } from "client/multisig";
@@ -410,9 +412,9 @@ export default withZkLoginSessionRequired( (
                 body: JSON.stringify({identifiers: identifiers, msAddress: msAddress, msAddressRaw: msAddressRawBase64})
             });
 
-            if (!response.ok) {
-                throw new Error('Failed to create recovery');
-            }
+            // if (!response.ok) {
+            //     throw new Error('Failed to create recovery');
+  //          }
             const result = await response.json();
             console.log('result', JSON.stringify(result))
             return result

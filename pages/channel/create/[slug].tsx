@@ -111,7 +111,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     
     let multisigAddress = slug
     let nostr = await getNostrKV(slug)
-    //console.log('in create', JSON.stringify(nostr))
+    console.log('in channel create', JSON.stringify(nostr))
     return { props: { multisigAddress, nostr: nostr } };
 }
 

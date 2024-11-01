@@ -46,7 +46,7 @@ export default withNewZkLoginSession(
 
     if (newEmail1) {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&${NEW_EMAIL1_IDENTIFIER}=true'
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + `&${NEW_EMAIL1_IDENTIFIER}=true`
         } else {
             redirectTo = window.location.origin +`/redirect?${NEW_EMAIL1_IDENTIFIER}=true`
         }
@@ -65,7 +65,7 @@ export default withNewZkLoginSession(
         }
     } else {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +`/redirect?redirectTo=' + redirect + '&${AUTH_IDENTIFIER}=true`
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + `&${AUTH_IDENTIFIER}=true`
         } else {
             redirectTo = window.location.origin +`/redirect?${AUTH_IDENTIFIER}=true`
         }

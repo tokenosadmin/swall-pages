@@ -22,6 +22,9 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
     let multisigAddress = slug
     let nostr = await getNostrKV(slug)
+    if (!nostr) {
+       //redir
+    }
     let channel_id = ''
     if ( context.query.channel_id ) {
         channel_id = context.query.channel_id as string
@@ -29,11 +32,11 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     }
     let channel = await getChannelKV(multisigAddress, channel_id)
     let profile = await getProfileKV(multisigAddress)
-    let checkRoleRes = await fetchPost('/api/auth/check', { pubkey: nostr.pubkey, channel_event_id: channel.event_id })
+    let checkRoleRes = await fetchPost('/api/auth/check', { pubkey: nostr?.pubkey, channel_event_id: channel?.event_id })
     let checkRole = {
-        isCreator: checkRoleRes.isCreator,
-        isLicenseHolder: checkRoleRes.isLicenseHolder,
-        isMember: checkRoleRes.isMember
+        isCreator: checkRoleRes?.isCreator || false ,
+        isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
+        isMember: checkRoleRes?.isMember || false
     }
 
     return { props: { multisigAddress, nostr: nostr, channel: channel, 
