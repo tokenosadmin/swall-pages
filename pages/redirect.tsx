@@ -25,21 +25,7 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
             console.log('in redirect checkOnboarding', JSON.stringify(multisig))
             const profile = await getProfileKV(multisig)
             console.log('in redirect checkOnboarding', JSON.stringify(profile))
-            if (multisig) {
-                if (profile) {
-                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                        window.location.replace(`${redirect}`);
-                    } else {
-                        window.location.replace(`${CHANNEL_CREATE_ROUTE}/${multisig}`);
-                    }
-                } else {
-                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                        window.location.replace(`${redirect}`);
-                    } else {
-                        window.location.replace(`${PROFILE_CREATE_ROUTE}/${multisig}`);
-                    }
-                }
-            } else {
+
                 if (newEmail1) {
                     if (redirect && redirect.length > 0 && redirect !== asPath) { 
                         window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${NEW_EMAIL1_IDENTIFIER}=true`);
@@ -59,13 +45,30 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
                         window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${MAIN_CHANGE_IDENTIFIER}=true`);
                     }
                 } else {
-                    if (redirect && redirect.length > 0 && redirect !== asPath) {  
-                        window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${AUTH_IDENTIFIER}=true`);
+                    if (multisig) {
+                        if (profile) {
+                            if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                                window.location.replace(`${redirect}`);
+                            } else {
+                                window.location.replace(`${CHANNEL_CREATE_ROUTE}/${multisig}`);
+                            }
+                        } else {
+                            if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                                window.location.replace(`${redirect}`);
+                            } else {
+                                window.location.replace(`${PROFILE_CREATE_ROUTE}/${multisig}`);
+                            }
+                        }
                     } else {
-                        window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${AUTH_IDENTIFIER}=true`);
+                        if (redirect && redirect.length > 0 && redirect !== asPath) {  
+                            window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${AUTH_IDENTIFIER}=true`);
+                        } else {
+                            window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${AUTH_IDENTIFIER}=true`);
+                        }
                     }
+
                 } 
-            }
+            //}
         }
         checkOnboarding()
     }, [])
