@@ -64,6 +64,10 @@ export const RECOVERY_REMOVE_KV_ROUTE = '/api/recover/removekv'
 export const MAIN_SUFFIX = 'main'
 export const EMAIL1_SUFFIX = 'email1'
 export const EMAIL2_SUFFIX = 'email2'
+export const NEW_EMAIL1_IDENTIFIER = 'newEmail1'
+export const NEW_EMAIL2_IDENTIFIER = 'newEmail2'
+export const MAIN_CHANGE_IDENTIFIER = 'mainChange'
+export const AUTH_IDENTIFIER = 'auth'
 
 // apple
 export const APPLE_SUFFIX = 'apple'
@@ -86,6 +90,7 @@ export const PASSKEY_RETRIEVE_KV_API_ROUTE = '/api/passkey/getkv'
 export const PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE = '/api/passkey/getbyaddress'
 export const PASSKEY_REMOVE_KV_API_ROUTE = '/api/passkey/removekv'
 export const PASSKEY_CREATE_ROUTE = '/passkey/create'
+export const NEW_PASSKEY_IDENTIFIER = 'newPasskey'
 
 // nostr
 export const NOSTR_RETRIEVE_KV_API_ROUTE = '/api/nostr/getkv'
@@ -94,6 +99,7 @@ export const NOSTR_IMPORT_ROUTE = '/nostr/import'
 export const NOSTR_SUFFIX = 'nostr'
 export const NOSTR_CREATE_KV_API_ROUTE = '/api/nostr/createkv'
 export const NOSTR_CREATE_API_ROUTE = '/api/nostr/create'
+export const NEW_NOSTR_IDENTIFIER = 'newNostr'
 // confirm
 export const CONFIRM_ROUTE = '/confirm'
 

@@ -8,7 +8,7 @@ import { useEffect } from "react";
 export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const router = useRouter();
-    const redirectTo = router.query.redirectTo as string;
+    const redirect = router.query.redirectTo as string;
     useEffect(() => {
         // TODO: check if multisig exists based on user.wallet
         // if(user) {
@@ -18,7 +18,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             const multisig = await getMultisigKV(user.wallet);
             console.log('multisig', JSON.stringify(multisig.multisig))
             if(multisig.multisig) {
-                router.push(`${CONFIRM_ROUTE}/${multisig.multisig}?redirectTo=${redirectTo}&newNostr=true`);
+                router.push(`${CONFIRM_ROUTE}/${multisig.multisig}?redirectTo=${redirect}&newNostr=true`);
             } else {
                 router.push(`/recover/add/${user.wallet}`);
             }

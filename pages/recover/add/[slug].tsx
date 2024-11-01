@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { MultiSigPublicKey } from '@mysten/sui/multisig';
 import {PublicKey } from '@mysten/sui/cryptography';
 import { toZkLoginPublicIdentifier } from '@mysten/sui/zklogin';
-import { EMAIL1_SUFFIX, EMAIL2_SUFFIX, MAIN_SUFFIX, MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
+import { AUTH_IDENTIFIER, EMAIL1_SUFFIX, EMAIL2_SUFFIX, MAIN_CHANGE_IDENTIFIER, MAIN_SUFFIX, MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
+    NEW_EMAIL1_IDENTIFIER, 
+    NEW_EMAIL2_IDENTIFIER, 
     RECOVERY_CREATE_KV_ROUTE, RECOVERY_CREATE_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_REMOVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, RECOVERY_REMOVE_KV_ROUTE, RECOVERY_RETRIEVE_KV_ROUTE, 
     RECOVERY_SUFFIX} from "const";
 import { GetServerSideProps } from "next";
@@ -67,10 +69,10 @@ export default withZkLoginSessionRequired( (
     const [mainError, setMainError] = useState<any>(null);
     const [email1Error, setEmail1Error] = useState<any>(null);
     const [email2Error, setEmail2Error] = useState<any>(null);
-    const email1new: boolean = router.query.newEmail1 ? true : false
-    const email2new: boolean = router.query.newEmail2 ? true : false
-    const mainChange: boolean = router.query.mainChange ? true : false
-    const mainnew: boolean = router.query.auth ? true : false
+    const email1new: boolean = router.query[NEW_EMAIL1_IDENTIFIER] ? true : false
+    const email2new: boolean = router.query[NEW_EMAIL2_IDENTIFIER] ? true : false
+    const mainChange: boolean = router.query[MAIN_CHANGE_IDENTIFIER] ? true : false
+    const mainnew: boolean = router.query[AUTH_IDENTIFIER] ? true : false
     const redirect = router.query.redirectTo
     const asPath = router.asPath
 
@@ -123,7 +125,7 @@ export default withZkLoginSessionRequired( (
                     let createResult = await fetchPost(RECOVERY_MAIN_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
                     //console.log('createResult', createResult)
                     window.sessionStorage.setItem(MAIN_SUFFIX, JSON.stringify(newrecord))
-                    router.push(redirectURL, undefined, { shallow: true })
+                    
                 }
                 const retrieveResult = window.sessionStorage.getItem(MAIN_SUFFIX)
                 //console.log('get main', retrieveResult)
@@ -131,6 +133,7 @@ export default withZkLoginSessionRequired( (
                     let main = JSON.parse(retrieveResult)
                     setMain(main)
                 }
+                router.push(redirectURL, undefined, { shallow: true })
             }
         }
         addMain()
@@ -185,7 +188,7 @@ export default withZkLoginSessionRequired( (
                     let createResult = await fetchPost(RECOVERY_MAIN_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
                     //console.log('createResult', createResult)
                     window.sessionStorage.setItem(MAIN_SUFFIX, JSON.stringify(newrecord))
-                    router.push(redirectURL, undefined, { shallow: true })
+                    
                 }
                 const retrieveResult = window.sessionStorage.getItem(MAIN_SUFFIX)
                 //console.log('get main', retrieveResult)
@@ -193,6 +196,7 @@ export default withZkLoginSessionRequired( (
                     let main = JSON.parse(retrieveResult)
                     setMain(main)
                 }
+                router.push(redirectURL, undefined, { shallow: true })
             }
         }
         changeMain()
@@ -209,6 +213,7 @@ export default withZkLoginSessionRequired( (
             }
             if (user) {
                 if (email1new) {
+                    console.log('email1new')
                     if (multisigCheck) {
                         setUsed(multisigCheck);
                         // remove URL newIdentifier param
@@ -245,7 +250,7 @@ export default withZkLoginSessionRequired( (
                         let createResult = await fetchPost(RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
                         console.log('createResult', createResult)
                         window.sessionStorage.setItem(EMAIL1_SUFFIX, JSON.stringify(newrecord))
-                        router.push(redirectURL, undefined, { shallow: true })
+                        
                 }
                 const retrieveResult = window.sessionStorage.getItem(EMAIL1_SUFFIX)
                 //console.log('retrieveResult', retrieveResult)
@@ -253,6 +258,7 @@ export default withZkLoginSessionRequired( (
                     let email1 = JSON.parse(retrieveResult)
                     setEmail1(email1)
                 }
+                router.push(redirectURL, undefined, { shallow: true })
             }
         }
         addEmail1()

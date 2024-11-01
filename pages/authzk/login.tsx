@@ -1,4 +1,5 @@
 import { MinusCircleIcon } from "@heroicons/react/24/outline";
+import { MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER } from "const";
 import { sui } from "lib/hooks/sui";
 import {
   APPLE_CLIENT_ID,
@@ -29,9 +30,9 @@ export default withNewZkLoginSession(
     const asPath = router.asPath
     console.log('in login asPath', JSON.stringify(asPath))
     const redirect = first(router.query.redirectTo);
-    const mainChange = first(router.query.mainChange);
-    const newEmail1 = first(router.query.newEmail1);
-    const newEmail2 = first(router.query.newEmail2);
+    const mainChange = first(router.query[MAIN_CHANGE_IDENTIFIER]);
+    const newEmail1 = first(router.query[NEW_EMAIL1_IDENTIFIER]);
+    const newEmail2 = first(router.query[NEW_EMAIL2_IDENTIFIER]);
     let redirectTo = ''
 
 
