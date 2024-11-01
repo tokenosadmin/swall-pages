@@ -18,7 +18,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
         const checkMultisig = async () => {
             //const multisig = await getMultisigKV(user.wallet);
            // console.log('multisig', JSON.stringify(multisig))
-           if (email1) {
+        if (email1) {
             if (redirect && redirect.length > 0 && redirect !== asPath) { 
                 router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&email1=true`);
             } else {
