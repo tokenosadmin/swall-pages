@@ -115,13 +115,13 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
             const multisig = await getMultisigKV(user.wallet);
             console.log('in redirect checkOnboarding', JSON.stringify(multisig))
             if(multisig) {
-                alert('Multisig alreadyexists')
+               // alert('Multisig alreadyexists')
                 const passkey = await getPasskeyKV(multisig);
                 if (passkey) {
-                    alert('passkey alreadyexists')
+                   // alert('passkey alreadyexists')
                     const nostr = await getNostrKV(multisig);
                     if (nostr) {
-                        alert('nostr alreadyexists')
+                       // alert('nostr alreadyexists')
                         if (newEmail1) {
                             if (redirect && redirect.length > 0 && redirect !== asPath) { 
                                 if (router.isReady) {
@@ -190,7 +190,7 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
                     }
                 }
             } else {
-                alert('no multisig')
+               // alert('no multisig')
                 if (newEmail1) {
                     if (redirect && redirect.length > 0 && redirect !== asPath) { 
                         if (router.isReady) {

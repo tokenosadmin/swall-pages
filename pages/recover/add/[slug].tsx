@@ -213,7 +213,7 @@ export default withZkLoginSessionRequired( (
             }
             if (user) {
                 if (email1new) {
-                    console.log('email1new')
+                    //console.log('email1new')
                     if (multisigCheck) {
                         setUsed(multisigCheck);
                         // remove URL newIdentifier param
