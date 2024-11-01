@@ -67,9 +67,9 @@ export const EMAIL2_SUFFIX = 'email2'
 
 // apple
 export const APPLE_SUFFIX = 'apple'
-export const APPLE_CREATE_KV_API_ROUTE = '/api/apple/createkv'
-export const APPLE_RETRIEVE_KV_API_ROUTE = '/api/apple/getkv'
-export const APPLE_REMOVE_KV_ROUTE = '/api/apple/removekv'
+export const APPLE_CREATE_KV_API_ROUTE = '/api/recover/apple/createkv'
+export const APPLE_RETRIEVE_KV_API_ROUTE = '/api/recover/apple/getkv'
+export const APPLE_REMOVE_KV_ROUTE = '/api/recover/apple/removekv'
 
 // multisig
 export const MULTISIG_SUFFIX = 'multisig'
