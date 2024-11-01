@@ -5,7 +5,7 @@ import { MultiSigPublicKey } from '@mysten/sui/multisig';
 import {PublicKey } from '@mysten/sui/cryptography';
 import { toZkLoginPublicIdentifier } from '@mysten/sui/zklogin';
 import { EMAIL1_SUFFIX, EMAIL2_SUFFIX, MAIN_SUFFIX, MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
-    RECOVERY_CREATE_KV_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_REMOVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, RECOVERY_REMOVE_KV_ROUTE, RECOVERY_RETRIEVE_KV_ROUTE, 
+    RECOVERY_CREATE_KV_ROUTE, RECOVERY_CREATE_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_REMOVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, RECOVERY_REMOVE_KV_ROUTE, RECOVERY_RETRIEVE_KV_ROUTE, 
     RECOVERY_SUFFIX} from "const";
 import { GetServerSideProps } from "next";
 import { API_HOST } from "lib/api/move";
@@ -67,9 +67,10 @@ export default withZkLoginSessionRequired( (
     const [mainError, setMainError] = useState<any>(null);
     const [email1Error, setEmail1Error] = useState<any>(null);
     const [email2Error, setEmail2Error] = useState<any>(null);
-    const email1new: boolean = router.query.email1 ? true : false
-    const email2new: boolean = router.query.email2 ? true : false
-    const mainnew: boolean = router.query.main ? true : false
+    const email1new: boolean = router.query.newEmail1 ? true : false
+    const email2new: boolean = router.query.newEmail2 ? true : false
+    const mainChange: boolean = router.query.mainChange ? true : false
+    const mainnew: boolean = router.query.auth ? true : false
     const redirect = router.query.redirectTo
     const asPath = router.asPath
 
@@ -77,9 +78,9 @@ export default withZkLoginSessionRequired( (
         const addMain = async () => {
             let redirectURL = ''
             if (redirect && redirect.length > 0 && redirect !== asPath) {
-                redirectURL = window.location.origin + '/recover/add/' + user.wallet + '?redirectTo=' + redirect
+                redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
             } else {
-                redirectURL = window.location.origin + '/recover/add/' + user.wallet
+                redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
             }
             if (user) {
                 if (mainnew) {
@@ -135,55 +136,88 @@ export default withZkLoginSessionRequired( (
         addMain()
     }, [user, mainnew])
 
-    const checkEmail = async (redirectURL: string, checkMain: boolean, checkEmail1: boolean, checkEmail2: boolean) => {
-        let result = true
-        if (multisigCheck) {
-            setUsed(multisigCheck);
-            // remove URL newIdentifier param
-            router.push(redirectURL, undefined, { shallow: true })
-            result = false
+    useEffect(() => {
+        const changeMain = async () => {
+            let redirectURL = ''
+            if (redirect && redirect.length > 0 && redirect !== asPath) {
+                redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
+            } else {
+                redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
+            }
+            if (user) {
+                if (mainChange) {
+                    if (multisigCheck) {
+                        setUsed(multisigCheck);
+                        console.log('multisigCheck', JSON.stringify(multisigCheck))
+                        router.push(redirectURL, undefined, { shallow: true })
+                        return
+                    }
+                    if (email1Check) {
+                        setDuplicate(true);
+                        console.log('email1Check', email1Check)
+                        router.push(redirectURL, undefined, { shallow: true })
+                        return
+                    }
+                    if (email2Check) {
+                        setDuplicate(true);
+                        console.log('email2Check', email2Check)
+                        router.push(redirectURL, undefined, { shallow: true })
+                        return
+                    }
+                    window.sessionStorage.removeItem(MAIN_SUFFIX)
+                    let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
+                    console.log('removeResult', removeResult)
+                    const newrecord = {
+                        provider: user.oidProvider,
+                        identifier: user.identifier,
+                        addressSeed: user.addressSeed,
+                        iss: user.iss,
+                        aud: user.id.aud,
+                        keyClaimName: user.id.keyClaimName,
+                        keyClaimValue: user.id.keyClaimValue,
+                        address: user.wallet,
+                        email: user.email,
+                        picture: user.picture,
+                        name: user.name,
+                        key: `${user.wallet}:${MAIN_SUFFIX}`,
+                    };
+                    // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
+                    let createResult = await fetchPost(RECOVERY_MAIN_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
+                    //console.log('createResult', createResult)
+                    window.sessionStorage.setItem(MAIN_SUFFIX, JSON.stringify(newrecord))
+                    router.push(redirectURL, undefined, { shallow: true })
+                }
+                const retrieveResult = window.sessionStorage.getItem(MAIN_SUFFIX)
+                //console.log('get main', retrieveResult)
+                if (retrieveResult) {
+                    let main = JSON.parse(retrieveResult)
+                    setMain(main)
+                }
+            }
         }
-        if (checkMain) {
-            setDuplicate(true);
-            console.log('mainCheck', checkMain)
-            router.push(redirectURL, undefined, { shallow: true })
-            result = false
-        }
-        if (checkEmail1) {
-            setDuplicate(true);
-            console.log('email1Check', checkEmail1)
-            router.push(redirectURL, undefined, { shallow: true })
-            result = false
-        }
-        if (checkEmail2) {
-            setDuplicate(true);
-            console.log('email2Check', checkEmail2)
-            router.push(redirectURL, undefined, { shallow: true })
-            result = false
-        }
-        return result
-    }
+        changeMain()
+    }, [mainChange])
+
 
     useEffect(() => {
         const addEmail1 = async () => {
             let redirectURL = ''
             if (redirect && redirect.length > 0 && redirect !== asPath) {
-                redirectURL = window.location.origin + '/recover/add/' + user.wallet + '?redirectTo=' + redirect
+                redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
             } else {
-                redirectURL = window.location.origin + '/recover/add/' + user.wallet
+                redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
             }
             if (user) {
                 if (email1new) {
-                    //let check = await checkEmail(redirectURL, true, false, true) 
-                    //if (check) {
-                        if (multisigCheck) {
-                            setUsed(multisigCheck);
-                            // remove URL newIdentifier param
-                            router.push(redirectURL, undefined, { shallow: true })
-                            return
-                        }
-                        if (mainCheck) {
-                            setDuplicate(true);
+                    if (multisigCheck) {
+                        setUsed(multisigCheck);
+                        // remove URL newIdentifier param
+                        console.log('multisigCheck', JSON.stringify(multisigCheck))
+                        router.push(redirectURL, undefined, { shallow: true })
+                        return
+                    }
+                    if (mainCheck) {
+                        setDuplicate(true);
                             console.log('mainCheck', mainCheck)
                             router.push(redirectURL, undefined, { shallow: true })
                             return
@@ -212,7 +246,6 @@ export default withZkLoginSessionRequired( (
                         console.log('createResult', createResult)
                         window.sessionStorage.setItem(EMAIL1_SUFFIX, JSON.stringify(newrecord))
                         router.push(redirectURL, undefined, { shallow: true })
-                   // }
                 }
                 const retrieveResult = window.sessionStorage.getItem(EMAIL1_SUFFIX)
                 //console.log('retrieveResult', retrieveResult)
@@ -223,21 +256,22 @@ export default withZkLoginSessionRequired( (
             }
         }
         addEmail1()
-    }, [user,email1new])
+    }, [email1new])
 
     useEffect(() => {
         const addEmail2 = async () => {
             let redirectURL = ''
             if (redirect && redirect.length > 0 && redirect !== asPath) {
-                redirectURL = window.location.origin + '/recover/add/' + user.wallet + '?redirectTo=' + redirect
+                redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
             } else {
-                redirectURL = window.location.origin + '/recover/add/' + user.wallet
+                redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
             }
             if (user) {
                 if (email2new) {
                     if (multisigCheck) {
                         setUsed(multisigCheck);
                         // remove URL newIdentifier param
+                        console.log('multisigCheck', JSON.stringify(multisigCheck))
                         router.push(redirectURL, undefined, { shallow: true })
                         return
                     }
@@ -428,25 +462,25 @@ export default withZkLoginSessionRequired( (
 
     const handleMainChange = () => {
         if (redirect && redirect.length > 0 && redirect !== asPath) {
-            router.push('/authzk/login?redirectTo=' + redirect + '&main=true')
+            router.push('/authzk/login?redirectTo=' + redirect + '&mainChange=true')
         } else {
-            router.push('/authzk/login?main=true')
+            router.push('/authzk/login?mainChange=true')
         }
     }
 
     const handleAddEmail1 = () => {
         if (redirect && redirect.length > 0 && redirect !== asPath) {
-            router.push('/authzk/login?redirectTo=' + redirect + '&email1=true')
+            router.push('/authzk/login?redirectTo=' + redirect + '&newEmail1=true')
         } else {
-            router.push('/authzk/login?email1=true')
+            router.push('/authzk/login?newEmail1=true')
         }
     }
 
     const handleAddEmail2 = () => {
         if (redirect && redirect.length > 0 && redirect !== asPath) {
-            router.push('/authzk/login?redirectTo=' + redirect + '&email2=true')
+            router.push('/authzk/login?redirectTo=' + redirect + '&newEmail2=true')
         } else {
-            router.push('/authzk/login?email2=true')
+            router.push('/authzk/login?newEmail2=true')
         }
     }
 

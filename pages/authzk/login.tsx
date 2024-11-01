@@ -27,11 +27,11 @@ export default withNewZkLoginSession(
     const router = useRouter();
     const [recoveryOpen, setRecoveryOpen] = useState(true);
     const asPath = router.asPath
-    console.log('query', JSON.stringify(router.query))
+    console.log('in login asPath', JSON.stringify(asPath))
     const redirect = first(router.query.redirectTo);
-    const main = first(router.query.main);
-    const email1 = first(router.query.email1);
-    const email2 = first(router.query.email2);
+    const mainChange = first(router.query.mainChange);
+    const newEmail1 = first(router.query.newEmail1);
+    const newEmail2 = first(router.query.newEmail2);
     let redirectTo = ''
 
 
@@ -43,35 +43,41 @@ export default withNewZkLoginSession(
 
     //let redirectTo = window.location.origin + '/redirect?redirectTo=' + redirect
 
-    if (email1) {
+    if (newEmail1) {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&email1=true'
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&newEmail1=true'
         } else {
-            redirectTo = window.location.origin +'/redirect?email1=true'
+            redirectTo = window.location.origin +'/redirect?newEmail1=true'
         }
         
-    } else if (email2) {
+    } else if (newEmail2) {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&email2=true'
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&newEmail2=true'
         } else {
-            redirectTo = window.location.origin +'/redirect?email2=true'
+            redirectTo = window.location.origin +'/redirect?newEmail2=true'
+        }
+    } else if (mainChange) {
+        if (redirect && redirect.length > 0 && redirect !== asPath) { 
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&mainChange=true'
+        } else {
+            redirectTo = window.location.origin +'/redirect?mainChange=true'
         }
     } else {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&main=true'
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&newMain=true'
         } else {
-            redirectTo = window.location.origin +'/redirect?main=true'
+            redirectTo = window.location.origin +'/redirect?auth=true'
         }
     }
 
-    if (email1 || email2 || main) {
+    if (newEmail1 || newEmail2 || mainChange) {
         return (
             <Drawer.Root dismissible={false} open={recoveryOpen} defaultOpen={true}>
                 <Drawer.Portal>
                     <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                     <Drawer.Title className="text-white">Recovery</Drawer.Title>
                     <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0 px-5">
-                        <div className="text-white text-lg font-bold font-default py-5">{email1 ? 'Add 1st Recover Email' : email2 ? 'Add 2nd Recover Email' : ' Change Main Email'}</div> 
+                        <div className="text-white text-lg font-bold font-default py-5">{newEmail1 ? 'Add 1st Recover Email' : newEmail2 ? 'Add 2nd Recover Email' : ' Change Main Email'}</div> 
                         <div className="w-full h-auto bg-white rounded-xl flex-col justify-start items-start gap-6 inline-flex py-5">
                             <div className="text-zinc-500 text-center text-sm font-bold font-default px-5">Choose an option to create an account or login.</div>
                             <div className="flex flex-col gap-y-4 w-full px-5">
@@ -167,7 +173,7 @@ export default withNewZkLoginSession(
             <img src="/images/swall.png" width={119} height={76}/>
             <div className="w-[358px] h-auto p-6 bg-white rounded-xl flex-col justify-start items-start gap-6 inline-flex">
                 <div className="self-stretch h-[62px] flex-col justify-center items-center gap-3 flex">
-                    {email1 ? <div className="text-[#351c75] text-3xl font-bold font-['Roboto']">Add Recover Email</div> 
+                    {newEmail1 ? <div className="text-[#351c75] text-3xl font-bold font-['Roboto']">Add Recover Email</div> 
                     : <div className="text-[#351c75] text-3xl font-bold font-['Roboto']">Login</div>}
                     {/* <div className="text-[#351c75] text-3xl font-bold font-['Roboto']">Login</div> */}
                     <div className="self-stretch justify-center items-center gap-1.5 inline-flex">
