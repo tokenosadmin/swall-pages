@@ -46,28 +46,28 @@ export default withNewZkLoginSession(
 
     if (newEmail1) {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&newEmail1=true'
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&${NEW_EMAIL1_IDENTIFIER}=true'
         } else {
-            redirectTo = window.location.origin +'/redirect?newEmail1=true'
+            redirectTo = window.location.origin +'/redirect?${NEW_EMAIL1_IDENTIFIER}=true'
         }
         
     } else if (newEmail2) {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&newEmail2=true'
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&${NEW_EMAIL2_IDENTIFIER}=true'
         } else {
-            redirectTo = window.location.origin +'/redirect?newEmail2=true'
+            redirectTo = window.location.origin +'/redirect?${NEW_EMAIL2_IDENTIFIER}=true'
         }
     } else if (mainChange) {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&mainChange=true'
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&${MAIN_CHANGE_IDENTIFIER}=true'
         } else {
-            redirectTo = window.location.origin +'/redirect?mainChange=true'
+            redirectTo = window.location.origin +'/redirect?${MAIN_CHANGE_IDENTIFIER}=true'
         }
     } else {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&newMain=true'
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&${AUTH_IDENTIFIER}=true'
         } else {
-            redirectTo = window.location.origin +'/redirect?auth=true'
+            redirectTo = window.location.origin +'/redirect?${AUTH_IDENTIFIER}=true'
         }
     }
 
