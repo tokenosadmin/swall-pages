@@ -20,21 +20,21 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
            // console.log('multisig', JSON.stringify(multisig))
            if (email1) {
             if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                router.push(`${RECOVERY_CREATE_ROUTE}?redirectTo=${redirect}&email1=true`);
+                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&email1=true`);
             } else {
-                router.push(`${RECOVERY_CREATE_ROUTE}?email1=true`);
+                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?email1=true`);
             }
         } else if (email2) {
             if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                router.push(`${RECOVERY_CREATE_ROUTE}?redirectTo=${redirect}&email2=true`);
+                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&email2=true`);
             } else {
-                router.push(`${RECOVERY_CREATE_ROUTE}?email2=true`);
+                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?email2=true`);
             }
         } else {
             if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                router.push(`${RECOVERY_CREATE_ROUTE}?redirectTo=${redirect}&main=true`);
+                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&main=true`);
             } else {
-                router.push(`${RECOVERY_CREATE_ROUTE}?main=true`);
+                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?main=true`);
             }
             }
         }

@@ -1,9 +1,10 @@
 import { requestSuiFromFaucetV1 } from "@mysten/sui/faucet";
 import { sui } from "lib/api/shinami";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 //import { NetworkName, requestSuiFromFaucet } from '@polymedia/suits';
 import { fetchPost } from "client";
 import { kv } from '@vercel/kv';
+import { Router, useRouter } from "next/router";
 
 export default function Test() {
 
@@ -11,6 +12,7 @@ export default function Test() {
     const [balance, setBalance] = useState<any>(null)
     const [modalContent, setModalContent] = useState<string>('');
     const [error, setError] = useState<string>('');
+    const router = useRouter();
 
    // const NETWORK: NetworkName = 'testnet';
     const msAddress = '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'
@@ -39,12 +41,89 @@ export default function Test() {
         console.log('in test ' + res)
     }
 
+    // router.beforePopState(({ url, as, options }) => {
+    //     // I only want to allow these two routes!
+    //     console.log('in test beforePopState ' + as)
+    //     if (as !== '/' && as !== '/other') {
+    //       // Have SSR render bad routes as a 404.
+    //       window.location.href = as
+    //       return false
+    //     }
+   
+    //     return true
+    //   })
+    useEffect(() => {
+        function handlePopStateEvent(e: any) {
+            console.log(e);
+            console.log("Check if the function Working")
+            window.history.pushState(null, '', window.location.href);
+        }
+        // window.history.pushState(null, '', '/home');
+
+        // window.history.pushState(null, '', '/about');
+
+        window.history.pushState(null, '', 'test1');
+
+        window.history.pushState(null, '', 'test2');
+
+        window.history.pushState(null, '', 'test3');
+
+        window.history.pushState(null, '', 'test4');
+
+    
+        console.log("Check if Effect Working")
+    
+        window.addEventListener("popstate", handlePopStateEvent);
+    
+        return () => window.removeEventListener("popstate", handlePopStateEvent);
+    
+    }, []);
+
+    
+    // useEffect(() => {
+    //     console.log('in test useEffect ');
+
+    //     const handlePopState = (event: any) => {
+    //         const as = window.location.pathname;
+    //         console.log('in test useEffect ' + as);
+    //         if (as !== '/test2' && as !== '/test3') {
+    //                 window.location.href = as;
+    //                 return false;
+    //             }
+    //             return true;
+    //     };
+
+    //     // Add event listener for popstate
+    //     window.addEventListener('popstate', handlePopState);
+
+    //     // Cleanup function to remove the event listener
+    //     return () => {
+    //     window.removeEventListener('popstate', handlePopState);
+    //     };
+    // }, [router]);
+
+
+    // useEffect(() => {
+    //     router.beforePopState(({ as }) => {
+    //         if (as !== router.asPath) {
+    //             handleRouteChange({ toHref: getRoutingPath('HOME') }, Router.push);
+    //             return false;
+    //         }
+    //         return true;
+    //     });
+        
+    //     return () => {
+    //         router.beforePopState(() => true);
+    //     };
+    // }, [router]);
+
 
     return <div>
+        <h1>Page with Disabled Back Button</h1>
         {/* <button onClick={getFaucet}>Get Faucet</button> */}
-        <button onClick={getKV}>Get KV Keys</button>
+        {/* <button onClick={getKV}>Get KV Keys</button>
         {error && <div>{error}</div>}
         {faucet && <div>{JSON.stringify(faucet)}</div>}
-        {balance && <div>{JSON.stringify(balance)}</div>}
+        {balance && <div>{JSON.stringify(balance)}</div>} */}
     </div>
 }   
