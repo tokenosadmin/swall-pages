@@ -7,6 +7,7 @@ import { toZkLoginPublicIdentifier } from '@mysten/sui/zklogin';
 import { AUTH_IDENTIFIER, EMAIL1_SUFFIX, EMAIL2_SUFFIX, MAIN_CHANGE_IDENTIFIER, MAIN_SUFFIX, 
     MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
     NEW_EMAIL1_IDENTIFIER,  NEW_EMAIL2_IDENTIFIER, 
+    PASSKEY_CREATE_ROUTE, 
     RECOVERY_CREATE_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, 
     RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, 
     RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, 
@@ -91,13 +92,13 @@ export default withZkLoginSessionRequired( (
                     if (multisigCheck) {
                         setUsed(multisigCheck);
                         // remove URL newIdentifier param
-                        router.push(redirectURL, undefined, { shallow: true })
+                        window.location.replace(redirectURL)
                         return
                     }
                     if (email1Check) {
                         setDuplicate(true);
                         console.log('email1Check', email1Check)
-                        router.push(redirectURL, undefined, { shallow: true })
+                        window.location.replace(redirectURL)
                         return
                     }
                     if (email2Check) {
@@ -154,13 +155,15 @@ export default withZkLoginSessionRequired( (
                     if (multisigCheck) {
                         setUsed(multisigCheck);
                         console.log('multisigCheck', JSON.stringify(multisigCheck))
-                        router.push(redirectURL, undefined, { shallow: true })
+                        //router.push(redirectURL, undefined, { shallow: true })
+                        window.location.replace(redirectURL)
                         return
                     }
                     if (email1Check) {
                         setDuplicate(true);
                         console.log('email1Check', email1Check)
-                        router.push(redirectURL, undefined, { shallow: true })
+                        //router.push(redirectURL, undefined, { shallow: true })
+                        window.location.replace(redirectURL)
                         return
                     }
                     if (email2Check) {
@@ -198,7 +201,8 @@ export default withZkLoginSessionRequired( (
                     let main = JSON.parse(retrieveResult)
                     setMain(main)
                 }
-                router.push(redirectURL, undefined, { shallow: true })
+                //router.push(redirectURL, undefined, { shallow: true })
+                window.location.replace(redirectURL)
             }
         }
         changeMain()
@@ -219,19 +223,22 @@ export default withZkLoginSessionRequired( (
                         setUsed(multisigCheck);
                         // remove URL newIdentifier param
                         console.log('multisigCheck', JSON.stringify(multisigCheck))
-                        router.push(redirectURL, undefined, { shallow: true })
+                        //router.push(redirectURL, undefined, { shallow: true })
+                        window.location.replace(redirectURL)
                         return
                     }
                     if (mainCheck) {
                         setDuplicate(true);
                             console.log('mainCheck', mainCheck)
-                            router.push(redirectURL, undefined, { shallow: true })
+                            //router.push(redirectURL, undefined, { shallow: true })
+                            window.location.replace(redirectURL)
                             return
                         }
                         if (email2Check) {
                             setDuplicate(true);
                             console.log('email2Check', email2Check)
-                            router.push(redirectURL, undefined, { shallow: true })
+                            //router.push(redirectURL, undefined, { shallow: true })
+                            window.location.replace(redirectURL)
                             return
                         }
                         const newrecord = {
@@ -259,7 +266,8 @@ export default withZkLoginSessionRequired( (
                     let email1 = JSON.parse(retrieveResult)
                     setEmail1(email1)
                 }
-                router.push(redirectURL, undefined, { shallow: true })
+                //router.push(redirectURL, undefined, { shallow: true })
+                window.location.replace(redirectURL)
             }
         }
         addEmail1()
@@ -400,6 +408,7 @@ export default withZkLoginSessionRequired( (
             setEmail2(null)
         }
         //router.push('/passkey/create')
+        window.location.replace(`${PASSKEY_CREATE_ROUTE}`)
     }
 
     const createMultisig = async (msAddress: string, msAddressRawBase64: string) => {
@@ -635,7 +644,7 @@ export default withZkLoginSessionRequired( (
                 <p className="mt-5 text-red-500">Account {user.oidProvider} {user.email} Used By Address: {used}</p>
             )}
             {msAddress && (
-                <p className="mt-5 text-red-500">Multi-signature address: {msAddress}</p>
+                <p className="mt-5 text-violet-950">Multi-signature address: {msAddress}</p>
             )}
             {mainError && (
                 <p className="mt-5 text-red-500">{mainError}</p>

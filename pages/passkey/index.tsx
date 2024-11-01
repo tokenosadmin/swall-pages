@@ -1,5 +1,5 @@
 import { getMultisigKV } from "client/multisig";
-import { PASSKEY_CREATE_ROUTE } from "const";
+import { AUTH_IDENTIFIER, PASSKEY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
@@ -23,15 +23,15 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             console.log('multisig', JSON.stringify(multisig))
             if(multisig) {
                 if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                    router.push(`${PASSKEY_CREATE_ROUTE}/${multisig.multisig}?redirectTo=${redirect}&newPasskey=true`);
+                    window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?redirectTo=${redirect}&newPasskey=true`);
                 } else {
-                    router.push(`${PASSKEY_CREATE_ROUTE}/${multisig.multisig}?newPasskey=true`);
+                    window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?newPasskey=true`);
                 }
             } else {
                 if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                    router.push(`/redirect?redirectTo=${redirect}&main=true`);
+                    window.location.replace(`/redirect?redirectTo=${redirect}&${AUTH_IDENTIFIER}=true`);
                 } else {
-                    router.push(`/redirect?main=true`);
+                    window.location.replace(`/redirect?${AUTH_IDENTIFIER}=true`);
                 }
             }
         }

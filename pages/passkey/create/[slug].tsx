@@ -86,7 +86,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
                 let username = window.sessionStorage.getItem('passkey')
                 setUsername(username)
                 console.log('username', username)
-                router.push(redirectURL, undefined, { shallow: true })
+                window.location.replace(redirectURL)
             }
         }
         addPasskey()
