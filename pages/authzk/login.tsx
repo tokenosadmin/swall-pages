@@ -1,5 +1,5 @@
 import { MinusCircleIcon } from "@heroicons/react/24/outline";
-import { MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER } from "const";
+import { AUTH_IDENTIFIER, MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER } from "const";
 import { sui } from "lib/hooks/sui";
 import {
   APPLE_CLIENT_ID,
@@ -53,21 +53,21 @@ export default withNewZkLoginSession(
         
     } else if (newEmail2) {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&${NEW_EMAIL2_IDENTIFIER}=true'
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + `&${NEW_EMAIL2_IDENTIFIER}=true`
         } else {
-            redirectTo = window.location.origin +'/redirect?${NEW_EMAIL2_IDENTIFIER}=true'
+            redirectTo = window.location.origin +`/redirect?${NEW_EMAIL2_IDENTIFIER}=true`
         }
     } else if (mainChange) {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&${MAIN_CHANGE_IDENTIFIER}=true'
+            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + `&${MAIN_CHANGE_IDENTIFIER}=true`
         } else {
-            redirectTo = window.location.origin +'/redirect?${MAIN_CHANGE_IDENTIFIER}=true'
+            redirectTo = window.location.origin +`/redirect?${MAIN_CHANGE_IDENTIFIER}=true`
         }
     } else {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
-            redirectTo = window.location.origin +'/redirect?redirectTo=' + redirect + '&${AUTH_IDENTIFIER}=true'
+            redirectTo = window.location.origin +`/redirect?redirectTo=' + redirect + '&${AUTH_IDENTIFIER}=true`
         } else {
-            redirectTo = window.location.origin +'/redirect?${AUTH_IDENTIFIER}=true'
+            redirectTo = window.location.origin +`/redirect?${AUTH_IDENTIFIER}=true`
         }
     }
 
