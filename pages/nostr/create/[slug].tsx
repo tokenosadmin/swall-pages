@@ -6,7 +6,7 @@ import { generatePrivateKey, getPublicKey, nip19 } from "nostr-tools";
 import OtpInput from 'react-otp-input';
 import { useEffect, useState } from "react";
 import { getNostrKV } from "client/nostr";
-import { fetchPost, nostr, passkey } from "client";
+import { fetchPost, getMainKV, nostr, passkey } from "client";
 import { EllipsisHorizontalCircleIcon, LockClosedIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import * as Separator  from "@radix-ui/react-separator";
 import Image from 'next/image'
@@ -30,16 +30,21 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     }
     let multisigAddress = slug
     let nostrRes = await getNostrKV(multisigAddress)
-    let nostr = null
+    let existingNostr = null
     if (nostrRes) {
-        nostr = nostrRes
+        existingNostr = nostrRes
     }
-    return { props: { multisigAddress, nostr, newNostr, redirectTo } };
+    let mainRes = await getMainKV(multisigAddress)
+    let existingMain = null
+    if (mainRes) {
+        existingMain = mainRes
+    }
+    return { props: { multisigAddress, existingNostr, newNostr, redirectTo, existingMain } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, newNostr, redirectTo} 
-    : {session: any, multisigAddress: string, nostr: any, newNostr: string, redirectTo: string}) => {
+export default withZkLoginSessionRequired( ({session, multisigAddress, existingNostr, newNostr, redirectTo, existingMain} 
+    : {session: any, multisigAddress: string, existingNostr: any, newNostr: string, redirectTo: string, existingMain: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [privateKey, setPrivateKey] = useState<string | null>(null);
     const [publicKey, setPublicKey] = useState<string | null>(null);
@@ -58,7 +63,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
     const [main, setMain] = useState<any>(null);
     const router = useRouter();
 
-    //const nostrNew: boolean = newNostr ? true : false
+    const nostrNew: boolean = newNostr ? true : false
 
     useEffect(() => {
         const addNostr = async () => {
@@ -66,22 +71,24 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
             const redirectURL = window.location.origin + '/nostr/create/' + multisigAddress + '?redirectTo=' + redirectTo
             if (user) {
                 //let getPasskey = await fetchPost(PASSKEY_RETRIEVE_KV_API_ROUTE, {multisigAddress: multisigAddress})
-                console.log('nostrNew', !nostr, newNostr)
-                if (newNostr && !nostr) {
+                console.log('nostrNew', !existingNostr, nostrNew)
+                if (existingMain) {
+                    setMain(existingMain)
+                }
+                if (nostrNew && !existingNostr) {
                     // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
                     const privateKey = generatePrivateKey();
                     const publicKey = getPublicKey(privateKey);
                     window.sessionStorage.setItem('keys', JSON.stringify({priv: privateKey, pub: publicKey}));
                     // setPrivateKey(privateKey);
                     // setPublicKey(publicKey);
-                   // await createPasskey()
-                    router.push(redirectURL, undefined, { shallow: true })
+                   router.replace(redirectURL, undefined, { shallow: true })
                 }
-                let getMain = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
-                console.log('getResult', getMain)
-                if (getMain) {
-                    setMain(getMain)
-                }
+                // let getMain = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
+                // console.log('getResult', getMain)
+                // if (getMain) {
+                //     setMain(getMain)
+                // }
                 let keysString = window.sessionStorage.getItem('keys')
                 if (keysString) {
                     let keys = JSON.parse(keysString as string)
@@ -89,11 +96,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                     setPublicKey(keys.pub);
                     console.log('keys', keys)
                 }
-                router.push(redirectURL, undefined, { shallow: true })
             }
         }
         addNostr()
-    }, [user, nostr])
+    }, [user, nostrNew])
 
     const createNostr = async () => {
         if (!encryptedPrivateKey || !publicKey || !iv) {

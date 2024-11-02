@@ -9,7 +9,7 @@ import { AUTH_API_BASE } from "lib/zklogin/env";
 import Link from "next/link";
 import { useAtom } from "jotai";
 import { multiSigAtom } from "atoms";
-import { MAIN_SUFFIX, MULTISIG_RETRIEVE_KV_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
+import { MAIN_SUFFIX, MULTISIG_RETRIEVE_KV_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_CREATE_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
 import { generateChallenge } from "lib/passkey";
 import { customAlphabet } from 'nanoid'
 import * as Separator from "@radix-ui/react-separator";
@@ -21,25 +21,25 @@ import { getPasskeyKV } from "client/passkey";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
-    let redirectTo = ''
-    if ( context.query.redirectTo ) {
-      redirectTo = context.query.redirectTo as string
-      console.log('in redirect redirectTo ' + redirectTo)
-    }
+    // let redirectTo = ''
+    // if ( context.query.redirectTo ) {
+    //   redirectTo = context.query.redirectTo as string
+    //   console.log('in redirect redirectTo ' + redirectTo)
+    // }
     let newPasskey = ''
     if ( context.query.newPasskey ) {
         newPasskey = context.query.newPasskey as string
         console.log('in newPasskey ' + newPasskey)
     }
     let multisigAddress = slug
-    let passkey = await getPasskeyKV(multisigAddress)
+    let existingPasskey = await getPasskeyKV(multisigAddress)
     //console.log('in passkey create slug ' + JSON.stringify(slug))
-    return { props: { multisigAddress, redirectTo, newPasskey, passkey } };
+    return { props: { multisigAddress, newPasskey, existingPasskey } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, redirectTo, newPasskey, passkey} : 
-  {session: any, multisigAddress: string, redirectTo: string, newPasskey: string, passkey: any}) => {
+export default withZkLoginSessionRequired( ({session, multisigAddress, newPasskey, existingPasskey} : 
+  {session: any, multisigAddress: string, redirectTo: string, newPasskey: string, existingPasskey: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const router = useRouter();
     const [passkeys, setPasskeys] = useState<any[]>([]);
@@ -49,6 +49,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
     const [challenge, setChallenge] = useState<string | null>(null);
     const [main, setMain] = useState<any>(null);
     const [username, setUsername] = useState<any>(null);
+    const redirect = router.query.redirectTo
+    const asPath = router.asPath
     const [loading, setLoading] = useState(false);
 
     //let username: any = null
@@ -57,16 +59,21 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
 
     useEffect(() => {
         const addPasskey = async () => {
-            //const storedMain = window.sessionStorage.getItem(MAIN_SUFFIX);
-            const redirectURL = window.location.origin + '/passkey/create/' + multisigAddress + '?redirectTo=' + redirectTo
+            let redirectURL = ''
+            if (redirect && redirect.length > 0 && redirect !== asPath) {
+                redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
+            } else {
+                redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${user.wallet}`
+            }
+            //const redirectURL = window.location.origin + '/passkey/create/' + multisigAddress + '?redirectTo=' + redirectTo
             if (user) {
                 //let getPasskey = await fetchPost(PASSKEY_RETRIEVE_KV_API_ROUTE, {multisigAddress: multisigAddress})
-                console.log('passkeyNew', !passkey.data, passkeyNew)
-                if (passkeyNew && !passkey.data) {
+                console.log('passkeyNew', !existingPasskey, passkeyNew)
+                if (existingPasskey) {
+                    setUsername(existingPasskey.username)
+                }
+                if (passkeyNew && !existingPasskey) {
                     // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
-
-                   // await createPasskey()
-                    //getUserName()
                     const today = moment().format('YYYYMMDD')
                     const nanoid = customAlphabet(
                         '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
@@ -75,7 +82,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
                     let username = 'Swall-' + today + nanoid()
                     
                     window.sessionStorage.setItem('passkey', username)
-                    router.push(redirectURL, undefined, { shallow: true })
+                    router.replace(redirectURL, undefined, { shallow: true })
                 }
                 let getMain = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
                 console.log('getResult', getMain)
@@ -86,7 +93,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
                 let username = window.sessionStorage.getItem('passkey')
                 setUsername(username)
                 console.log('username', username)
-                window.location.replace(redirectURL)
+                //window.location.replace(redirectURL)
             }
         }
         addPasskey()

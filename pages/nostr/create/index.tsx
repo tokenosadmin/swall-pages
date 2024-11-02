@@ -20,15 +20,15 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             console.log('multisig', JSON.stringify(multisig))
             if(multisig) {
                 if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                    router.push(`${NOSTR_CREATE_ROUTE}/${multisig}?redirectTo=${redirect}&newNostr=true`);
+                    window.location.replace(`${NOSTR_CREATE_ROUTE}/${multisig}?redirectTo=${redirect}&newNostr=true`);
                 } else {
-                    router.push(`${NOSTR_CREATE_ROUTE}/${multisig}?newNostr=true`);
+                    window.location.replace(`${NOSTR_CREATE_ROUTE}/${multisig}?newNostr=true`);
                 }
             } else {
                 if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                    router.push(`/redirect?redirectTo=${redirect}`);
+                    window.location.replace(`/redirect?redirectTo=${redirect}`);
                 } else {
-                    router.push(`/redirect`);
+                    window.location.replace(`/redirect`);
                 }
             }
         }

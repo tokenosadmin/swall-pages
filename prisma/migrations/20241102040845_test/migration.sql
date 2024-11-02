@@ -1,17 +1,15 @@
 -- CreateTable
-CREATE TABLE "apple_user" (
+CREATE TABLE "event" (
     "id" TEXT NOT NULL,
-    "iss" TEXT NOT NULL,
-    "aud" TEXT NOT NULL,
-    "sub" TEXT NOT NULL,
-    "name" TEXT,
-    "first_name" TEXT,
-    "given_name" TEXT,
-    "email" TEXT,
-    "create_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "update_at" TIMESTAMP(3) NOT NULL,
+    "pubkey" TEXT NOT NULL,
+    "kind" INTEGER NOT NULL,
+    "tags" JSONB NOT NULL,
+    "content" TEXT NOT NULL,
+    "created_at" INTEGER NOT NULL,
+    "sig" TEXT NOT NULL,
+    "tagvalues" TEXT[],
 
-    CONSTRAINT "apple_user_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "event_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -30,6 +28,7 @@ CREATE TABLE "auth_recovery" (
     "create_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "update_at" TIMESTAMP(3) NOT NULL,
     "email" TEXT NOT NULL,
+    "avatar" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "status" TEXT NOT NULL,
 
@@ -66,31 +65,12 @@ CREATE TABLE "passkey_credentials" (
 );
 
 -- CreateTable
-CREATE TABLE "events" (
-    "id" TEXT NOT NULL,
-    "event_id" BYTEA NOT NULL,
-    "event_pubkey" BYTEA NOT NULL,
-    "event_kind" INTEGER NOT NULL,
-    "event_created_at" INTEGER NOT NULL,
-    "event_content" TEXT NOT NULL,
-    "event_tags" TEXT NOT NULL,
-    "event_signature" BYTEA NOT NULL,
-    "first_seen" TIMESTAMP(3),
-    "deleted_at" TIMESTAMP(3),
-    "event_deduplication" TEXT,
-    "remote_address" INET NOT NULL,
-    "expires_at" INTEGER,
-    "tx_hash" TEXT,
-
-    CONSTRAINT "events_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "profiles" (
     "id" TEXT NOT NULL,
     "pubkey" TEXT NOT NULL,
     "event_id" TEXT NOT NULL,
-    "ckb_address" TEXT NOT NULL,
+    "current_address" TEXT NOT NULL,
+    "multisig_address" TEXT NOT NULL,
     "code" TEXT NOT NULL,
     "parent_code" TEXT,
     "full_name" TEXT,
@@ -110,16 +90,19 @@ CREATE TABLE "profiles" (
 -- CreateTable
 CREATE TABLE "channels" (
     "id" TEXT NOT NULL,
-    "tx_hash" TEXT NOT NULL,
-    "pubkey" TEXT NOT NULL,
-    "event_id" TEXT NOT NULL,
-    "ckb_address" TEXT NOT NULL,
+    "digest" TEXT NOT NULL,
+    "owner" TEXT NOT NULL,
+    "pubkey" TEXT,
+    "event_id" TEXT,
+    "current_address" TEXT NOT NULL,
     "banner" TEXT,
-    "channel_name" TEXT NOT NULL,
+    "channel_name" TEXT,
     "channel_description" TEXT,
-    "bonding_curve_type" TEXT,
-    "param" INTEGER,
-    "tx_status" TEXT NOT NULL,
+    "channel_id" TEXT NOT NULL,
+    "channel_pool_id" TEXT NOT NULL,
+    "channel_meta_id" TEXT NOT NULL,
+    "package_id" TEXT NOT NULL,
+    "interval_id" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -130,7 +113,8 @@ CREATE TABLE "channels" (
 CREATE TABLE "posts" (
     "id" TEXT NOT NULL,
     "pubkey" TEXT NOT NULL,
-    "ckb_address" TEXT NOT NULL,
+    "current_address" TEXT NOT NULL,
+    "multisig_address" TEXT NOT NULL,
     "event_id" TEXT NOT NULL,
     "channel_event_id" TEXT NOT NULL,
     "image" TEXT,
@@ -146,7 +130,8 @@ CREATE TABLE "posts" (
 CREATE TABLE "replies" (
     "id" TEXT NOT NULL,
     "pubkey" TEXT NOT NULL,
-    "ckb_address" TEXT NOT NULL,
+    "current_address" TEXT NOT NULL,
+    "multisig_address" TEXT NOT NULL,
     "event_id" TEXT NOT NULL,
     "channel_event_id" TEXT NOT NULL,
     "post_event_id" TEXT NOT NULL,
@@ -163,7 +148,8 @@ CREATE TABLE "replies" (
 CREATE TABLE "chats" (
     "id" TEXT NOT NULL,
     "pubkey" TEXT NOT NULL,
-    "ckb_address" TEXT NOT NULL,
+    "current_address" TEXT NOT NULL,
+    "multisig_address" TEXT NOT NULL,
     "event_id" TEXT NOT NULL,
     "channel_event_id" TEXT NOT NULL,
     "image" TEXT,
@@ -179,9 +165,10 @@ CREATE TABLE "chats" (
 CREATE TABLE "members" (
     "id" TEXT NOT NULL,
     "pubkey" TEXT NOT NULL,
-    "ckb_address" TEXT NOT NULL,
+    "current_address" TEXT NOT NULL,
+    "multisig_address" TEXT NOT NULL,
     "channel_event_id" TEXT NOT NULL,
-    "status" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
     "created_at" TIMESTAMP(3) NOT NULL,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -191,21 +178,24 @@ CREATE TABLE "members" (
 -- CreateTable
 CREATE TABLE "licenses" (
     "id" TEXT NOT NULL,
-    "pubkey" TEXT NOT NULL,
-    "ckb_address" TEXT NOT NULL,
-    "event_id" TEXT NOT NULL,
-    "channel_event_id" TEXT NOT NULL,
-    "lower_budget_price" INTEGER,
-    "higher_buget_price" INTEGER,
-    "actual_price" INTEGER,
-    "number_of_holders" INTEGER,
-    "param" INTEGER,
-    "status" TEXT NOT NULL,
-    "tx_hash" TEXT NOT NULL,
-    "tx_status" TEXT NOT NULL,
-    "tx_type" TEXT NOT NULL,
+    "pubkey" TEXT,
+    "digest" TEXT NOT NULL,
+    "current_address" TEXT NOT NULL,
+    "owner" TEXT NOT NULL,
+    "event_id" TEXT,
+    "channel_event_id" TEXT,
+    "lower_budget_price" TEXT,
+    "higher_buget_price" TEXT,
+    "license_id" TEXT NOT NULL,
+    "channel_pool_id" TEXT NOT NULL,
+    "license_meta_id" TEXT NOT NULL,
+    "price" TEXT NOT NULL,
+    "type" TEXT NOT NULL,
+    "package_id" TEXT NOT NULL,
+    "interval_id" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL,
     "updated_at" TIMESTAMP(3) NOT NULL,
+    "status" BOOLEAN NOT NULL DEFAULT true,
 
     CONSTRAINT "licenses_pkey" PRIMARY KEY ("id")
 );
@@ -225,9 +215,6 @@ CREATE TABLE "contacts" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "apple_user_iss_aud_sub_key" ON "apple_user"("iss", "aud", "sub");
-
--- CreateIndex
 CREATE UNIQUE INDEX "auth_recovery_identifier_status_key" ON "auth_recovery"("identifier", "status");
 
 -- CreateIndex
@@ -243,22 +230,22 @@ CREATE UNIQUE INDEX "passkey_credentials_publicKey_key" ON "passkey_credentials"
 CREATE INDEX "passkey_credentials_externalId_idx" ON "passkey_credentials"("externalId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "events_event_id_key" ON "events"("event_id");
-
--- CreateIndex
 CREATE UNIQUE INDEX "profiles_pubkey_key" ON "profiles"("pubkey");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "profiles_event_id_key" ON "profiles"("event_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "profiles_ckb_address_key" ON "profiles"("ckb_address");
+CREATE UNIQUE INDEX "profiles_current_address_key" ON "profiles"("current_address");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "profiles_multisig_address_key" ON "profiles"("multisig_address");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "profiles_code_key" ON "profiles"("code");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "channels_tx_hash_key" ON "channels"("tx_hash");
+CREATE UNIQUE INDEX "channels_digest_key" ON "channels"("digest");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "channels_event_id_key" ON "channels"("event_id");
@@ -273,7 +260,10 @@ CREATE UNIQUE INDEX "replies_event_id_key" ON "replies"("event_id");
 CREATE UNIQUE INDEX "chats_event_id_key" ON "chats"("event_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "members_pubkey_channel_event_id_key" ON "members"("pubkey", "channel_event_id");
+CREATE UNIQUE INDEX "members_pubkey_channel_event_id_status_key" ON "members"("pubkey", "channel_event_id", "status");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "licenses_digest_key" ON "licenses"("digest");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "licenses_event_id_key" ON "licenses"("event_id");
