@@ -1,4 +1,4 @@
-import { NOSTR_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
+import { CONFIRM_ROUTE, NOSTR_CREATE_KV_API_ROUTE, NOSTR_CREATE_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
@@ -18,11 +18,6 @@ import { Drawer } from "vaul";
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
-    let redirectTo = ''
-    if ( context.query.redirectTo ) {
-      redirectTo = context.query.redirectTo as string
-      console.log('in redirect redirectTo ' + redirectTo)
-    }
     let newNostr = ''
     if ( context.query.newNostr ) {
         newNostr = context.query.newNostr as string
@@ -39,12 +34,12 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     if (mainRes) {
         existingMain = mainRes
     }
-    return { props: { multisigAddress, existingNostr, newNostr, redirectTo, existingMain } };
+    return { props: { multisigAddress, existingNostr, newNostr, existingMain } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, existingNostr, newNostr, redirectTo, existingMain} 
-    : {session: any, multisigAddress: string, existingNostr: any, newNostr: string, redirectTo: string, existingMain: any}) => {
+export default withZkLoginSessionRequired( ({session, multisigAddress, existingNostr, newNostr, existingMain} 
+    : {session: any, multisigAddress: string, existingNostr: any, newNostr: string, existingMain: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [privateKey, setPrivateKey] = useState<string | null>(null);
     const [publicKey, setPublicKey] = useState<string | null>(null);
@@ -53,7 +48,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
     const [otp, setOtp] = useState('');
     const [doubleOtp, setDoubleOtp] = useState('');
     const [decryptOtp, setDecryptOtp] = useState('');
-    const [firstOptOpen, setFirstOptOpen] = useState(false);
+    const [optOpen, setOptOpen] = useState(false);
     const [secondOptOpen, setSecondOptOpen] = useState(false);
     const [firstOpt, setFirstOpt] = useState('');
     const [secondOpt, setSecondOpt] = useState('');
@@ -62,17 +57,24 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
     const [decryptedPrivateKey, setDecryptedPrivateKey] = useState<string | null>(null);
     const [main, setMain] = useState<any>(null);
     const router = useRouter();
+    const redirect = router.query.redirectTo
+    const asPath = router.asPath
 
     const nostrNew: boolean = newNostr ? true : false
 
     useEffect(() => {
         const addNostr = async () => {
             //const storedMain = window.sessionStorage.getItem(MAIN_SUFFIX);
-            const redirectURL = window.location.origin + '/nostr/create/' + multisigAddress + '?redirectTo=' + redirectTo
+            let redirectURL = ''
+            if (redirect && redirect.length > 0 && redirect !== asPath) {
+                redirectURL = window.location.origin + `${NOSTR_CREATE_ROUTE}/${multisigAddress}?redirectTo=${redirect}`
+            } else {
+                redirectURL = window.location.origin + `${NOSTR_CREATE_ROUTE}/${multisigAddress}`
+            }
             if (user) {
-                //let getPasskey = await fetchPost(PASSKEY_RETRIEVE_KV_API_ROUTE, {multisigAddress: multisigAddress})
                 console.log('nostrNew', !existingNostr, nostrNew)
                 if (existingMain) {
+                    //console.log('existingMain', existingMain)
                     setMain(existingMain)
                 }
                 if (nostrNew && !existingNostr) {
@@ -84,11 +86,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                     // setPublicKey(publicKey);
                    router.replace(redirectURL, undefined, { shallow: true })
                 }
-                // let getMain = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
-                // console.log('getResult', getMain)
-                // if (getMain) {
-                //     setMain(getMain)
-                // }
                 let keysString = window.sessionStorage.getItem('keys')
                 if (keysString) {
                     let keys = JSON.parse(keysString as string)
@@ -96,6 +93,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                     setPublicKey(keys.pub);
                     console.log('keys', keys)
                 }
+                router.replace(redirectURL, undefined, { shallow: true })
             }
         }
         addNostr()
@@ -115,7 +113,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
             return;
         }
         await createNostrKV(multisigAddress, {priv: encryptedPrivateKey, pub: publicKey, iv: iv})
-        router.push(`/confirm?redirectTo=${redirectTo}`)
+        if (redirect && redirect.length > 0 && redirect !== asPath) {
+            window.location.replace(`${CONFIRM_ROUTE}/?redirectTo=${redirect}`)
+        } else {
+            window.location.replace(`${CONFIRM_ROUTE}/`)
+        }
         
     }
 
@@ -158,7 +160,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
         } else {
             alert("Please generate a private key and enter a 6-digit recovery PIN first.");
         }
-        setSecondOptOpen(false);
+        setOptOpen(false);
         //setOtp('');
     }
     
@@ -244,10 +246,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                     {/* <div className="w-9 h-9  rounded-full bg-sky flex justify-center items-center">
                         <LockClosedIcon className="w-6 h-6 text-white"/>
                     </div> */}
-                    <Drawer.Root>
+                    <Drawer.Root open={optOpen} onOpenChange={setOptOpen} defaultOpen={false}>
                         <Drawer.Trigger>
                             <div className="flex justify-around">
-                                <div onClick={() => setFirstOptOpen(true)} className="h-8 w-8 rounded-full bg-sky flex justify-center items-center">
+                                <div onClick={() => setOptOpen(true)} className="h-8 w-8 rounded-full bg-sky flex justify-center items-center">
                                     <LockClosedIcon className="w-5 h-5 text-white"/>
                                 </div>
                             </div>
@@ -259,7 +261,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                                 <div className="text-white text-xl font-bold font-default p-5">Create Your 6-Digit Pin</div>
                                 <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">This PIN will be required to safeguard your private key and keep your interactions secure.</div>
                                 <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Enter your new PIN to continue.</div>
-                                <div className="text-white text-sm font-normal font-default px-5 mt-2">KeyGuard PIN</div>
                                 <div className="flex justify-center mt-4">
                                     <OtpInput
                                         inputStyle={{
@@ -279,11 +280,40 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                                         renderInput={(props) => <input {...props}/>}
                                     />
                                 </div>
+                                <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Confirm your PIN</div>
+                                <div className="flex justify-center mt-4">
+                                    <OtpInput
+                                        inputStyle={{
+                                            width: '3rem',
+                                            height: '3rem',
+                                            fontSize: '1.5rem',
+                                            borderRadius: '0.5rem',
+                                            border: '1px solid #ccc',
+                                            backgroundColor: '#fff',
+                                            color: '#000',
+                                        }}
+                                        inputType='number'
+                                        value={doubleOtp}
+                                        onChange={setDoubleOtp}
+                                        numInputs={6}
+                                        renderSeparator={<span className="mx-1"></span>}
+                                        renderInput={(props) => <input {...props}/>}
+                                    />
+                                </div>
+
+                                <div className="flex justify-around mt-20">
+                                    <button onClick={encypt} className="bg-sky py-3 rounded-xl">
+                                        <span className="font-bold text-white px-10">Confirm</span>
+                                    </button>
+                                    <button onClick={() => setOptOpen(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
+                                        <span className="font-bold text-violet-950 px-10">Cancel</span>
+                                    </button>
+                                </div>
                                
                                     {/* <button onClick={() => setSecondOpt(true)} className="bg-sky py-3 rounded-xl">
                                         <span className="font-bold text-white px-10">Continue</span>
                                     </button> */}
-                                    <Drawer.Root>
+                                    {/* <Drawer.Root>
                                         <Drawer.Trigger className="w-full">
                                             <div className="flex justify-around mt-20">
                                                 <button onClick={() => setSecondOptOpen(true)} className="bg-sky py-3 rounded-xl">
@@ -326,7 +356,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                                             {encryptedPrivateKey && <div>Encrypted Private Key: {encryptedPrivateKey}</div>}
                                             </Drawer.Content>
                                         </Drawer.Portal>
-                                    </Drawer.Root>
+                                    </Drawer.Root> */}
                                     {/* <button onClick={() => setFirstOptOpen(false)} className="bg-white py-3 rounded-xl">
                                         <span className="font-bold text-purpple px-10">Cancel</span>
                                     </button> */}

@@ -42,6 +42,8 @@ export const PLATFORM = Capacitor.getPlatform() as Platform;
 
 export const DEFAULT_THEME: any = 'light';
 
+export const DEFAULT_AVATAR = 'https://abs.twimg.com/sticky/default_profile_images/default_profile.png'
+
 export const CKB_SHANOON = 100000000
 
 export const SUI_MIST = 1000000000

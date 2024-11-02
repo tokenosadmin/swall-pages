@@ -13,12 +13,12 @@ import axios from "axios";
 import { truncateMiddle } from "utils/truncate";
 import { Drawer } from "vaul";
 import OtpInput from 'react-otp-input';
-
+import Image from 'next/image'
 import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
-import { PROFILE_CREATE_API_KV_ROUTE, PROFILE_CREATE_API_ROUTE, PROFILE_CREATE_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
+import { DEFAULT_AVATAR, PROFILE_CREATE_API_KV_ROUTE, PROFILE_CREATE_API_ROUTE, PROFILE_CREATE_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
 import { generateUniqueKey } from "utils/crypto";
-import { createProfileKV, fetchPost, getProfileKV } from "client";
+import { createProfileKV, fetchPost, getMainKV, getProfileKV } from "client";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -39,7 +39,13 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let multisigAddress = slug
     let existingProfile = await getProfileKV(multisigAddress) || null
     let nostr = await getNostrKV(slug)
-    console.log('in profile create existingProfile', existingProfile)
+    //console.log('in profile create existingProfile', existingProfile)
+    let mainRes = await getMainKV(multisigAddress)
+    let existingMain = null
+    if (mainRes) {
+        existingMain = mainRes
+    }
+    
     // if (!nostr) {
     //     return { 
     //         redirect: {
@@ -48,11 +54,12 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //         },
     //     }
     // }
-    return { props: { multisigAddress, nostr: nostr, newProfile: newProfile, existingProfile: existingProfile } };
+    return { props: { multisigAddress, nostr: nostr, newProfile: newProfile, 
+        existingProfile: existingProfile, existingMain: existingMain } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, newProfile, existingProfile } 
-    : {session: any, multisigAddress: string, nostr: any, newProfile: string, existingProfile: any}) => {
+export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, newProfile, existingProfile, existingMain} 
+    : {session: any, multisigAddress: string, nostr: any, newProfile: string, existingProfile: any, existingMain: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [profile, setProfile] = useAtom(profileAtom);
     const [recoveryMethods, setRecoveryMethods] = useState<any[]>([]);
@@ -99,76 +106,62 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
             setLoading(true)
             //const storedMain = window.sessionStorage.getItem(MAIN_SUFFIX);
             const redirectURL = window.location.origin + PROFILE_CREATE_ROUTE + '/' + multisigAddress
-            let mainRes = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
-            console.log('get main result ', mainRes)
-            if (mainRes) {
-                setMain(mainRes)
+            // let mainRes = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
+            console.log('existingMain', existingMain)
+            if (existingMain) {
+                setMain(existingMain)
             }
-            if (user)  {
-                //let getPasskey = await fetchPost(PASSKEY_RETRIEVE_KV_API_ROUTE, {multisigAddress: multisigAddress})
-                //console.log('nostrNew', !nostr, newNostr)
-                if (newProfile && !existingProfile) {
-                    let code = generateUniqueKey(7)
-                     try {
-                        let keysString = window.sessionStorage.getItem('keys')
-                        let keysSession = JSON.parse(keysString as string)
-                        if (!keysSession || !keys) {
-                            setOtpPopup(true)
-                            return
-                        }
-                        let event = await raven?.updateProfile({full_name: mainRes?.name, email: mainRes?.email, website: ''});
-                         console.log('event', JSON.stringify(event))
-                         let profile = {
-                             pubkey: multisigAddress,
-                             event_id: event?.id,
-                             multisig_address: multisigAddress,
-                             current_address: user.wallet || '',
-                             code: code,
-                             parent_code: '',
-                             full_name: mainRes?.name || 'Default User',
-                             user_name: mainRes?.email || 'Username',
-                             email: mainRes?.email || 'Default Email',
-                             website: '',
-                             status: 'Never Give Up',
-                             bio: '',
-                             avatar: mainRes?.picture || '',
-                             joined: new Date(),
-                             created_at: new Date(),
-                             updated_at: new Date()
-                         }
-                         let reponse = await fetch(PROFILE_CREATE_API_ROUTE, {
-                             method: 'POST',
-                             headers: {
-                             'Content-Type': 'application/json',
-                             },
-                             body: JSON.stringify(profile),
-                         })
-                         let result = await reponse.json()
-                         await createProfileKV(multisigAddress, profile)
-                         //window.location.href = '/profile/details'
-                         //router.push('/profile/details')
-                    } catch(err) {
-                         console.log(err)
+            if (newProfile && !existingProfile) {
+                let code = generateUniqueKey(7)
+                try {
+                    let keysString = window.sessionStorage.getItem('keys')
+                    let keysSession = JSON.parse(keysString as string)
+                    if (!keysSession || !keys) {
+                        setOtpPopup(true)
+                        return
                     }
-                    
-                    //router.push(redirectURL, undefined, { shallow: true })
+                    let event = await raven?.updateProfile({full_name: existingMain?.name, email: existingMain?.email, website: ''});
+                    console.log('event', JSON.stringify(event))
+                    let profile = {
+                            pubkey: multisigAddress,
+                            event_id: event?.id,
+                            multisig_address: multisigAddress,
+                            current_address: user.wallet || '',
+                            code: code,
+                            parent_code: '',
+                            full_name: existingMain.name || 'Default User',
+                            user_name: existingMain.email || 'Username',
+                            email: existingMain?.email || 'Default Email',
+                            website: 'wwww.mywebsite.com',
+                            status: 'Never Give Up',
+                            bio: 'Add a short description about yourself to let others know more about you.',
+                            avatar: existingMain?.picture || DEFAULT_AVATAR,
+                            joined: new Date(),
+                            created_at: new Date(),
+                            updated_at: new Date()
+                    }
+                    let reponse = await fetch(PROFILE_CREATE_API_ROUTE, {
+                            method: 'POST',
+                            headers: {
+                            'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(profile),
+                    })
+                    let result = await reponse.json()
+                    await createProfileKV(multisigAddress, profile)
+                } catch(err) {
+                    console.log(err)
                 }
-                let profileRes = await getProfileKV(multisigAddress)
-                //console.log('profileRes', profileRes)
-                if (profileRes) {
-                    setProfile(profileRes)
-                }
-                setLoading(false)
-                
-                // let keysString = window.sessionStorage.getItem('keys')
-                // if (keysString) {
-                //     let keys = JSON.parse(keysString as string)
-                //     setPrivateKey(keys.priv);
-                //     setPublicKey(keys.pub);
-                //     console.log('keys', keys)
-                // }
                 //router.push(redirectURL, undefined, { shallow: true })
             }
+            let profileRes = await getProfileKV(multisigAddress)
+            //console.log('profileRes', profileRes)
+            if (profileRes) {
+                setProfile(profileRes)
+            }
+            setLoading(false)
+            
+            router.replace(redirectURL, undefined, { shallow: true })
         }
         createProfile()
     }, [user, newProfile])
@@ -383,65 +376,61 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                     </div>
                 </div>
             </div>
-            <div className="grid grid-cols-3 mt-4">
-                <div className="flex items-center justify-end gap-x-2">
-                    {/* <div className="w-11 h-11 rounded-full bg-yellow"></div>
-                    <div className="w-11 h-11 rounded-full bg-yellow"></div> */}
-                </div>
-                <div className="flex justify-center">
-                    {/* <div className="w-20 h-20 rounded-full bg-yellow"></div> */}
-                    <img src="https://lh3.googleusercontent.com/a/ACg8ocIv5Hkus7DuuncBhNULGJcbLuKGP82RYyH4FrHyjqq0NO6TmXs_=s96-c" className="w-20 h-20 rounded-full"/>
-                    
+            <div className="flex flex-col justify-center items-center gap-y-2">
+                <div className="w-20 h-20 rounded-full bg-gray-200 mt-4">
+                    {main ? <Image src={main.picture} width={500} height={500}  className="rounded-full" alt="profile"/> 
+                        : 
+                    <Image src='https://abs.twimg.com/sticky/default_profile_images/default_profile.png' width={500} height={500}  className="rounded-full" alt="profile"/>
+                    }
                 </div>
                 <div onClick={() => window.location.href='/profile/qr'} className="flex items-center">
-                    <span className="w-16 h-16 text-yellow"><QrCodeIcon/></span>
+                    <span className="w-7 h-7 text-yellow"><QrCodeIcon/></span>
                 </div>
-            </div>
-            <div className="flex flex-col justify-center items-center">
-                <div className="text-center text-white text-xl font-bold font-default">{profile?.full_name}</div>
-                <div className="text-white text-xs font-normal font-default">{profile?.email}</div>
-                <div className="text-white text-xs font-normal font-default">{profile?.joined}</div>
-                <div className="w-screen px-4 flex justify-evenly items-center my-3">
+                <div className="text-center text-yellow text-xl font-bold font-default">{profile?.full_name}</div>
+                <div className="text-center text-yellow text-xs font-normal font-default">{profile?.status}</div>
+                <div className="text-center text-yellow text-xs font-normal font-default">{profile?.website}</div>
+                <div className="text-center text-yellow text-xs font-normal font-default">Joined Nostr {profile?.joined}</div>
+                <div className="w-screen px-4 flex justify-evenly items-center my-5">
                     <div className="flex flex-col items-center">
-                        <div className="bg-yellow rounded-full h-10 w-10 flex justify-center items-center">
-                            <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-purpple"/>
+                        <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                            <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
                         </div>
-                        <div className="text-yellow text-xs font-normal font-default">Lest's chat</div>
+                        <div className="text-white text-xs font-normal font-default">Lest's chat</div>
                     </div>
                     <div onClick={() => router.push('/channel/explore')} className="group flex flex-col items-center">
-                        <div className="bg-yellow group-hover:bg-amber-400 rounded-full h-10 w-10 flex justify-center items-center">
-                            <UsersIcon className="h-6 w-6 text-purpple"/>
+                        <div className="bg-sky group-hover:bg-amber-400 rounded-full h-10 w-10 flex justify-center items-center">
+                            <UsersIcon className="h-6 w-6 text-white"/>
                         </div>
-                        <div className="text-yellow group-hover:text-amber-400 text-xs font-normal font-default">Explore Channels</div>
+                        <div className="text-white group-hover:text-amber-400 text-xs font-normal font-default">Explore Channels</div>
                     </div>
                     <div onClick={() => router.push('/channel/create')} className="flex flex-col items-center">
-                        <div className="bg-yellow rounded-full h-10 w-10 flex items-center justify-center">
-                            <PlusCircleIcon className="h-6 w-6 text-purpple"/>
+                        <div className="bg-sky rounded-full h-10 w-10 flex items-center justify-center">
+                            <PlusCircleIcon className="h-6 w-6 text-white"/>
                         </div>
-                        <div className="text-yellow text-xs font-normal font-default">Add Channel</div>
+                        <div className="text-white text-xs font-normal font-default">Add Channel</div>
                     </div>
                     <div onClick={() => window.location.href='/profile/invite'} className="flex flex-col items-center">
-                        <div className="bg-yellow rounded-full h-10 w-10 flex justify-center items-center">
-                            <ShareIcon className="h-6 w-6 text-purpple"/>
+                        <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                            <ShareIcon className="h-6 w-6 text-white"/>
                         </div>
-                        <div className="text-yellow text-xs font-normal font-default">Invite Friends</div>
+                        <div className="text-white text-xs font-normal font-default">Invite Friends</div>
                     </div>
                 </div>
             </div>
         </div>
         {/* <div className="text-white fixed top-0 right-0">Edit</div> */}
         <div className="h-auto bg-white w-screen px-4">
-            <div className="text-purpple text-base font-bold font-default">Bio</div>
+            <div className="text-purpple text-base font-bold font-default">About Me</div>
             <div className="text-sky text-sm font-normal font-default h-24">
                 {/* {profile.bio} */}
             </div>
             <div className="flex justify-between">
-                <div className="text-purpple text-base font-bold font-default">Channels</div>
+                <div className="text-purpple text-base font-bold font-default">My Posts</div>
                 
-                <div onClick={() => router.push('/channel/mychannels')} className="flex group">
-                    <div className="text-sky text-base font-default group-hover:text-blue-500">View All</div>
-                    <div className="text-sky text-base font-default flex items-center  group-hover:text-blue-500">
-                        <ChevronRightIcon className='w-6 h-6 text-sky'/>
+                <div onClick={() => router.push('/channel/mychannels')} className="flex group items-center">
+                    <div className="text-sky text-sm font-default group-hover:text-blue-500">View All</div>
+                    <div className="text-sky text-sm font-default flex items-center  group-hover:text-blue-500">
+                        <ChevronRightIcon className='w-4 h-4 text-sky'/>
                     </div>
                 </div>
             </div>

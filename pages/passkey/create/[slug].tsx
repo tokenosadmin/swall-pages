@@ -9,7 +9,7 @@ import { AUTH_API_BASE } from "lib/zklogin/env";
 import Link from "next/link";
 import { useAtom } from "jotai";
 import { multiSigAtom } from "atoms";
-import { MAIN_SUFFIX, MULTISIG_RETRIEVE_KV_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_CREATE_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
+import { MAIN_SUFFIX, MULTISIG_RETRIEVE_KV_ROUTE, NOSTR_CREATE_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_CREATE_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
 import { generateChallenge } from "lib/passkey";
 import { customAlphabet } from 'nanoid'
 import * as Separator from "@radix-ui/react-separator";
@@ -65,7 +65,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
             } else {
                 redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${user.wallet}`
             }
-            //const redirectURL = window.location.origin + '/passkey/create/' + multisigAddress + '?redirectTo=' + redirectTo
             if (user) {
                 //let getPasskey = await fetchPost(PASSKEY_RETRIEVE_KV_API_ROUTE, {multisigAddress: multisigAddress})
                 console.log('passkeyNew', !existingPasskey, passkeyNew)
@@ -213,6 +212,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
         }
         await createPasskeyKV(passkey, multisigAddress);
         window.sessionStorage.removeItem('passkey')
+        window.location.replace(`${NOSTR_CREATE_ROUTE}`)
        // await fetchPasskeys();
        // setLoading(!loading);
     }
