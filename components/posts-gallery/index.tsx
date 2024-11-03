@@ -1,10 +1,11 @@
 import { keysAtom } from "atoms"
 import axios from "axios"
+import { POST_GALLERY_API_ROUTE } from "const"
 import { useAtom } from "jotai"
 import { useEffect, useState } from "react"
 
 
-export default function MyPostsGallery() {
+export default function MyPostsGallery({multisigAddress}: {multisigAddress: string}) {
     const [posts, setPosts] = useState<any[]>([])
     const [keys] = useAtom(keysAtom)
     const [total, setTotal] = useState(0)
@@ -13,7 +14,7 @@ export default function MyPostsGallery() {
     useEffect(() => {
         const getData = async () => {
         axios
-            .post('/api/post/total', { pubkey: keys!.pub})
+            .post(POST_GALLERY_API_ROUTE, { multisig_address: multisigAddress})
             .then((res) => {
                 //console.log(res.data)
                 setPosts(res.data.posts)
@@ -72,8 +73,9 @@ export default function MyPostsGallery() {
     }
 
     return (
-        <div className="flex gap-x-2">
-            no channels
+        <div className="flex flex-col gap-y-2 justify-center items-center">
+            <div className="mt-10 text-zinc-500 text-xs font-bold font-default">No posts yet...</div>
+            <div className="text-zinc-500 text-xs font-normal font-default">Create a channel to start sharing your memes and showcase them on your channel page!</div>
         </div>
     )
 }

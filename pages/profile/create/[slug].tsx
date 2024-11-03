@@ -19,6 +19,7 @@ import { getNostrKV } from "client/nostr";
 import { DEFAULT_AVATAR, PROFILE_CREATE_API_KV_ROUTE, PROFILE_CREATE_API_ROUTE, PROFILE_CREATE_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
 import { generateUniqueKey } from "utils/crypto";
 import { createProfileKV, fetchPost, getMainKV, getProfileKV } from "client";
+import MyPostsGallery from "components/posts-gallery";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -123,7 +124,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                     let event = await raven?.updateProfile({full_name: existingMain?.name, email: existingMain?.email, website: ''});
                     console.log('event', JSON.stringify(event))
                     let profile = {
-                            pubkey: multisigAddress,
+                            pubkey: keys.pub || nostr.pub,
                             event_id: event?.id,
                             multisig_address: multisigAddress,
                             current_address: user.wallet || '',
@@ -140,14 +141,15 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                             created_at: new Date(),
                             updated_at: new Date()
                     }
-                    let reponse = await fetch(PROFILE_CREATE_API_ROUTE, {
-                            method: 'POST',
-                            headers: {
-                            'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify(profile),
-                    })
-                    let result = await reponse.json()
+                    // let reponse = await fetch(PROFILE_CREATE_API_ROUTE, {
+                    //         method: 'POST',
+                    //         headers: {
+                    //         'Content-Type': 'application/json',
+                    //         },
+                    //         body: JSON.stringify(profile),
+                    // })
+                    // let result = await reponse.json()
+                    await fetchPost(PROFILE_CREATE_API_ROUTE, JSON.stringify(profile))
                     await createProfileKV(multisigAddress, profile)
                 } catch(err) {
                     console.log(err)
@@ -361,8 +363,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
         return <div>Loading...</div>
     }
 
-
-
     return (
     <div className="w-screen h-screen relative overflow-auto">
         {/* {JSON.stringify(profile)} */}
@@ -426,7 +426,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
             </div>
             <div className="flex justify-between">
                 <div className="text-purpple text-base font-bold font-default">My Posts</div>
-                
                 <div onClick={() => router.push('/channel/mychannels')} className="flex group items-center">
                     <div className="text-sky text-sm font-default group-hover:text-blue-500">View All</div>
                     <div className="text-sky text-sm font-default flex items-center  group-hover:text-blue-500">
@@ -434,7 +433,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                     </div>
                 </div>
             </div>
-            {/* <MyChannels/> */}
+            <MyPostsGallery multisigAddress={multisigAddress}/>
         </div>
     </div>
     )

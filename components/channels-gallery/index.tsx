@@ -1,10 +1,11 @@
 import { keysAtom } from "atoms"
 import axios from "axios"
+import { CHANNEL_GALLERY_API_ROUTE } from "const"
 import { useAtom } from "jotai"
 import { useEffect, useState } from "react"
 
 
-export default function MyChannelsGallery() {
+export default function MyChannelsGallery({multisigAddress}: {multisigAddress: string}) {
     const [channels, setChannels] = useState<any[]>([])
     const [keys] = useAtom(keysAtom)
     const [total, setTotal] = useState(0)
@@ -13,7 +14,7 @@ export default function MyChannelsGallery() {
     useEffect(() => {
         const getData = async () => {
         axios
-            .post('/api/channel/total', { pubkey: keys!.pub})
+            .post(CHANNEL_GALLERY_API_ROUTE, { multisig_address: multisigAddress})
             .then((res) => {
                 //console.log(res.data)
                 setChannels(res.data.channels)

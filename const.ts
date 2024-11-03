@@ -121,6 +121,7 @@ export const CHANNEL_MODULE_ROUTE = '/channel'
 export const CHANNEL_CREATE_ROUTE = '/channel/create'
 export const CHANNEL_OVERVIEW_ROUTE = '/channel/overview'
 export const CHANNEL_EXPLORE_ROUTE = '/channel/explore'
+export const CHANNEL_GALLERY_API_ROUTE = '/api/channel/total'
 export const CHANNEL_MYCHANNELS_ROUTE = '/channel/mychannels'
 export const CHANNEL_CREATE_API_ROUTE = '/api/channel/create'
 export const CHANNEL_RETRIEVE_KV_API_ROUTE = '/api/channel/getkv'
@@ -155,6 +156,9 @@ export const LICENSE_CREATE_SELL_KV_API_ROUTE = '/api/license/createsellkv'
 export const LICENSE_REMOVE_SELL_KV_API_ROUTE = '/api/license/removesellkv'
 export const LICENSE_COUNT_SELL_KV_API_ROUTE = '/api/license/countsellkv'
 export const LICENSE_SUFFIX = 'license'
+
+// post
+export const POST_GALLERY_API_ROUTE = '/api/post/total'
 
 // message
 export const MESSAGE_CREATE_ROUTE = '/api/message/create'

@@ -10,11 +10,11 @@ import ImageUploading from 'react-images-uploading'
 import { generateUniqueKey } from 'utils/crypto';
 import Joi from 'joi';
 //import useTranslation from 'hooks/use-translation';
-import { ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
 import { GetServerSideProps } from "next";
 import useTranslation from "hooks/use-translation";
-import { createProfileKV, getProfileKV } from "client";
-import { NOSTR_IMPORT_ROUTE } from "const";
+import { createProfileKV, fetchPost, getProfileKV } from "client";
+import { NOSTR_IMPORT_ROUTE, PROFILE_CREATE_API_ROUTE } from "const";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -50,7 +50,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     const [errorMessage, setErrorMessage] = useState('');
 
     useEffect(() => {
-        console.log('in edit existingProfile', JSON.stringify(existingProfile))
+        //console.log('in edit existingProfile', JSON.stringify(existingProfile))
         if (existingProfile) {
             setFullName(existingProfile.full_name)
             setUserName(existingProfile.user_name)
@@ -184,11 +184,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
         let result = await reponse.json()
         console.log('in account ' + JSON.stringify(result))
         let event = await raven?.updateProfile(metadata);
-
         let profile = {
             pubkey: nostr.pubkey,
             event_id: event!.id,
-            ckb_address: multisigAddress,
             code: code,
             parent_code: '',
             full_name: fullName,
@@ -200,14 +198,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             avatar: avatar,
             updated_at: new Date()
         }
-        let updated = await fetch('/api/profile/create', {
-            method: 'POST',
-            headers: {
-            'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(profile),
-        })
-        let updatedReponse = await updated.json()
+        await fetchPost(PROFILE_CREATE_API_ROUTE, JSON.stringify(profile))
         await createProfileKV(multisigAddress, profile)
         //console.log('in account ' + JSON.stringify(profile))
         // Promise.all()
@@ -227,74 +218,14 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Edit Profile</div>
             <img src={avatar} className='h-8 w-8 rounded-full'/>
         </div>
-        <div className='bg-yellow w-full h-auto flex flex-col justify-center items-center gap-y-2 px-10 py-2'>
+        <div className='bg-yellow w-full h-auto flex flex-col justify-center items-center gap-y-2 px-10 py-2 mt-2'>
             <div className='text-violet-950 text-xs font-normal font-default'>Already have a Nostr account?</div>
             <div onClick={() => window.location.href = `${NOSTR_IMPORT_ROUTE}`} className="w-full bg-sky h-atuo px-3.5 py-2.5 bg-sky-400 rounded-xl justify-center items-center inline-flex">
                 <div className=" text-white text-base font-bold font-default">Import Nostr Account</div>
             </div>
         </div>
-        <div className="w-full h-auto p-6 bg-white rounded-xl flex-col justify-start items-start gap-y-8 inline-flex">
-            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                <div className='flex gap-x-2'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-zinc-500 text-xs font-normal font-default">Full Name</div>
-                    </div>
-                    <div className='text-red-600'>*</div>
-                </div>
-                <input value={fullName} onChange={handleFullNameChange} className="self-stretch h-11 px-3.5 py-7 bg-white shadow border border-sky justify-start items-center gap-2.5 rounded-xl inline-flex" placeholder='Enter full name'>
-                </input>
-            </div>
-            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                <div className='flex gap-x-2'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-zinc-500 text-xs font-normal font-default">Username (Choose a short user handle)</div>
-                    </div>
-                    <div className='text-red-600'>*</div>
-                </div>
-                <input value={userName} onChange={handleUserNameChange} className="self-stretch h-11 px-3.5 py-7 bg-white shadow border border-sky justify-start items-center gap-2.5 rounded-xl inline-flex" placeholder='Enter username'>
-                </input>
-            </div>
-            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                <div className='flex gap-x-2'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-zinc-500 text-xs font-normal font-default">Website</div>
-                    </div>
-                </div>
-                <input value={website} onChange={handleWebsiteChange} className="self-stretch h-11 px-3.5 py-7 bg-white shadow border border-sky justify-start items-center gap-2.5 rounded-xl inline-flex" placeholder='https://www.mysite.com'>
-                </input>
-            </div>
-            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                <div className='flex gap-x-2'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-zinc-500 text-xs font-normal font-default">Email</div>
-                    </div>
-                    <div className='text-red-600'>*</div>
-                </div>
-                <input value={email} onChange={handleEmailChange} className="self-stretch h-11 px-3.5 py-7 bg-white shadow border border-sky justify-start items-center gap-2.5 rounded-xl inline-flex" placeholder='Enter email'>
-                </input>
-            </div>
-            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                <div className='flex gap-x-2'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-zinc-500 text-xs font-normal font-default">Status</div>
-                    </div>
-                    
-                </div>
-                <input value={status} onChange={handleStatusChange} className="self-stretch h-11 px-3.5 py-7 bg-white shadow border border-sky justify-start items-center gap-2.5 rounded-xl inline-flex" placeholder='Never give up'>
-                </input>
-            </div>
-            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                <div className='flex gap-x-2'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-zinc-500 text-xs font-normal font-default">Bio</div>
-                    </div>
-                </div>
-                <textarea rows={3} value={bio} onChange={handleBioChange} className="h-11 w-full px-3.5 py-7 bg-white border border-sky gap-2.5 rounded-lg" placeholder='Share a few words about yourself'>
-                </textarea>
-            </div>
-            <div className="text-Grey text-xs font-normal font-default">Upload Profile Photo (Max. 600x600px)</div>
-            <div className="h-auto justify-start items-center inline-flex w-full">
-                <ImageUploading
+        <div className='flex flex-col justify-center items-center mt-2'>
+        <ImageUploading
                     acceptType={['jpg', 'gif', 'png']}
                     maxFileSize={1024 * 1024}
                     value={images}
@@ -306,39 +237,23 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                         imageList,
                         onImageUpload,
                         onImageUpdate,
-                        onImageRemove,
-                        isDragging,
-                        dragProps,
-                    } : {imageList: any, onImageUpload: any, onImageUpdate: any, onImageRemove: any, isDragging: any, dragProps: any}) => (
+                    } : {imageList: any, onImageUpload: any, onImageUpdate: any}) => (
                         <>
-                            <div className="flex w-screen gap-x-4">
-                                {imageList.length > 0 ? '': <img src={avatar} className="w-14 h-14 rounded-full"/>}
+                            <div className="flex w-screen justify-center items-center">
+                                {/* {imageList.length > 0 ? '': <img src={avatar} className="w-14 h-14 rounded-full"/>} */}
                                 {imageList.map((image: any, index: any) => (
-                                    <div key={index} className="flex gap-x-4 w-full">
-                                        <img src={avatar} alt="" className='w-16 h-16 rounded-full'/>
-                                        <button style={isDragging ? { color: 'red' } : undefined}
-                                            className='className="h-auto px-4 bg-white rounded-lg shadow border border-sky justify-center items-center gap-2 flex w-full'
-                                            onClick={() => onImageUpdate(index)}
-                                            {...dragProps}>
-                                            Update Photo
-                                        </button>
-                                        {/* <button style={isDragging ? { color: 'red' } : undefined}
-                                            className='className="h-10 px-4 py-2.5 bg-white rounded-lg shadow border border-sky justify-center items-center gap-2 flex w-full'
-                                            onClick={() => onImageRemove(index)}
-                                            {...dragProps}>
-                                            Remove Photo
-                                        </button> */}
+                                    <div key={index} className="flex justify-center items-center w-full">
+                                            <img onClick={() => onImageUpdate(index)} src={avatar} alt="" className='w-20 h-20 rounded-full'/>
                                     </div>
                                 ))}
-                                {imageList.length == 0 &&   <button
-                                                                style={isDragging ? { color: 'red' } : undefined}
-                                                                className='className="h-auto px-4 bg-white rounded-lg shadow border border-sky justify-center items-center gap-2 flex w-full'
-                                                                onClick={onImageUpload}
-                                                                {...dragProps}>
-                                                                Update Photo
-                                                            </button>}
+                                {imageList.length == 0 && 
+                                    <div onClick={onImageUpload} className='w-20 h-20 rounded-full bg-slate-200 flex justify-center items-center'>
+                                        <PencilSquareIcon className="w-10 h-10 text-violet-950"></PencilSquareIcon>
+                                    </div>}
                                 
                             </div> 
+                            <div className='text-violet-950 text-sm font-normal font-default mt-2'>Upload Profile Photo <span className='text-red-600'>*</span> (Max. 600x600px)</div>
+                            <div className='text-zinc-500 text-sm font-normal font-default leading-none mt-2'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div>
                             {/* {({ imageList, onImageUpload, onImageRemoveAll, errors }) */}
                             {({ errors } : {errors: any}) => (
                                 errors && <div>
@@ -351,6 +266,82 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                         </>
                     )} 
                 </ImageUploading>
+            {/* <div className='w-20 h-20 rounded-full bg-slate-200 flex justify-center items-center'>
+                <PencilSquareIcon className="w-10 h-10 text-violet-950"></PencilSquareIcon>
+            </div>
+            <div className='text-violet-950 text-sm font-normal font-default'>Upload Profile Photo* (Max. 600x600px)</div>
+            <div className='text-zinc-500 text-sm font-normal font-default leading-none'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div> */}
+        </div>
+        <div className="w-full h-auto p-6 bg-white rounded-xl flex-col justify-start items-start gap-y-8 inline-flex">
+            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
+                <div className='flex gap-x-1'>
+                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
+                        <div className="text-zinc-500 text-xs font-normal font-default">Full Name</div>
+                    </div>
+                    <div className='text-red-600'>*</div>
+                </div>
+                <input value={fullName} onChange={handleFullNameChange} 
+                className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
+                items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter full name'>
+                </input>
+            </div>
+            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
+                <div className='flex gap-x-1'>
+                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
+                        <div className="text-zinc-500 text-xs font-normal font-default">Username (Choose a short user handle)</div>
+                    </div>
+                    <div className='text-red-600'>*</div>
+                </div>
+                <input value={userName} onChange={handleUserNameChange} 
+                className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
+                items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter username'>
+                </input>
+            </div>
+            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
+                <div className='flex gap-x-2'>
+                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
+                        <div className="text-zinc-500 text-xs font-normal font-default">Website</div>
+                    </div>
+                </div>
+                <input value={website} onChange={handleWebsiteChange} 
+                className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
+                items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter website'>
+                </input>
+            </div>
+            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
+                <div className='flex gap-x-1'>
+                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
+                        <div className="text-zinc-500 text-xs font-normal font-default">Email</div>
+                    </div>
+                    <div className='text-red-600'>*</div>
+                </div>
+                <input value={email} onChange={handleEmailChange} 
+                className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
+                items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter email'>
+                </input>
+            </div>
+            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
+                <div className='flex gap-x-2'>
+                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
+                        <div className="text-zinc-500 text-xs font-normal font-default">Status</div>
+                    </div>
+                    
+                </div>
+                <input value={status} onChange={handleStatusChange} 
+                className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
+                items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter status'>
+                </input>
+            </div>
+            <div className="flex-col justify-start items-start gap-0.5 inline-flex w-full">
+                <div className='flex gap-x-2'>
+                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
+                        <div className="text-zinc-500 text-xs font-normal font-default">About Me</div>
+                    </div>
+                </div>
+                <textarea rows={5} value={bio} onChange={handleBioChange} 
+                className="w-full p-2 bg-gray-200 text-base font-normal font-default
+                items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Share a few words about yourself'>
+                </textarea>
             </div>
             <div className='text-red-600'>
                 {errorMessage}
@@ -359,7 +350,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 <div onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex">
                     <div className="Label text-center text-white text-base font-bold font-default">Edit</div>
                 </div>
-                <div onClick={() => window.location.href = '/profile'} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
+                <div onClick={() => window.location.replace(`/profile/${multisigAddress}`)} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
                     <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
                 </div>
             </div>
