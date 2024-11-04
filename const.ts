@@ -164,5 +164,6 @@ export const POST_GALLERY_API_ROUTE = '/api/post/total'
 export const MESSAGE_CREATE_ROUTE = '/api/message/create'
 export const MESSAGE_RETRIEVE_KV_ROUTE = '/api/message/getkv'
 
-
+// settings
+export const SETTINGS_PRIVACY_ROUTE = '/settings/privacy'
 

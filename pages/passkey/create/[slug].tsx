@@ -5,10 +5,6 @@ import { useRouter } from "next/router";
 import { API_HOST, RPID } from "lib/api/move";
 import { useZkLoginSession, withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
-import { AUTH_API_BASE } from "lib/zklogin/env";
-import Link from "next/link";
-import { useAtom } from "jotai";
-import { multiSigAtom } from "atoms";
 import { MAIN_SUFFIX, MULTISIG_RETRIEVE_KV_ROUTE, NOSTR_CREATE_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_CREATE_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
 import { generateChallenge } from "lib/passkey";
 import { customAlphabet } from 'nanoid'
@@ -17,7 +13,7 @@ import { CheckCircleIcon, EllipsisHorizontalCircleIcon,  XCircleIcon} from "@her
 import { fetchPost } from "client";
 import moment from "moment";
 import { getNostrKV } from "client/nostr";
-import { getPasskeyKV } from "client/passkey";
+import { createPasskeyKV, createPasskeyRecord, getPasskeyKV } from "client/passkey";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
@@ -147,41 +143,35 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
     //     fetchPasskeys();
     //   }, [passkey]);
 
-    const createPasskeyRecord = async ( displayname: string, username: string, credential: any, 
-        challenge: string, multisigAddress: string ) => {
-        const result = await fetch(`${PASSKEY_CREATE_API_ROUTE}`, {
-            method: "POST",
-            body: JSON.stringify({ displayname, username, credential, challenge, multisigAddress, current_address: user.wallet }),
-            headers: {
-              "Content-Type": "application/json",
-            },
-          });
-          //console.log('result', result);
-          const data = await result.json();
-          console.log('passkey record', data);
-          return data
-    }
+    // const createPasskeyRecord = async ( displayname: string, username: string, credential: any, 
+    //     challenge: string, multisigAddress: string ) => {
+    //     const result = await fetch(`${PASSKEY_CREATE_API_ROUTE}`, {
+    //         method: "POST",
+    //         body: JSON.stringify({ displayname, username, credential, challenge, multisigAddress, current_address: user.wallet }),
+    //         headers: {
+    //           "Content-Type": "application/json",
+    //         },
+    //       });
+    //       //console.log('result', result);
+    //       const data = await result.json();
+    //       console.log('passkey record', data);
+    //       return data
+    // }
 
-    const createPasskeyKV = async ( passkey: any, multisigAddress: string ) => {
-        const result = await fetch(`${PASSKEY_CREATE_KV_API_ROUTE}`, {
-            method: "POST",
-            body: JSON.stringify({ passkey, multisigAddress }),
-            headers: {
-              "Content-Type": "application/json",
-            },
-          });
-          const data = await result.json();
-          console.log('passkey kv', data);
-    }
+    // const createPasskeyKV = async ( passkey: any, multisigAddress: string ) => {
+    //     const result = await fetch(`${PASSKEY_CREATE_KV_API_ROUTE}`, {
+    //         method: "POST",
+    //         body: JSON.stringify({ passkey, multisigAddress }),
+    //         headers: {
+    //           "Content-Type": "application/json",
+    //         },
+    //       });
+    //       const data = await result.json();
+    //       console.log('passkey kv', data);
+    // }
 
 
     const createPasskey = async () => {
-        // const today = moment().format('YYYYMMDD')
-        // const nanoid = customAlphabet(
-        //     '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
-        //     10
-        // )
-        // const username = 'Swall-' + today + nanoid()
         const displayname = username
         const credential = await create({
             publicKey: {
@@ -204,7 +194,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
                 },
             },
         });
-        let result = await createPasskeyRecord(displayname, username, credential, challenge as string, multisigAddress);
+        let result = await createPasskeyRecord(displayname, username, credential, challenge as string, multisigAddress, user.wallet);
        // console.log('passkey', JSON.stringify(result));
         let passkey = {
             id: result?.userId,

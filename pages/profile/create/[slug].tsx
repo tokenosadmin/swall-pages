@@ -418,7 +418,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                 </div>
             </div>
         </div>
-        {/* <div className="text-white fixed top-0 right-0">Edit</div> */}
         <div className="h-auto bg-white w-screen px-4">
             <div className="text-purpple text-base font-bold font-default">About Me</div>
             <div className="text-sky text-sm font-normal font-default h-24">

@@ -1,4 +1,4 @@
-import { MULTISIG_RETRIEVE_KV_ROUTE, NOSTR_RETRIEVE_KV_API_ROUTE } from 'const'
+import { MULTISIG_RETRIEVE_KV_ROUTE, NOSTR_CREATE_KV_API_ROUTE, NOSTR_RETRIEVE_KV_API_ROUTE } from 'const'
 import { API_HOST } from 'lib/api/move'
 
 export const getNostrKV = async (current_address: string) => {
@@ -18,4 +18,17 @@ export const getNostrKV = async (current_address: string) => {
     const result = await response.json();
     //console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
     return result
+}
+
+export const createNostrKV = async ( multisigAddress: string, nostr: any ) => {
+    const result = await fetch(`${NOSTR_CREATE_KV_API_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({ nostr, multisigAddress }),
+        headers: {
+            "Content-Type": "application/json",
+        },
+        });
+        const data = await result.json();
+        console.log('data', JSON.stringify(data))
+        return data
 }

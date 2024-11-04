@@ -486,7 +486,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                                             </div>
                                         </div>
                                         <div className="mt-4 px-2">
-                                            <MyPostsGallery />
+                                            <MyPostsGallery multisigAddress={multisigAddress}/>
                                         </div>
                                         <div className="flex justify-between px-2 mt-4">
                                             <div className="text-purpple text-base font-bold font-default">Channels</div>
@@ -496,7 +496,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                                             </div>
                                         </div>
                                         <div className="mt-4 mb-20 px-2">
-                                            <MyChannelsGallery />
+                                            <MyChannelsGallery multisigAddress={multisigAddress}/>
                                         </div>
                                     </div>
                                 )}

@@ -5,8 +5,8 @@ import { useRouter } from "next/router";
 import { generatePrivateKey, getPublicKey, nip19 } from "nostr-tools";
 import OtpInput from 'react-otp-input';
 import { useEffect, useState } from "react";
-import { getNostrKV } from "client/nostr";
-import { fetchPost, getMainKV, nostr, passkey } from "client";
+import { createNostrKV, getNostrKV } from "client/nostr";
+import { getMainKV } from "client";
 import { EllipsisHorizontalCircleIcon, LockClosedIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import * as Separator  from "@radix-ui/react-separator";
 import Image from 'next/image'
@@ -122,17 +122,17 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
     }
 
     
-    const createNostrKV = async ( multisigAddress: string, nostr: any ) => {
-        const result = await fetch(`${NOSTR_CREATE_KV_API_ROUTE}`, {
-            method: "POST",
-            body: JSON.stringify({ nostr, multisigAddress }),
-            headers: {
-              "Content-Type": "application/json",
-            },
-          });
-          const data = await result.json();
-          console.log('data', JSON.stringify(data))
-    }
+    // const createNostrKV = async ( multisigAddress: string, nostr: any ) => {
+    //     const result = await fetch(`${NOSTR_CREATE_KV_API_ROUTE}`, {
+    //         method: "POST",
+    //         body: JSON.stringify({ nostr, multisigAddress }),
+    //         headers: {
+    //           "Content-Type": "application/json",
+    //         },
+    //       });
+    //       const data = await result.json();
+    //       console.log('data', JSON.stringify(data))
+    // }
 
     const encypt = async () => {
         if (Number(doubleOtp) !== Number(otp)) {

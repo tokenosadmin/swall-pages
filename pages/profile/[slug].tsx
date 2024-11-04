@@ -14,6 +14,8 @@ import { truncateMiddle } from "utils/truncate";
 import { GetServerSideProps } from "next";
 import { getProfileKV } from "client";
 import { getNostrKV } from "client/nostr";
+import Image from 'next/image'
+import MyPostsGallery from "components/posts-gallery";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -40,6 +42,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     const [eyeOpen, setEyeOpen] = useState(false)
     const [pubCopy, setPubCopy] = useState(false)
     const [privCopy, setPrivCopy] = useState(false)
+    const [main, setMain] = useState<any>(null);
     const router = useRouter()
     //console.log('profile', JSON.stringify(profile))
     let pub = ''
@@ -93,7 +96,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     }, [])
 
     return (
-    <div className="w-screen h-screen relative overflow-auto">
+        <div className="w-screen h-screen relative overflow-auto">
         {/* {JSON.stringify(profile)} */}
         <div className="h-fit bg-purpple">
             <div className="flex justify-between">
@@ -105,69 +108,63 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                     </div>
                 </div>
             </div>
-            <div className="grid grid-cols-3 mt-4">
-                <div className="flex items-center justify-end gap-x-2">
-                    {/* <div className="w-11 h-11 rounded-full bg-yellow"></div>
-                    <div className="w-11 h-11 rounded-full bg-yellow"></div> */}
-                </div>
-                <div className="flex justify-center">
-                    {/* <div className="w-20 h-20 rounded-full bg-yellow"></div> */}
-                    <img src="https://lh3.googleusercontent.com/a/ACg8ocIv5Hkus7DuuncBhNULGJcbLuKGP82RYyH4FrHyjqq0NO6TmXs_=s96-c" className="w-20 h-20 rounded-full"/>
-                    
+            <div className="flex flex-col justify-center items-center gap-y-2">
+                <div className="w-20 h-20 rounded-full bg-gray-200 mt-4">
+                    {main ? <Image src={main.picture} width={500} height={500}  className="rounded-full" alt="profile"/> 
+                        : 
+                    <Image src='https://abs.twimg.com/sticky/default_profile_images/default_profile.png' width={500} height={500}  className="rounded-full" alt="profile"/>
+                    }
                 </div>
                 <div onClick={() => window.location.href='/profile/qr'} className="flex items-center">
-                    <span className="w-16 h-16 text-yellow"><QrCodeIcon/></span>
+                    <span className="w-7 h-7 text-yellow"><QrCodeIcon/></span>
                 </div>
-            </div>
-            <div className="flex flex-col justify-center items-center">
-                <div className="text-center text-white text-xl font-bold font-default">{profile?.full_name}</div>
-                <div className="text-white text-xs font-normal font-default">{profile?.email}</div>
-                <div className="text-white text-xs font-normal font-default">{profile?.joined}</div>
-                <div className="w-screen px-4 flex justify-evenly items-center my-3">
+                <div className="text-center text-yellow text-xl font-bold font-default">{profile?.full_name}</div>
+                <div className="text-center text-yellow text-xs font-normal font-default">{profile?.status}</div>
+                <div className="text-center text-yellow text-xs font-normal font-default">{profile?.website}</div>
+                <div className="text-center text-yellow text-xs font-normal font-default">Joined Nostr {profile?.joined}</div>
+                <div className="w-screen px-4 flex justify-evenly items-center my-5">
                     <div className="flex flex-col items-center">
-                        <div className="bg-yellow rounded-full h-10 w-10 flex justify-center items-center">
-                            <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-purpple"/>
+                        <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                            <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
                         </div>
-                        <div className="text-yellow text-xs font-normal font-default">Lest's chat</div>
+                        <div className="text-white text-xs font-normal font-default">Lest's chat</div>
                     </div>
                     <div onClick={() => router.push('/channel/explore')} className="group flex flex-col items-center">
-                        <div className="bg-yellow group-hover:bg-amber-400 rounded-full h-10 w-10 flex justify-center items-center">
-                            <UsersIcon className="h-6 w-6 text-purpple"/>
+                        <div className="bg-sky group-hover:bg-amber-400 rounded-full h-10 w-10 flex justify-center items-center">
+                            <UsersIcon className="h-6 w-6 text-white"/>
                         </div>
-                        <div className="text-yellow group-hover:text-amber-400 text-xs font-normal font-default">Explore Channels</div>
+                        <div className="text-white group-hover:text-amber-400 text-xs font-normal font-default">Explore Channels</div>
                     </div>
                     <div onClick={() => router.push('/channel/create')} className="flex flex-col items-center">
-                        <div className="bg-yellow rounded-full h-10 w-10 flex items-center justify-center">
-                            <PlusCircleIcon className="h-6 w-6 text-purpple"/>
+                        <div className="bg-sky rounded-full h-10 w-10 flex items-center justify-center">
+                            <PlusCircleIcon className="h-6 w-6 text-white"/>
                         </div>
-                        <div className="text-yellow text-xs font-normal font-default">Add Channel</div>
+                        <div className="text-white text-xs font-normal font-default">Add Channel</div>
                     </div>
                     <div onClick={() => window.location.href='/profile/invite'} className="flex flex-col items-center">
-                        <div className="bg-yellow rounded-full h-10 w-10 flex justify-center items-center">
-                            <ShareIcon className="h-6 w-6 text-purpple"/>
+                        <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                            <ShareIcon className="h-6 w-6 text-white"/>
                         </div>
-                        <div className="text-yellow text-xs font-normal font-default">Invite Friends</div>
+                        <div className="text-white text-xs font-normal font-default">Invite Friends</div>
                     </div>
                 </div>
             </div>
         </div>
-        {/* <div className="text-white fixed top-0 right-0">Edit</div> */}
         <div className="h-auto bg-white w-screen px-4">
-            <div className="text-purpple text-base font-bold font-default">Bio</div>
+            <div className="text-purpple text-base font-bold font-default">About Me</div>
             <div className="text-sky text-sm font-normal font-default h-24">
                 {/* {profile.bio} */}
             </div>
             <div className="flex justify-between">
-                <div className="text-purpple text-base font-bold font-default">Channels</div>
-                
-                <div onClick={() => router.push('/channel/mychannels')} className="flex group">
-                    <div className="text-sky text-base font-default group-hover:text-blue-500">View All</div>
-                    <div className="text-sky text-base font-default flex items-center  group-hover:text-blue-500">
-                        <ChevronRightIcon className='w-6 h-6 text-sky'/>
+                <div className="text-purpple text-base font-bold font-default">My Posts</div>
+                <div onClick={() => router.push('/channel/mychannels')} className="flex group items-center">
+                    <div className="text-sky text-sm font-default group-hover:text-blue-500">View All</div>
+                    <div className="text-sky text-sm font-default flex items-center  group-hover:text-blue-500">
+                        <ChevronRightIcon className='w-4 h-4 text-sky'/>
                     </div>
                 </div>
             </div>
-            {/* <MyChannels/> */}
+            <MyPostsGallery multisigAddress={multisigAddress}/>
         </div>
     </div>
     )
