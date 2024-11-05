@@ -106,6 +106,7 @@ export const NEW_NOSTR_IDENTIFIER = 'newNostr'
 export const CONFIRM_ROUTE = '/confirm'
 
 // profile
+export const PROFILE_MUTATE_ROUTE = '/profile/mutate'
 export const PROFILE_CREATE_ROUTE = '/profile/create'
 export const PROFILE_EDIT_ROUTE = '/profile/edit'
 export const PROFILE_QR_ROUTE = '/profile/qr'

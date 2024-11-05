@@ -37,7 +37,7 @@ const nextConfig = {
 
 const withPWA = require('next-pwa')({
     dest: 'public',
-    disable: prod ? false : true
+    //disable: prod ? false : true
     //disable: true
   })
   

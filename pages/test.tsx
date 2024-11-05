@@ -56,7 +56,8 @@ export default function Test() {
         function handlePopStateEvent(e: any) {
             console.log(e);
             console.log("Check if the function Working")
-            window.history.pushState(null, '', window.location.href);
+           // window.history.pushState(null, '', window.location.href);
+            window.location.href = '/banner'
         }
         // window.history.pushState(null, '', '/home');
 
@@ -68,7 +69,8 @@ export default function Test() {
 
         window.history.pushState(null, '', 'test3');
 
-        window.history.pushState(null, '', 'test4');
+        window.history.pushState(null, '', '/authzk/login');
+        window.history.pushState(null, '', '/test');
 
     
         console.log("Check if Effect Working")

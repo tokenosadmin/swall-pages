@@ -1,5 +1,7 @@
 import { MinusCircleIcon } from "@heroicons/react/24/outline";
+import AddHomeScreen from "components/add-home-screen";
 import { AUTH_IDENTIFIER, MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER } from "const";
+import useUserAgent from "hooks/useUserAgent";
 import { sui } from "lib/hooks/sui";
 import {
   APPLE_CLIENT_ID,
@@ -17,7 +19,8 @@ import {
   withNewZkLoginSession,
 } from "lib/zklogin/client";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { motion } from 'framer-motion'
 import { Drawer } from "vaul";
 
 // This page should be installed at path "/auth/login".
@@ -28,21 +31,19 @@ export default withNewZkLoginSession(
     const router = useRouter();
     const [recoveryOpen, setRecoveryOpen] = useState(true);
     const asPath = router.asPath
-    console.log('in login asPath', JSON.stringify(asPath))
     const redirect = router.query.redirectTo;
     const mainChange = router.query[MAIN_CHANGE_IDENTIFIER];
     const newEmail1 = router.query[NEW_EMAIL1_IDENTIFIER];
     const newEmail2 = router.query[NEW_EMAIL2_IDENTIFIER];
+    const [welcomeMessage, setWelcomeMessage] = useState<string>('Checking device...');
+    const { isMobile = false, userAgentString ,userAgent } = useUserAgent();
     let redirectTo = ''
 
 
-    // if (redirect && redirect.length > 0 && redirect !== asPath) { 
-    //     redirectTo = window.location.origin + '/redirect?redirectTo=' + redirect
-    // } else {
-    //     redirectTo = window.location.origin +'/redirect'
-    // }
-
-    //let redirectTo = window.location.origin + '/redirect?redirectTo=' + redirect
+    useEffect(() => {
+        const welcomeMessage = isMobile ? 'You are on a mobile device.' : 'You are on a desktop device. Please use a mobile device to view this app.';
+        setWelcomeMessage(welcomeMessage);
+      }, [isMobile]);
 
     if (newEmail1) {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 
@@ -172,11 +173,19 @@ export default withNewZkLoginSession(
     return (
         <div className="w-screen h-screen bg-yellow flex flex-col items-center justify-center">
             <img src="/images/swall.png" width={119} height={76}/>
+            <motion.p
+                className="text-center"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5 }}
+            >{welcomeMessage}</motion.p>
+            {userAgentString && <p className="text-center text-xs text-gray-400">{userAgentString}</p>}
+            {userAgent && <p className="text-center text-xs text-gray-400">{userAgent}</p>}
+            <AddHomeScreen />
+            {isMobile && (
             <div className="w-[358px] h-auto p-6 bg-white rounded-xl flex-col justify-start items-start gap-6 inline-flex">
                 <div className="self-stretch h-[62px] flex-col justify-center items-center gap-3 flex">
-                    {newEmail1 ? <div className="text-[#351c75] text-3xl font-bold font-['Roboto']">Add Recover Email</div> 
-                    : <div className="text-[#351c75] text-3xl font-bold font-['Roboto']">Login</div>}
-                    {/* <div className="text-[#351c75] text-3xl font-bold font-['Roboto']">Login</div> */}
+                    <div className="text-[#351c75] text-3xl font-bold font-['Roboto']">Login</div>
                     <div className="self-stretch justify-center items-center gap-1.5 inline-flex">
                         <div className="text-[#828282] text-[13px] font-normal font-default">Choose an option to create an account or login.</div>
                     </div>
@@ -262,7 +271,7 @@ export default withNewZkLoginSession(
                         </div>
                     )}
                 </div>
-            </div>
+            </div>)}
 
         </div>
     );
