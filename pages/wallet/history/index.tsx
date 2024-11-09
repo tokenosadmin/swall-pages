@@ -1,5 +1,5 @@
 import { getMultisigKV } from "client/multisig";
-import { RECOVERY_CREATE_ROUTE, WALLET_HISTORY_ROUTE, WALLET_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
+import { WALLET_HISTORY_ROUTE} from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
 import { useEffect } from "react";

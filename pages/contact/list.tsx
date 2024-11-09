@@ -1,5 +1,4 @@
 import { MagnifyingGlassIcon, UsersIcon } from "@heroicons/react/24/outline";
-import { ArrowLeftIcon } from "@radix-ui/react-icons";
 import BottomNav from "components/nav/BottomNav";
 
 const contacts = [
