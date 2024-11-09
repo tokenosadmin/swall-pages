@@ -29,7 +29,7 @@ const MyChannels = () => {
       .catch((err) => console.log(err));
       setLoading(false)
     setPage((prevPage) => prevPage + 1);
-};
+  };
 
 
 

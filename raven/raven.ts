@@ -26,11 +26,24 @@ import {getRelays} from 'local-storage';
 import {MESSAGE_PER_PAGE} from 'const';
 import {notEmpty} from 'utils/misc';
 import {isSha256} from 'utils/crypto';
+import { getRelaysKV } from 'client';
 
 
 let relays: RelayDict;
 getRelays().then(r => {
     relays = r;
+    console.log('relays', relays)
+});
+
+getRelaysKV().then(r => {
+   // console.log('getRelaysKV', r)
+    let relayDict: RelayDict = {}
+    for (const key of Object.keys(relays)) {
+        //console.log(key, relays[key]);
+        relayDict[key] = r[key]
+    }
+    relays = relayDict;
+    console.log('relays', relays)
 });
 
 
@@ -87,8 +100,6 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
     private readonly priv: PrivKey;
     private readonly pub: string;
 
-    private signer: any;
-
     private readonly readRelays = Object.keys(relays).filter(r => relays[r].read);
     private readonly writeRelays = Object.keys(relays).filter(r => relays[r].write);
 
@@ -115,6 +126,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         this.worker = new Worker(new URL('worker.ts', import.meta.url))
         this.bgRaven = Comlink.wrap<BgRaven>(this.worker);
         this.bgRaven.setup(this.readRelays).then();
+
 
         //console.log("Context value in componentDidMount:", Raven.signerContext);
         //console.log("Context value in componentDidMount:", Raven.signerContext.Provider.name);
@@ -532,8 +544,8 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
                 onDone(txHash, event.id)
                 //console.log('in raven publish ' + JSON.stringify(event))
                 let reachedRelays: string[] = pool.seenOn(event.id)
-                console.log(JSON.stringify('totoal relays' + this.writeRelays.length))
-                console.log(JSON.stringify('falied relays' + failedRelays.length))
+                //console.log(JSON.stringify('totoal relays' + this.writeRelays.length))
+                //console.log(JSON.stringify('falied relays' + failedRelays.length))
                 if (reachedRelays.length > 0) {
                     reachedRelays.map((r: any) => {
                         okRelays.push(r);
@@ -545,10 +557,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
                 } 
                 this.writeRelays.map((r: any) => {
                     if (!reachedRelays.includes(r)) {
-                            failedRelays.push(r);
-                        // if (failedRelays.length === this.writeRelays.length) {
-                        //     reject("Event couldn't be published on any relay!");
-                        // }
+                        failedRelays.push(r);
                     }
                 })
                 closePool();

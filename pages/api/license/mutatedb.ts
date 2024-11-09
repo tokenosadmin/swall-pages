@@ -1,15 +1,15 @@
 
+import { sui } from "lib/api/shinami";
 import prisma from "lib/prisma";
+import { withZkLoginUserRequired } from "lib/zklogin/server/pages";
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 
-export default async function handler(
+async function handler(
     req: NextApiRequest,
     res: NextApiResponse) {
 
-    // if (!session.user) {
-    //     return res.status(401).json({ error: "Unauthorized" });
-    // }
+
     let result;
     try {
         if (req.method === 'POST') {
@@ -98,3 +98,5 @@ export default async function handler(
         res.status(500).json({ err })
       }
 }
+
+export default withZkLoginUserRequired(sui, handler);

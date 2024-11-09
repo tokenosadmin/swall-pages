@@ -3,13 +3,14 @@ import {RelayDict, Platform} from './types/index';
 
 
 export const DEFAULT_RELAYS: any = {
-    'wss://relay1.nostrchat.io': {read: true, write: false},
-    'wss://relay2.nostrchat.io': {read: true, write: false},
-    'wss://relay.damus.io': {read: true, write: false},
-    'wss://relay.snort.social': {read: true, write: false},
-    'wss://nos.lol': {read: true, write: false},
+    // IN_USE, DEFAULT, RECOMMEND, INVALID
+    'wss://relay1.nostrchat.io': {read: true, write: false, status: 'IN_USE'},
+    'wss://relay2.nostrchat.io': {read: true, write: false, status: 'IN_USE'},
+    'wss://relay.damus.io': {read: true, write: false, status: 'IN_USE'},
+    'wss://relay.snort.social': {read: true, write: false, status: 'IN_USE'},
+    'wss://nos.lol': {read: true, write: false, status: 'IN_USE'},
     //'ws://68.183.185.57:8008': {read: true, write: true},
-    'wss://balancer.swall.xyz': {read: true, write: true},
+    'wss://balancer.swall.xyz': {read: true, write: true, status: 'DEFAULT'},
     // 'ws://localhost:8008': {read: true, write: true},
 };
 
@@ -139,6 +140,7 @@ export const MEMBER_MUTATE_API_ROUTE = '/api/member/mutate'
 export const MEMBER_CREATE_KV_API_ROUTE = '/api/member/createkv'
 export const MEMBER_MUTATEDB_API_ROUTE = '/api/member/mutatedb'
 export const MEMBER_MUTATEKV_API_ROUTE = '/api/member/mutatekv'
+export const MEMBER_TOTAL_KV_API_ROUTE = '/api/member/totalKV'
 export const MEMBER_SUFFIX = 'member'
 
 
@@ -156,6 +158,8 @@ export const LICENSE_COUNT_BUY_KV_API_ROUTE = '/api/license/countbuykv'
 export const LICENSE_CREATE_SELL_KV_API_ROUTE = '/api/license/createsellkv'
 export const LICENSE_REMOVE_SELL_KV_API_ROUTE = '/api/license/removesellkv'
 export const LICENSE_COUNT_SELL_KV_API_ROUTE = '/api/license/countsellkv'
+export const LICENSE_TOTAL_KV_API_ROUTE = '/api/license/totalKV'
+export const LICENSE_GET_BY_DIGEST_API_ROUTE = '/api/license/getbydigest'
 export const LICENSE_SUFFIX = 'license'
 
 // post
@@ -167,4 +171,28 @@ export const MESSAGE_RETRIEVE_KV_ROUTE = '/api/message/getkv'
 
 // settings
 export const SETTINGS_PRIVACY_ROUTE = '/settings/privacy'
+export const SETTINGS_RELAY_ROUTE = '/settings/relay'
+export const SETTINGS_RELAY_CREATE_RECOMMEND_API_ROUTE = '/api/relay/recommend/createkv'
+export const SETTINGS_RELAY_CREATE_IN_USE_API_ROUTE = '/api/relay/inuse/createkv'
+export const SETTINGS_RELAY_GET_IN_USE_API_ROUTE = '/api/relay/inuse/getinuse'
+export const SETTINGS_RELAY_GET_RECOMMEND_API_ROUTE = '/api/relay/recommend/getkv'
+export const SETTINGS_RELAY_REMOVE_RECOMMEND_API_ROUTE = '/api/relay/recommend/removekv'
+export const SETTINGS_RELAY_REMOVE_IN_USE_API_ROUTE = '/api/relay/inuse/removekv'
+export const SETTINGS_IN_USE_RELAY_SUFFIX = 'inuse'
+export const SETTINGS_RECOMMEND_RELAY_SUFFIX = 'recommend'
+export const SETTINGS_RELAY_GET_KV_API_ROUTE = '/api/relay/getkv'
+export const SETTINGS_RELAY_MUTATE_KV_API_ROUTE = '/api/relay/mutatekv'
+export const SETTINGS_RELAY_SUFFIX = 'relay'
+
+// wallet
+export const WALLET_HOME_ROUTE = '/wallet/home'
+export const WALLET_WITHDRAW_ROUTE = '/wallet/withdraw'
+export const WALLET_HISTORY_ROUTE = '/wallet/history'
+export const WALLET_TRANSACTION_ROUTE = '/wallet/transaction'
+export const WALLET_CHANNELS_API_ROUTE = '/api/channel/walletchannels'
+export const WALLET_LICENSES_API_ROUTE = '/api/license/walletlicenses'
+export const WALLET_LICENSE_GET_PRICE_API_ROUTE = '/api/license/getprice'
+
+// contact
+export const CONTACT_MY_ROUTE = '/contact/my'
 

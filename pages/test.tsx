@@ -123,9 +123,9 @@ export default function Test() {
     return <div>
         <h1>Page with Disabled Back Button</h1>
         {/* <button onClick={getFaucet}>Get Faucet</button> */}
-        {/* <button onClick={getKV}>Get KV Keys</button>
-        {error && <div>{error}</div>}
-        {faucet && <div>{JSON.stringify(faucet)}</div>}
+        {/* <button onClick={getKV}>Get KV Keys</button> */}
+        {/* {error && <div>{error}</div>} */}
+        {/* {faucet && <div>{JSON.stringify(faucet)}</div>}
         {balance && <div>{JSON.stringify(balance)}</div>} */}
     </div>
 }   

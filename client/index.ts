@@ -1,7 +1,7 @@
 //import * as recover from './recover'
 import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
-import { CHANNEL_RETRIEVE_KV_API_ROUTE, PROFILE_CREATE_API_KV_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from 'const';
+import { CHANNEL_RETRIEVE_KV_API_ROUTE, PROFILE_CREATE_API_KV_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, SETTINGS_RELAY_CREATE_IN_USE_API_ROUTE, SETTINGS_RELAY_GET_KV_API_ROUTE, SETTINGS_RELAY_MUTATE_KV_API_ROUTE } from 'const';
 import * as passkey from './passkey'
 import * as nostr from './nostr'
 
@@ -99,10 +99,6 @@ export const getProfileKV = async (current_address: string) => {
         },
         body: JSON.stringify({ multisig: current_address }),
     });
-    //console.log('in getProfileKV response ' + response.ok)
-    // if (!response.ok) {
-    //     throw new Error('Failed to retrieve multisig');
-    // }
 
     const result = await response.json();
     //console.log('profile kv ' +  current_address + ' ' +  JSON.stringify(result))
@@ -110,7 +106,7 @@ export const getProfileKV = async (current_address: string) => {
 }
 
 export const createProfileKV = async (  multisigAddress: string, profile: any ) => {
-    const result = await fetch(`${PROFILE_CREATE_API_KV_ROUTE}`, {
+    const result = await fetch(`${API_HOST}${PROFILE_CREATE_API_KV_ROUTE}`, {
         method: "POST",
         body: JSON.stringify({ multisigAddress, profile }),
         headers: {
@@ -121,6 +117,33 @@ export const createProfileKV = async (  multisigAddress: string, profile: any ) 
       console.log('profile kv', data);
       return data
 }
+
+export const mutateRelaysKV = async ( relays: any[] ) => {
+    const result = await fetch(`${API_HOST}${SETTINGS_RELAY_MUTATE_KV_API_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({ relays }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    console.log('mutate relays kv', data);
+    return data
+}
+
+export const getRelaysKV = async () => {
+    const result = await fetch(`${API_HOST}${SETTINGS_RELAY_GET_KV_API_ROUTE}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    console.log('mutate relays kv', data);
+    return data
+}
+
+
 
 // export const fetchPostSetState = async (url: string, body: any, setState: () => void) => {
 //     try {

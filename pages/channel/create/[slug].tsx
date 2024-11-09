@@ -161,8 +161,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             .catch((err) => console.log(err))
         }
         getData()
-        //signer?.isConnected().then(res => console.log('joyid connected ' + res))
-        //console.log('in channel create ' + JSON.stringify(signer!.con))
     }, [])
 
 

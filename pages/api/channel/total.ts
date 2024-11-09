@@ -11,8 +11,6 @@ export default async function handler(
             FROM channels where channels.multisig_address = ${req.body.multisig_address};`
             let total = channels.length
 
-            //console.log('in get list' + JSON.stringify(accesses))
-
             res.status(200).json( {channels, total} )
 
         } catch(err) {

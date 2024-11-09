@@ -309,57 +309,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                                         <span className="font-bold text-violet-950 px-10">Cancel</span>
                                     </button>
                                 </div>
-                               
-                                    {/* <button onClick={() => setSecondOpt(true)} className="bg-sky py-3 rounded-xl">
-                                        <span className="font-bold text-white px-10">Continue</span>
-                                    </button> */}
-                                    {/* <Drawer.Root>
-                                        <Drawer.Trigger className="w-full">
-                                            <div className="flex justify-around mt-20">
-                                                <button onClick={() => setSecondOptOpen(true)} className="bg-sky py-3 rounded-xl">
-                                                    <span className="font-bold text-white px-10">Continue</span>
-                                                </button>
-                                            </div>
-                                        </Drawer.Trigger>
-                                        <Drawer.Portal>
-                                            <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
-                                            <Drawer.Title className="text-white">Payment</Drawer.Title>
-                                            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
-                                            <div className="text-white text-xl font-bold font-default p-5">Create Your 6-Digit Pin</div>
-                                            <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">Your PIN cannot be recovered if forgotten. However, you can reset it anytime in the settings. Please ensure you remember your new PIN for future use.</div>
-                                            <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Re-enter your PIN to confirm.</div>
-                                            <div className="text-white text-sm font-normal font-default px-5 mt-2">KeyGuard PIN</div>
-                                            <div className="flex justify-center mt-4">
-                                                <OtpInput
-                                                    inputStyle={{
-                                                        width: '3rem',
-                                                        height: '3rem',
-                                                        fontSize: '1.5rem',
-                                                        borderRadius: '0.5rem',
-                                                        border: '1px solid #ccc',
-                                                        backgroundColor: '#fff',
-                                                        color: '#000',
-                                                    }}
-                                                    inputType='number'
-                                                    value={doubleOtp}
-                                                    onChange={setDoubleOtp}
-                                                    numInputs={6}
-                                                    renderSeparator={<span className="mx-1"></span>}
-                                                    renderInput={(props) => <input {...props}/>}
-                                                />
-                                            </div>
-                                            <div className="flex justify-around mt-20">
-                                                <button onClick={encypt} className="bg-sky py-3 rounded-xl">
-                                                    <span className="font-bold text-white px-10">Confirm</span>
-                                                </button>
-                                            </div>
-                                            {encryptedPrivateKey && <div>Encrypted Private Key: {encryptedPrivateKey}</div>}
-                                            </Drawer.Content>
-                                        </Drawer.Portal>
-                                    </Drawer.Root> */}
-                                    {/* <button onClick={() => setFirstOptOpen(false)} className="bg-white py-3 rounded-xl">
-                                        <span className="font-bold text-purpple px-10">Cancel</span>
-                                    </button> */}
                             </Drawer.Content>
                         </Drawer.Portal>
                     </Drawer.Root>

@@ -401,9 +401,9 @@ export default withZkLoginSessionRequired( (
            sessionStorage.removeItem(MAIN_SUFFIX)
            sessionStorage.removeItem(EMAIL1_SUFFIX)
            sessionStorage.removeItem(EMAIL2_SUFFIX)
-            setMain(null)
-            setEmail1(null)
-            setEmail2(null)
+           setMain(null)
+           setEmail1(null)
+           setEmail2(null)
         }
         //router.push('/passkey/create')
         window.location.replace(`${PASSKEY_CREATE_ROUTE}`)

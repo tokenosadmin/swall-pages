@@ -95,7 +95,7 @@ model profiles {
 model channels {
   id                  String  @id @default(uuid())
   digest              String  @unique
-  owner    String 
+  owner         String 
   pubkey              String?
   event_id            String?  @unique
   current_address     String 
