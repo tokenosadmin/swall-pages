@@ -6,7 +6,7 @@
 {
     "crons": [
         {
-            "path": "/api/hello",
+            "path": "/api/cronhello",
             "schedule": "*/2 * * * *"
         }
     ]

@@ -43,7 +43,7 @@ getRelaysKV().then(r => {
         relayDict[key] = r[key]
     }
     relays = relayDict;
-    console.log('relays', relays)
+    //console.log('relays', relays)
 });
 
 
