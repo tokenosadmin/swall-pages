@@ -96,7 +96,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     }, [])
 
     return (
-        <div className="w-screen h-screen relative overflow-auto">
+    <div className="w-screen h-screen relative overflow-auto">
         {/* {JSON.stringify(profile)} */}
         <div className="h-fit bg-purpple">
             <div className="flex justify-between">

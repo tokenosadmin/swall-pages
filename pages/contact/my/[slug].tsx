@@ -1,99 +1,83 @@
+import { ArrowLeftIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline"
+import { UsersIcon } from "@heroicons/react/24/outline"
+import { ravenAtom } from "atoms"
+import { getProfileKV } from "client"
+import BottomNav from "components/nav/BottomNav"
+import { useAtom } from "jotai"
+import { useState } from "react"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
-import { Fragment } from "react"
-import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
-import { useState } from "react";
+import { GetServerSideProps } from "next"
+import { useEffect } from "react"
+import { useRouter } from "next/router"
+import { CONTACT_MY_ROUTE } from "const"
+import { BsPeople } from "react-icons/bs";
+import MyContacts from "components/my-contacts"
 
 
-const tabs = [
-    {id: 0, name: 'Direct'},
-    // {id: 2, name: 'Assets', component: <MyAssets/>, url: '/profile/asset'},
-    {id: 1, name: 'Channel'},
-    {id: 2, name: 'Post'}
-]
 
-export default withZkLoginSessionRequired(
-    ({session}: {session: any}) => {
-        const [activeIndex, setActiveIndex] = useState(0);
+export const getServerSideProps: GetServerSideProps = async (context: any) => {
+    const { slug } = context.params as { slug: string };
 
-        return (
-        <div>
-            <TabGroup defaultIndex={activeIndex}>
-                <div className="w-full px-5">
-                    <TabList className='grid grid-cols-3 bg-gray-200 mt-4 w-full rounded-lg'>
-                        {tabs.map((tab) => (
-                        <Tab as={Fragment} key={tab.id}>
-                            {({ selected }) =>                         
-                                <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
-                                    : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
-                                    onClick={() => {
-                                        setActiveIndex(tab.id)
-                                    }}
-                                >
-                                {tab.name}
-                                </button>
-                            }
-                        </Tab>
-                        ))}
-                    </TabList>
-                </div>
-                <TabPanels className='pt-2'>
-                    {tabs.map((tab) => (
-                        <TabPanel key={tab.id}>
-                            {tab.id == 0 && (
-                                <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    {/* {tokens && tokens.map(t => (
-                                        <div className="flex items-center shadow-lg px-2 py-4 justify-between mt-2">
-                                            <div className="flex gap-x-2 items-center">
-                                                <img src='/images/sui.png' alt={t.name} className="w-9 h-9 rounded-full" />
-                                                <div className="text-sm font-bold font-default text-purpple">{t.name}</div>
-                                            </div>
-                                                <div className="text-sm font-normal font-default text-purpple">{t.network}</div>
-                                            <div className="flex flex-col items-center">
-                                                <div className="text-sm font-bold font-defaul text-purpple">${(price * balance / SUI_MIST).toFixed(2)}</div>
-                                                <div className="text-sm font-normal font-defaul">{balance/SUI_MIST}</div>
-                                            </div>
-                                        </div>)
-                                        )} */}
-                                </div>)
-                            }
-                            {tab.id == 1 && (
-                                <div className="h-screen  px-2">
-                                    <div className="grid grid-cols-2 gap-4">
-                                            {/* {channels && channels.map(t => (
-                                                <div className="w-44 h-auto shadow-lg">
-                                                    <div className="bg-yellow w-44 h-32">
+    let multisigAddress = slug
 
-                                                    </div>
-                                                    <div className="text-base font-semibold font-default text-purpple">{t.name}</div>
-                                                    <div className="text-sm font-normal font-default text-purpple">{t.members} members</div>
-                                                    <div className="text-sm font-normal font-default text-purppl">{t.license} licenses</div>
-                                                </div>
-                                                )
-                                            )} */}
-                                    </div>
-                                </div>
-                            )}
-                            {tab.id == 2 && (
-                                <div className="h-screen  px-2">
-                                    <div className="grid grid-cols-2 gap-4">
-                                            {/* {licenses && licenses.map(t => (
-                                                <div className="w-44 h-auto shadow-lg">
-                                                    <div className="bg-yellow w-44 h-32">
-
-                                                    </div>
-                                                    <div className="text-base font-semibold font-default text-purpple">{t.name}</div>
-                                                    <div className="text-sm font-normal font-default text-purpple">{t.current_price} Current Price</div>
-                                                    <div className="text-sm font-normal font-default text-purppl">{t.bought_price} Bought Price</div>
-                                                </div>
-                                                )
-                                            )} */}
-                                    </div>
-                                </div>
-                            )}
-                        </TabPanel>
-                    ))}
-                </TabPanels>
-            </TabGroup>
-        </div>)
+    let profileRes = await getProfileKV(multisigAddress)
+    let existingProfile = null
+    if (profileRes) {
+        existingProfile = profileRes
     }
-)
+    
+    return { props: { multisigAddress, existingProfile } };
+}
+
+
+export default withZkLoginSessionRequired( ({session, multisigAddress, existingProfile}
+    : {session: any, multisigAddress: string, existingProfile: any }  ) => {
+    
+        const [raven] = useAtom(ravenAtom)
+        const [profiles, setProfiles] = useState<any[]>([])
+        const [loading, setLoading] = useState<boolean>(true)
+        const router = useRouter()
+
+        // useEffect(() => {
+        //    // console.log('in test fetchAllProfiles')
+        //     raven?.fetchAllProfiles().then(profiles => {
+        //         setProfiles(profiles)
+        //         //console.log('in test fetchAllProfiles ' + JSON.stringify(profiles))
+        //         setLoading(false)
+        //     })
+
+
+            
+        // }, [raven])
+
+        // if (loading) {
+        //     return <div>Loading...</div>
+        // }
+    
+        return (
+            <div className="w-screen h-auto px-2">
+                <div className="flex justify-between items-center px-2 py-2">
+                    <div onClick={() => window.location.replace(`${CONTACT_MY_ROUTE}`)} className="text-sky text-sm font-bold font-default leading-snug">
+                        <ArrowLeftIcon className="w-6 h-6"/>
+                    </div>
+                    <div className="text-sky text-lg font-bold font-default leading-snug">My Contacts</div>
+                    <div className="flex gap-x-2 items-center">
+                        <div className="text-sky text-sm font-bold font-default leading-snug">
+                            <MagnifyingGlassIcon className="w-6 h-6"/>
+                        </div>
+                        <div className="text-sky"><BsPeople className="w-6 h-6"/></div>
+                    </div>
+                </div>
+                {/* <div className="bg-yellow rounded-3xl mx-5 py-2 my-4">
+                    <div className="flex gap-x-2 items-end px-4">
+                        <MagnifyingGlassIcon className="w-6 h-6"/>
+                        <div className="text-base font-normal font-default text-purpple">search</div>
+                    </div>
+                </div> */}
+                <div>
+                    <MyContacts multisigAddress={multisigAddress} existingProfile={existingProfile}/>
+                </div>
+                <BottomNav index={2} user={null} />
+            </div>
+        )
+})

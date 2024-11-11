@@ -49,6 +49,8 @@ export const CKB_SHANOON = 100000000
 
 export const SUI_MIST = 1000000000
 
+export const TOTAL_KV_API_ROUTE = '/api/totalKV'
+
 // recover
 export const RECOVERY_SUFFIX = 'recovery'
 export const RECOVERY_CREATE_ROUTE = '/recover/add'
@@ -116,6 +118,7 @@ export const PROFILE_INVITE_ROUTE = '/profile/invite'
 export const PROFILE_CREATE_API_ROUTE = '/api/profile/create'
 export const PROFILE_RETRIEVE_KV_API_ROUTE = '/api/profile/getkv'
 export const PROFILE_CREATE_API_KV_ROUTE = '/api/profile/createkv'
+export const PROFILE_GET_BY_EVENT_ID_API_ROUTE = '/api/profile/getbyeventid'
 export const PROFILE_SUFFIX = 'profile'
 
 // channel
@@ -131,6 +134,7 @@ export const CHANNEL_MUTATE_API_ROUTE = '/api/channel/mutate'
 export const CHANNEL_CREATE_KV_API_ROUTE = '/api/channel/createkv'
 export const CHANNEL_MUTATEDB_API_ROUTE = '/api/channel/mutatedb'
 export const CHANNEL_MUTATEKV_API_ROUTE = '/api/channel/mutatekv'
+export const CHANNEL_TOTAL_KV_API_ROUTE = '/api/channel/totalKV'
 export const CHANNEL_SUFFIX = 'channel'
 
 // member
@@ -140,7 +144,6 @@ export const MEMBER_MUTATE_API_ROUTE = '/api/member/mutate'
 export const MEMBER_CREATE_KV_API_ROUTE = '/api/member/createkv'
 export const MEMBER_MUTATEDB_API_ROUTE = '/api/member/mutatedb'
 export const MEMBER_MUTATEKV_API_ROUTE = '/api/member/mutatekv'
-export const MEMBER_TOTAL_KV_API_ROUTE = '/api/member/totalKV'
 export const MEMBER_SUFFIX = 'member'
 
 
@@ -158,7 +161,6 @@ export const LICENSE_COUNT_BUY_KV_API_ROUTE = '/api/license/countbuykv'
 export const LICENSE_CREATE_SELL_KV_API_ROUTE = '/api/license/createsellkv'
 export const LICENSE_REMOVE_SELL_KV_API_ROUTE = '/api/license/removesellkv'
 export const LICENSE_COUNT_SELL_KV_API_ROUTE = '/api/license/countsellkv'
-export const LICENSE_TOTAL_KV_API_ROUTE = '/api/license/totalKV'
 export const LICENSE_GET_BY_DIGEST_API_ROUTE = '/api/license/getbydigest'
 export const LICENSE_SUFFIX = 'license'
 
@@ -195,4 +197,17 @@ export const WALLET_LICENSE_GET_PRICE_API_ROUTE = '/api/license/getprice'
 
 // contact
 export const CONTACT_MY_ROUTE = '/contact/my'
+export const CONTACT_EXPLORE_ROUTE = '/contact/explore'
+export const CONTACT_IN_SWALL_DETAILS_ROUTE = '/contact/indetails'
+export const CONTACT_OUT_SWALL_DETAILS_ROUTE = '/contact/outdetails'
+export const CONTACT_MY_DETAILS_ROUTE = '/contact/mydetails'
+export const CONTACT_MYCONTACTS_API_ROUTE = '/api/contact/mycontacts'
+export const CONTACT_FOLLOW_API_ROUTE = '/api/contact/follow'
+export const CONTACT_UNFOLLOW_API_ROUTE = '/api/contact/unfollow'
+export const CONTACT_GET_BY_ADDRESS_PAIR_API_ROUTE = '/api/contact/getbyaddresspair'
+export const CONTACT_GET_FOLLOWING_LIST_API_ROUTE = '/api/contact/getfollowinglist'
+
+
+// chat
+export const CHAT_MY_ROUTE = '/chat/my'
 

@@ -8,7 +8,7 @@ export default async function handler(
         try {
             //console.log(req.body.slug)
             let channels: any[] = await prisma.$queryRaw`SELECT *
-            FROM channels where channels.multisig_address = ${req.body.multisig_address};`
+            FROM channels where channels.owner = ${req.body.multisig_address};`
             let total = channels.length
 
             res.status(200).json( {channels, total} )

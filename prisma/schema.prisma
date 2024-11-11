@@ -127,32 +127,45 @@ model posts {
 
 
 model replies {
-	id            String  @id @default(uuid())
-	pubkey        String
-  current_address String
-	multisig_address   String
-	event_id      String  @unique
+	id                String  @id @default(uuid())
+	pubkey            String
+  current_address   String
+	multisig_address  String
+	event_id          String  @unique
   channel_event_id  String 
-  post_event_id  String 
-	image         String?
-	caption          String?
-  status        String?
-	created_at    DateTime
-  updated_at    DateTime
+  post_event_id     String 
+	image             String?
+	caption           String?
+  status            String?
+	created_at        DateTime
+  updated_at        DateTime
 }
 
 model chats {
-	id            String  @id @default(uuid())
-	pubkey        String
-  current_address String
-	multisig_address   String
-	event_id      String  @unique
+	id                String  @id @default(uuid())
+	pubkey            String
+  current_address   String
+	multisig_address  String
+	event_id          String  @unique
   channel_event_id  String 
-	image         String?
-	text_message  String?
-  status        String?
-	created_at    DateTime
-  updated_at    DateTime
+	image             String?
+	text_message      String?
+  status            String?
+	created_at        DateTime
+  updated_at        DateTime
+}
+
+model dms {
+  id                String  @id @default(uuid())
+	from_pubkey            String
+  to_pubkey         String
+  from_current_address   String
+	from_multisig_address  String
+  to_multisig_address String
+  event_id          String 
+  status            String   @default("ACTIVE")
+	created_at        DateTime
+  updated_at        DateTime
 }
 
 model members {
@@ -165,6 +178,7 @@ model members {
 	created_at    DateTime
   updated_at    DateTime
   @@unique(name: "identifier", [pubkey, channel_event_id, status])
+  @@unique(name: "address_identifier", [multisig_address, channel_event_id, status])
 }
 
 model licenses {
@@ -190,15 +204,42 @@ model licenses {
 }
 
 model contacts {
-  id            String  @id @default(uuid())
-	pubkey        String
-  follower_pubkey  String
+  id               String  @id @default(uuid())
+	following_pubkey        String
+  follower_pubkey        String
+  following_multisig_address String
+  follower_multisig_address String
+  follower_current_address String
   event_id      String  @unique
   deleted_event_id  String?
   status        String
   created_at    DateTime
   updated_at    DateTime
-  @@unique(name: "identifier", [pubkey, follower_pubkey, status])
+  @@unique(name: "key_identifier", [following_pubkey, follower_pubkey, status])
+  @@unique(name: "address_identifier", [following_multisig_address, follower_multisig_address, status])
+}
+
+model transactions {
+  id                        String  @id @default(uuid())
+  digest                    String  @unique
+  sender                    String
+  checkpoint_sequence_no    String
+  total_gas_fee             String
+  raw_json                  String
+  status                    String
+  created_at                DateTime
+  updated_at                DateTime
+}
+
+model transaction_balances {
+  id                        String  @id @default(uuid())
+  transaction_digest        String
+  amount                    String
+  coin_type                 String
+  owner                     String
+  raw_json                  String
+  created_at                DateTime
+  updated_at                DateTime
 }
 
   

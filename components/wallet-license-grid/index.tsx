@@ -1,11 +1,8 @@
 import axios from "axios";
-import { LICENSE_SUFFIX, LICENSE_TOTAL_KV_API_ROUTE, MEMBER_TOTAL_KV_API_ROUTE } from "const";
+import { LICENSE_SUFFIX, TOTAL_KV_API_ROUTE } from "const";
 import { MEMBER_SUFFIX } from "const";
 import { useState } from "react";
 import { useEffect } from "react";
-
-
-
 
 
 export default function WalletLicenseGrid({multisigAddress, license}: {multisigAddress: string, license: any}) {
@@ -17,7 +14,7 @@ export default function WalletLicenseGrid({multisigAddress, license}: {multisigA
         const getData = async () => {
             //console.log(JSON.stringify(channel))
             axios
-              .post(MEMBER_TOTAL_KV_API_ROUTE, { matchkey: `${multisigAddress}:*:${MEMBER_SUFFIX}` })
+              .post(TOTAL_KV_API_ROUTE, { matchkey: `${multisigAddress}:*:${MEMBER_SUFFIX}` })
               .then((res) => {
                 //console.log(res.data)
                 setMemberTotal(res.data) 
@@ -25,7 +22,7 @@ export default function WalletLicenseGrid({multisigAddress, license}: {multisigA
               .catch((err) => console.log(err))
 
             axios
-              .post(LICENSE_TOTAL_KV_API_ROUTE, { matchkey: `${multisigAddress}:*:${LICENSE_SUFFIX}` })
+              .post(TOTAL_KV_API_ROUTE, { matchkey: `${multisigAddress}:*:${LICENSE_SUFFIX}` })
               .then((res) => {
                 //console.log(res.data)
                 setLicenseTotal(res.data)

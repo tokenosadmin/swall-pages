@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { fetchPost } from "client";
 import { kv } from '@vercel/kv';
 import { Router, useRouter } from "next/router";
+import { ravenAtom } from "atoms";
+import { useAtom } from "jotai";
 
 export default function Test() {
 
@@ -12,6 +14,8 @@ export default function Test() {
     const [balance, setBalance] = useState<any>(null)
     const [modalContent, setModalContent] = useState<string>('');
     const [error, setError] = useState<string>('');
+    const [raven] = useAtom(ravenAtom)
+    const [profiles, setProfiles] = useState<any[]>([])
     const router = useRouter();
 
    // const NETWORK: NetworkName = 'testnet';
@@ -81,6 +85,14 @@ export default function Test() {
     
     }, []);
 
+    useEffect(() => {
+        console.log('in test fetchAllProfiles')
+        raven?.fetchAllProfiles().then(profiles => {
+            setProfiles(profiles)
+            //console.log('in test fetchAllProfiles ' + JSON.stringify(profiles))
+        })
+    }, [raven])
+
     
     // useEffect(() => {
     //     console.log('in test useEffect ');
@@ -122,6 +134,8 @@ export default function Test() {
 
     return <div>
         <h1>Page with Disabled Back Button</h1>
+        {profiles.length}
+        {profiles.map(p => <div key={p.id}>{p.id} {JSON.stringify(p)}</div>)}
         {/* <button onClick={getFaucet}>Get Faucet</button> */}
         {/* <button onClick={getKV}>Get KV Keys</button> */}
         {/* {error && <div>{error}</div>} */}

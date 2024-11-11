@@ -17,6 +17,9 @@ import { ravenAtom } from "atoms";
 import MyChannelsGallery from "components/channels-gallery";
 import MyPostsGallery from "components/posts-gallery";
 import BottomNav from "components/nav/BottomNav";
+import { CONTACT_UNFOLLOW_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE } from "const";
+import { CONTACT_GET_FOLLOWING_LIST_API_ROUTE } from "const";
+import axios from "axios";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -109,9 +112,27 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
         const [licensePrices, setLicensePrices] = useState<any[]>([])
         const [raven] = useAtom(ravenAtom);
         const [following, setFollowing] = useState(false)
+        const [follower_address, setFollowerAddress] = useState<string>('')
+        const [follower_profile, setFollowerProfile] = useState<any>(null)
         const [contact, setContact] = useState<any>(null)
 
         let pub = ''
+
+        // useEffect(() => {
+        //     //console.log('in contact details' + swall)
+        //     axios.post(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
+        //         wallet: user.wallet
+        //     }).then((res: any) => {
+        //         console.log(res.data)
+        //         setFollowerAddress(res.data)
+        //         axios.post(`${PROFILE_RETRIEVE_KV_API_ROUTE}`, {
+        //             multisig: res.data
+        //         }).then((res: any) => {
+        //             console.log(res.data)
+        //             setFollowerProfile(res.data)
+        //         })
+        //     })
+        // }, [])
 
         const onExit = async () => {
             let members = await fetch('/api/member/upsert', {
@@ -184,9 +205,71 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
             let m = await members.json()
             setFollowing(false)
         }
+
+        // const handleUnFollowClick = async () => {
+        //     console.log('in handle unfollow click')
+        //     // get follower list
+        //     let following_list = await fetchPost(`${CONTACT_GET_FOLLOWING_LIST_API_ROUTE}`, {
+        //         multisigAddress: following_address
+        //     })
+
+        //     console.log(following_list)
+        //     let tags = following_list.filter((item: any) => item !== following_profile.pubkey)
+
+        //     // create follow event
+        //     let event = await raven?.follow(tags)
+
+        //     // insert into contact table
+        //     let contact = {
+        //         following_multisig_address: following_address,
+        //         following_pubkey: following_profile.pubkey,
+        //         follower_pubkey: follower_profile.pubkey,
+        //         follower_multisig_address: follower_address,
+        //         follower_current_address: user.wallet,
+        //         event_id: event?.id,
+        //         status: 'INACTIVE',
+        //         updated_at: new Date()  
+        //     }
+        //     let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
+        //     console.log(contactRes)
+        // }
+
+        // const handleFollowClick = async () => {
+        //     console.log('in handle follow click')
+        //     let tags = []
+        //     // get follower list
+        //     let following_list = await fetchPost(`${CONTACT_GET_FOLLOWING_LIST_API_ROUTE}`, {
+        //         multisigAddress: follower_address
+        //     })
+
+        //     console.log(following_list)
+        //     for (let i = 0; i < following_list.length; i++) {
+        //         let following_pubkey = following_list[i]
+        //         let tag = ['p', following_pubkey, 'wss://balancer.swall.xyz', following_profile.full_name]
+        //         tags.push(tag)
+        //     }
+
+        //     // create follow event
+        //     let event = await raven?.follow(tags)
+
+        //     // insert into contact table
+        //     let contact = {
+        //         following_multisig_address: following_address,
+        //         following_pubkey: following_profile.pubkey,
+        //         follower_pubkey: follower_profile.pubkey,
+        //         follower_multisig_address: follower_address,
+        //         follower_current_address: user.wallet,
+        //         event_id: event?.id,
+        //         status: 'ACTIVE',
+        //         created_at: new Date(),
+        //         updated_at: new Date()  
+        //     }
+        //     let contactRes = await fetchPost(`${CONTACT_FOLLOW_API_ROUTE}`, contact)
+        //     console.log(contactRes)
+        // }
     
         const handleFollow = async () => {
-            let event = await raven?.follow(nostr.pubkey, '', '');
+            let event = await raven?.follow([['p', nostr.pubkey, 'wss://balancer.swall.xyz', profile.full_name]]);
             // console.log(JSON.stringify(event!.id))
             let members = await fetch('/api/contact/upsert', {
                 method: 'POST',

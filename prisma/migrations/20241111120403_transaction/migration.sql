@@ -162,6 +162,22 @@ CREATE TABLE "chats" (
 );
 
 -- CreateTable
+CREATE TABLE "dms" (
+    "id" TEXT NOT NULL,
+    "from_pubkey" TEXT NOT NULL,
+    "to_pubkey" TEXT NOT NULL,
+    "from_current_address" TEXT NOT NULL,
+    "from_multisig_address" TEXT NOT NULL,
+    "to_multisig_address" TEXT NOT NULL,
+    "event_id" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
+    "created_at" TIMESTAMP(3) NOT NULL,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "dms_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "members" (
     "id" TEXT NOT NULL,
     "pubkey" TEXT NOT NULL,
@@ -203,8 +219,11 @@ CREATE TABLE "licenses" (
 -- CreateTable
 CREATE TABLE "contacts" (
     "id" TEXT NOT NULL,
-    "pubkey" TEXT NOT NULL,
+    "following_pubkey" TEXT NOT NULL,
     "follower_pubkey" TEXT NOT NULL,
+    "following_multisig_address" TEXT NOT NULL,
+    "follower_multisig_address" TEXT NOT NULL,
+    "follower_current_address" TEXT NOT NULL,
     "event_id" TEXT NOT NULL,
     "deleted_event_id" TEXT,
     "status" TEXT NOT NULL,
@@ -212,6 +231,35 @@ CREATE TABLE "contacts" (
     "updated_at" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "contacts_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "transactions" (
+    "id" TEXT NOT NULL,
+    "digest" TEXT NOT NULL,
+    "sender" TEXT NOT NULL,
+    "checkpoint_sequence_no" TEXT NOT NULL,
+    "total_gas_fee" TEXT NOT NULL,
+    "raw_json" TEXT NOT NULL,
+    "status" TEXT NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "transactions_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "transaction_balances" (
+    "id" TEXT NOT NULL,
+    "transaction_digest" TEXT NOT NULL,
+    "amount" TEXT NOT NULL,
+    "coin_type" TEXT NOT NULL,
+    "owner" TEXT NOT NULL,
+    "raw_json" TEXT NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "transaction_balances_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
@@ -263,6 +311,9 @@ CREATE UNIQUE INDEX "chats_event_id_key" ON "chats"("event_id");
 CREATE UNIQUE INDEX "members_pubkey_channel_event_id_status_key" ON "members"("pubkey", "channel_event_id", "status");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "members_multisig_address_channel_event_id_status_key" ON "members"("multisig_address", "channel_event_id", "status");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "licenses_digest_key" ON "licenses"("digest");
 
 -- CreateIndex
@@ -272,7 +323,13 @@ CREATE UNIQUE INDEX "licenses_event_id_key" ON "licenses"("event_id");
 CREATE UNIQUE INDEX "contacts_event_id_key" ON "contacts"("event_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "contacts_pubkey_follower_pubkey_status_key" ON "contacts"("pubkey", "follower_pubkey", "status");
+CREATE UNIQUE INDEX "contacts_following_pubkey_follower_pubkey_status_key" ON "contacts"("following_pubkey", "follower_pubkey", "status");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "contacts_following_multisig_address_follower_multisig_addre_key" ON "contacts"("following_multisig_address", "follower_multisig_address", "status");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "transactions_digest_key" ON "transactions"("digest");
 
 -- AddForeignKey
 ALTER TABLE "passkey_credentials" ADD CONSTRAINT "passkey_credentials_userId_fkey" FOREIGN KEY ("userId") REFERENCES "passkey_users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -134,9 +134,6 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         if (priv && pub) this.init().then();
     }
 
-    
-
-
     private async init() {
         // 1- Get all event created by the user
         const events = await this.fetch([{
@@ -206,6 +203,37 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
     public isSyntheticPrivKey = () => {
         return this.priv === 'nip07' || this.priv === 'none';
     }
+
+
+    public async fetchAllProfiles(): Promise<Profile[]> {
+        const filters: Filter[] = [{
+            kinds: [Kind.Metadata],
+        }];
+
+        // Fetch profiles from all read relays
+       // const profilePromises = this.readRelays.map(relay => this.fetchFromRelay(filters, relay));
+        
+        
+        //const profiles = await Promise.all(profilePromises);
+        const profiles = await this.fetch(filters)
+
+        // Flatten the results and parse profiles
+        const allEvents = profiles.flat();
+        const parsedProfiles = allEvents.map(ev => {
+            const content = Raven.parseJson(ev.content);
+            if (!content) return null;
+            return {
+                id: ev.id,
+                pubkey: ev.pubkey,
+                created_at: ev.created_at,
+                ...Raven.normalizeProfile(content),
+                nip05: content.nip05
+            };
+        }).filter(notEmpty);
+
+        return parsedProfiles.slice(0, 200);
+    }
+
 
     public fetchPrevMessages(channel: string, until: number) {
         return this.fetch([{
@@ -446,8 +474,12 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         return this.publish(Kind.ChannelMessage, tags, message);
     }
 
-    public async follow(follower: string, relay: string, petname: string) {
-        const tags = [['p', follower, relay, petname]];
+    // public async follow(follower: string, relay: string, petname: string) {
+    //     const tags = [['p', follower, relay, petname]];
+    //     return this.publish(3, tags, 'follow');
+    // }
+    public async follow(tags: any[]) {
+        //const tags = [['p', follower, relay, petname]];
         return this.publish(3, tags, 'follow');
     }
 

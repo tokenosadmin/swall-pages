@@ -3,8 +3,6 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
 import { useAtom } from "jotai";
 import { keysAtom } from "atoms";
-import { BookmarkIcon } from "@heroicons/react/24/outline";
-import ChannelListGrid from "components/channel-list-grid";
 import ChatListDetails from "components/chat-list-detail";
 
 // const chats = [

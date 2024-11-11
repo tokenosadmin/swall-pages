@@ -1,5 +1,5 @@
 import axios from "axios";
-import { LICENSE_SUFFIX, LICENSE_TOTAL_KV_API_ROUTE, MEMBER_SUFFIX, MEMBER_TOTAL_KV_API_ROUTE, WALLET_CHANNELS_API_ROUTE } from "const";
+import { LICENSE_SUFFIX, MEMBER_SUFFIX, TOTAL_KV_API_ROUTE, WALLET_CHANNELS_API_ROUTE } from "const";
 import { useEffect, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 
@@ -51,7 +51,7 @@ export default function WalletChannelList({ multisigAddress }: {multisigAddress:
             }).catch((err) => console.log(err));
 
         axios
-            .post(MEMBER_TOTAL_KV_API_ROUTE, { matchkey: `${multisigAddress}:*:${MEMBER_SUFFIX}` })
+            .post(TOTAL_KV_API_ROUTE, { matchkey: `${multisigAddress}:*:${MEMBER_SUFFIX}` })
             .then((res) => {
               //console.log(res.data)
               setMemberTotal(res.data) 
@@ -59,7 +59,7 @@ export default function WalletChannelList({ multisigAddress }: {multisigAddress:
             .catch((err) => console.log(err))
 
         axios
-            .post(LICENSE_TOTAL_KV_API_ROUTE, { matchkey: `${multisigAddress}:*:${LICENSE_SUFFIX}` })
+            .post(TOTAL_KV_API_ROUTE, { matchkey: `${multisigAddress}:*:${LICENSE_SUFFIX}` })
             .then((res) => {
               //console.log(res.data)
               setLicenseTotal(res.data)
