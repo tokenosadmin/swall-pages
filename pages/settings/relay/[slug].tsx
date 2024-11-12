@@ -10,20 +10,6 @@ import { RelayDict } from "types";
 
 
 
-// const DEFAULT_RELAYS = [
-//     {
-//         name: 'Default',
-//         url: 'wss://relay.nostr.info'
-//     }
-// ]
-
-const RECOMMENDED_RELAYS = [
-    {
-        name: 'Default',
-        url: 'wss://relay.nostr.info'
-    }
-]
-
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
     let relays = await getRelaysKV()

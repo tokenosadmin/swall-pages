@@ -35,16 +35,16 @@ getRelays().then(r => {
     console.log('relays', relays)
 });
 
-getRelaysKV().then(r => {
-   // console.log('getRelaysKV', r)
-    let relayDict: RelayDict = {}
-    for (const key of Object.keys(relays)) {
-        //console.log(key, relays[key]);
-        relayDict[key] = r[key]
-    }
-    relays = relayDict;
-    //console.log('relays', relays)
-});
+// getRelaysKV().then(r => {
+//    // console.log('getRelaysKV', r)
+//     let relayDict: RelayDict = {}
+//     for (const key of Object.keys(relays)) {
+//         //console.log(key, relays[key]);
+//         relayDict[key] = r[key]
+//     }
+//     relays = relayDict;
+//     //console.log('relays', relays)
+// });
 
 
 enum NewKinds {

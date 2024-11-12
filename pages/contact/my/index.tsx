@@ -18,9 +18,9 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             const multisig = await getMultisigKV(user.wallet);
             console.log('multisig', JSON.stringify(multisig))
             if(multisig) {
-                router.push(`${CONTACT_MY_ROUTE}/${multisig}?redirectTo=${redirect}`);
+                router.replace(`${CONTACT_MY_ROUTE}/${multisig}`);
             } else {
-                router.push(`/recover/add/${user.wallet}`);
+                router.replace(`/recover/add/${user.wallet}`);
             }
         }
         checkMultisig();
@@ -28,7 +28,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
 
     return (
         <div>
-            <h1>Nostr</h1>
+            <h1>Loading My Contacts...</h1>
         </div>
     )
 })

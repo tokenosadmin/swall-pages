@@ -1,11 +1,11 @@
 
 
-import { ChevronRightIcon, PlusCircleIcon, ShareIcon, UsersIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, ChevronRightIcon, PlusCircleIcon, ShareIcon, UsersIcon } from "@heroicons/react/24/outline";
 import { ChatBubbleLeftEllipsisIcon } from "@heroicons/react/24/outline";
 import { ravenAtom } from "atoms";
 import axios from "axios";
 import { getProfileKV } from "client";
-import { PROFILE_GET_BY_EVENT_ID_API_ROUTE } from "const";
+import { CONTACT_EXPLORE_ROUTE, PROFILE_GET_BY_EVENT_ID_API_ROUTE } from "const";
 import { useAtom } from "jotai";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next"
@@ -45,7 +45,7 @@ export default withZkLoginSessionRequired( ({session, pubkey}
 
             raven?.fetchProfile(pubkey).then((profile: any) => {
                 setProfile(profile)
-                console.log(profile)
+                //console.log(profile)
                 
             })
             setLoading(false)
@@ -54,9 +54,15 @@ export default withZkLoginSessionRequired( ({session, pubkey}
         return (
             <div className="w-screen h-auto relative overflow-auto">
                 <div className="h-fit bg-white">
-                    <div className="flex justify-center">
-                        <div className="text-center text-white text-lg font-bold font-default leading-snug pt-2 w-full relative">
+                    <div className="flex justify-between items-center px-2 py-2">
+                        <div onClick={() => router.replace(`${CONTACT_EXPLORE_ROUTE}/${pubkey}`)} className="text-white text-sm font-bold font-default leading-snug">
+                            <ArrowLeftIcon className="w-6 h-6 text-sky"/>
+                        </div>
+                        <div className="text-center text-violet-950 text-lg font-bold font-default leading-snug pt-2 w-full relative">
                             Contact Details
+                        </div>
+                        <div>
+
                         </div>
                     </div>
                     <div className="flex flex-col justify-center items-center gap-y-2">
@@ -74,17 +80,17 @@ export default withZkLoginSessionRequired( ({session, pubkey}
                         <div className="text-center text-violet-950 text-xs font-normal font-default">{profile?.website}</div>
                         <div className="text-center text-violet-950 text-xs font-normal font-default">Joined Nostr {profile?.joined}</div>
                         <div className="w-screen px-4 flex justify-evenly items-center my-5">
-                            <div className="flex flex-col items-center">
+                            {/* <div className="flex flex-col items-center">
                                 <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
                                 </div>
-                                <div className="text-white text-xs font-normal font-default">Chat</div>
-                            </div>
-                            <div onClick={() => router.push('/channel/explore')} className="group flex flex-col items-center">
+                                <div className="text-violet-950 text-xs font-normal font-default">Chat</div>
+                            </div> */}
+                            <div onClick={() => router.push('')} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-amber-400 rounded-full h-10 w-10 flex justify-center items-center">
                                     <UsersIcon className="h-6 w-6 text-white"/>
                                 </div>
-                                <div className="text-white group-hover:text-amber-400 text-xs font-normal font-default">Follow</div>
+                                <div className="text-violet-950 group-hover:text-amber-400 text-xs font-normal font-default">Invite</div>
                             </div>
                             {/* <div onClick={() => router.push('/channel/create')} className="flex flex-col items-center">
                                 <div className="bg-sky rounded-full h-10 w-10 flex items-center justify-center">
@@ -104,7 +110,7 @@ export default withZkLoginSessionRequired( ({session, pubkey}
                 <div className="h-auto bg-white w-screen px-4">
                     <div className="text-purpple text-base font-bold font-default">About Me</div>
                     <div className="text-sky text-sm font-normal font-default h-24">
-                        {profile.about}
+                        {profile?.about}
                     </div>
                 </div>
             </div>

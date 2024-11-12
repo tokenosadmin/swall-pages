@@ -14,7 +14,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             const multisig = await getMultisigKV(user.wallet);
             console.log('multisig', JSON.stringify(multisig))
             if(multisig) {
-                router.push(`/profile/create/${multisig}?newProfile=true`);
+                router.push(`/profile/create/${multisig}`);
             } else {
                 router.push(`/redirect?redirectTo=${asPath}`);
             }

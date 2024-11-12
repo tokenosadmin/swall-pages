@@ -2,13 +2,10 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
-import { useAtom } from "jotai";
-import { keysAtom } from "atoms";
-import { BookmarkIcon } from "@heroicons/react/24/outline";
 import { useRouter } from "next/router";
-import ChannelListGrid from "components/channel-list-grid";
+import { RiContactsFill } from "react-icons/ri";
 import MyContactGrid from "components/my-contact-grid";
-import { CONTACT_MYCONTACTS_API_ROUTE } from "const";
+import { CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE } from "const";
 
 const MyContacts = ( { multisigAddress, existingProfile }: { multisigAddress: string, existingProfile: any } ) => {
   const [contacts, setContacts] = useState<any[]>([]);
@@ -40,7 +37,7 @@ const MyContacts = ( { multisigAddress, existingProfile }: { multisigAddress: st
       axios
           .post(`${CONTACT_MYCONTACTS_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
           .then((res) => {
-            console.log('in my contacts ' + JSON.stringify(res.data))
+            //console.log('in my contacts ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
               setHasMore(false);
             }  else {
@@ -75,7 +72,29 @@ const MyContacts = ( { multisigAddress, existingProfile }: { multisigAddress: st
         >
             {contacts.length > 0 ? contacts.map(c => (
                 <MyContactGrid key={c.id} followingContact={c} multisigAddress={multisigAddress} existingProfile={existingProfile}/>
-            )) :<div className="text-center text-purpple mt-2">No contacts yet....</div>}
+            )) 
+            :
+            <div className="w-screen h-screen flex justify-center items-center">
+                <div className="w-full">
+                    <div className="text-center text-zinc-500 text-base font-bold font-default">
+                        Let’s Get Connected!
+                    </div>
+                    <div className="text-center text-violet-950 text-base font-normal font-default w-full break-words mt-2">
+                    It looks like you haven’t connected with anyone yet! Start exploring the community by discovering and adding contacts. Tap on <a className="font-bold text-sky" onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}>Explore Contacts</a> to find and connect with people. The more you connect, the richer your experience will be!
+                    </div>
+                    <div onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}>
+                        <div className="flex justify-center items-center mt-2 text-sky">
+                            <RiContactsFill className="w-8 h-8"/>
+                        </div>
+                        <div  className="text-sky text-base font-normal font-default mt-2 text-center">
+                            Explore Contacts
+                        </div>
+                    </div>
+
+                </div>
+                
+            </div>
+            }
       </div>
     </InfiniteScroll>
   );

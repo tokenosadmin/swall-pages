@@ -153,7 +153,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
         <div className="h-auto bg-white w-screen px-4">
             <div className="text-purpple text-base font-bold font-default">About Me</div>
             <div className="text-sky text-sm font-normal font-default h-24">
-                {/* {profile.bio} */}
+                {profile?.bio}
             </div>
             <div className="flex justify-between">
                 <div className="text-purpple text-base font-bold font-default">My Posts</div>
