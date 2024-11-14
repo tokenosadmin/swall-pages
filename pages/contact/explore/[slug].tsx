@@ -10,8 +10,10 @@ import { GetServerSideProps } from "next"
 import { useEffect } from "react"
 import { useRouter } from "next/router"
 import { CONTACT_MY_ROUTE } from "const"
-import ExploreContactItem from "components/explore-contact-item"
+import ExploreContactItem from "components/explore-contact-outswall-item"
 import { getNostrKV } from "client/nostr"
+import ExploreContactOutswallList from "components/explore-contact-outswall-list"
+import ExploreContactInswallList from "components/explore-contact-inswall-list"
 
 const tabs = [
     {id: 0, name: 'In Swall'},
@@ -92,19 +94,12 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
                         {tabs.map((tab) => (
                             <TabPanel key={tab.id}>
                                 {tab.id == 0 && 
-                                // (
-                                    // <div className="flex flex-col h-auto px-2 overflow-auto">
-                                        <div>
-                                            {profiles && profiles.map(p => (
-                                                <ExploreContactItem key={p.id} exploredProfile={p} multisigAddress={multisigAddress} myProfile={existingProfile}/>
-                                            ))}
-                                        </div>
-                                    // </div>)
+                                    <div>
+                                        <ExploreContactInswallList multisigAddress={multisigAddress} />
+                                    </div>
                                 }
                                 {tab.id == 1 && (
-                                    <div className="flex flex-col h-auto px-2 overflow-auto">
-                                         
-                                    </div>
+                                    <ExploreContactOutswallList exploredProfiles={profiles} multisigAddress={multisigAddress} myProfile={existingProfile} />
                                 )}
                                 {tab.id == 2 && (
                                     <div className="flex flex-col h-auto px-2 overflow-auto">

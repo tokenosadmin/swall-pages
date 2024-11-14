@@ -88,8 +88,9 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                 let following_pubkey = following_list[i]
                 let tag = ['p', following_pubkey, 'wss://balancer.swall.xyz', following_profile.full_name]
                 tags.push(tag)
+                
             }
-
+            //console.log(tags)
             // create follow event
             let event = await raven?.follow(tags)
 
@@ -168,10 +169,10 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                                 <div className="text-white text-xs font-normal font-default">Chat</div>
                             </div> */}
                             <div onClick={handleFollowClick}  className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-yellow rounded-full h-10 w-10 flex justify-center items-center">
+                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <SlUserFollow className="h-6 w-6 text-white"/>
                                 </div>
-                                <div className="text-white group-hover:text-yellow text-xs font-normal font-default">Follow</div>
+                                <div className="text-white group-hover:text-sky text-xs font-normal font-default">Follow</div>
                             </div>
                             {/* <div onClick={() => router.push('/channel/create')} className="flex flex-col items-center">
                                 <div className="bg-sky rounded-full h-10 w-10 flex items-center justify-center">

@@ -122,6 +122,8 @@ export const PROFILE_CREATE_API_ROUTE = '/api/profile/create'
 export const PROFILE_RETRIEVE_KV_API_ROUTE = '/api/profile/getkv'
 export const PROFILE_CREATE_API_KV_ROUTE = '/api/profile/createkv'
 export const PROFILE_GET_BY_EVENT_ID_API_ROUTE = '/api/profile/getbyeventid'
+export const PROFILE_GET_BY_MULTISIG_ADDRESS_API_ROUTE = '/api/profile/getbymultisigaddress'
+export const PROFILE_GET_ALL_BY_PAGE_API_ROUTE = '/api/profile/getallbypage'
 export const PROFILE_SUFFIX = 'profile'
 
 // channel
