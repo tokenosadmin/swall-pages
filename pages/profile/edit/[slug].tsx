@@ -14,7 +14,8 @@ import { ArrowLeftIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
 import { GetServerSideProps } from "next";
 import useTranslation from "hooks/use-translation";
 import { createProfileKV, fetchPost, getProfileKV } from "client";
-import { NOSTR_IMPORT_ROUTE, PROFILE_CREATE_API_ROUTE } from "const";
+import { NOSTR_IMPORT_ROUTE, PROFILE_CREATE_API_ROUTE, PROFILE_DETAILS_ROUTE } from "const";
+import BottomNav from "components/nav/BottomNav";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -26,8 +27,9 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     // }
     
     let multisigAddress = slug
-    let existingProfile = await getProfileKV(multisigAddress)
     let nostr = await getNostrKV(slug)
+    let existingProfile = await getProfileKV(multisigAddress, nostr.pub)
+
     return { props: { multisigAddress, nostr: nostr, existingProfile: existingProfile } };
 }
 
@@ -44,6 +46,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     const [website, setWebsite] = useState('')
     const [bio, setBio] = useState('')
     const [status, setStatus] = useState('')
+    const [joined, setJoined] = useState('')
     const [error, setError] = useState('');
     const [avatar, setAvatar] = useState('')
     const [images, setImages] = React.useState([]);
@@ -57,6 +60,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             setEmail(existingProfile.email)
             setWebsite(existingProfile.website)
             setStatus(existingProfile.status)
+            setJoined(existingProfile.joined)
             setBio(existingProfile.bio)
             setAvatar(existingProfile.avatar)
         }
@@ -174,19 +178,12 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
         }
         //setProfile(null)
         let code = generateUniqueKey(7)
-        let reponse = await fetch('/api/profile/create', {
-            method: 'POST',
-            headers: {
-            'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({pubkey: nostr.pubkey, email: email, code: code}),
-        })
-        let result = await reponse.json()
-        console.log('in account ' + JSON.stringify(result))
         let event = await raven?.updateProfile(metadata);
         let profile = {
-            pubkey: nostr.pubkey,
+            pubkey: nostr.pub,
             event_id: event!.id,
+            current_address: user.wallet,
+            multisig_address: multisigAddress,
             code: code,
             parent_code: '',
             full_name: fullName,
@@ -196,15 +193,14 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             status: status,
             bio: bio,
             avatar: avatar,
-            updated_at: new Date()
+            joined: joined,
+            updated_at: new Date(),
+            created_at: existingProfile.created_at
         }
-        await fetchPost(PROFILE_CREATE_API_ROUTE, JSON.stringify(profile))
-        await createProfileKV(multisigAddress, profile)
-        //console.log('in account ' + JSON.stringify(profile))
-        // Promise.all()
-       // window.location.href = '/profile/details'
-        //console.log('in account ' + JSON.stringify(profile))
-        //window.location.href = '/profile/details'
+        console.log('in profile edit ' + JSON.stringify(profile))
+        await fetchPost(PROFILE_CREATE_API_ROUTE, profile)
+        await createProfileKV(multisigAddress, nostr.pub, profile)
+        window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)
     }
 
     if (loading) {
@@ -214,7 +210,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     return (
     <div>
         <div className='flex justify-between items-center px-4 mt-2'>
-            <div onClick={() => window.location.href = '/profile'} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
+            <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
             <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Edit Profile</div>
             <img src={avatar} className='h-8 w-8 rounded-full'/>
         </div>
@@ -248,7 +244,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                                 ))}
                                 {imageList.length == 0 && 
                                     <div onClick={onImageUpload} className='w-20 h-20 rounded-full bg-slate-200 flex justify-center items-center'>
-                                        <PencilSquareIcon className="w-10 h-10 text-violet-950"></PencilSquareIcon>
+                                        {avatar.length > 0 ? <img src={avatar} className="w-20 h-20 rounded-full"/> 
+                                        : <PencilSquareIcon className="w-10 h-10 text-violet-950"></PencilSquareIcon>}
                                     </div>}
                                 
                             </div> 
@@ -350,7 +347,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 <div onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex">
                     <div className="Label text-center text-white text-base font-bold font-default">Edit</div>
                 </div>
-                <div onClick={() => window.location.replace(`/profile/${multisigAddress}`)} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
+                <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
                     <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
                 </div>
             </div>

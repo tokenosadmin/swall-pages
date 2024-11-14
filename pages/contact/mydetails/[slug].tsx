@@ -18,6 +18,7 @@ import { truncateMiddle } from "utils/truncate";
 import { SlUserFollow } from "react-icons/sl";
 import { ravenAtom } from "atoms";
 import axios from "axios";
+import { getNostrKV } from "client/nostr";
 
 
 
@@ -28,8 +29,9 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     console.log('in contact details' + swall)
     console.log('in contact details' + slug)
     let event_id = slug
+    let nostrRes = await getNostrKV(following_address)
     let following_profile = null
-    let profileRes = await getProfileKV(following_address)
+    let profileRes = await getProfileKV(following_address, nostrRes.pub)
     if (profileRes) {
         following_profile = profileRes
     }

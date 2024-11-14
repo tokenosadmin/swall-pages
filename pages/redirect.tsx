@@ -22,10 +22,10 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
     useEffect(() => {
         const checkOnboarding = async () => {
             const multisig = await getMultisigKV(user.wallet);
-            console.log('in redirect checkOnboarding', JSON.stringify(multisig))
-            const profile = await getProfileKV(multisig)
-            console.log('in redirect checkOnboarding', JSON.stringify(profile))
-
+            //console.log('in redirect checkOnboarding', JSON.stringify(multisig))
+            const nostr = await getNostrKV(multisig)
+            const profile = await getProfileKV(multisig, nostr.pub)
+            //console.log('in redirect checkOnboarding', JSON.stringify(profile))
                 if (newEmail1) {
                     if (redirect && redirect.length > 0 && redirect !== asPath) { 
                         window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${NEW_EMAIL1_IDENTIFIER}=true`);

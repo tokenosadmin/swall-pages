@@ -27,8 +27,9 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     // }
     
     let multisigAddress = slug
-    let existingProfile = await getProfileKV(multisigAddress)
     let nostr = await getNostrKV(slug)
+    let existingProfile = await getProfileKV(multisigAddress, nostr.pub)
+
     return { props: { multisigAddress, nostr: nostr, existingProfile: existingProfile } };
 }
 
@@ -88,6 +89,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
         //     setTimeout(() => {
         //         setLoading(false)
         //     }, 2000)
+        console.log('existingProfile', existingProfile)
         if (existingProfile) {
             setProfile(existingProfile)
         }
@@ -150,7 +152,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 </div>
             </div>
         </div>
-        <div className="h-auto bg-white w-screen px-4">
+        <div className="h-auto bg-white w-screen px-4 pb-20">
             <div className="text-purpple text-base font-bold font-default">About Me</div>
             <div className="text-sky text-sm font-normal font-default h-24">
                 {profile?.bio}
@@ -166,6 +168,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             </div>
             <MyPostsGallery multisigAddress={multisigAddress}/>
         </div>
+        <BottomNav index={3} user={user}/>
     </div>
     )
 })

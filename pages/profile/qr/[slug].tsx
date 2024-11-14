@@ -22,8 +22,9 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     // }
     
     let multisigAddress = slug
-    let existingProfile = await getProfileKV(multisigAddress)
     let nostr = await getNostrKV(slug)
+    let existingProfile = await getProfileKV(multisigAddress, nostr.pub)
+
     return { props: { multisigAddress, nostr: nostr, existingProfile: existingProfile } };
 }
 

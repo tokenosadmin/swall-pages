@@ -9,14 +9,15 @@ import { useRouter } from "next/router"
 import { CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE } from "const"
 import MyContacts from "components/my-contacts"
 import { RiContactsLine } from "react-icons/ri";
+import { getNostrKV } from "client/nostr"
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
 
     let multisigAddress = slug
-
-    let profileRes = await getProfileKV(multisigAddress)
+    let nostrRes = await getNostrKV(multisigAddress)
+    let profileRes = await getProfileKV(multisigAddress, nostrRes.pub)
     let existingProfile = null
     if (profileRes) {
         existingProfile = profileRes
@@ -78,7 +79,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
                 <div>
                     <MyContacts multisigAddress={multisigAddress} existingProfile={existingProfile}/>
                 </div>
-                <BottomNav index={2} user={null} />
+                <BottomNav index={0} user={null} />
             </div>
         )
 })

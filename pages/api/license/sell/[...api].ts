@@ -6,7 +6,7 @@
 // insert channel kv
 
 import { gas, sui } from "lib/api/shinami";
-import { SWALL_MOVE_PACKAGE_ID, INTERVAL_OBJECT_ID, API_HOST,  } from 'lib/api/move'
+import { SWALL_CHANNEL_PACKAGE_ID, INTERVAL_OBJECT_ID, API_HOST,  } from 'lib/api/move'
 import { buildGaslessTransaction } from "@shinami/clients/sui";
 import { first } from "lib/shared/utils";
 import {
@@ -50,7 +50,7 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
         // Source code for this example Move function:
         // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
         txb.moveCall({
-            target: `${SWALL_MOVE_PACKAGE_ID}::channel::create_channel`,
+            target: `${SWALL_CHANNEL_PACKAGE_ID}::channel::create_channel`,
             arguments: [
                 txb.pure.address(body.protocol_destination),
                 txb.object(body.channel_pool_id),
@@ -86,7 +86,7 @@ const parseTxRes: TransactionResponseParser<LicenseResponse> = async (req, txRes
         current_address: user.wallet,
         price: licenseSoldData.price,
         type: 'sell',
-        package_id: `${SWALL_MOVE_PACKAGE_ID}`,
+        package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
         interval_id: `${INTERVAL_OBJECT_ID}`,
         created_at: new Date(),
         updated_at: new Date()

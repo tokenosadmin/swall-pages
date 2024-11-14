@@ -28,9 +28,9 @@ if (!process.env.NEXT_PUBLIC_EXAMPLE_MOVE_PACKAGE_ID) {
   console.warn("Warning: EXAMPLE_MOVE_PACKAGE_ID is not set");
 }
 
-export const SWALL_MOVE_PACKAGE_ID = process.env.NEXT_PUBLIC_SWALL_MOVE_PACKAGE_ID || '';
-if (!process.env.NEXT_PUBLIC_SWALL_MOVE_PACKAGE_ID) {
-  console.warn("Warning: SWALL_MOVE_PACKAGE_ID is not set");
+export const SWALL_CHANNEL_PACKAGE_ID = process.env.NEXT_PUBLIC_SWALL_CHANNEL_PACKAGE_ID || '';
+if (!process.env.NEXT_PUBLIC_SWALL_CHANNEL_PACKAGE_ID) {
+  console.warn("Warning: SWALL_CHANNEL_PACKAGE_ID is not set");
 }
 
 export const INTERVAL_OBJECT_ID = process.env.NEXT_PUBLIC_INTERVAL_OBJECT_ID || '';

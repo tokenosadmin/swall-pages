@@ -6,8 +6,16 @@ import { keysAtom } from "atoms";
 import { BookmarkIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
 import { useRouter } from "next/router";
 
-const MyPosts = ({profile, channel}: {profile: any, channel: any}) => {
-  const [posts, setPosts] = useState<any[]>([]);
+
+const dummyPosts = [
+  {
+      id: 1,
+      title: "Marvel Memes",
+  }
+]
+
+const MyPostsChannel = ({profile, channel}: {profile: any, channel: any}) => {
+  const [posts,setPosts] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
@@ -71,7 +79,7 @@ const MyPosts = ({profile, channel}: {profile: any, channel: any}) => {
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
         >
             <div className="px-2 pb-20">
-                {posts && posts.length > 0 ? posts.map(p => (
+                {dummyPosts && dummyPosts.length > 0 ? posts.map(p => (
                     <div onClick={() => router.push(`/posts/${p.event_id}`)} className="flex flex-col w-full mt-4 border-b-2 border-b-sky">
                         <div className="flex justify-between items-center">
                             <div className="flex gap-x-2 items-center">
@@ -116,4 +124,4 @@ const MyPosts = ({profile, channel}: {profile: any, channel: any}) => {
   );
 };
 
-export default MyPosts;
+export default MyPostsChannel;

@@ -8,10 +8,11 @@ import { AUTH_IDENTIFIER, EMAIL1_SUFFIX, EMAIL2_SUFFIX, MAIN_CHANGE_IDENTIFIER, 
     MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
     NEW_EMAIL1_IDENTIFIER,  NEW_EMAIL2_IDENTIFIER, 
     PASSKEY_CREATE_ROUTE, 
-    RECOVERY_CREATE_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, 
+    RECOVERY_CREATE_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, RECOVERY_EMAIL1_MUTATE_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, 
     RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, 
+    RECOVERY_EMAIL2_MUTATE_API_ROUTE, 
     RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, 
-    RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_REMOVE_KV_API_ROUTE, } from "const";
+    RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_MUTATE_API_ROUTE, RECOVERY_MAIN_REMOVE_KV_API_ROUTE, } from "const";
 import { GetServerSideProps } from "next";
 import { API_HOST } from "lib/api/move";
 import { getMultisigKV } from "client/multisig";
@@ -90,58 +91,56 @@ export default withZkLoginSessionRequired( (
             if (existingMain) {
                 setMain(existingMain)
             }
-            if (user) {
-                if (mainnew && !existingMain) {
-                    if (existingMultisig) {
-                        setUsed(existingMultisig);
-                        // remove URL newIdentifier param
-                        window.location.replace(redirectURL)
-                        return
-                    }
-                    if (existingEmail1) {
-                        setDuplicate(true);
-                        //console.log('email1Check', email1Check)
-                        router.push(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    if (existingEmail2) {
-                        setDuplicate(true);
-                        //console.log('email2Check', email2Check)
-                        router.push(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    window.sessionStorage.removeItem(MAIN_SUFFIX)
-                    let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
-                    //console.log('removeResult', removeResult)
-                    const newrecord = {
-                        provider: user.oidProvider,
-                        identifier: user.identifier,
-                        addressSeed: user.addressSeed,
-                        iss: user.iss,
-                        aud: user.id.aud,
-                        keyClaimName: user.id.keyClaimName,
-                        keyClaimValue: user.id.keyClaimValue,
-                        address: user.wallet,
-                        email: user.email,
-                        picture: user.picture,
-                        name: user.name,
-                        key: `${user.wallet}:${MAIN_SUFFIX}`,
-                    };
-                    // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
-                    let createResult = await fetchPost(RECOVERY_MAIN_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
-                    //console.log('createResult', createResult)
-                    window.sessionStorage.setItem(MAIN_SUFFIX, JSON.stringify(newrecord))
-                    // router.replace(redirectURL, undefined, { shallow: true })
-                    //window.location.replace(redirectURL)
+            if (mainnew && !existingMain) {
+                if (existingMultisig) {
+                    setUsed(existingMultisig);
+                    // remove URL newIdentifier param
+                    window.location.replace(redirectURL)
+                    return
                 }
-                const retrieveResult = window.sessionStorage.getItem(MAIN_SUFFIX)
-                //console.log('get main', retrieveResult)
-                if (retrieveResult) {
-                    let main = JSON.parse(retrieveResult)
-                    setMain(main)
+                if (existingEmail1) {
+                    setDuplicate(true);
+                    //console.log('email1Check', email1Check)
+                    router.push(redirectURL, undefined, { shallow: true })
+                    return
                 }
-                router.replace(redirectURL, undefined, { shallow: true })
+                if (existingEmail2) {
+                    setDuplicate(true);
+                    //console.log('email2Check', email2Check)
+                    router.push(redirectURL, undefined, { shallow: true })
+                    return
+                }
+                window.sessionStorage.removeItem(MAIN_SUFFIX)
+                let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
+                //console.log('removeResult', removeResult)
+                const newrecord = {
+                    provider: user.oidProvider,
+                    identifier: user.identifier,
+                    addressSeed: user.addressSeed,
+                    iss: user.iss,
+                    aud: user.id.aud,
+                    keyClaimName: user.id.keyClaimName,
+                    keyClaimValue: user.id.keyClaimValue,
+                    address: user.wallet,
+                    email: user.email,
+                    picture: user.picture,
+                    name: user.name,
+                    key: `${user.wallet}:${MAIN_SUFFIX}`,
+                };
+                // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
+                let createResult = await fetchPost(RECOVERY_MAIN_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
+                //console.log('createResult', createResult)
+                window.sessionStorage.setItem(MAIN_SUFFIX, JSON.stringify(newrecord))
+                // router.replace(redirectURL, undefined, { shallow: true })
+                //window.location.replace(redirectURL)
             }
+            const retrieveResult = window.sessionStorage.getItem(MAIN_SUFFIX)
+            //console.log('get main', retrieveResult)
+            if (retrieveResult) {
+                let main = JSON.parse(retrieveResult)
+                setMain(main)
+            }
+            router.replace(redirectURL, undefined, { shallow: true })
         }
         addMain()
     }, [user, mainnew])
@@ -154,57 +153,55 @@ export default withZkLoginSessionRequired( (
             } else {
                 redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
             }
-            if (user) {
-                if (mainChange && !existingMain) {
-                    if (existingMultisig) {
-                        setUsed(existingMultisig);
-                        //console.log('multisigCheck', JSON.stringify(existingMultisig))
-                        router.push(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    if (existingEmail1) {
-                        setDuplicate(true);
-                        //console.log('email1Check', email1Check)
-                        router.push(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    if (existingEmail2) {
-                        setDuplicate(true);
-                        //console.log('email2Check', email2Check)
-                        router.push(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    window.sessionStorage.removeItem(MAIN_SUFFIX)
-                    let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
-                    //console.log('removeResult', removeResult)
-                    const newrecord = {
-                        provider: user.oidProvider,
-                        identifier: user.identifier,
-                        addressSeed: user.addressSeed,
-                        iss: user.iss,
-                        aud: user.id.aud,
-                        keyClaimName: user.id.keyClaimName,
-                        keyClaimValue: user.id.keyClaimValue,
-                        address: user.wallet,
-                        email: user.email,
-                        picture: user.picture,
-                        name: user.name,
-                        key: `${user.wallet}:${MAIN_SUFFIX}`,
-                    };
-                    // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
-                    let createResult = await fetchPost(RECOVERY_MAIN_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
-                    //console.log('createResult', createResult)
-                    window.sessionStorage.setItem(MAIN_SUFFIX, JSON.stringify(newrecord))
-                    //router.replace(redirectURL, undefined, { shallow: true })
+            if (mainChange && !existingMain) {
+                if (existingMultisig) {
+                    setUsed(existingMultisig);
+                    //console.log('multisigCheck', JSON.stringify(existingMultisig))
+                    router.push(redirectURL, undefined, { shallow: true })
+                    return
                 }
-                const retrieveResult = window.sessionStorage.getItem(MAIN_SUFFIX)
-                //console.log('get main', retrieveResult)
-                if (retrieveResult) {
-                    let main = JSON.parse(retrieveResult)
-                    setMain(main)
+                if (existingEmail1) {
+                    setDuplicate(true);
+                    //console.log('email1Check', email1Check)
+                    router.push(redirectURL, undefined, { shallow: true })
+                    return
                 }
-                router.replace(redirectURL, undefined, { shallow: true })
+                if (existingEmail2) {
+                    setDuplicate(true);
+                    //console.log('email2Check', email2Check)
+                    router.push(redirectURL, undefined, { shallow: true })
+                    return
+                }
+                window.sessionStorage.removeItem(MAIN_SUFFIX)
+                let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
+                //console.log('removeResult', removeResult)
+                const newrecord = {
+                    provider: user.oidProvider,
+                    identifier: user.identifier,
+                    addressSeed: user.addressSeed,
+                    iss: user.iss,
+                    aud: user.id.aud,
+                    keyClaimName: user.id.keyClaimName,
+                    keyClaimValue: user.id.keyClaimValue,
+                    address: user.wallet,
+                    email: user.email,
+                    picture: user.picture,
+                    name: user.name,
+                    key: `${user.wallet}:${MAIN_SUFFIX}`,
+                };
+                // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
+                let createResult = await fetchPost(RECOVERY_MAIN_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
+                //console.log('createResult', createResult)
+                window.sessionStorage.setItem(MAIN_SUFFIX, JSON.stringify(newrecord))
+                //router.replace(redirectURL, undefined, { shallow: true })
             }
+            const retrieveResult = window.sessionStorage.getItem(MAIN_SUFFIX)
+            //console.log('get main', retrieveResult)
+            if (retrieveResult) {
+                let main = JSON.parse(retrieveResult)
+                setMain(main)
+            }
+            router.replace(redirectURL, undefined, { shallow: true })
         }
         changeMain()
     }, [mainChange])
@@ -218,54 +215,52 @@ export default withZkLoginSessionRequired( (
             } else {
                 redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
             }
-            if (user) {
-                if (email1new && !existingEmail1) {
-                    if (existingMultisig) {
-                        setUsed(existingMultisig);
-                        // remove URL newIdentifier param
-                        //console.log('multisigCheck', JSON.stringify(existingMultisig))
-                        router.replace(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    if (existingMain) {
-                        setDuplicate(true);
-                        //console.log('mainCheck', mainCheck)
-                        router.replace(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    if (existingEmail2) {
-                        setDuplicate(true);
-                        //console.log('email2Check', email2Check)
-                        router.replace(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    const newrecord = {
-                        provider: user.oidProvider,
-                        identifier: user.identifier,
-                        addressSeed: user.addressSeed,
-                        iss: user.iss,
-                        aud: user.id.aud,
-                        keyClaimName: user.id.keyClaimName,
-                        keyClaimValue: user.id.keyClaimValue,
-                        address: user.wallet,
-                        email: user.email,
-                        avatar: user.picture,
-                        name: user.name,
-                        key: `${user.wallet}:${EMAIL1_SUFFIX}`,
-                    };
-                    let createResult = await fetchPost(RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
-                    // console.log('createResult', createResult)
-                    window.sessionStorage.setItem(EMAIL1_SUFFIX, JSON.stringify(newrecord))
-                    //router.push(redirectURL, undefined, { shallow: true })
+            if (email1new && !existingEmail1) {
+                if (existingMultisig) {
+                    setUsed(existingMultisig);
+                    // remove URL newIdentifier param
+                    //console.log('multisigCheck', JSON.stringify(existingMultisig))
+                    router.replace(redirectURL, undefined, { shallow: true })
+                    return
                 }
-                const retrieveResult = window.sessionStorage.getItem(EMAIL1_SUFFIX)
-                //console.log('retrieveResult', retrieveResult)
-                if (retrieveResult) {
-                    let email1 = JSON.parse(retrieveResult)
-                    setEmail1(email1)
+                if (existingMain) {
+                    setDuplicate(true);
+                    //console.log('mainCheck', mainCheck)
+                    router.replace(redirectURL, undefined, { shallow: true })
+                    return
                 }
-                router.replace(redirectURL, undefined, { shallow: true })
+                if (existingEmail2) {
+                    setDuplicate(true);
+                    //console.log('email2Check', email2Check)
+                    router.replace(redirectURL, undefined, { shallow: true })
+                    return
+                }
+                const newrecord = {
+                    provider: user.oidProvider,
+                    identifier: user.identifier,
+                    addressSeed: user.addressSeed,
+                    iss: user.iss,
+                    aud: user.id.aud,
+                    keyClaimName: user.id.keyClaimName,
+                    keyClaimValue: user.id.keyClaimValue,
+                    address: user.wallet,
+                    email: user.email,
+                    avatar: user.picture,
+                    name: user.name,
+                    key: `${user.wallet}:${EMAIL1_SUFFIX}`,
+                };
+                let createResult = await fetchPost(RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
+                // console.log('createResult', createResult)
+                window.sessionStorage.setItem(EMAIL1_SUFFIX, JSON.stringify(newrecord))
+                //router.push(redirectURL, undefined, { shallow: true })
             }
+            const retrieveResult = window.sessionStorage.getItem(EMAIL1_SUFFIX)
+            //console.log('retrieveResult', retrieveResult)
+            if (retrieveResult) {
+                let email1 = JSON.parse(retrieveResult)
+                setEmail1(email1)
+            }
+            router.replace(redirectURL, undefined, { shallow: true })
         }
         addEmail1()
     }, [email1new])
@@ -278,56 +273,54 @@ export default withZkLoginSessionRequired( (
             } else {
                 redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
             }
-            if (user) {
-                if (email2new && !existingEmail2) {
-                    if (existingMultisig) {
-                        setUsed(existingMultisig);
-                        // remove URL newIdentifier param
-                        //console.log('multisigCheck', JSON.stringify(existingMultisig))
-                        router.push(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    if (existingEmail1) {
-                        setDuplicate(true);
-                        //console.log('email1Check', email1Check)
-                        router.push(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    if (existingMain) {
-                        setDuplicate(true);
-                        //console.log('mainCheck', mainCheck)
-                        router.push(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    const newrecord = {
-                        provider: user.oidProvider,
-                        identifier: user.identifier,
-                        addressSeed: user.addressSeed,
-                        iss: user.iss,
-                        aud: user.id.aud,
-                        keyClaimName: user.id.keyClaimName,
-                        keyClaimValue: user.id.keyClaimValue,
-                        address: user.wallet,
-                        email: user.email,
-                        avatar: user.picture,
-                        name: user.name,
-                        key: `${user.wallet}:${EMAIL2_SUFFIX}`,
-                    };
-                    await fetchPost(RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
-                    window.sessionStorage.setItem(EMAIL2_SUFFIX, JSON.stringify(newrecord))
-                    //router.push(redirectURL, undefined, { shallow: true })
+            if (email2new && !existingEmail2) {
+                if (existingMultisig) {
+                    setUsed(existingMultisig);
+                    // remove URL newIdentifier param
+                    //console.log('multisigCheck', JSON.stringify(existingMultisig))
+                    router.push(redirectURL, undefined, { shallow: true })
+                    return
                 }
-                const retrieveResult = window.sessionStorage.getItem(EMAIL2_SUFFIX)
-                //console.log('retrieveResult', retrieveResult)
-                if (retrieveResult) {
-                    let email2 = JSON.parse(retrieveResult)
-                    setEmail2(email2)
+                if (existingEmail1) {
+                    setDuplicate(true);
+                    //console.log('email1Check', email1Check)
+                    router.push(redirectURL, undefined, { shallow: true })
+                    return
                 }
-                router.replace(redirectURL, undefined, { shallow: true })
+                if (existingMain) {
+                    setDuplicate(true);
+                    //console.log('mainCheck', mainCheck)
+                    router.push(redirectURL, undefined, { shallow: true })
+                    return
+                }
+                const newrecord = {
+                    provider: user.oidProvider,
+                    identifier: user.identifier,
+                    addressSeed: user.addressSeed,
+                    iss: user.iss,
+                    aud: user.id.aud,
+                    keyClaimName: user.id.keyClaimName,
+                    keyClaimValue: user.id.keyClaimValue,
+                    address: user.wallet,
+                    email: user.email,
+                    avatar: user.picture,
+                    name: user.name,
+                    key: `${user.wallet}:${EMAIL2_SUFFIX}`,
+                };
+                await fetchPost(RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
+                window.sessionStorage.setItem(EMAIL2_SUFFIX, JSON.stringify(newrecord))
+                //router.push(redirectURL, undefined, { shallow: true })
             }
+            const retrieveResult = window.sessionStorage.getItem(EMAIL2_SUFFIX)
+            //console.log('retrieveResult', retrieveResult)
+            if (retrieveResult) {
+                let email2 = JSON.parse(retrieveResult)
+                setEmail2(email2)
+            }
+            router.replace(redirectURL, undefined, { shallow: true })
         }
         addEmail2()
-    }, [user, email2new])
+    }, [email2new])
 
     const toMultisigAddress = async () => {
         if (!main) {
@@ -342,9 +335,6 @@ export default withZkLoginSessionRequired( (
             setEmail2Error('Email 2 not added')
             return
         }
-        //let pks: { publicKey: PublicKey; weight: number }[] = [];
-        //let identifiersToSave: string[] = []
-        //identifiers.map(i => identifiersToSave.push(i.identifier))
         const mainSession = window.sessionStorage.getItem(MAIN_SUFFIX)
         let mainrecord = null
         if (mainSession) {
@@ -383,14 +373,64 @@ export default withZkLoginSessionRequired( (
             });
             const msAddress = multiSigPublicKey.toSuiAddress();
             setMsAddress(msAddress)
-            console.log('multiSigPublicKey raw bytes', multiSigPublicKey.toRawBytes());
+           // console.log('multiSigPublicKey raw bytes', multiSigPublicKey.toRawBytes());
             const msAddressRawBase64 = btoa(String.fromCharCode.apply(null, Array.from(multiSigPublicKey.toRawBytes())));
-            await createMultisig(msAddress, msAddressRawBase64)
+            let multisigResult = await createMultisig(msAddress, msAddressRawBase64)
+           // console.log('multisigResult', JSON.stringify(multisigResult))
+            let recoveryMain = {
+                provider: mainrecord.provider,           
+                identifier: mainrecord.identifier,            
+                iss: mainrecord.iss,                  
+                aud: mainrecord.aud,                 
+                key_claim_name: mainrecord.keyClaimName,       
+                key_claim_value: mainrecord.keyClaimValue,       
+                wallet: user.wallet,             
+                multisig_address: msAddress,     
+                multisig_address_raw: msAddressRawBase64,                                          
+                email: mainrecord.email,                 
+                avatar: mainrecord.avatar,                
+                name: mainrecord.name 
+            }
+            let mainResult = await fetchPost(RECOVERY_MAIN_MUTATE_API_ROUTE, recoveryMain)
+           // console.log('mainResult', JSON.stringify(mainResult))
+            let recoveryEmail1 = {
+                provider: email1record.provider,           
+                identifier: email1record.identifier,            
+                iss: email1record.iss,                  
+                aud: email1record.aud,                 
+                key_claim_name: email1record.keyClaimName,       
+                key_claim_value: email1record.keyClaimValue, 
+                wallet: user.wallet,             
+                multisig_address: msAddress,     
+                multisig_address_raw: msAddressRawBase64,                                          
+                email: email1record.email,                 
+                avatar: email1record.avatar,                
+                name: email1record.name      
+            }
+            let email1Result = await fetchPost(RECOVERY_EMAIL1_MUTATE_API_ROUTE, recoveryEmail1)
+            //console.log('email1Result', JSON.stringify(email1Result))
+            let recoveryEmail2 = {
+                provider: email2record.provider,           
+                identifier: email2record.identifier,            
+                iss: email2record.iss,                  
+                aud: email2record.aud,                 
+                key_claim_name: email2record.keyClaimName,       
+                key_claim_value: email2record.keyClaimValue,  
+                wallet: user.wallet,             
+                multisig_address: msAddress,     
+                multisig_address_raw: msAddressRawBase64,                                          
+                email: email2record.email,                 
+                avatar: email2record.avatar,                
+                name: email2record.name      
+            }
+            let email2Result = await fetchPost(RECOVERY_EMAIL2_MUTATE_API_ROUTE, recoveryEmail2)
+            //console.log('email2Result', JSON.stringify(email2Result))
             let addresses: string[] = []
             addresses.push(mainrecord.address)
             addresses.push(email1record.address)
             addresses.push(email2record.address)
-           await createMultisigKV(addresses, msAddress)
+           let multisigKVResult = await createMultisigKV(addresses, msAddress)
+           //console.log('multisigKVResult', JSON.stringify(multisigKVResult))
            const removedmain = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
            const removedemail1 = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {})
            const removedemail2 = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {})
@@ -405,7 +445,6 @@ export default withZkLoginSessionRequired( (
            setEmail1(null)
            setEmail2(null)
         }
-        //router.push('/passkey/create')
         window.location.replace(`${PASSKEY_CREATE_ROUTE}`)
     }
 
@@ -641,9 +680,9 @@ export default withZkLoginSessionRequired( (
             {used && (
                 <p className="mt-5 text-red-500">Account {user.oidProvider} {user.email} Used By Address: {used}</p>
             )}
-            {msAddress && (
+            {/* {msAddress && (
                 <p className="mt-5 text-violet-950">Multi-signature address: {msAddress}</p>
-            )}
+            )} */}
             {mainError && (
                 <p className="mt-5 text-red-500">{mainError}</p>
             )}

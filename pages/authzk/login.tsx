@@ -108,7 +108,7 @@ export default withNewZkLoginSession(
                             )}
                             {FACEBOOK_CLIENT_ID && (
                                 <div className="bg-white rounded-lg justify-start items-center text-center text-slate-800 py-2 shadow-md">
-                                    <button className="font-default font-bold text-base text-slate-800" 
+                                    <button disabled={true} className="font-default font-bold text-base text-slate-800" 
                                     onClick={() => {
                                         void router.replace(
                                         getFacebookAuthUrl(
@@ -121,7 +121,7 @@ export default withNewZkLoginSession(
                                         );
                                     }}
                                     >
-                                    Continue with Facebook
+                                    Continue with Facebook (Coming Soon)
                                     </button>
                                 </div>
                             )}
@@ -216,7 +216,7 @@ export default withNewZkLoginSession(
                     )}
                     {FACEBOOK_CLIENT_ID && (
                         <div className="bg-white rounded-lg justify-start items-center text-center text-slate-800 py-2 shadow-md">
-                            <button className="font-default font-bold text-base text-slate-800" 
+                            <button disabled={true} className="font-default font-bold text-base text-slate-800" 
                             onClick={() => {
                                 void router.replace(
                                 getFacebookAuthUrl(
@@ -229,7 +229,7 @@ export default withNewZkLoginSession(
                                 );
                             }}
                             >
-                            Continue with Facebook
+                            Continue with Facebook (Coming Soon)
                             </button>
                         </div>
                     )}

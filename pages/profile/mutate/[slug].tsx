@@ -29,8 +29,9 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     }
     
     let multisigAddress = slug
-    let existingProfile = await getProfileKV(multisigAddress) || null
     let nostr = await getNostrKV(slug)
+    let existingProfile = await getProfileKV(multisigAddress, nostr.pub) || null
+
     //console.log('in profile create existingProfile', existingProfile)
     let mainRes = await getMainKV(multisigAddress)
     let existingMain = null
@@ -189,7 +190,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 updated_at: new Date()
             }
             await fetchPost(PROFILE_CREATE_API_ROUTE, JSON.stringify(profile))
-            await createProfileKV(multisigAddress, profile)
+            await createProfileKV(multisigAddress, nostr.pub, profile)
             //console.log('in account ' + JSON.stringify(profile))
             // Promise.all()
            // window.location.href = '/profile/details'

@@ -71,30 +71,31 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
             } else {
                 redirectURL = window.location.origin + `${NOSTR_CREATE_ROUTE}/${multisigAddress}`
             }
-            if (user) {
-                console.log('nostrNew', !existingNostr, nostrNew)
-                if (existingMain) {
-                    //console.log('existingMain', existingMain)
-                    setMain(existingMain)
+            //console.log('nostrNew', !existingNostr, nostrNew)
+            if (existingMain) {
+                //console.log('existingMain', existingMain)
+                setMain(existingMain)
+            }
+            if (nostrNew && !existingNostr) {
+                let existingKeys = window.localStorage.getItem('keys')
+                if (existingKeys) {
+                    window.localStorage.removeItem('keys')
                 }
-                if (nostrNew && !existingNostr) {
-                    // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
-                    const privateKey = generatePrivateKey();
-                    const publicKey = getPublicKey(privateKey);
-                    window.sessionStorage.setItem('keys', JSON.stringify({priv: privateKey, pub: publicKey}));
-                    // setPrivateKey(privateKey);
-                    // setPublicKey(publicKey);
-                   router.replace(redirectURL, undefined, { shallow: true })
-                }
-                let keysString = window.sessionStorage.getItem('keys')
-                if (keysString) {
-                    let keys = JSON.parse(keysString as string)
-                    setPrivateKey(keys.priv);
-                    setPublicKey(keys.pub);
-                    console.log('keys', keys)
-                }
+                const privateKey = generatePrivateKey();
+                const publicKey = getPublicKey(privateKey);
+                window.localStorage.setItem('keys', JSON.stringify({priv: privateKey, pub: publicKey}));
+                // setPrivateKey(privateKey);
+                // setPublicKey(publicKey);
                 router.replace(redirectURL, undefined, { shallow: true })
             }
+            let keysString = window.localStorage.getItem('keys')
+            if (keysString) {
+                let keys = JSON.parse(keysString as string)
+                setPrivateKey(keys.priv);
+                setPublicKey(keys.pub);
+                console.log('keys', keys)
+            }
+            router.replace(redirectURL, undefined, { shallow: true })
         }
         addNostr()
     }, [user, nostrNew])

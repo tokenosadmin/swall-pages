@@ -91,24 +91,24 @@ export const getEmail2KV = async (current_address: string) => {
     return result
 }   
 
-export const getProfileKV = async (current_address: string) => {
+export const getProfileKV = async (current_address: string, pubkey: string) => {
     const response = await fetch(`${API_HOST}${PROFILE_RETRIEVE_KV_API_ROUTE}`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ multisig: current_address }),
+        body: JSON.stringify({ multisig: current_address, pubkey: pubkey }),
     });
 
     const result = await response.json();
-    //console.log('profile kv ' +  current_address + ' ' +  JSON.stringify(result))
+    console.log('profile kv ' +  current_address + ' ' + pubkey + ' ' +  JSON.stringify(result))
     return result
 }
 
-export const createProfileKV = async (  multisigAddress: string, profile: any ) => {
+export const createProfileKV = async (  multisigAddress: string, pubkey: string, profile: any ) => {
     const result = await fetch(`${API_HOST}${PROFILE_CREATE_API_KV_ROUTE}`, {
         method: "POST",
-        body: JSON.stringify({ multisigAddress, profile }),
+        body: JSON.stringify({ multisigAddress, pubkey, profile }),
         headers: {
           "Content-Type": "application/json",
         },

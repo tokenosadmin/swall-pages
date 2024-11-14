@@ -23,79 +23,102 @@ model event {
 
 
 model auth_recovery {
-  id String @id @default(cuid())
-  provider String
-  identifier String 
-  iss String
-  aud String
-  key_claim_name String
-  key_claim_value String
-  wallet String
-  multisig_address String
-  multisig_address_raw String
-  index Int
-  create_at DateTime @default(now())
-  update_at DateTime
-  email String
-  avatar String
-  name String
-  status String
+  id                    String @id @default(cuid())
+  provider              String
+  identifier            String 
+  iss                   String
+  aud                   String
+  key_claim_name        String
+  key_claim_value       String
+  wallet                String
+  multisig_address      String
+  multisig_address_raw  String
+  create_at             DateTime @default(now())
+  update_at             DateTime @updatedAt
+  email                 String
+  avatar                String
+  name                  String
+  status                String   @default("ACTIVE")
   @@unique([identifier, status], name: "unique_identifier")
 }
 
 model passkey_users {
-  id          String       @id @default(cuid())
-  username    String       
-  displayname String
-  current_address String
-  multisig_address String
-  credentials passkey_credentials[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  status String
+  id                    String       @id @default(cuid())
+  username              String       
+  displayname           String
+  current_address       String
+  multisig_address      String
+  credentials           passkey_credentials[]
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  status                String   @default("ACTIVE")
   @@unique([username, status], name: "unique_username_status")
 }
 
 model passkey_credentials {
-  id     String  @id @default(cuid())
-  user   passkey_users @relation(fields: [userId], references: [id])
-  userId String
-  multisig_address String
-  name       String?
-  externalId String  @unique
-  publicKey  Bytes   @unique
-  signCount  Int     @default(0)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
+  id                    String        @id @default(cuid())
+  user                  passkey_users @relation(fields: [userId], references: [id])
+  userId                String
+  multisig_address      String
+  name                  String?
+  externalId            String  @unique
+  publicKey             Bytes   @unique
+  signCount             Int     @default(0)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
   @@index([externalId])
 }
 
+model transactions {
+  id                        String  @id @default(cuid())
+  digest                    String  @unique
+  sender                    String
+  checkpoint_sequence_no    String
+  total_gas_fee             String
+  raw_json                  String
+  status                    String
+  balances                  transaction_balances[]
+  created_at                DateTime  @default(now())
+  updated_at                DateTime  @updatedAt
+}
+
+model transaction_balances {
+  id                        String  @id @default(cuid())
+  transaction               transactions @relation(fields: [transactionId], references: [id])
+  transactionId             String
+  transaction_digest        String
+  amount                    String
+  coin_type                 String
+  owner                     String
+  raw_json                  String
+  created_at                DateTime  @default(now())
+  updated_at                DateTime  @updatedAt
+}
+
 model profiles {
-  id              String  @id @default(uuid())
-  pubkey          String  @unique
-  event_id        String  @unique
-  current_address String  @unique
-  multisig_address   String  @unique
-  code            String  @unique 
-  parent_code     String?
+  id                String  @id @default(cuid())
+  pubkey            String  @unique
+  event_id          String  @unique
+  current_address   String  @unique
+  multisig_address  String  @unique
+  code              String  @unique 
+  parent_code       String?
   full_name       String?
   user_name       String?
   email           String?
   website         String?
   bio             String?
   avatar          String?
-  status          String
-  joined          DateTime?
-  created_at      DateTime?
-  updated_at      DateTime?
+  status          String   @default("ACTIVE")
+  joined          DateTime
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
 }
 
 model channels {
-  id                  String  @id @default(uuid())
+  id                  String  @id @default(cuid())
   digest              String  @unique
-  owner         String 
+  owner               String 
   pubkey              String?
   event_id            String?  @unique
   current_address     String 
@@ -107,82 +130,80 @@ model channels {
   channel_meta_id     String
   package_id          String
   interval_id         String
-  created_at          DateTime
-  updated_at          DateTime
+  created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
 }
 
 model posts {
-	id            String  @id @default(uuid())
-	pubkey        String
-  current_address String
-	multisig_address   String
-	event_id      String  @unique
+	id                String  @id @default(cuid())
+	pubkey            String
+  current_address   String
+	multisig_address  String
+	event_id          String  @unique
   channel_event_id  String 
-	image         String?
-	caption          String?
-  status        String?
-	created_at    DateTime
-  updated_at    DateTime
+	content           String
+  status            String   @default("ACTIVE")
+	created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
 }
 
 
 model replies {
-	id                String  @id @default(uuid())
+	id                String  @id @default(cuid())
 	pubkey            String
   current_address   String
 	multisig_address  String
 	event_id          String  @unique
   channel_event_id  String 
   post_event_id     String 
-	image             String?
-	caption           String?
-  status            String?
-	created_at        DateTime
-  updated_at        DateTime
+	content           String
+  status            String   @default("ACTIVE")
+	created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
 }
 
 model chats {
-	id                String  @id @default(uuid())
+	id                String  @id @default(cuid())
 	pubkey            String
   current_address   String
 	multisig_address  String
 	event_id          String  @unique
   channel_event_id  String 
-	image             String?
-	text_message      String?
-  status            String?
-	created_at        DateTime
-  updated_at        DateTime
+	content           String
+  status            String   @default("ACTIVE")
+	created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
 }
 
 model dms {
-  id                String  @id @default(uuid())
+  id                     String  @id @default(cuid())
 	from_pubkey            String
-  to_pubkey         String
+  to_pubkey              String
   from_current_address   String
 	from_multisig_address  String
-  to_multisig_address String
-  event_id          String 
-  status            String   @default("ACTIVE")
-	created_at        DateTime
-  updated_at        DateTime
+  to_multisig_address    String
+  content                String
+  event_id               String   @unique
+  status                 String   @default("ACTIVE")
+	created_at             DateTime  @default(now())
+  updated_at             DateTime  @updatedAt
 }
 
 model members {
-	id            String  @id @default(uuid())
-	pubkey        String
-  current_address String
-	multisig_address   String
-  channel_event_id  String 
-  status            String   @default("ACTIVE")
-	created_at    DateTime
-  updated_at    DateTime
+	id                  String  @id @default(cuid())
+	pubkey              String
+  current_address     String
+	multisig_address    String
+  channel_event_id    String 
+  status              String   @default("ACTIVE")
+	created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
   @@unique(name: "identifier", [pubkey, channel_event_id, status])
   @@unique(name: "address_identifier", [multisig_address, channel_event_id, status])
 }
 
 model licenses {
-	id                  String  @id @default(uuid())
+	id                  String  @id @default(cuid())
 	pubkey              String?
   digest              String  @unique
   current_address     String
@@ -198,49 +219,27 @@ model licenses {
   type                String
   package_id          String
   interval_id         String
-	created_at          DateTime
-  updated_at          DateTime
-  status              Boolean @default(true)
+	created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
+  status              String   @default("ACTIVE")
 }
 
 model contacts {
-  id               String  @id @default(uuid())
-	following_pubkey        String
-  follower_pubkey        String
-  following_multisig_address String
-  follower_multisig_address String
-  follower_current_address String
-  event_id      String  @unique
-  deleted_event_id  String?
-  status        String
-  created_at    DateTime
-  updated_at    DateTime
+  id               String  @id @default(cuid())
+	following_pubkey            String
+  follower_pubkey             String
+  following_multisig_address  String
+  follower_multisig_address   String
+  follower_current_address    String
+  event_id                    String  @unique
+  deleted_event_id            String?
+  status                      String   @default("ACTIVE")
+  created_at                  DateTime  @default(now())
+  updated_at                  DateTime  @updatedAt
   @@unique(name: "key_identifier", [following_pubkey, follower_pubkey, status])
   @@unique(name: "address_identifier", [following_multisig_address, follower_multisig_address, status])
 }
 
-model transactions {
-  id                        String  @id @default(uuid())
-  digest                    String  @unique
-  sender                    String
-  checkpoint_sequence_no    String
-  total_gas_fee             String
-  raw_json                  String
-  status                    String
-  created_at                DateTime
-  updated_at                DateTime
-}
-
-model transaction_balances {
-  id                        String  @id @default(uuid())
-  transaction_digest        String
-  amount                    String
-  coin_type                 String
-  owner                     String
-  raw_json                  String
-  created_at                DateTime
-  updated_at                DateTime
-}
 
   
 

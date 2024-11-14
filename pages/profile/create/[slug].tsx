@@ -12,6 +12,7 @@ import { useAtom } from "jotai";
 import { ravenAtom } from "atoms";
 import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
+import { useRouter } from "next/router";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in profile create  ' + JSON.stringify(context.resolvedUrl))
@@ -67,19 +68,31 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     const [images, setImages] = useState([]);
     const [errorMessage, setErrorMessage] = useState('');
     const [loading, setLoading] = useState(false);
+    const router = useRouter();
     const [t,] = useTranslation();
+
+    const redirect = router.query.redirectTo as string
+    const asPath = router.asPath;
 
     useEffect(() => {
         //console.log('in edit existingProfile', JSON.stringify(existingProfile))
         if (existingMain) {
             setFullName(existingMain.name)
-            setUserName(existingMain.email)
+            //setUserName(existingMain.email)
+            if (existingMain.email) {
+                const emailParts = existingMain.email.split('@');
+                if (emailParts.length > 1) {
+                    //console.log('in profile create emailParts ' + emailParts[0])
+                    setUserName(emailParts[0]);
+                }
+            }
             setEmail(existingMain.email)
             setWebsite(existingMain.website)
             setStatus(existingMain.status)
             setBio(existingMain.bio)
             setAvatar(existingMain.picture)
         }
+        // TODO check keys exist and nostr pubkey and localstorage pubkey match
         setLoading(false)
     }, [existingMain])
 
@@ -105,6 +118,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
 
     const handleWebsiteChange = (e: any) => {
         resetError()
+        //console.log('in profile create handleWebsiteChange ' + e.target.value)
         setWebsite(e.target.value)
     }
 
@@ -121,20 +135,20 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
         
     const onChange = async (imageList: any, addUpdateIndex: any) => {
             // data for submitf
-            resetError()
-            console.log('in account ' + imageList, addUpdateIndex);
-            const file = imageList[0].file;
-    
-            let uploaded = await fetch('/api/upload', {
-                method: 'POST',
-                headers: { 'content-type': file?.type || 'application/octet-stream' },
-                body: file,
-            })
-            let result = await uploaded.json()
-            setAvatar(result.url)
-            console.log('in acccount ' + JSON.stringify(result))
-            setImages(imageList);
-        };
+        resetError()
+        console.log('in account ' + imageList, addUpdateIndex);
+        const file = imageList[0].file;
+
+        let uploaded = await fetch('/api/upload', {
+            method: 'POST',
+            headers: { 'content-type': file?.type || 'application/octet-stream' },
+            body: file,
+        })
+        let result = await uploaded.json()
+        setAvatar(result.url)
+        console.log('in acccount ' + JSON.stringify(result))
+        setImages(imageList);
+    };
     
     const onSubmit = async () => {
             resetError()
@@ -165,19 +179,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             }
             //setProfile(null)
             let code = generateUniqueKey(7)
-            // let reponse = await fetch('/api/profile/create', {
-            //     method: 'POST',
-            //     headers: {
-            //     'Content-Type': 'application/json',
-            //     },
-            //     body: JSON.stringify({pubkey: nostr.pubkey, email: email, code: code}),
-            // })
-            // let result = await reponse.json()
-            // console.log('in account ' + JSON.stringify(result))
             let event = await raven?.updateProfile(metadata);
+            //console.log('in profile create event ' + JSON.stringify(nostr))
             let profile = {
                 pubkey: nostr.pub,
                 event_id: event!.id,
+                current_address: user.wallet,
+                multisig_address: multisigAddress,
                 code: code,
                 parent_code: '',
                 full_name: fullName,
@@ -185,19 +193,18 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 email: email,
                 website: website,
                 status: status,
+                joined: new Date(),
                 bio: bio,
                 avatar: avatar,
-                updated_at: new Date()
             }
-            console.log('in profile create ' + JSON.stringify(nostr))
-            console.log('in profile create ' + JSON.stringify(profile))
-            await fetchPost(PROFILE_CREATE_API_ROUTE, JSON.stringify(profile))
-            await createProfileKV(multisigAddress, profile)
-            //console.log('in account ' + JSON.stringify(profile))
-            // Promise.all()
-           // window.location.href = '/profile/details'
-            //console.log('in account ' + JSON.stringify(profile))
-            window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)
+            let result = await fetchPost(PROFILE_CREATE_API_ROUTE, profile)
+            //console.log('in profile create result ' + JSON.stringify(result))
+            await createProfileKV(multisigAddress, nostr.pub, profile)
+            if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                router.push(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}?redirectTo=${redirect}`);
+            } else {
+                router.push(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`);
+            }
     }
     
     if (loading) {
@@ -212,52 +219,48 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 <img src={avatar} className='h-8 w-8 rounded-full'/>
             </div>
             <div className='flex flex-col justify-center items-center mt-2'>
-            <ImageUploading
-                        acceptType={['jpg', 'gif', 'png']}
-                        maxFileSize={1024 * 1024}
-                        value={images}
-                        onChange={onChange}
-                        maxNumber={1}
-                        dataURLKey={avatar}
-                    >
-                        {({
-                            imageList,
-                            onImageUpload,
-                            onImageUpdate,
-                        } : {imageList: any, onImageUpload: any, onImageUpdate: any}) => (
-                            <>
-                                <div className="flex w-screen justify-center items-center">
-                                    {/* {imageList.length > 0 ? '': <img src={avatar} className="w-14 h-14 rounded-full"/>} */}
-                                    {imageList.map((image: any, index: any) => (
-                                        <div key={index} className="flex justify-center items-center w-full">
-                                                <img onClick={() => onImageUpdate(index)} src={avatar} alt="" className='w-20 h-20 rounded-full'/>
-                                        </div>
-                                    ))}
-                                    {imageList.length == 0 && 
-                                        <div onClick={onImageUpload} className='w-20 h-20 rounded-full bg-slate-200 flex justify-center items-center'>
-                                            <PencilSquareIcon className="w-10 h-10 text-violet-950"></PencilSquareIcon>
-                                        </div>}
-                                    
-                                </div> 
-                                <div className='text-violet-950 text-sm font-normal font-default mt-2'>Upload Profile Photo <span className='text-red-600'>*</span> (Max. 600x600px)</div>
-                                <div className='text-zinc-500 text-sm font-normal font-default leading-none mt-2'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div>
-                                {/* {({ imageList, onImageUpload, onImageRemoveAll, errors }) */}
-                                {({ errors } : {errors: any}) => (
-                                    errors && <div>
-                                        {errors.maxNumber && <span>Number of selected images exceed maxNumber</span>}
-                                        {errors.acceptType && <span>Your selected file type is not allow</span>}
-                                        {errors.maxFileSize && <span>Selected file size exceed maxFileSize</span>}
-                                    {/* {errors.resolution && <span>Selected file is not match your desired resolution</span>} */}
+                <ImageUploading
+                    acceptType={['jpg', 'gif', 'png']}
+                    maxFileSize={1024 * 1024}
+                    value={images}
+                    onChange={onChange}
+                    maxNumber={1}
+                    dataURLKey={avatar}
+                >
+                    {({
+                        imageList,
+                        onImageUpload,
+                        onImageUpdate,
+                    } : {imageList: any, onImageUpload: any, onImageUpdate: any}) => (
+                        <>
+                            <div className="flex w-screen justify-center items-center">
+                                {/* {imageList.length > 0 ? '': <img src={avatar} className="w-14 h-14 rounded-full"/>} */}
+                                {imageList.map((image: any, index: any) => (
+                                    <div key={index} className="flex justify-center items-center w-full">
+                                            <img onClick={() => onImageUpdate(index)} src={avatar} alt="" className='w-20 h-20 rounded-full'/>
                                     </div>
-                                )}
-                            </>
-                        )} 
-                    </ImageUploading>
-                {/* <div className='w-20 h-20 rounded-full bg-slate-200 flex justify-center items-center'>
-                    <PencilSquareIcon className="w-10 h-10 text-violet-950"></PencilSquareIcon>
-                </div>
-                <div className='text-violet-950 text-sm font-normal font-default'>Upload Profile Photo* (Max. 600x600px)</div>
-                <div className='text-zinc-500 text-sm font-normal font-default leading-none'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div> */}
+                                ))}
+                                {imageList.length == 0 && 
+                                    <div onClick={onImageUpload} className='w-20 h-20 rounded-full bg-slate-200 flex justify-center items-center'>
+                                        {avatar.length > 0 ? <img src={avatar} className="w-20 h-20 rounded-full"/> 
+                                        : <PencilSquareIcon className="w-10 h-10 text-violet-950"></PencilSquareIcon>}
+                                    </div>}
+                                
+                            </div> 
+                            <div className='text-violet-950 text-sm font-normal font-default mt-2'>Upload Profile Photo <span className='text-red-600'>*</span> (Max. 600x600px)</div>
+                            <div className='text-zinc-500 text-sm font-normal font-default leading-none mt-2'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div>
+                            {/* {({ imageList, onImageUpload, onImageRemoveAll, errors }) */}
+                            {({ errors } : {errors: any}) => (
+                                errors && <div>
+                                    {errors.maxNumber && <span>Number of selected images exceed maxNumber</span>}
+                                    {errors.acceptType && <span>Your selected file type is not allow</span>}
+                                    {errors.maxFileSize && <span>Selected file size exceed maxFileSize</span>}
+                                {/* {errors.resolution && <span>Selected file is not match your desired resolution</span>} */}
+                                </div>
+                            )}
+                        </>
+                    )} 
+                </ImageUploading>
             </div>
             <div className="w-full h-auto p-6 bg-white rounded-xl flex-col justify-start items-start gap-y-8 inline-flex">
                 <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">

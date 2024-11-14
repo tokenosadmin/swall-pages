@@ -1,14 +1,3 @@
-// id                String  @id @default(cuid())
-// multisig_address  String 
-// digest            String @unique
-// channel_id        String  
-// channel_pool_id   String
-// channel_meta_id   String
-// package_id        String
-// interval_id       String
-// created_at        DateTime
-// updated_at        DateTime
-
 import prisma from "lib/prisma";
 import type { NextApiRequest, NextApiResponse } from 'next'
 

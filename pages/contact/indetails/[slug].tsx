@@ -18,18 +18,16 @@ import { truncateMiddle } from "utils/truncate";
 import { SlUserFollow } from "react-icons/sl";
 import axios from "axios";
 import { ravenAtom } from "atoms";
+import { getNostrKV } from "client/nostr";
 
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
     let following_address = slug
-    const swall = context.query.swall;
-    console.log('in contact details' + swall)
-    console.log('in contact details' + slug)
-    let event_id = slug
+    let nostrRes = await getNostrKV(following_address)
     let following_profile = null
-    let profileRes = await getProfileKV(following_address)
+    let profileRes = await getProfileKV(following_address, nostrRes.pub)
     if (profileRes) {
         following_profile = profileRes
     }
@@ -169,11 +167,11 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                                 </div>
                                 <div className="text-white text-xs font-normal font-default">Chat</div>
                             </div> */}
-                            <div onClick={() => router.push('/channel/explore')} className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-amber-400 rounded-full h-10 w-10 flex justify-center items-center">
+                            <div onClick={handleFollowClick}  className="group flex flex-col items-center">
+                                <div className="bg-sky group-hover:bg-yellow rounded-full h-10 w-10 flex justify-center items-center">
                                     <SlUserFollow className="h-6 w-6 text-white"/>
                                 </div>
-                                <div onClick={handleFollowClick} className="text-white group-hover:text-amber-400 text-xs font-normal font-default">Follow</div>
+                                <div className="text-white group-hover:text-yellow text-xs font-normal font-default">Follow</div>
                             </div>
                             {/* <div onClick={() => router.push('/channel/create')} className="flex flex-col items-center">
                                 <div className="bg-sky rounded-full h-10 w-10 flex items-center justify-center">

@@ -28,9 +28,7 @@ export default async function handler(
               bio,
               status,
               avatar,
-              joined,
-              created_at,
-              updated_at
+              joined
             } = req.body;
            // console.log('in access save or update ' + JSON.stringify(req.body))
         
@@ -51,12 +49,12 @@ export default async function handler(
                   full_name,
                   user_name,
                   email,
-                  status,
                   website,
                   bio,
                   avatar,
                   joined,
-                  updated_at
+                  updated_at: new Date(),
+                  status: status
                 },
                 create: {
                   // Fields to create a new account if it doesn't exist
@@ -69,13 +67,13 @@ export default async function handler(
                   full_name,
                   user_name,
                   email,
-                  status,
+                  status: status,
                   website,
                   bio,
                   avatar,
                   joined,
-                  updated_at,
-                  created_at
+                  updated_at: new Date(),
+                  created_at: new Date()
                 },
               });
               res.status(200).json(tx);

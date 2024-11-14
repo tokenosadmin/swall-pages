@@ -18,7 +18,6 @@ import {
     RavenState,
     CommunityMessage
 } from 'types';
-import {MY_CHANNELS} from 'const';
 import Raven from 'raven/raven';
 
 

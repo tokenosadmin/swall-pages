@@ -73,7 +73,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
         }
     }, [multisigAddress]);
 
-    const createProfileKV = async (  multisigAddress: string, profile: any ) => {
+    const createProfileKV = async (  multisigAddress: string, pubkey: string, profile: any ) => {
         const result = await fetch(`${PROFILE_CREATE_API_KV_ROUTE}`, {
             method: "POST",
             body: JSON.stringify({ multisigAddress, profile }),
@@ -152,7 +152,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
                 body: JSON.stringify(profile),
             })
             let result = await reponse.json()
-            await createProfileKV(multisigAddress, profile)
+            await createProfileKV(multisigAddress, nostr.pub, profile)
             //window.location.href = '/profile/details'
             //router.push('/profile/details')
         } catch(err) {

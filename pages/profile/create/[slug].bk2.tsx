@@ -38,8 +38,9 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     }
     
     let multisigAddress = slug
-    let existingProfile = await getProfileKV(multisigAddress) || null
     let nostr = await getNostrKV(slug)
+    let existingProfile = await getProfileKV(multisigAddress, nostr.pub) || null
+
     //console.log('in profile create existingProfile', existingProfile)
     let mainRes = await getMainKV(multisigAddress)
     let existingMain = null
@@ -150,13 +151,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                     // })
                     // let result = await reponse.json()
                     await fetchPost(PROFILE_CREATE_API_ROUTE, JSON.stringify(profile))
-                    await createProfileKV(multisigAddress, profile)
+                    await createProfileKV(multisigAddress, nostr.pub, profile)
                 } catch(err) {
                     console.log(err)
                 }
                 //router.push(redirectURL, undefined, { shallow: true })
             }
-            let profileRes = await getProfileKV(multisigAddress)
+            let profileRes = await getProfileKV(multisigAddress, nostr.pub)
             //console.log('profileRes', profileRes)
             if (profileRes) {
                 setProfile(profileRes)
@@ -248,7 +249,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                 body: JSON.stringify(newProfile),
             })
             let result = await reponse.json()
-            await createProfileKV(multisigAddress, newProfile)
+            await createProfileKV(multisigAddress, nostr.pub, newProfile)
             //window.location.href = '/profile/details'
             //router.push('/profile/details')
         } catch(err) {
