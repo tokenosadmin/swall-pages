@@ -16,10 +16,8 @@ async function handler(
         let license: any = await prisma.$queryRaw`SELECT * from licenses 
         where licenses.owner = ${req.body.multisigAddress} 
         and licenses.channel_event_id = ${req.body.channel_event_id} 
-        and licenses.status = true and licenses.type= 'buy' 
+        and licenses.status = 'ACTIVE' and licenses.type= 'buy' 
         order by licenses.created_at desc limit 1`
-
-        //console.log('in get list' + JSON.stringify(accesses))
 
         res.status(200).json(license )
 

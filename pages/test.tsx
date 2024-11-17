@@ -16,6 +16,9 @@ export default function Test() {
     const [error, setError] = useState<string>('');
     const [raven] = useAtom(ravenAtom)
     const [profiles, setProfiles] = useState<any[]>([])
+    const [result, setResult] = useState<string>('');
+    const [licenseSUIPrice, setLicenseSUIPrice] = useState<string>('');
+    const [licenseUSDPrice, setLicenseUSDPrice] = useState<string>('');
     const router = useRouter();
 
    // const NETWORK: NetworkName = 'testnet';
@@ -56,42 +59,42 @@ export default function Test() {
    
     //     return true
     //   })
-    useEffect(() => {
-        function handlePopStateEvent(e: any) {
-            console.log(e);
-            console.log("Check if the function Working")
-           // window.history.pushState(null, '', window.location.href);
-            window.location.href = '/banner'
-        }
-        // window.history.pushState(null, '', '/home');
+    // useEffect(() => {
+    //     function handlePopStateEvent(e: any) {
+    //         console.log(e);
+    //         console.log("Check if the function Working")
+    //        // window.history.pushState(null, '', window.location.href);
+    //         window.location.href = '/banner'
+    //     }
+    //     // window.history.pushState(null, '', '/home');
 
-        // window.history.pushState(null, '', '/about');
+    //     // window.history.pushState(null, '', '/about');
 
-        window.history.pushState(null, '', 'test1');
+    //     window.history.pushState(null, '', 'test1');
 
-        window.history.pushState(null, '', 'test2');
+    //     window.history.pushState(null, '', 'test2');
 
-        window.history.pushState(null, '', 'test3');
+    //     window.history.pushState(null, '', 'test3');
 
-        window.history.pushState(null, '', '/authzk/login');
-        window.history.pushState(null, '', '/test');
+    //     window.history.pushState(null, '', '/authzk/login');
+    //     window.history.pushState(null, '', '/test');
 
     
-        console.log("Check if Effect Working")
+    //     console.log("Check if Effect Working")
     
-        window.addEventListener("popstate", handlePopStateEvent);
+    //     window.addEventListener("popstate", handlePopStateEvent);
     
-        return () => window.removeEventListener("popstate", handlePopStateEvent);
+    //     return () => window.removeEventListener("popstate", handlePopStateEvent);
     
-    }, []);
+    // }, []);
 
-    useEffect(() => {
-        console.log('in test fetchAllProfiles')
-        raven?.fetchAllProfiles().then(profiles => {
-            setProfiles(profiles)
-            //console.log('in test fetchAllProfiles ' + JSON.stringify(profiles))
-        })
-    }, [raven])
+    // useEffect(() => {
+    //     console.log('in test fetchAllProfiles')
+    //     raven?.fetchAllProfiles().then(profiles => {
+    //         setProfiles(profiles)
+    //         //console.log('in test fetchAllProfiles ' + JSON.stringify(profiles))
+    //     })
+    // }, [raven])
 
     
     // useEffect(() => {
@@ -131,15 +134,46 @@ export default function Test() {
     //     };
     // }, [router]);
 
+    const handleJoin = async () => {
+        let res = await fetchPost("/api/member/joinTotalKV", {join: true, exit: false, buy: false, sell: false, licenseSUIPrice: licenseSUIPrice, licenseUSDPrice: licenseUSDPrice})
+        setResult(res)
+    }
+
+    const handleExit = async () => {
+        let res = await fetchPost("/api/member/exitTotalKV", {join: false, exit: true, buy: false, sell: false, licenseSUIPrice: licenseSUIPrice, licenseUSDPrice: licenseUSDPrice})
+        setResult(res)
+    }
+
+    const handleBuy = async () => {
+        let res = await fetchPost("/api/license/buyTotalKV", {licenseSUIPrice: licenseSUIPrice, licenseUSDPrice: licenseUSDPrice})
+        setResult(res)
+    }
+
+    const handleSell = async () => {
+        let res = await fetchPost("/api/license/sellTotalKV", {licenseSUIPrice: licenseSUIPrice, licenseUSDPrice: licenseUSDPrice})
+        setResult(res)
+    }
+
 
     return <div>
-        <h1>Page with Disabled Back Button</h1>
+        {/* <h1>Page with Disabled Back Button</h1>
         {profiles.length}
-        {profiles.map(p => <div key={p.id}>{p.id} {JSON.stringify(p)}</div>)}
+        {profiles.map(p => <div key={p.id}>{p.id} {JSON.stringify(p)}</div>)} */}
         {/* <button onClick={getFaucet}>Get Faucet</button> */}
         {/* <button onClick={getKV}>Get KV Keys</button> */}
         {/* {error && <div>{error}</div>} */}
         {/* {faucet && <div>{JSON.stringify(faucet)}</div>}
         {balance && <div>{JSON.stringify(balance)}</div>} */}
+        <div>License USD Price</div>
+        <input type="text" value={licenseSUIPrice} onChange={e => setLicenseSUIPrice(e.target.value)} />
+        <div>License SUI Price</div>
+        <input type="text" value={licenseUSDPrice} onChange={e => setLicenseUSDPrice(e.target.value)} />
+        <div className="flex flex-row gap-4">
+            <button onClick={handleJoin}>Join</button>
+            <button onClick={handleExit}>Exit</button>
+            <button onClick={handleBuy}>Buy</button>
+            <button onClick={handleSell}>Sell</button>
+        </div>
+        {result && <div>{JSON.stringify(result)}</div>}
     </div>
 }   

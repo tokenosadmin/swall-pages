@@ -7,7 +7,7 @@ import { BookmarkIcon } from "@heroicons/react/24/outline";
 import { useRouter } from "next/router";
 import ChannelListGrid from "components/channel-list-grid";
 
-const MyChannels = () => {
+const MyChannels = ( {multisigAddress} : {multisigAddress: string}) => {
   const [channels, setChannels] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);

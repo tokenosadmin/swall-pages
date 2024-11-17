@@ -22,11 +22,8 @@ export default function WalletLicenseList({ multisigAddress, licenseId }: {multi
     const [loading, setLoading] = useState(true);
     const [selectedLicense, setSelectedLicense] = useState('');
     const [license, setLicense] = useState(null)
-    const [memberTotal, setMemberTotal] = useState(0)
-    const [licenseTotal, setLicenseTotal] = useState(0)
   
     const fetchMoreData = () => {
-
         axios
             .post(`${WALLET_LICENSES_API_ROUTE}`, { multisigAddress: multisigAddress, currentPage: page, pageSize: 20 })
             .then((res) => {
@@ -46,7 +43,6 @@ export default function WalletLicenseList({ multisigAddress, licenseId }: {multi
   
     useEffect(() => {
         const getData = async () => {
-
             if (licenseId) {
                 axios
                 .get(`${API_HOST}/${LICENSE_GET_BY_DIGEST_API_ROUTE}`)
@@ -57,11 +53,11 @@ export default function WalletLicenseList({ multisigAddress, licenseId }: {multi
                 axios
                     .post(`${WALLET_CHANNELS_API_ROUTE}`, { multisigAddress: multisigAddress, currentPage: 1, pageSize: 20 })
                     .then((res) => {
-                    if (res.data.length === 0) {
-                        setHasMore(false);
-                    }  else {
-                        setLicenses((prevItems) => [...prevItems, ...res.data.channels]);
-                        }
+                        if (res.data.length === 0) {
+                            setHasMore(false);
+                        }  else {
+                            setLicenses((prevItems) => [...prevItems, ...res.data.channels]);
+                            }
                     }).catch((err) => console.log(err));
                 axios
                     .post(`${API_HOST}/${WALLET_LICENSE_GET_PRICE_API_ROUTE}`, { multisigAddress: multisigAddress, channel_event_id: '' })

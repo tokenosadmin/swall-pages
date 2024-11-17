@@ -58,13 +58,15 @@ curl --location --request POST 'https://faucet.testnet.sui.io/v1/gas' \
 --header 'Content-Type: application/json' \
 --data-raw '{
     "FixedAmountRequest": { 
-        "recipient": "0xa6a263a5e790e2915ccca4cf48a9bcacb32673e7ebdd09da28c08490261e1bf0" 
+        "recipient": "0x8b475754512732c6bc3a931d74d9bf45b54ea4ddf81f1d34f712c7c1574f416a" 
     } 
 }'
 
 sui client publish --gas-budget 1000000000
 
 sui client publish --skip-dependency-verification
+
+sui client transfer-sui --to 0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b --sui-coin-object-id \  0x9568d44fbe704d0affb1a3a0be9416a4c3ed3b3687580d649d293c041b0151b4
 
 # remove all keys in redis
 redis-cli FLUSHALL

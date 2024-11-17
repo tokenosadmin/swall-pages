@@ -129,6 +129,7 @@ export const PROFILE_SUFFIX = 'profile'
 // channel
 export const CHANNEL_MODULE_ROUTE = '/channel'
 export const CHANNEL_CREATE_ROUTE = '/channel/create'
+export const CHANNEL_CONFIRM_ROUTE = '/channel/confirm'
 export const CHANNEL_OVERVIEW_ROUTE = '/channel/overview'
 export const CHANNEL_EXPLORE_ROUTE = '/channel/explore'
 export const CHANNEL_GALLERY_API_ROUTE = '/api/channel/total'

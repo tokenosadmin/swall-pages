@@ -147,7 +147,27 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             </div>
             <div className="flex flex-col">
                 <div className="text-violet-950 text-base font-bold font-default leading-snug px-2">My Balance</div>
-                <div className="text-violet-950 text-4xl font-black font-default text-center mt-4">${(price * balance / SUI_MIST).toFixed(2)}</div>
+                <div className="grid grid-cols-3">
+                    <div className="text-violet-950 text-base font-semibold font-default text-center mt-6"> ≈ ${(price * balance / SUI_MIST).toFixed(2)}</div>
+                    <div className="text-violet-950 text-3xl font-black font-default text-center mt-4">{(balance / SUI_MIST).toFixed(2)} SUI</div>
+                    <Toast.Provider swipeDirection="up">
+                        <div className="flex flex-col items-center">
+                            <div onClick={getFaucet}  className='bg-sky rounded-full w-12 h-12 flex items-center justify-center'>
+                                <FaFaucetDrip className="w-6 h-6 text-white"/>
+                            </div>
+                            <div className='text-sky text-sm font-normal font-default'>Test Token</div>
+                        </div>
+                        <Toast.Root         
+                            open={faucetDone}
+                            onOpenChange={setFaucetDone} duration={3000} className='absolute bottom-10 right-10 flex gap-x-2 items-center shadow-lg bg-sky text-white rounded-xl'>
+                            <Toast.Description className='font-bold px-2 py-1 text-center w-32'>
+                                <div>Get 1 SUI Test Token Done</div>
+                                <div>{JSON.stringify(faucet)}</div>
+                            </Toast.Description>
+                        </Toast.Root>
+                        <Toast.Viewport />
+                    </Toast.Provider> 
+                </div>
                 {/* <div className="flex justify-center items-center gap-x-2 mt-2">
                     <div className="text-violet-950 text-xs font-bold font-default text-center">{truncateMiddle(multisigAddress, 18, '.....')}</div>
                     <Toast.Provider swipeDirection="up">
@@ -189,20 +209,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                                         {/* <div className="text-violet-950 text-sm font-normal font-default">SUI Wallet Address</div> */}
                                         <div className="flex justify-between items-center w-full gap-x-5">
                                             <div className="text-violet-950 text-sm font-normal font-default break-words w-full">{multisigAddress}</div>
-                                            {/* <div className="text-violet-950 text-xs font-bold font-default text-center">{truncateMiddle(multisigAddress, 20, '.........')}</div> */}
-                                            {/* <Toast.Provider swipeDirection="up">
-                                                <div onClick={handleAddressCopyClick} className="text-violet-950 w-5 h-5 flex items-center">
-                                                    <ClipboardDocumentIcon/>
-                                                </div>
-                                                <Toast.Root         
-                                                    open={ckbCopy}
-                                                    onOpenChange={setCkbCopy} duration={3000} className='absolute bottom-20 right-10 flex gap-x-2 items-center shadow-lg bg-sky text-white rounded-xl'>
-                                                    <Toast.Description className='font-bold px-2 py-1 text-center w-32'>
-                                                        <div>Address Copied</div>
-                                                    </Toast.Description>
-                                                </Toast.Root>
-                                                <Toast.Viewport />
-                                            </Toast.Provider> */}
                                             {/* <div className="text-violet-950 text-sm font-normal font-default"><MdContentCopy className="w-5 h-5"/></div> */}
                                         </div>
                                     </div>
@@ -297,23 +303,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                             </Drawer.Content>
                         </Drawer.Portal>
                     </Drawer.Root>
-                    {/* <Toast.Provider swipeDirection="up">
-                        <div className="flex flex-col items-center">
-                            <div onClick={getFaucet}  className='bg-sky rounded-full w-12 h-12 flex items-center justify-center'>
-                                <FaFaucetDrip className="w-6 h-6 text-white"/>
-                            </div>
-                            <div className='text-sky text-sm font-normal font-default'>Test Token</div>
-                        </div>
-                        <Toast.Root         
-                            open={faucetDone}
-                            onOpenChange={setFaucetDone} duration={3000} className='absolute bottom-10 right-10 flex gap-x-2 items-center shadow-lg bg-sky text-white rounded-xl'>
-                            <Toast.Description className='font-bold px-2 py-1 text-center w-32'>
-                                <div>Get 1 SUI Test Token Done</div>
-                                <div>{JSON.stringify(faucet)}</div>
-                            </Toast.Description>
-                        </Toast.Root>
-                        <Toast.Viewport />
-                    </Toast.Provider> */}
                 </div>)}
                 {activeIndex === 1 && (
                 <div className="my-4 w-screen flex justify-center">

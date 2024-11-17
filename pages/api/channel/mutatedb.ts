@@ -15,12 +15,17 @@ export default async function handler(
             const {
                 owner, 
                 digest,
+                pubkey,
+                event_id,
+                banner,
+                current_address,
+                channel_name,
+                channel_description,
                 channel_id,  
                 channel_pool_id,
                 channel_meta_id,
                 package_id,
                 interval_id,
-                current_address,
                 created_at,
                 updated_at
             } = req.body;
@@ -35,6 +40,11 @@ export default async function handler(
                 update: {
                   // Fields to update if the account exists
                     owner, 
+                    pubkey,
+                    event_id,
+                    banner,
+                    channel_name,
+                    channel_description,
                     channel_id,  
                     channel_pool_id,
                     channel_meta_id,
@@ -47,6 +57,11 @@ export default async function handler(
                   // Fields to create a new account if it doesn't exist
                     owner, 
                     digest,
+                    pubkey,
+                    event_id,
+                    banner,
+                    channel_name,
+                    channel_description,
                     current_address,
                     channel_id,  
                     channel_pool_id,

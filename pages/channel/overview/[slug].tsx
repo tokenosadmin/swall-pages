@@ -6,11 +6,17 @@ import "react-multi-carousel/lib/styles.css";
 import { ArrowLeftIcon, MagnifyingGlassIcon, PlusCircleIcon, BookmarkIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import ChannelCarouselGrid from 'components/channel-carousel-grid';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { LuPlus, LuTv } from "react-icons/lu";
 import BottomNav from 'components/nav/BottomNav';
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Fragment } from "react";
 import axios from "axios";
+import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
+import MyChatsReplyList from "components/my-chats-reply-list";
 import { fetchPost } from "client";
+import ChannelOverviewMemberList from "components/channel-overview-member-list";
+import ChannelOverviewLicenseList from "components/channel-overview-license-list";
+import { CHANNEL_CREATE_ROUTE } from "const";
 
 const responsive = {
     mobile: {
@@ -87,12 +93,18 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     return { props: { multisigAddress, nostr: nostr } };
 }
 
+const tabs = [
+    {id: 0, name: 'Members'},
+    {id: 1, name: 'Licenses'},
+]
+
 export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} : {session: any, multisigAddress: string, nostr: any}) => {
     const {localSession, user} = session
     const [items, setItems] = useState([])
     const [members, setMembers] = useState([])
     const [licenses, setLicenses] = useState([])
     const [loading, setLoading] = useState(true);
+    const [activeIndex, setActiveIndex] = useState(0);
 
     useEffect(() => {
         const getData = async () => {
@@ -126,96 +138,92 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
     const router = useRouter()
     return (
         <div>
-            <div className="bg-purpple w-screen h-auto">
-                <div className="flex justify-between items-center px-2 py-2">
+            <div className="bg-white w-screen h-auto">
+                <div className="grid grid-cols-3 p-2">
                     <div className="text-white text-sm font-bold font-default leading-snug">
                         {/* <ArrowLeftIcon className="w-6 h-6"/> */}
                     </div>
-                    <div className="text-white text-lg font-bold font-default leading-snug">My Channels</div>
-                    <div className="flex gap-x-2">
-                        <MagnifyingGlassIcon className="w-6 h-6 text-white"/>
-                        <PlusCircleIcon onClick={() => router.push(`/channel/create/${multisigAddress}`)} className="w-6 h-6 text-white"/>  
+                    <div className="text-sky text-lg font-bold font-default leading-snug">My Channels</div>
+                    <div className="flex justify-end gap-x-2">
+                        <MagnifyingGlassIcon className="w-6 h-6 text-sky"/>
+                        <LuPlus  onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="w-6 h-6 text-sky"/>  
                     </div>
                 </div>
-                <div className="px-2 w-screen">
-                    <button onClick={() => router.push('/channel/explore')} className="bg-sky py-2 w-full rounded-xl my-4 text-white text-base font-bold font-default">Explore Channels</button>
+                <div className="px-10 w-screen">
+                    <button onClick={() => router.push('/channel/explore')} className="bg-sky py-2 w-full rounded-xl my-4 text-white text-base font-bold font-default">
+                        <div className="flex justify-center items-center gap-x-2">
+                            Explore Channels
+                            <LuTv className="w-5 h-5 text-white"/>
+                        </div>
+                    </button>
                 </div>
-                <div onClick={() => router.push('/channel/mychannels')} className="flex justify-end items-center gap-x-1 px-4">
-                    <div className="text-sky text-base font-default">View All</div>
-                    <div className="text-sky w-4 h-4"><ChevronRightIcon/></div>
-                </div>
-                <div className='pb-8 relative px-2 w-screen mt-4 h-80'>
-                    {items && items.length > 0? <Carousel responsive={responsive} renderDotsOutside={true} 
+                {items && items.length > 0? 
+                <div className='pb-8 relative px-2 w-screen mt-2 h-80 bg-yellow'>
+                    <div onClick={() => router.push('/channel/mychannels')} className="flex justify-end items-center gap-x-1 pt-4">
+                        <div className="text-sky text-base font-default">View All</div>
+                        <div className="text-sky w-4 h-4"><ChevronRightIcon/></div>
+                    </div>
+                    <Carousel responsive={responsive} renderDotsOutside={true} 
                         showDots={true} swipeable
                         itemClass="">
                         {items && items.length > 0 && items.map((i: any) => (
                             <ChannelCarouselGrid key={i.id} nostr={nostr} multisigAddress={multisigAddress} channel={i}/>
                         ))}
                     </Carousel>
-                    : 
-                    <>
-                        <div className='text-center text-white text-base font-bold font-default'>No channels yet...</div>
-                        <div className='text-white text-base font-normal font-default px-8 text-center'>Create a channel to share memes and chat with the community.</div>
+                </div>
+                : 
+                <div className='pb-8 relative px-2 w-screen mt-2 h-48 bg-yellow'>
+                    <div className="flex flex-col justify-center items-center h-full">
+                        <div className='text-center text-violet-950 text-base font-bold font-default'>No channels yet...</div>
+                        <div className='text-violet-950 text-base font-normal font-default px-8 text-center'>Create a channel to share memes and chat with the community.</div>
                         <div className='flex justify-center px-4 mt-4'>
-                            <button className='bg-sky w-full rounded-xl py-4'>
-                                <span className='text-white font-bold'>Add a Channel</span>
+                            <button onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className='flex flex-col justify-center items-center'>
+                                <div className="bg-sky rounded-full w-10 h-10 flex justify-center items-center">
+                                    <LuTv className="w-6 h-6 text-white"/>
+                                </div>
+                                <div className='text-sky font-normal font-default text-sm'>Add a Channel</div>
                             </button>
                         </div>
-                    </>}
+                    </div>
+                </div>}
+            </div>
+            <TabGroup defaultIndex={activeIndex}>
+                <div className="w-full px-2">
+                    <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>
+                        {tabs.map((tab) => (
+                        <Tab as={Fragment} key={tab.id}>
+                            {({ selected }) =>                         
+                                <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
+                                    : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
+                                    onClick={() => {
+                                        setActiveIndex(tab.id)
+                                    }}
+                                >
+                                {tab.name}
+                                </button>
+                            }
+                        </Tab>
+                        ))}
+                    </TabList>
                 </div>
-            </div>
-            <div className='text-purpple text-sm font-bold font-default px-2 mt-2'>Members (Last 30 Days with change)</div>
-            <div className="flex justify-center">
-                {members && members.length > 0? <LineChart
-                    width={400}
-                    height={250}
-                    data={data}
-                    margin={{
-                        top: 20,
-                        right: 0,
-                        left: 10,
-                        bottom: 0,
-                    }}
-                    >
-                    {/* <CartesianGrid strokeDasharray="3 3" /> */}
-                    <XAxis dataKey="name" stroke="#351c75"/>
-                    <YAxis stroke="#351c75" orientation="right"/>
-                    <Tooltip content={<CustomTooltip />}/>
-                    <Legend />
-                    {/* <Line type="monotone" dataKey="pv" stroke="#8884d8" activeDot={{ r: 8 }} /> */}
-                    <Line type="monotone" dataKey="price" stroke="#E5E900" />
-                </LineChart>
-                : 
-                <div className='font-normal font-default px-10 h-32 flex justify-center items-center'>There is no data available at the moment. Please check back later. </div>}
-            
-            </div>
-
-            <div className='text-purpple text-sm font-bold font-default px-2'>Licenses (Last 30 Days with change)</div>
-            <div className="flex justify-center mb-20">
-                {licenses && licenses.length > 0 ? <LineChart
-                    width={400}
-                    height={250}
-                    data={data}
-                    margin={{
-                        top: 20,
-                        right: 0,
-                        left: 10,
-                        bottom: 0,
-                    }}
-                    >
-                    {/* <CartesianGrid strokeDasharray="3 3" /> */}
-                    <XAxis dataKey="name" stroke="#351c75"/>
-                    <YAxis stroke="#351c75" orientation="right"/>
-                    <Tooltip content={<CustomTooltip />}/>
-                    <Legend />
-                    {/* <Line type="monotone" dataKey="pv" stroke="#8884d8" activeDot={{ r: 8 }} /> */}
-                    <Line type="monotone" dataKey="price" stroke="#351c75" />
-                </LineChart>
-                :
-                <div className='font-normal font-default px-10 h-32 flex justify-center items-center'>There is no data available at the moment. Please ack later. </div>}
-                
-            </div>
-            <BottomNav index={0} user={null}/>
+                <TabPanels className='pt-2'>
+                    {tabs.map((tab) => (
+                        <TabPanel key={tab.id}>
+                            {tab.id == 0 && (
+                                <div className="flex flex-col h-auto px-2 overflow-auto">
+                                    <ChannelOverviewMemberList/>
+                                </div>)
+                            }
+                            {tab.id == 1 && (
+                                <div className="flex flex-col h-auto px-2 overflow-auto">
+                                    <ChannelOverviewLicenseList/>
+                                </div>
+                            )}
+                        </TabPanel>
+                    ))}
+                </TabPanels>
+            </TabGroup>
+            <BottomNav index={2} user={null}/>
         </div>
     )
 })

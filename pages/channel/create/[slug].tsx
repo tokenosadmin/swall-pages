@@ -8,7 +8,8 @@ import { API_HOST, RPID } from "lib/api/move";
 import { useState } from "react";
 import ImageUploading from 'react-images-uploading'
 import { Drawer } from "vaul";
-import { CHANNEL_CREATE_KV_API_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, CHANNEL_OVERVIEW_ROUTE, CKB_SHANOON, LICENSE_CREATE_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST } from 'const';
+import { CHANNEL_CONFIRM_ROUTE, CHANNEL_CREATE_KV_API_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, CHANNEL_OVERVIEW_ROUTE, CKB_SHANOON, LICENSE_CREATE_KV_API_ROUTE, 
+    LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST } from 'const';
 import { cropImage } from "utils/crop";
 import Cropper from "react-easy-crop";
 import {
@@ -18,6 +19,7 @@ import {
     DialogContent,
     DialogActions
   } from "@mui/material";
+import { LuUploadCloud } from "react-icons/lu";
 import axios from "axios";
 import { useRouter } from "next/router";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
@@ -28,78 +30,88 @@ import { getNostrKV } from "client/nostr";
 import { GetServerSideProps } from "next";
 import { fetchPost } from "client";
 import { Kind } from "nostr-tools";
+import CreateChannelCountdownDrawer from "components/create-channel-countdown";
 
 
 
-const ImageUploadingButton = ({ value, onChange, types, maxSize, ...props } : {value: any, onChange: any, types: any, maxSize: any }) => {
+const ImageUploadingButton = ({ value, onChange, types, maxSize, image,  ...props } 
+    : {value: any, onChange: any, types: any, maxSize: any, image: any }) => {
     return (
       <ImageUploading value={value} onChange={onChange}>
         {({ onImageUpload, onImageUpdate, isDragging, dragProps, }) => (
         <div className="flex flex-col w-full">
-            <div className="text-sky text-sm font-normal font-default leading-tight mt-4">Upload Channel Banner(Max. 1200x1200px) <span className="text-red-600">*</span> </div>
             <button
                 style={isDragging ? { color: 'red' } : undefined}
-                className='className="h-10 px-4 py-2.5 bg-white rounded-lg shadow border border-sky justify-center items-center gap-2 flex flex-col w-full mt-4'
+                className='className="w-screen bg-zinc-500/30 h-40'
                 onClick={onImageUpload}
                 {...dragProps}
-            >
-                <div className="flex items-center gap-x-2">
-                    <div className="h-6 w-6 text-sky"><ArrowUpTrayIcon/></div>
-                    <div className="text-base font-normal font-default leading-none text-sky">Upload Photo</div>
-                </div>
-                <div className="text-base font-normal font-default leading-none text-sky">SVG, PNG, or JPG (Max. 2 MB)</div>
+            >   
+                {/* {JSON.stringify(image)} */}
+                {image.length > 0 ? (
+                    <div className="flex justify-center w-full">
+                        <img className="h-40" src={image[0].dataURL} alt="blab" />
+                    </div>
+                ): (
+                    <div className="flex items-center gap-x-2 justify-center">
+                        <div className="h-6 w-6 text-violet-950"><ArrowUpTrayIcon/></div>
+                        <div className="text-base font-normal font-default leading-none text-violet-950">Upload Banner</div>
+                    </div>
+                )}
+                
             </button>
-            </div>
+            <div className="text-violet-950 text-sm font-normal font-default leading-tight mt-4 px-2">Upload Channel Banner(Max. 1200x1200px) <span className="text-red-600">*</span> </div>
+            <div className="text-base font-normal font-default leading-none text-zinc-500 px-2">Supported formats: SVG, PNG, or JPG (Max. 2 MB)</div>
+        </div>
         )}
       </ImageUploading>
     );
 };
 
-const ImageCropper = ({
-    open,
-    image,
-    onComplete,
-    containerStyle,
-    ...props
-  }: {open: any, image: any, onComplete: any, containerStyle: any}) => {
-    const [crop, setCrop] = useState({ x: 0, y: 0 });
-    const [zoom, setZoom] = useState(1);
-    const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+// const ImageCropper = ({
+//     open,
+//     image,
+//     onComplete,
+//     containerStyle,
+//     ...props
+//   }: {open: any, image: any, onComplete: any, containerStyle: any}) => {
+//     const [crop, setCrop] = useState({ x: 0, y: 0 });
+//     const [zoom, setZoom] = useState(1);
+//     const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
   
-    return (
-      <Dialog open={open} maxWidth="sm" fullWidth={true}>
-        <DialogTitle>Crop Image</DialogTitle>
+//     return (
+//       <Dialog open={open} maxWidth="sm" fullWidth={true}>
+//         <DialogTitle>Crop Image</DialogTitle>
   
-        <DialogContent>
-          <div style={containerStyle}>
-            <Cropper
-              image={image}
-              crop={crop}
-              zoom={zoom}
-              aspect={1}
-              onCropChange={setCrop}
-              onCropComplete={(_, croppedAreaPixels: any) => {
-                setCroppedAreaPixels(croppedAreaPixels);
-              }}
-              onZoomChange={setZoom}
-              {...props}
-            />
-          </div>
-        </DialogContent>
+//         <DialogContent>
+//           <div style={containerStyle}>
+//             <Cropper
+//               image={image}
+//               crop={crop}
+//               zoom={zoom}
+//               aspect={1}
+//               onCropChange={setCrop}
+//               onCropComplete={(_, croppedAreaPixels: any) => {
+//                 setCroppedAreaPixels(croppedAreaPixels);
+//               }}
+//               onZoomChange={setZoom}
+//               {...props}
+//             />
+//           </div>
+//         </DialogContent>
   
-        <DialogActions>
-          <Button
-            color="primary"
-            onClick={() =>
-              onComplete(cropImage(image, croppedAreaPixels, console.log))
-            }
-          >
-            Finish
-          </Button>
-        </DialogActions>
-      </Dialog>
-    );
-  };
+//         <DialogActions>
+//           <Button
+//             color="primary"
+//             onClick={() =>
+//               onComplete(cropImage(image, croppedAreaPixels, console.log))
+//             }
+//           >
+//             Finish
+//           </Button>
+//         </DialogActions>
+//       </Dialog>
+//     );
+// };
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
@@ -125,10 +137,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
     const [description, setDescription] = useState('')
     const [images, setImages] = React.useState([]);
     const [errorMessage, setErrorMessage] = useState('');
+    const [countdown, setCountdown] = useState(10); 
     const [inbalance, setInbalance] = useState(false)
-    const [cofirmOpen, setConfirmOpen] = useState(false)
+    const [confirmOpen, setConfirmOpen] = useState(false)
     const [raven] = useAtom(ravenAtom);
-    const [token, setToken] = useState('CKB')
     const [keys] = useAtom(keysAtom)
     const [toastOpen, setToastOpen] = useState(false)
     const [image, setImage] = useState<any>([]);
@@ -144,24 +156,55 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
 
 
 
-    useEffect(() => {
-        const getData = async () => {
-            let API_HOST2 = 'https://api.binance.com'
-            axios
-            .get(`${API_HOST2}/api/v3/ticker/price`)
-            .then((res) => {
-                //console.log(JSON.stringify(res.data))
-                if (res.data && res.data.length > 0) {
-                    let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
-                    //console.log(pr[0])
-                    setPrice(pr[0].price)
-                }
-                // setPrice(res.data)
-            })
-            .catch((err) => console.log(err))
-        }
-        getData()
-    }, [])
+    // useEffect(() => {
+    //     const getData = async () => {
+    //         let API_HOST2 = 'https://api.binance.com'
+    //         axios
+    //         .get(`${API_HOST2}/api/v3/ticker/price`)
+    //         .then((res) => {
+    //             //console.log(JSON.stringify(res.data))
+    //             if (res.data && res.data.length > 0) {
+    //                 let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
+    //                 // console.log(pr[0].price)
+                   
+    //                // console.log('priceRoundup', priceRoundup)
+    //                 setPrice(pr[0].price)
+    //             }
+    //             // setPrice(res.data)
+    //         })
+    //         .catch((err) => console.log(err))
+    //     }
+    //     const savedDrawerState = localStorage.getItem("drawerOpen");
+    //     if (savedDrawerState) {
+    //         setConfirmOpen(JSON.parse(savedDrawerState));
+    //     }
+    //     const interval = setInterval(() => {
+    //         // Logic to refresh the drawer content
+    //         console.log("Refreshing drawer content");
+    //         getData()
+    //         // You can add any state update or API call here to refresh the content
+    //     }, 10000); // 5000 milliseconds = 5 seconds
+
+    //     return () => clearInterval(interval); // Cleanup interval on component unmount
+        
+    // }, [])
+
+
+    // useEffect(() => {
+    //     if (confirmOpen) {
+    //         const countdownInterval = setInterval(() => {
+    //             setCountdown(prevCountdown => {
+    //                 if (prevCountdown <= 1) {
+    //                     clearInterval(countdownInterval);
+    //                     return 0;
+    //                 }
+    //                 return prevCountdown - 1;
+    //             });
+    //         }, 1000);
+
+    //         return () => clearInterval(countdownInterval);
+    //     }
+    // }, [confirmOpen]);
 
 
     const resetError = () => {
@@ -177,12 +220,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
     const handleDescriptionChange = (e: any) => {
         resetError()
         setDescription(e.target.value)
-    }
-
-    const handleTokenChange = (e: any) => {
-        resetError()
-        console.log(e.target.value)
-        setToken(e.target.value)
     }
 
     const onChange = async (newImage: any) => {
@@ -206,21 +243,22 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
         setImage(newImage);
     }
 
-    const handleCopyClick = () => {
-        navigator.clipboard.writeText(multisigAddress) // Write text to clipboard
-            .then(() => {
-                //console.log("Text copied to clipboard:", address);
-                setToastOpen(true);
-            })
-            .catch(err => {
-                console.error("Failed to copy text: ", err);
-                // alert("Failed to copy text. Please try again.");
-                setToastOpen(false)
-            });
-    };
+    // const handleCopyClick = () => {
+    //     navigator.clipboard.writeText(multisigAddress) // Write text to clipboard
+    //         .then(() => {
+    //             //console.log("Text copied to clipboard:", address);
+    //             setToastOpen(true);
+    //         })
+    //         .catch(err => {
+    //             console.error("Failed to copy text: ", err);
+    //             // alert("Failed to copy text. Please try again.");
+    //             setToastOpen(false)
+    //         });
+    // };
 
     const onSubmit = async () => {
         resetError()
+        setInbalance(false)
         const scheme = Joi.object({
             banner: Joi.string().required().messages({
                 'any.required': 'Banner is required'
@@ -258,21 +296,19 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
               })
               .catch((err) => console.log(err))
 
-        // const metadata = {banner, channelName, description}
-        // const validation = scheme.validate(metadata);
+        const metadata = {banner, channelName, description}
+        const validation = scheme.validate(metadata);
 
-        // if (validation.error) {
-        //    // console.log(validation.error)
-        //     setError(validation.error.details[0].path[0].toString() || '');
-        //     setErrorMessage(validation.error.details[0].message);
-        //     return;
-        // }
-        // // check channel name unique
-        // setConfirmOpen(true)
+        if (validation.error) {
+           // console.log(validation.error)
+            setError(validation.error.details[0].path[0].toString() || '');
+            setErrorMessage(validation.error.details[0].message);
+            return;
+        }
+        //localStorage.setItem("drawerOpen", JSON.stringify(true));
     }
 
     const handleConfirm = async () => {
-        setInbalance(false)
         console.log('multisig address', multisigAddress)
         let balance = await sui.getBalance({owner: multisigAddress})
         if (parseInt(balance.totalBalance) < SUI_MIST * 2) {
@@ -299,7 +335,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
               "Content-Type": "application/json",
             },
         });
-
+        let channelEvent = null
         if (verifyRes.ok) {
             const file = image[0].file;
             let uploaded = await fetch('/api/upload', {
@@ -331,7 +367,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             channelEventTags.push(['channel_id', tx.channel.channel_id])
             channelEventTags.push(['owner', multisigAddress])
             channelEventTags.push(['channel_pool_id', tx.channel.channel_pool_id])
-            let channelEvent = await raven!.createOnChainEvent(Kind.ChannelCreation, channel, channelEventTags)
+            channelEvent = await raven!.createOnChainEvent(Kind.ChannelCreation, channel, channelEventTags)
             let channelRes = tx.channel
             let channelBody = {
                 digest: channelRes.digest,
@@ -412,85 +448,17 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 updated_at: new Date()
             }
             let memberDbRes = await fetchPost(`${API_HOST}${MEMBER_MUTATEDB_API_ROUTE}`, memberBody)
-            // create kv
-            // let channelKVBody = {
-            //     multisigAddress: multisigAddress,
-            //     channelPoolID: channelRes.channel_pool_id,
-            //     eventID: channelEvent.id,
-            //     channel: channelBody,
-            // }
-            // let licenseKVBody = {
-            //     multisigAddress: multisigAddress,
-            //     licenseID: licenseRes.license_id,
-            //     eventID: licenseEvent.id,
-            //     license: licenseBody,
-            // }
-            //Promise.all([
-                // fetch('/api/channel/upsert', {
-                //     method: 'POST',
-                //     headers: {
-                //     'Content-Type': 'application/json',
-                //     },
-                //     body: JSON.stringify({
-                //         tx_hash: tx.txDigest,
-                //         pubkey: keys!.pub,
-                //         event_id : event.id,
-                //         ckb_address: multisigAddress,
-                //         banner:  result.url,
-                //         channel_name: channelName,
-                //         channel_description: description,
-                //         tx_status: 'PENDING',
-                //         created_at: new Date(),
-                //         updated_at: new Date()
-                //     }),
-                // }),
-                // fetch('/api/member/upsert', {
-                //     method: 'POST',
-                //     headers: {
-                //         'Content-Type': 'application/json',
-                //         },
-                //     body: JSON.stringify({
-                //         pubkey: keys!.pub,
-                //         ckb_address: multisigAddress,
-                //         channel_event_id: event.id,
-                //         status: 'ACTIVE',
-                //         created_at: new Date(),
-                //         updated_at: new Date()
-                //     }),
-                // }),
-                // fetch(`${CHANNEL_CREATE_KV_API_ROUTE}`, {
-                //     method: "POST",
-                //     body: JSON.stringify({ channel, multisigAddress, txDigest: tx.txDigest }),
-                //     headers: {
-                //       "Content-Type": "application/json",
-                //     },
-                // }),
-                // fetch(`${LICENSE_CREATE_KV_API_ROUTE}`, {
-                //     method: "POST",
-                //     body: JSON.stringify({ license, multisigAddress, txDigest: tx.txDigest }),
-                //     headers: {
-                //       "Content-Type": "application/json",
-                //     },
-                // })
-                // raven!.createPaidChannel(signedEvent)
-            // ]).then((res) => {
-            //     console.log(JSON.stringify(res))
-            // }).catch(err => {
-            //     console.error(err)
-            // })
-            //let result = await reponse.json()
-
-            //window.location.href = '/channel/mychannels'
         } else {
             const { message } = await verifyRes.json();
             setError(message);
         }
+        window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${multisigAddress}?channelId=${channelEvent?.id}`)
     }
 
 
-    const handleInBalanceCancel = () => {
-        setInbalance(false)
-        setConfirmOpen(true)
+    const handleCancel = () => {
+        //localStorage.removeItem("drawerOpen");
+        setConfirmOpen(false)
     }
 
     // if (isMobile) {
@@ -517,33 +485,36 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
     return (
         <div className="w-screen h-auto">
             <div className="flex justify-between items-center px-2 py-2">
-                <div onClick={() => router.push(`${CHANNEL_OVERVIEW_ROUTE}`)} className="text-sky w-5 h-5 ">
+                <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="text-sky w-5 h-5 ">
                     <ArrowLeftIcon/>
                 </div>
                 <div className="text-sky text-lg font-bold font-default leading-snug">Add Channel</div>
                 <div className="text-sky text-sm font-bold font-default leading-snug"></div>
             </div>
             {/* <div className="bg-yellow h-40"></div> */}
-            <div className="h-auto items-center w-full">
-                {croppedImage && 
-                <div className="flex justify-center w-full">
+            <div className="h-auto items-center w-full mt-2">
+                {/* {croppedImage ? 
+                (<div className="flex justify-center w-full">
                     <img className="h-40" src={croppedImage} alt="blab" />
-                </div>
-                }
-                <div className="px-10 w-full">
-                    <ImageUploadingButton
-                        types={['jpg', 'gif', 'png']}
-                        maxSize={1024 * 1024}
-                        value={image}
-                        onChange={onChange}
-                        //     (newImage : any) => {
-                        // setDialogOpen(true);
-                        // setImage(newImage);
-                        // setBanner(newImage[0].url)
-                        // }
-                    />
-                </div>
-                <ImageCropper
+                </div>): ( */}
+                    <div className="w-full">
+                        <ImageUploadingButton
+                            types={['jpg', 'gif', 'png']}
+                            maxSize={1024 * 1024}
+                            value={image}
+                            onChange={onChange}
+                            image={image}
+                            //     (newImage : any) => {
+                            // setDialogOpen(true);
+                            // setImage(newImage);
+                            // setBanner(newImage[0].url)
+                            // }
+                        />
+                    </div>
+                {/* )
+                } */}
+                
+                {/* <ImageCropper
                     open={dialogOpen}
                     image={image.length > 0 && image[0].dataURL}
                     onComplete={(imagePromisse: any) => {
@@ -558,7 +529,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                         height: 300,
                         background: "#333"
                     }}
-                />
+                /> */}
                     {/* <Drawer.Root open={dialogOpen} onOpenChange={setDialogOpen}>
                         <Drawer.Trigger>
                             <ImageUploadingButton
@@ -607,20 +578,31 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                     </Drawer.Root> */}
 
             </div> 
-            <div className="flex flex-col px-10">
-                <div className="text-sky text-sm font-normal font-default leading-tigh mt-4">Channel Name (Max. 80 characters) <span className="text-red-600">*</span></div>
-                <input value={channelName} onChange={handleChannelNameChange} className="border border-sky rounded-xl w-full p-2 flex justify-center mt-2">
+            <div className="flex flex-col px-2">
+                <div className="text-violet-950 text-sm font-normal font-default leading-tigh mt-4">Channel Name (Max. 80 characters) <span className="text-red-600">*</span></div>
+                <input value={channelName} onChange={handleChannelNameChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center mt-2 focus:outline-none">
                 </input>
-                <div className="text-sky text-sm font-normal font-default leading-tight mt-4">Description (Max. 250 characters) <span className="text-red-600">*</span></div>
-                <input id='description' value={description} onChange={handleDescriptionChange} className="border border-sky rounded-xl w-full p-2 flex justify-center mt-2">
-                </input>
+                <div className="text-violet-950 text-sm font-normal font-default leading-tight mt-4">Description (Max. 250 characters) <span className="text-red-600">*</span></div>
+                <textarea rows={4} id='description' value={description} onChange={handleDescriptionChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center mt-2 focus:outline-none">
+                </textarea>
             </div>
             <div className="text-center text-red-600 mt-4">
                 {errorMessage}
             </div>
             
             <div className="grid grid-cols-2 px-4 gap-x-2 mt-4">
-                <Drawer.Root dismissible={false} open={cofirmOpen}>
+                <div onClick={onSubmit} className="bg-sky rounded-xl py-3 w-full text-center">
+                    <span className="text-white font-bold">Create</span>
+                </div>
+                <CreateChannelCountdownDrawer
+                    isOpen={confirmOpen}
+                    channelName={channelName}
+                    inbalance={inbalance}
+                    onClose={handleCancel}
+                    onConfirm={handleConfirm}
+                    initialCountdown={10} // Set initial countdown time
+                />
+                {/* <Drawer.Root dismissible={false} open={confirmOpen}>
                     <Drawer.Trigger>
                         <div onClick={onSubmit} className="bg-sky rounded-xl py-3 w-full">
                             <span className="text-white font-bold">Create</span>
@@ -629,82 +611,48 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                     <Drawer.Portal>
                         <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                         <Drawer.Title className="text-white">Payment</Drawer.Title>
-                        <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
-                            <div className="text-white text-xl font-bold font-default p-2">Payment confirm</div>
-                            {/* <div className="flex justify-between text-white text-sm font-normal font-default px-10">
-                                <div>Storage</div>
-                                <div>{price * 160} USD</div>
-                            </div> */}
-                            <div className="flex justify-between text-white text-base font-bold font-default px-10">
-                                <div>Network Fee</div>
-                                <div>{price * 2} USD</div>
+                        <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0 px-5">
+                            <div className="text-white text-xl font-bold font-default py-2">Payment confirm</div>
+                            <div className="text-white text-base font-normal font-default">
+                                Before proceeding, review the information to ensure everything is correct.
                             </div>
-                            {/* <div className="flex justify-between text-white text-base font-bold font-default px-10">
-                                <div>Total Amout</div>
-                                <div>{price * (160 + 40)} USD</div>
-                            </div> */}
-                            <div className="bg-white w-40 mx-auto rounded-xl text-center mt-4">
-                                <div className="text-purpple">Select a Token</div>
-                                <select value={token} onChange={handleTokenChange} className="bg-white rounded-xl focus:outline-none">
-                                    <option value='sui'>SUI</option>
-                                </select>
+                            <div className="shadow-lg rounded-xl bg-white mt-4 px-4">
+                                <div className="flex justify-between py-2 border-b border-zinc-500">
+                                    <div className="text-zinc-500 text-sm font-normal font-default">Channel Name</div>
+                                    <div className="text-violet-950 text-sm font-normal font-default">{channelName}</div>
+                                </div>
+                                <div className="flex justify-between py-2">
+                                    <div className="text-zinc-500 text-sm font-normal font-default">Channel Price ≈ { Math.round(price * 2 * 100) / 100} USD</div>
+                                    <div className="text-violet-950 text-sm font-normal font-default">2 SUI</div>
+                                </div>
+                                <div className="flex justify-between py-2">
+                                    <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
+                                    <div className="text-violet-950 text-sm font-normal font-default">0.1 SUI</div>
+                                </div>
+                                <div className="flex justify-between py-2">
+                                    <div className="text-zinc-500 text-sm font-normal font-default">Gas Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
+                                    <div className="text-violet-950 text-sm font-normal font-default">0.1 SUI</div>
+                                </div>
+                                <div className="flex justify-between py-2">
+                                    <div className="text-zinc-500 text-sm font-bold font-default">Total Amount ≈ { Math.round(price *  2.2 * 100) / 100} USD</div>
+                                    <div className="text-violet-950 text-sm font-normal font-default">2.2 SUI</div>
+                                </div>
                             </div>
-                            <div className="px-10 mt-4 text-white">To create a new channel, there is a fee of {price * 2} USD. Please confirm your payment to complete the process and activate your channel.</div>
-                            <div className="flex justify-around mt-4">
-                                {/* <button className="bg-sky py-3 rounded-xl">
+                            <div className="text-white text-lg font-bold mt-4">
+                                Time remaining: {countdown} seconds
+                            </div>
+                            <div className="flex justify-between mt-4">
+                                <button onClick={handleConfirm} className="bg-sky py-3 rounded-xl">
                                     <span className="font-bold text-white px-10">Confirm</span>
-                                </button> */}
-                                <Drawer.Root dismissible={false} open={inbalance}>
-                                    <Drawer.Trigger>
-                                        <button onClick={handleConfirm} className="bg-sky py-3 rounded-xl">
-                                            <span className="font-bold text-white px-10">Confirm</span>
-                                        </button>
-                                    </Drawer.Trigger>
-                                    <Drawer.Portal>
-                                        <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
-                                        <Drawer.Title className="text-white">Payment</Drawer.Title>
-                                            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
-                                            <div className="text-white text-xl font-bold font-default p-2">Payment confirm</div>
-                                            {/* <div className="flex justify-between text-white text-sm font-normal font-default px-10">
-                                                <div>Storage</div>
-                                                <div>160 CKB</div>
-                                            </div> */}
-                                            <div className="flex justify-between text-white text-base font-bold font-default px-10">
-                                                <div>Network Fee</div>
-                                                <div>{price * 2} USD</div>
-                                            </div>
-                                            {/* <div className="flex justify-between text-white text-base font-bold font-default px-10">
-                                                <div>Total Amout</div>
-                                                <div>200 CKB</div>
-                                            </div> */}
-                                            <div className="bg-white w-40 mx-auto rounded-xl text-center mt-4">
-                                                <div className="text-purpple">Select a Token</div>
-                                                <select disabled value={token} onChange={handleTokenChange} className="bg-white rounded-xl focus:outline-none">
-                                                    <option value='sui'>SUI</option>                                               </select>
-                                            </div>
-                                            <div className="px-10 mt-4 text-white">To create a new channel, there is a fee of {price * 2} USD. Please confirm your payment to complete the process and activate your channel.</div>
-                                            <div className="px-10 mt-4 text-yellow">Insufficient Balance</div>
-                                            <div className="flex justify-around mt-4">
-                                                <button onClick={() => router.push('/wallet')} className="bg-sky py-3 rounded-xl">
-                                                    <span className="font-bold text-white px-10">Go To Wallet</span>
-                                                </button>
-                                                <button onClick={handleInBalanceCancel} className="bg-white py-3 rounded-xl">
-                                                    <span className="font-bold text-purpple px-10">Cancel</span>
-                                                </button>
-                                            </div>
-                                            </Drawer.Content>
-                                    </Drawer.Portal>
-                                </Drawer.Root>
-                                <button onClick={() => setConfirmOpen(false)} className="bg-white py-3 rounded-xl">
+                                </button>
+                                <button onClick={handleCancel} className="bg-white py-3 rounded-xl">
                                     <span className="font-bold text-purpple px-10">Cancel</span>
                                 </button>
                             </div>
                         </Drawer.Content>
                     </Drawer.Portal>
-                </Drawer.Root>
-                {/* <button className="border-2 border-purpple rounded-xl py-3">
-                    <span className="py-3">Cancel</span>
-                </button> */}
+                </Drawer.Root> */}
+                
                 <button onClick={() => router.back()} className="bg-white py-3 rounded-xl">
                     <span className="font-bold text-purpple px-10">Cancel</span>
                 </button>
