@@ -14,7 +14,7 @@ export default async function handler(
 
             //console.log('in get list' + JSON.stringify(req.body.pubkey + ' ' + req.body.channel_event_id))
 
-            res.status(200).json( {members, total} )
+            res.status(200).json( total )
 
         } catch(err) {
             res.status(500).json({ err })

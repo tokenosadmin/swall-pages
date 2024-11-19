@@ -6,7 +6,7 @@ import { withZkLoginUserRequired } from 'lib/zklogin/server/pages';
  
 
 
-async function handler(
+export default async function handler (
   request: NextApiRequest,
   response: NextApiResponse,
 ) {
@@ -20,4 +20,4 @@ async function handler(
   return response.status(200).json(total);
 }
 
-export default withZkLoginUserRequired(sui, handler);
+// export default withZkLoginUserRequired(sui, handler);

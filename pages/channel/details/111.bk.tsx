@@ -1,6 +1,6 @@
 import React,{ Fragment, useEffect, useState } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { fetchPost, getChannelKV, getProfileKV } from "client";
+import { checkRole, fetchPost, getChannelKV, getProfileKV } from "client";
 import { truncateMiddle } from "utils/truncate";
 import * as Progress from '@radix-ui/react-progress';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -20,30 +20,35 @@ import BottomNav from "components/nav/BottomNav";
 import { CONTACT_UNFOLLOW_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE } from "const";
 import { CONTACT_GET_FOLLOWING_LIST_API_ROUTE } from "const";
 import axios from "axios";
+import { TbLicense } from "react-icons/tb";
+import { HiMiniUserGroup } from "react-icons/hi2";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
-    let multisigAddress = slug
-    let nostr = await getNostrKV(slug)
+    let multisigAddress = ''
+    if ( context.query.multisigAddress ) {
+        multisigAddress = context.query.multisigAddress as string
+        console.log('in channel details ' + multisigAddress)
+    }
+    let channel_id = slug
+    let nostr = await getNostrKV(multisigAddress)
+    console.log('in channel details nostr ' + JSON.stringify(nostr.pub))
     if (!nostr) {
        //redir
     }
-    let channel_id = ''
-    if ( context.query.channel_id ) {
-        channel_id = context.query.channel_id as string
-        console.log('in channel details ' + channel_id)
-    }
+
     let channel = await getChannelKV(multisigAddress, channel_id)
-    let profile = await getProfileKV(multisigAddress, nostr.pub)
-    let checkRoleRes = await fetchPost('/api/auth/check', { pubkey: nostr?.pubkey, channel_event_id: channel?.event_id })
-    let checkRole = {
+    let profile = await getProfileKV(multisigAddress, nostr?.pub)
+    let checkRoleRes = await checkRole(channel_id, nostr?.pub)
+    console.log('in channel details ' + JSON.stringify(checkRoleRes))
+    let role = {
         isCreator: checkRoleRes?.isCreator || false ,
         isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
         isMember: checkRoleRes?.isMember || false
     }
 
     return { props: { multisigAddress, nostr: nostr, channel: channel, 
-        profile: profile, checkRole: checkRole } };
+        profile: profile, role: role } };
 }
 
 const tabs = [
@@ -98,10 +103,10 @@ const CustomTooltip = ({ active, payload, label }: any) => {
     return null;
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, channel, profile, checkRole} 
-    : {session: any, multisigAddress: string, nostr: any, channel: any, profile: any, checkRole: any}) => {
+export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, channel, profile, role} 
+    : {session: any, multisigAddress: string, nostr: any, channel: any, profile: any, role: any}) => {
         const router = useRouter()
-        let { isCreator, isLicenseHolder, isMember } = checkRole
+        let { isCreator, isLicenseHolder, isMember } = role
         const [activeIndex, setActiveIndex] = useState(0)
         const [progress, setProgress] = React.useState(13)
         const [memberTotal, setMemberTotal] = useState(0)
@@ -324,9 +329,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
     }
     }
 
-    if (loading) {
-        return <div>Loading</div>
-    }
+    // if (loading) {
+    //     return <div>Loading</div>
+    // }
         return (
             <div className="w-screen h-auto">
                 <div className="flex justify-between items-center px-2 py-2">
@@ -378,42 +383,14 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                                         </div>
                                         <div className="flex justify-between items-center mt-2">
                                             <div className="flex items-center gap-x-2">
-                                                <div className="isolate flex -space-x-1 overflow-hidden">
-                                                    <img
-                                                    alt=""
-                                                    src="https://images.unsplash.com/photo-1491528323818-fdd1faba62cc?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                                                    className="relative z-30 inline-block h-6 w-6 rounded-full ring-2 ring-white"
-                                                    />
-                                                    <img
-                                                    alt=""
-                                                    src="https://images.unsplash.com/photo-1550525811-e5869dd03032?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                                                    className="relative z-20 inline-block h-6 w-6 rounded-full ring-2 ring-white"
-                                                    />
-                                                    <img
-                                                    alt=""
-                                                    src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2.25&w=256&h=256&q=80"
-                                                    className="relative z-10 inline-block h-6 w-6 rounded-full ring-2 ring-white"
-                                                    />
-                                                </div>
+                                            <div>
+                                                <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>
+                                            </div>
                                                 <div className="text-white text-sm font-normal font-default leading-tight">{memberTotal} members</div>
                                             </div>
                                             <div className="flex items-center gap-x-2">
-                                                <div className="isolate flex -space-x-1 overflow-hidden">
-                                                    <img
-                                                    alt=""
-                                                    src="https://images.unsplash.com/photo-1491528323818-fdd1faba62cc?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                                                    className="relative z-30 inline-block h-6 w-6 rounded-full ring-2 ring-white"
-                                                    />
-                                                    <img
-                                                    alt=""
-                                                    src="https://images.unsplash.com/photo-1550525811-e5869dd03032?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                                                    className="relative z-20 inline-block h-6 w-6 rounded-full ring-2 ring-white"
-                                                    />
-                                                    <img
-                                                    alt=""
-                                                    src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2.25&w=256&h=256&q=80"
-                                                    className="relative z-10 inline-block h-6 w-6 rounded-full ring-2 ring-white"
-                                                    />
+                                                <div>
+                                                    <TbLicense className="w-5 h-5"/>
                                                 </div>
                                                 <div className="text-white text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
                                             </div>

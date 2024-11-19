@@ -1,7 +1,7 @@
 //import * as recover from './recover'
 import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
-import { CHANNEL_RETRIEVE_KV_API_ROUTE, PROFILE_CREATE_API_KV_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, SETTINGS_RELAY_CREATE_IN_USE_API_ROUTE, SETTINGS_RELAY_GET_KV_API_ROUTE, SETTINGS_RELAY_MUTATE_KV_API_ROUTE } from 'const';
+import { CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, CHANNEL_TOTAL_KV_API_ROUTE, LICENSE_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, PROFILE_CREATE_API_KV_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, SETTINGS_RELAY_CREATE_IN_USE_API_ROUTE, SETTINGS_RELAY_GET_KV_API_ROUTE, SETTINGS_RELAY_MUTATE_KV_API_ROUTE } from 'const';
 import * as passkey from './passkey'
 import * as nostr from './nostr'
 
@@ -43,9 +43,9 @@ export const getChannelKV = async (current_address: string, channel_event_id: st
         },
         body: JSON.stringify({ multisig: current_address, eventID: channel_event_id }),
     });
-    console.log('in getChannelKV response ' + response.ok)
+    //console.log('in getChannelKV response ' + response.ok)
     const result = await response.json();
-    // console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
+    //console.log('get Channel KV ' +  current_address + ' ' +  JSON.stringify(result))
     return result
 }
 
@@ -101,7 +101,7 @@ export const getProfileKV = async (current_address: string, pubkey: string) => {
     });
 
     const result = await response.json();
-    console.log('profile kv ' +  current_address + ' ' + pubkey + ' ' +  JSON.stringify(result))
+   // console.log('profile kv ' +  current_address + ' ' + pubkey + ' ' +  JSON.stringify(result))
     return result
 }
 
@@ -114,7 +114,7 @@ export const createProfileKV = async (  multisigAddress: string, pubkey: string,
         },
       });
       const data = await result.json();
-      console.log('profile kv', data);
+      //console.log('profile kv', data);
       return data
 }
 
@@ -131,6 +131,21 @@ export const mutateRelaysKV = async ( relays: any[] ) => {
     return data
 }
 
+export const checkRole = async (channel_event_id: string, owner: string) => {
+    console.log('in check role ' + channel_event_id)
+    console.log('in check role ' + owner)
+    const result = await fetch(`${API_HOST}${CHANNEL_ROLE_CHECK}`, {
+        method: "POST",
+        body: JSON.stringify({channel_event_id: channel_event_id, owner: owner}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    //console.log('mutate relays kv', data);
+    return data
+}
+
 export const getRelaysKV = async () => {
     const result = await fetch(`${API_HOST}${SETTINGS_RELAY_GET_KV_API_ROUTE}`, {
         method: "POST",
@@ -143,27 +158,28 @@ export const getRelaysKV = async () => {
     return data
 }
 
+export const getMemberTotal = async (multisigAddress: string, channel_event_id: string) => {
+    const result = await fetch(`${API_HOST}${MEMBER_CHANNEL_TOTAL_API_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({multisigAddress: multisigAddress, channel_event_id: channel_event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    console.log('member total', data);
+    return data
+} 
 
-
-// export const fetchPostSetState = async (url: string, body: any, setState: () => void) => {
-//     try {
-//         const response = await fetch(`${url}`, {
-//             method: 'POST',
-//             headers: {
-//             'Content-Type': 'application/json',
-//             },
-//             body: JSON.stringify(body)
-//         });
-
-//         if (!response.ok) {
-//             throw new Error('Failed to post');
-//         }
-
-//         const result = await response.json();
-//         setState()
-//         //console.log('result', JSON.stringify(result))
-//         return result
-//     } catch (error) {
-//         console.error('Error fetching post:', error);
-//     }
-// }
+export const getLicenseTotal = async (multisigAddress: string, channel_event_id: string) => {
+    const result = await fetch(`${API_HOST}${LICENSE_TOTAL_API_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({multisigAddress: multisigAddress, channel_event_id: channel_event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+   // console.log('license total', data);
+    return data
+}   

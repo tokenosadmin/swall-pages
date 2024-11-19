@@ -23,8 +23,8 @@ export default async function handler(
     
     let multisigAddress = request.body.multisigAddress
     
-    let todayValue: any = await kvclient.get(`${todayStr}:${multisigAddress}:total`);
-    let yesterdayValue: any = await kvclient.get(`${yesterdayStr}:${multisigAddress}:total`);
+    let todayValue: any = await kvclient.get(`${todayStr}:${multisigAddress}:member:total`);
+    let yesterdayValue: any = await kvclient.get(`${yesterdayStr}:${multisigAddress}:member:total`);
     //console.log('in overviewKV today ' + JSON.stringify(todayValue))
     //console.log('in overviewKV yesterday ' + JSON.stringify(yesterdayValue))
     if (todayValue) {
@@ -52,7 +52,7 @@ export default async function handler(
         }
     }
 
-    await kvclient.set(`${todayStr}:${multisigAddress}:total`, {licenseTotal,  memberTotal, todayLicenseIncrease, todayLicenseDecrease, todayMemberIncrease, todayMemberDecrease});
+    await kvclient.set(`${todayStr}:${multisigAddress}:member:total`, {date: todayStr, licenseTotal,  memberTotal, todayLicenseIncrease, todayLicenseDecrease, todayMemberIncrease, todayMemberDecrease});
  
     return response.status(200).json({licenseTotal,  memberTotal, todayLicenseIncrease, todayLicenseDecrease, todayMemberIncrease, todayMemberDecrease});
 }

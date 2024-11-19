@@ -16,7 +16,8 @@ import MyChatsReplyList from "components/my-chats-reply-list";
 import { fetchPost } from "client";
 import ChannelOverviewMemberList from "components/channel-overview-member-list";
 import ChannelOverviewLicenseList from "components/channel-overview-license-list";
-import { CHANNEL_CREATE_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_MYCHANNELS_ROUTE } from "const";
+import Link from "next/link";
 
 const responsive = {
     mobile: {
@@ -89,7 +90,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     // if (!nostr) {
     //     return { props: { multisigAddress, nostr: null } };
     // }
-    console.log('in overview ' + JSON.stringify(nostr))
+    //console.log('in overview ' + JSON.stringify(nostr))
     return { props: { multisigAddress, nostr: nostr } };
 }
 
@@ -143,7 +144,9 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                     <div className="text-white text-sm font-bold font-default leading-snug">
                         {/* <ArrowLeftIcon className="w-6 h-6"/> */}
                     </div>
-                    <div className="text-sky text-lg font-bold font-default leading-snug">My Channels</div>
+                    <div className="flex justify-center">
+                        <div className="text-sky text-lg font-bold font-default leading-snug">My Channels</div>
+                    </div>
                     <div className="flex justify-end gap-x-2">
                         <MagnifyingGlassIcon className="w-6 h-6 text-sky"/>
                         <LuPlus  onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="w-6 h-6 text-sky"/>  
@@ -157,10 +160,10 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                         </div>
                     </button>
                 </div>
-                {items && items.length > 0? 
-                <div className='pb-8 relative px-2 w-screen mt-2 h-80 bg-yellow'>
+                {items && items.length > 0 ? 
+                <div className='pb-8 relative px-2 w-screen h-80 bg-yellow'>
                     <div onClick={() => router.push('/channel/mychannels')} className="flex justify-end items-center gap-x-1 pt-4">
-                        <div className="text-sky text-base font-default">View All</div>
+                        <Link href={CHANNEL_MYCHANNELS_ROUTE} className="text-sky text-base font-default">View All</Link>
                         <div className="text-sky w-4 h-4"><ChevronRightIcon/></div>
                     </div>
                     <Carousel responsive={responsive} renderDotsOutside={true} 
@@ -211,12 +214,12 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                         <TabPanel key={tab.id}>
                             {tab.id == 0 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    <ChannelOverviewMemberList/>
+                                    <ChannelOverviewMemberList multisigAddress={multisigAddress}/>
                                 </div>)
                             }
                             {tab.id == 1 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    <ChannelOverviewLicenseList/>
+                                    <ChannelOverviewLicenseList multisigAddress={multisigAddress}/>
                                 </div>
                             )}
                         </TabPanel>

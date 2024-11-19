@@ -14,12 +14,12 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let channel_id = ''
     if ( context.query.channel_id ) {
       channel_id = context.query.channel_id as string
-      console.log('in redirect channelId ' + channel_id)
+      //console.log('in redirect channelId ' + channel_id)
     }
     
     let multisigAddress = slug
     let channel = await getChannelKV(multisigAddress, channel_id)
-    //console.log('in channel create', JSON.stringify(channel))
+    //console.log('in channel confirm', JSON.stringify(channel))
     return { props: { multisigAddress, channel: channel } };
 }
 

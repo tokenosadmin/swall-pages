@@ -8,8 +8,8 @@ import { API_HOST, RPID } from "lib/api/move";
 import { useState } from "react";
 import ImageUploading from 'react-images-uploading'
 import { Drawer } from "vaul";
-import { CHANNEL_CONFIRM_ROUTE, CHANNEL_CREATE_KV_API_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, CHANNEL_OVERVIEW_ROUTE, CKB_SHANOON, LICENSE_CREATE_KV_API_ROUTE, 
-    LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST } from 'const';
+import { CHANNEL_CONFIRM_ROUTE, CHANNEL_CREATE_KV_API_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, CHANNEL_OVERVIEW_ROUTE, CKB_SHANOON, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_CREATE_KV_API_ROUTE, 
+    LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, MEMBER_CHANNEL_JOIN_KV_API_ROUTE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST } from 'const';
 import { cropImage } from "utils/crop";
 import Cropper from "react-easy-crop";
 import {
@@ -414,14 +414,14 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 current_address: user.wallet,
                 owner: multisigAddress,
                 event_id: licenseEvent.id || '',
-                channel_event_id: licenseRes.channel_event_id,
+                channel_event_id: channelEvent.id,
                 lower_budget_price: '0',
                 higher_buget_price: '0',
                 license_id: licenseRes.license_id,
                 channel_pool_id: licenseRes.channel_pool_id,
                 license_meta_id: licenseRes.license_meta_id,
                 price: licenseRes.price,
-                type: licenseRes.type,
+                type: 'BUY',
                 package_id: licenseRes.package_id,
                 interval_id: licenseRes.interval_id,
                 created_at: new Date(),
@@ -448,11 +448,30 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 updated_at: new Date()
             }
             let memberDbRes = await fetchPost(`${API_HOST}${MEMBER_MUTATEDB_API_ROUTE}`, memberBody)
+
+            // total 
+            let totalRes = {
+                multisigAddress: multisigAddress
+            }
+            let memberTotal = await fetchPost(`${MEMBER_JOIN_TOTAL_KV_API_ROUTE}`, totalRes)
+            console.log(memberTotal)
+
+            let licenseTotal = await fetchPost(`${LICENSE_BUY_TOTAL_KV_API_ROUTE}`, totalRes)
+            console.log(licenseTotal)
+            let channelReq = {
+                licenseSUIPrice: 0,
+                licenseUSDPrice: 0,
+                channel: channelEvent.id
+            }
+            let memberChannelTotal = await fetchPost(`${MEMBER_CHANNEL_JOIN_KV_API_ROUTE}`, channelReq)
+            console.log(memberChannelTotal)
+
+            let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE}`, channelReq)
         } else {
             const { message } = await verifyRes.json();
             setError(message);
         }
-        window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${multisigAddress}?channelId=${channelEvent?.id}`)
+        window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${multisigAddress}?channel_id=${channelEvent?.id}`)
     }
 
 

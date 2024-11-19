@@ -1,29 +1,26 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
-import { useAtom } from "jotai";
-import { keysAtom } from "atoms";
-import { BookmarkIcon } from "@heroicons/react/24/outline";
 import { useRouter } from "next/router";
-import ChannelListGrid from "components/channel-list-grid";
+import ChannelOverViewMemberItem from "components/channel-overview-member-item";
 
-const ChannelOverviewMemberList = () => {
-  const [channels, setChannels] = useState<any[]>([]);
+const ChannelOverviewMemberList = ({multisigAddress}: {multisigAddress: string}) => {
+  const [keys, setKeys] = useState<any[]>([]);
+  const [length, setLength] = useState(0)
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
-  const [keys] = useAtom(keysAtom)
   const router = useRouter()
 
   const fetchMoreData = () => {
     axios
-      .post('/api/channel/mychannels', { pubkey: keys!.pub,  currentPage: page, pageSize: 20 })
+      .post('/api/member/totalKV', { multisigAddress: multisigAddress, currentPage: page, pageSize: 20 })
       .then((res) => {
         //setItems(res.data)
         if (res.data.length === 0) {
           setHasMore(false);
         }  else {
-            setChannels((prevItems) => [...prevItems, ...res.data.channels]);
+            setKeys((prevItems) => [...prevItems, ...res.data.channels]);
         }
       })
       .catch((err) => console.log(err));
@@ -36,20 +33,20 @@ const ChannelOverviewMemberList = () => {
   useEffect(() => {
     const getData = async () => {
       axios
-          .post('/api/channel/mychannels', { pubkey: keys!.pub,  currentPage: 1, pageSize: 20 })
+          .post('/api/member/totalKV', { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
           .then((res) => {
-            console.log('in my channels ' + JSON.stringify(res.data))
+            //console.log('member totalKV ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
               setHasMore(false);
             }  else {
-                setChannels(res.data.channels);
+                setKeys(res.data.keys);
             }
             setLoading(false)
           })
           .catch((err) => console.log(err));
     }
     getData();
-  }, [keys!.pub]);
+  }, [multisigAddress]);
 
   if (loading) {
     return <div>Loading</div>
@@ -57,29 +54,64 @@ const ChannelOverviewMemberList = () => {
 
 
   return (
-    <InfiniteScroll
-        dataLength={channels.length}
-        next={fetchMoreData}
-        hasMore={hasMore}
-        loader={loading && <div>Loading</div>}
-        endMessage={
-            <p style={{ textAlign: 'center' }}>
-            <b>no more data</b>
-            </p>}
-    >
-        <div
-            role="list"
-            className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
-        >
-            {channels && channels.length > 0 ? channels.map(c => (
-                <ChannelListGrid channel={c}/>
-            )) 
-            :
-            <div className='font-normal font-default px-14 py-4 flex justify-center items-center'>
-                There is no data available at the moment. Please check back later. 
-            </div>}
-      </div>
-    </InfiniteScroll>
+    // <InfiniteScroll
+    //     dataLength={channels.length}
+    //     next={fetchMoreData}
+    //     hasMore={hasMore}
+    //     loader={loading && <div>Loading</div>}
+    //     endMessage={
+    //         <p style={{ textAlign: 'center' }}>
+    //         <b>no more data</b>
+    //         </p>}
+    // >
+    //     <div
+    //         role="list"
+    //         className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
+    //     >
+            
+    //         {/* {channels && channels.length > 0 ? channels.map(c => (
+    //             <ChannelListGrid channel={c}/>
+    //         ))  */}
+    //         {JSON.stringify(channels)}
+    //         :
+    //         <div className='font-normal font-default px-14 py-4 flex justify-center items-center'>
+    //             There is no data available at the moment. Please check back later. 
+    //         </div>
+    //   </div>
+    // </InfiniteScroll>
+    <div>
+        {keys && keys.length > 0 ? 
+        (<div className="flex justify-center">
+        <table className="">
+            <thead className="">
+                <th className="font-bold px-2">
+                    Date
+                </th>
+                <th className="font-bold px-2">
+                    Total
+                </th>
+                <th className="font-bold px-2">
+                    Member+
+                </th>
+                <th className="font-bold px-2">
+                    Member-
+                </th>
+            </thead>
+            <tbody>
+                {keys.map(k => (
+                    <tr key={k} className="text-center">
+                        {/* {JSON.stringify(k)} */}
+                        <ChannelOverViewMemberItem memberOverviewKey={k} />
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+        </div>)
+        : (<div>
+            no new members
+        </div>)}
+    </div>
+
   );
 };
 

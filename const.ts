@@ -51,6 +51,8 @@ export const SUI_MIST = 1000000000
 
 export const TOTAL_KV_API_ROUTE = '/api/totalKV'
 
+export const CHANNEL_ROLE_CHECK = '/api/roleCheck'
+
 // recover
 export const RECOVERY_SUFFIX = 'recovery'
 export const RECOVERY_CREATE_ROUTE = '/recover/add'
@@ -141,6 +143,7 @@ export const CHANNEL_CREATE_KV_API_ROUTE = '/api/channel/createkv'
 export const CHANNEL_MUTATEDB_API_ROUTE = '/api/channel/mutatedb'
 export const CHANNEL_MUTATEKV_API_ROUTE = '/api/channel/mutatekv'
 export const CHANNEL_TOTAL_KV_API_ROUTE = '/api/channel/totalKV'
+export const CHANNEL_GET_BY_EVENT_ID_API_ROUTE = '/api/channel/getbyeventid'
 export const CHANNEL_SUFFIX = 'channel'
 
 // member
@@ -150,6 +153,11 @@ export const MEMBER_MUTATE_API_ROUTE = '/api/member/mutate'
 export const MEMBER_CREATE_KV_API_ROUTE = '/api/member/createkv'
 export const MEMBER_MUTATEDB_API_ROUTE = '/api/member/mutatedb'
 export const MEMBER_MUTATEKV_API_ROUTE = '/api/member/mutatekv'
+export const MEMBER_JOIN_TOTAL_KV_API_ROUTE = '/api/member/joinTotalKV'
+export const MEMBER_EXIT_TOTAL_KV_API_ROUTE = '/api/member/exitTotalKV'
+export const MEMBER_CHANNEL_JOIN_KV_API_ROUTE = '/api/member/joinChannelKV'
+export const MEMBER_CHANNEL_EXIT_KV_API_ROUTE = '/api/member/exitChannelKV'
+export const MEMBER_CHANNEL_TOTAL_API_ROUTE = '/api/member/total'
 export const MEMBER_SUFFIX = 'member'
 
 
@@ -168,6 +176,11 @@ export const LICENSE_CREATE_SELL_KV_API_ROUTE = '/api/license/createsellkv'
 export const LICENSE_REMOVE_SELL_KV_API_ROUTE = '/api/license/removesellkv'
 export const LICENSE_COUNT_SELL_KV_API_ROUTE = '/api/license/countsellkv'
 export const LICENSE_GET_BY_DIGEST_API_ROUTE = '/api/license/getbydigest'
+export const LICENSE_BUY_TOTAL_KV_API_ROUTE = '/api/license/buyTotalKV'
+export const LICENSE_SELL_TOTAL_KV_API_ROUTE = '/api/license/sellTotalKV'
+export const LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE = '/api/license/buyChannelKV'
+export const LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE = '/api/license/sellChannelKV'
+export const LICENSE_TOTAL_API_ROUTE = '/api/license/total'
 export const LICENSE_SUFFIX = 'license'
 
 // post
