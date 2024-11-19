@@ -14,7 +14,7 @@ import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
 import axios from "axios";
 import { sui } from "lib/api/shinami";
-import { LICENSE_GET_BY_DIGEST_API_ROUTE, SUI_MIST, WALLET_WITHDRAW_ROUTE } from "const";
+import { SUI_MIST, WALLET_WITHDRAW_ROUTE } from "const";
 import { fetchPost } from "client";
 import { Drawer } from "vaul";
 import QRCode from "react-qr-code";
@@ -38,29 +38,32 @@ const tokens = [
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
-    const { slug, licenseEventId } = context.params as { slug: string, licenseEventId: string };
-    // let redirectTo = ''
-    // if ( context.query.redirectTo ) {
-    //   redirectTo = context.query.redirectTo as string
-    //   console.log('in redirect redirectTo ' + redirectTo)
-    // }
+    // const { slug, licenseEventId } = context.params as { slug: string, licenseEventId: string };
+
+    const { slug } = context.params as { slug: string };
+    let multisigAddress = slug
+    let license_event_id = null
+    let channel_event_id = null
+    if (context.query.license_event_id) {
+        license_event_id = context.query.license_event_id
+    }
+    if (context.query.channel_event_id) {
+        channel_event_id = context.query.channel_event_id
+    }
+    
+    console.log('in wallet home ' + multisigAddress + ' ' + license_event_id + ' ' + channel_event_id)
+
     let defaultIndex = 0
     if (context.query.activeIndex) {
         defaultIndex = context.query.activeIndex as number
     }
-    let multisigAddress = slug
-    let licenseId = null
-    if (licenseEventId) {
-        licenseId = licenseEventId
-    }
 
-    return { props: { multisigAddress, defaultIndex: defaultIndex, licenseId: licenseId } };
-
+    return { props: { multisigAddress: multisigAddress, defaultIndex: defaultIndex, licenseEventId: license_event_id, channelEventId: channel_event_id } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIndex, licenseId} 
-    : {session: any, multisigAddress: string, defaultIndex: number, licenseId: string}) => {
-    const { user , isLoading } : { user: any, isLoading: boolean } = session;
+export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIndex, licenseEventId, channelEventId} 
+    : {session: any, multisigAddress: string, defaultIndex: number, licenseEventId: string, channelEventId: string}) => {
+    const { user, localSession , isLoading } : { user: any, isLoading: boolean, localSession: any } = session;
     const [activeIndex, setActiveIndex] = useState(defaultIndex);
     const [ckbCopy, setCkbCopy] = useState(false)
     const [error, setError] = useState('')
@@ -75,12 +78,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        const getData = async () => {
+        const getPrice = async () => {
             let API_HOST2 = 'https://api.binance.com'
             axios
                 .get(`${API_HOST2}/api/v3/ticker/price`)
                 .then((res) => {
-                    //console.log(JSON.stringify(res.data))
                     if (res.data && res.data.length > 0) {
                         let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
                         //console.log(pr[0].price)
@@ -92,11 +94,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             
             let balance = await sui.getBalance({owner: multisigAddress})
             if (balance) {
-                console.log('balance', balance.totalBalance)
+                //console.log('balance', balance.totalBalance)
                 setBalance(Number(balance.totalBalance))
             }
         }
-        getData()
+        getPrice()
     }, [balance])
 
 
@@ -326,7 +328,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             </div>
         </div>
         {error && (<div className="text-red-500 text-sm font-bold font-default text-center">{error}</div>)}
-        { licenseId && (<div className="text-red-500 text-sm font-bold font-default text-center">{licenseId}</div>)}
         <TabGroup defaultIndex={activeIndex}>
             {/* <TabList className='flex flex-1 gap-x-4 mt-4 px-2'>
                 {tabs.map((tab) => (
@@ -403,6 +404,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                         )}
                         {tab.id == 2 && (
                             <div className="px-2">
+                                { licenseEventId && (<div className="text-red-500 text-sm font-bold font-default text-center">{licenseEventId}</div>)}
                                 {/* <div className="grid grid-cols-2 gap-4">
                                     {licenses && licenses.map(t => (
                                         <div className="w-44 h-auto shadow-lg">
@@ -415,7 +417,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                                         </div>)
                                     )}
                                 </div> */}
-                                <WalletLicenseList multisigAddress={multisigAddress} licenseId={licenseId}/>
+                                <WalletLicenseList multisigAddress={multisigAddress} licenseEventId={licenseEventId}/>
                             </div>
                         )}
                     </TabPanel>

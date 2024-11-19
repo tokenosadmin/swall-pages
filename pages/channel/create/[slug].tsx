@@ -397,8 +397,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
 
             // license
             let license = {
-                price: 0,
-                channel_id: tx.txDigest,
+                channel_event_id: channelEvent.id,
                 owner: multisigAddress,
                 timestamp_ms: new Date().getTime(),
             }
@@ -406,7 +405,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             licenseEventTags.push(['tx_hash', tx.txDigest])
             licenseEventTags.push(['owner', multisigAddress])
             licenseEventTags.push(['license_id', tx.license.license_id])
-            let licenseEvent = await raven!.createOnChainEvent(Kind.ChannelCreation, license, licenseEventTags)
+            let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
             let licenseRes = tx.license
             let licenseBody = { 
                 pubkey: nostr.pub,
@@ -532,69 +531,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                     </div>
                 {/* )
                 } */}
-                
-                {/* <ImageCropper
-                    open={dialogOpen}
-                    image={image.length > 0 && image[0].dataURL}
-                    onComplete={(imagePromisse: any) => {
-                    imagePromisse.then((image: any) => {
-                        setCroppedImage(image);
-                        setDialogOpen(false);
-                    });
-                    }}
-                    containerStyle={{
-                        position: "relative",
-                        width: "100%",
-                        height: 300,
-                        background: "#333"
-                    }}
-                /> */}
-                    {/* <Drawer.Root open={dialogOpen} onOpenChange={setDialogOpen}>
-                        <Drawer.Trigger>
-                            <ImageUploadingButton
-                                types={['jpg', 'gif', 'png']}
-                                maxSize={1024 * 1024}
-                                value={image}
-                                onChange={(newImage : any) => {
-                                setDialogOpen(true);
-                                setImage(newImage);
-                                }}
-                            />
-                        </Drawer.Trigger>
-                        <Drawer.Portal>
-                            <Drawer.Title>Crop Image</Drawer.Title>
-                            <Drawer.Content className="bg-yellow">
-                                <div className="relative w-full">
-                                    <Cropper
-                                    image={image}
-                                    crop={crop}
-                                    zoom={zoom}
-                                    aspect={1}
-                                    onCropChange={setCrop}
-                                    onCropComplete={(_: any, croppedAreaPixels: any) => {
-                                        setCroppedAreaPixels(croppedAreaPixels);
-                                    }}
-                                    onZoomChange={setZoom}
-                                    // {...props}
-                                    />
-                                </div>
-                                <div>
-                                    <button
-                                        color="primary"
-                                        onClick={() => {
-                                            setDialogOpen(false)
-                                            cropImage(image, croppedAreaPixels, console.log)
-                                        }
-                                        
-                                        }
-                                    >
-                                        Finish
-                                    </button>
-                                </div>
-                            </Drawer.Content>
-                        </Drawer.Portal>
 
-                    </Drawer.Root> */}
+ 
 
             </div> 
             <div className="flex flex-col px-2">

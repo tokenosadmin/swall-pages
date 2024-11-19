@@ -32,7 +32,7 @@ import { getRelaysKV } from 'client';
 let relays: RelayDict;
 getRelays().then(r => {
     relays = r;
-    console.log('relays', relays)
+    //console.log('relays', relays)
 });
 
 // getRelaysKV().then(r => {

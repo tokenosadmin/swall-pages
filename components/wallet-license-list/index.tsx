@@ -1,5 +1,6 @@
 import axios from "axios";
-import { LICENSE_GET_BY_DIGEST_API_ROUTE, WALLET_CHANNELS_API_ROUTE, WALLET_LICENSE_GET_PRICE_API_ROUTE, WALLET_LICENSES_API_ROUTE } from "const";
+import { LICENSE_GET_BY_EVENT_ID_API_ROUTE, WALLET_CHANNELS_API_ROUTE, 
+    WALLET_LICENSE_GET_PRICE_API_ROUTE, WALLET_LICENSES_API_ROUTE } from "const";
 import { useEffect, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import * as RadioGroup from "@radix-ui/react-radio-group";
@@ -15,13 +16,15 @@ const defaultLicenses = [
 ]
 
 
-export default function WalletLicenseList({ multisigAddress, licenseId }: {multisigAddress: string, licenseId: string}) {
+export default function WalletLicenseList({ multisigAddress, licenseEventId }: {multisigAddress: string, licenseEventId: string}) {
     const [licenses, setLicenses] = useState<any[]>(defaultLicenses);
     const [hasMore, setHasMore] = useState(true);
     const [page, setPage] = useState(2);
     const [loading, setLoading] = useState(true);
     const [selectedLicense, setSelectedLicense] = useState('');
-    const [license, setLicense] = useState(null)
+    const [license, setLicense] = useState<any>(null)
+
+    console.log(license)
   
     const fetchMoreData = () => {
         axios
@@ -43,12 +46,12 @@ export default function WalletLicenseList({ multisigAddress, licenseId }: {multi
   
     useEffect(() => {
         const getData = async () => {
-            if (licenseId) {
+            if (licenseEventId) {
                 axios
-                .get(`${API_HOST}/${LICENSE_GET_BY_DIGEST_API_ROUTE}`)
-                .then((res) => {
-                    setLicense(res.data)
-                })
+                    .post(`${API_HOST}/${LICENSE_GET_BY_EVENT_ID_API_ROUTE}`, { event_id: licenseEventId })
+                    .then((res) => {
+                        setLicense(res.data)
+                    })
             } else { 
                 axios
                     .post(`${WALLET_CHANNELS_API_ROUTE}`, { multisigAddress: multisigAddress, currentPage: 1, pageSize: 20 })
@@ -85,53 +88,57 @@ export default function WalletLicenseList({ multisigAddress, licenseId }: {multi
   
   
     return (
-      <InfiniteScroll
-          dataLength={licenses.length}
-          next={fetchMoreData}
-          hasMore={hasMore}
-          loader={loading && <div>Loading</div>}
-          endMessage={
-              <p style={{ textAlign: 'center' }}>
-              <b>no more data</b>
-              </p>}
-      >
-        {/* <div
-            role="list"
-            className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
-        >
-            {channels && channels.length > 0 ? channels.map(c => (
-                <WalletChannelGrid multisigAddress={multisigAddress} channel={c}/>
-            )) : <div className="text-center text-purpple mt-2">No channels yet....</div>}
-        </div> */}
-        {/* <div className="grid grid-cols-2 gap-4"> */}
-        <RadioGroup.Root value={selectedLicense} onValueChange={handleLicenseChange} className="grid grid-cols-2 gap-4">
-            {licenses && licenses.map(t => (
-            // <RadioGroup.Root> 
-                <div className="w-44 h-auto shadow-lg">
-                    <div className="bg-yellow w-44 h-32">
+        <>
+            {licenseEventId &&
+                <RadioGroup.Root value={license} onValueChange={handleLicenseChange} className="grid grid-cols-2 gap-4">
+                        <div key={license?.name} className="w-44 h-auto shadow-lg">
+                            <div className="bg-yellow w-44 h-32">
 
-                    </div>
-                    <div className="flex justify-between px-2 items-center">
-                        <div>
-                            <div className="text-base font-semibold font-default text-purpple">{t.name}</div>
-                            <div className="text-sm font-normal font-default text-purpple">{t.current_price} Current Price</div>
-                            <div className="text-sm font-normal font-default text-purppl">{t.bought_price} Bought Price</div>
+                            </div>
+                            <div className="flex justify-between px-2 items-center">
+                                <div>
+                                    <div className="text-base font-semibold font-default text-purpple">{license?.name}</div>
+                                    <div className="text-sm font-normal font-default text-purpple">{license?.price} Current Price</div>
+                                    <div className="text-sm font-normal font-default text-purppl">{license?.price} Bought Price</div>
+                                </div>
+                                <RadioGroup.Item id={license?.name} value={license?.name} className="w-6 h-6 rounded-full border-2 border-violet-950">
+                                    <RadioGroup.Indicator className="relative flex size-full items-center justify-center after:rounded-full after:bg-violet-950 after:block after:size-[12px]"/>
+                                </RadioGroup.Item>
+                            </div>
                         </div>
-                        <RadioGroup.Item id={t.name} value={t.name} className="w-6 h-6 rounded-full border-2 border-violet-950">
-                            <RadioGroup.Indicator className="relative flex size-full items-center justify-center after:rounded-full after:bg-violet-950 after:block after:size-[12px]"/>
-                        </RadioGroup.Item>
-                    </div>
+                </RadioGroup.Root>}
+            {!licenseEventId && <InfiniteScroll
+                    dataLength={licenses.length}
+                    next={fetchMoreData}
+                    hasMore={hasMore}
+                    loader={loading && <div>Loading</div>}
+                    endMessage={
+                        <p style={{ textAlign: 'center' }}>
+                        <b>no more data</b>
+                        </p>
+                    }
+                >
+                    <RadioGroup.Root value={selectedLicense} onValueChange={handleLicenseChange} className="grid grid-cols-2 gap-4">
+                        {licenses && licenses.map(t => (
+                            <div key={t.name} className="w-44 h-auto shadow-lg">
+                                <div className="bg-yellow w-44 h-32">
 
-                    
-                </div>
-            // </RadioGroup.Root> 
-                )
-            )}
-        </RadioGroup.Root>
-            
-                
-            
-        {/* </div> */}
-      </InfiniteScroll>
+                                </div>
+                                <div className="flex justify-between px-2 items-center">
+                                    <div>
+                                        <div className="text-base font-semibold font-default text-purpple">{t.name}</div>
+                                        <div className="text-sm font-normal font-default text-purpple">{t.current_price} Current Price</div>
+                                        <div className="text-sm font-normal font-default text-purppl">{t.bought_price} Bought Price</div>
+                                    </div>
+                                    <RadioGroup.Item id={t.name} value={t.name} className="w-6 h-6 rounded-full border-2 border-violet-950">
+                                        <RadioGroup.Indicator className="relative flex size-full items-center justify-center after:rounded-full after:bg-violet-950 after:block after:size-[12px]"/>
+                                    </RadioGroup.Item>
+                                </div>
+                            </div>)
+                        )}
+                    </RadioGroup.Root>
+                </InfiniteScroll>}
+        </>
+    
     );
 }

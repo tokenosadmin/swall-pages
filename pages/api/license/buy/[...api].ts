@@ -52,6 +52,7 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
         txb.moveCall({
             target: `${SWALL_CHANNEL_PACKAGE_ID}::channel::create_channel`,
             arguments: [
+                txb.pure.address(body.protocol_destination),
                 txb.object(coindata.data[0].coinObjectId),
                 txb.object(body.channel_pool_id),
                 txb.object('0x6'),

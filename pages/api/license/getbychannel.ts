@@ -6,7 +6,7 @@ import prisma from "lib/prisma";
 import { withZkLoginUserRequired } from "lib/zklogin/server/pages";
 import type { NextApiRequest, NextApiResponse } from 'next'
 
-async function handler(
+export default async function handler(
     req: NextApiRequest,
     res: NextApiResponse) {
         
@@ -14,18 +14,21 @@ async function handler(
     try {
         if (req.method === 'POST') {
             const {
-                digest,
+                channel_event_id,
+                multisigAddress
             } = req.body;
            // console.log('in access save or update ' + JSON.stringify(req.body))
         
             try {
-              const license = await prisma.licenses.findUnique({
+              const licenses = await prisma.licenses.findMany({
                 where: {
                   // Use your @@unique fields here as a composite identifier
-                  digest: digest
+                  channel_event_id: channel_event_id,
+                  owner: multisigAddress,
+                  status: 'ACTIVE'
                 },
               });
-              res.status(200).json(license);
+              res.status(200).json(licenses);
             } catch (error) {
               console.error("Failed to get license by digest", error);
               res.status(500).json({ error: "Failed to get license by digest" });
@@ -41,4 +44,4 @@ async function handler(
     }
 }
 
-export default withZkLoginUserRequired(sui, handler);
+// export default withZkLoginUserRequired(sui, handler);

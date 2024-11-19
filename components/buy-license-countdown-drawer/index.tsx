@@ -8,7 +8,7 @@ interface BuyLicenseCountdownDrawerProps {
     channelName: string;
     inbalance: boolean;
     onClose: () => void;
-    onConfirm: () => void;
+    onConfirm: (suiPrice: number) => void;
     initialCountdown: number;
 }
 
@@ -96,7 +96,7 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                             <button className="bg-sky py-3 rounded-xl" onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)}>
                             <span className="font-bold text-white px-10">Top up</span>
                         </button>
-                         : <button className="bg-sky py-3 rounded-xl" onClick={onConfirm}>
+                         : <button className="bg-sky py-3 rounded-xl" onClick={() => onConfirm(price)}>
                             <span className="font-bold text-white px-10">Confirm</span>
                         </button>}
                         

@@ -23,5 +23,5 @@ export default async function handler (
     const paginatedKeys = sortedKeys.slice(0, 30);
       //console.log('in member totalKV paginated KVs ' + paginatedKeys)
 
-  return response.status(200).json({total, keys});
+  return response.status(200).json({total, paginatedKeys});
 }

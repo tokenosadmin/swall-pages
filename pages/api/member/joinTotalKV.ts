@@ -51,7 +51,6 @@ export default async function handler(
             todayMemberDecrease = 0
         }
     }
-
     await kvclient.set(`${todayStr}:${multisigAddress}:member:total`, {date: todayStr, licenseTotal,  memberTotal, todayLicenseIncrease, todayLicenseDecrease, todayMemberIncrease, todayMemberDecrease});
  
     return response.status(200).json({licenseTotal,  memberTotal, todayLicenseIncrease, todayLicenseDecrease, todayMemberIncrease, todayMemberDecrease});

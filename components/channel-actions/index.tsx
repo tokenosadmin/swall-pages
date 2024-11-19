@@ -6,49 +6,162 @@ import { IoChatboxOutline } from "react-icons/io5";
 import { useRouter } from "next/router";
 import { MdOutlineGroupAdd } from "react-icons/md";
 import { MdOutlineGroupRemove } from "react-icons/md";
+import { fetchPost } from "client";
+import { supported, create, get } from "@github/webauthn-json";
+import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST, WALLET_HOME_ROUTE } from "const";
+import { ravenAtom } from "atoms";
+import { useAtom } from "jotai";
+import { useState } from "react";
+import { API_HOST, RPID } from "lib/api/move";
+import BuyLicenseCountdownDrawer from "components/buy-license-countdown-drawer";
+import { sui } from "lib/api/shinami";
+import { useLicenseBuyMutation } from "lib/hooks/api";
+import { Kind } from "nostr-tools";
 
 
-export default function ChannelActions ({role, channel, nostr, multisigAddress} 
-    : {role: any, channel: any, nostr: any, multisigAddress: any}) {
-
+export default function ChannelActions ({role, channel, nostr, multisigAddress, session, license} 
+    : {role: any, channel: any, nostr: any, multisigAddress: any, session: any, license: any}) {
+    let { user, localSession } = session
     let { isCreator, isLicenseHolder, isMember } = role
+    const [raven] = useAtom(ravenAtom)
+    const [buyConfirm, setBuyConfirm] = useState(false)
+    const [sellConfirm, setSellConfirm] = useState(false)
+    const [inbalance, setInbalance] = useState(false)
+    const [error, setError] = useState("")
+    const [challenge, setChallenge] = useState("");
+    const {mutateAsync: buyLicense, isPending: isBuying } = useLicenseBuyMutation()
     const router = useRouter()
 
-    const onExit = async () => {
-        let members = await fetch('/api/member/upsert', {
-            method: 'POST',
+
+    const handleBuyConfirm = async (suiPrice: number) => {
+        setInbalance(false)
+        let balance = await sui.getBalance({owner: multisigAddress})
+        // TODO get license price
+        if (parseInt(balance.totalBalance) < SUI_MIST * 2) {
+            console.log('in balance', balance.totalBalance)
+            console.log('required balance', SUI_MIST * 2)
+            setInbalance(true)
+            return 
+        }
+        setError("");
+        const credential = await get({
+            publicKey: {
+              challenge,
+              timeout: 6000,
+              userVerification: "required",
+              rpId: RPID,
+            },
+        });
+        const verifyRes = await fetch("/api/passkey/verify", {
+            method: "POST",
+            body: JSON.stringify({ credential }),
             headers: {
-                'Content-Type': 'application/json',
-                },
-            body: JSON.stringify({
-                pubkey: nostr.pubkey,
-                ckb_address: multisigAddress,
+              "Content-Type": "application/json",
+            },
+        });
+        if (verifyRes.ok) {
+            let tx = await buyLicense({
+                multisigAddress: multisigAddress,
+                protocol_destination: '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b',
+                channel_pool_id: channel.channel_pool_id,
+                coin_count: balance.coinObjectCount.toString(),
+                keyPair: localSession.ephemeralKeyPair,
+            })
+            let license = {
                 channel_event_id: channel.event_id,
-                status: 'INACTIVE',
-                updated_at: new Date()
-            }),
+                owner: multisigAddress,
+                timestamp_ms: new Date().getTime(),
+            }
+            let licenseEventTags = []
+            licenseEventTags.push(['tx_hash', tx.txDigest])
+            licenseEventTags.push(['owner', multisigAddress])
+            licenseEventTags.push(['license_id', tx.license.license_id])
+            let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
+            let licenseRes = tx.license
+            let licenseBody = { 
+                pubkey: nostr.pub,
+                digest: licenseRes.digest,
+                current_address: user.wallet,
+                owner: multisigAddress,
+                event_id: licenseEvent.id || '',
+                channel_event_id: channel.event_id,
+                lower_budget_price: '0',
+                higher_buget_price: '0',
+                license_id: licenseRes.license_id,
+                channel_pool_id: licenseRes.channel_pool_id,
+                license_meta_id: licenseRes.license_meta_id,
+                price: licenseRes.price,
+                type: 'BUY',
+                package_id: licenseRes.package_id,
+                interval_id: licenseRes.interval_id,
+                created_at: new Date(),
+                updated_at: new Date(),
+                status: "ACTIVE"
+            }
+            let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
+            console.log(licenseDbRes)
+            let totalRes = {
+                multisigAddress: multisigAddress
+            }
+            let licenseTotal = await fetchPost(`${LICENSE_BUY_TOTAL_KV_API_ROUTE}`, totalRes)
+            console.log(licenseTotal)
+            let channelReq = {
+                licenseSUIPrice: licenseRes.price,
+                licenseUSDPrice: licenseRes.price as number * suiPrice,
+                channel: channel.event_id
+            }
+
+            let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE}`, channelReq)
+            console.log(licenseChannelTotal)
+
+        } else {
+            const { message } = await verifyRes.json();
+            setError(message);
+        }
+        
+        window.location.replace(`/${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${multisigAddress}`)
+    }
+
+    const onExit = async () => {
+        let result = await fetchPost(MEMBER_MUTATEDB_API_ROUTE, {
+            pubkey: nostr.pub,
+            current_address: user.wallet,
+            multisig_address: multisigAddress,
+            channel_event_id: channel.event_id,
+            status: 'INACTIVE',
+            created_at: new Date(),
+            updated_at: new Date()
         })
-        let m = await members.json()
-        window.location.href = `/channel/${channel.event_id}`
+        console.log('total', result)
+
+        // modify overview member total kv
+        let memberResult = await fetchPost(MEMBER_JOIN_TOTAL_KV_API_ROUTE, {
+            multisigAddress: multisigAddress
+        })
+        console.log('memberResult', memberResult)
+        
+        window.location.replace(`/${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${multisigAddress}`)
     }
 
     const onJoin = async () => {
-        let members = await fetch('/api/member/upsert', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                },
-            body: JSON.stringify({
-                pubkey: nostr.pubkey,
-                ckb_address: multisigAddress,
-                channel_event_id: channel.event_id,
-                status: 'ACTIVE',
-                created_at: new Date(),
-                updated_at: new Date()
-            }),
+        let result = await fetchPost(MEMBER_MUTATEDB_API_ROUTE, {
+            pubkey: nostr.pub,
+            current_address: user.wallet,
+            multisig_address: multisigAddress,
+            channel_event_id: channel.event_id,
+            status: 'ACTIVE',
+            created_at: new Date(),
+            updated_at: new Date()
         })
-        let m = await members.json()
-        window.location.href = `/channel/${channel.event_id}`
+        console.log('total', result)
+
+        // modify overview member total kv
+        let memberResult = await fetchPost(MEMBER_JOIN_TOTAL_KV_API_ROUTE, {
+            multisigAddress: multisigAddress
+        })
+        console.log('memberResult', memberResult)
+        
+        window.location.replace(`/${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${multisigAddress}`)
     }
 
     let actions = <div className="w-screen px-4 flex justify-around items-center my-2">
@@ -66,7 +179,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress}
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <MdOutlineGroupRemove className="h-6 w-6 text-white"/>
                                 </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
+                                <div onClick={onExit} className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
                             </div>
                             <div className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
@@ -74,7 +187,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress}
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
                             </div>
-                            <div className="group flex flex-col items-center">
+                            <div onClick={() => window.location.replace (`${WALLET_HOME_ROUTE}/${multisigAddress}?license_event_id=${license.event_id}&activeIndex=2`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <LuBookMinus className="h-6 w-6 text-white"/>
                                 </div>
@@ -87,13 +200,21 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress}
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <MdOutlineGroupRemove className="h-6 w-6 text-white"/>
                                 </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
+                                <div onClick={onExit} className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
                             </div>
                             <div className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <LuBookPlus className="h-6 w-6 text-white"/>
                                 </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Buy License</div>
+                                <div onClick={() => setBuyConfirm(true)} className="text-sky group-hover:text-sky text-xs font-normal font-default">Buy License</div>
+                                <BuyLicenseCountdownDrawer
+                                    isOpen={buyConfirm}
+                                    channelName={channel.name}
+                                    inbalance={inbalance}
+                                    onClose={() => setBuyConfirm(false)}
+                                    onConfirm={handleBuyConfirm}
+                                    initialCountdown={10} // Set initial countdown time
+                                />
                             </div>
                         </div>
         }
@@ -114,7 +235,8 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress}
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
                             </div>
-                            <div className="group flex flex-col items-center">
+                            <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${multisigAddress}?license_event_id=${license.event_id}&activeIndex=2&channel_event_id=${channel.event_id}`)} 
+                            className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <LuBookMinus className="h-6 w-6 text-white"/>
                                 </div>

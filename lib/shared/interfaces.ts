@@ -39,6 +39,7 @@ export type LicenseResponse = Infer<typeof LicenseResponse>
 
 export const BuyLicenseRequest = object({
   multisigAddress: string(),
+  protocol_destination: string(),
   coin_count: string(),
   channel_pool_id: string(),
 })

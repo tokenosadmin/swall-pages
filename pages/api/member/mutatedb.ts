@@ -28,8 +28,8 @@ export default async function handler(
                 const tx = await prisma.members.upsert({
                 where: {
                   // Use your @@unique fields here as a composite identifier
-                  identifier: {
-                    pubkey: pubkey,
+                  address_identifier: {
+                    multisig_address: multisig_address,
                     channel_event_id: channel_event_id,
                     status: 'ACTIVE'
                   }

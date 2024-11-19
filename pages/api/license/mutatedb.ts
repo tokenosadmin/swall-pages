@@ -39,7 +39,7 @@ export default async function handler(
                const tx = await prisma.licenses.upsert({
                     where: {
                     // Use your @@unique fields here as a composite identifier
-                    digest: digest
+                      digest: digest
                     },
                     update: {
                     // Fields to update if the account exists

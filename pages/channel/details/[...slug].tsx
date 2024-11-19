@@ -1,10 +1,6 @@
 import React,{ Fragment, useEffect, useState } from "react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { checkRole, fetchPost, getChannelKV, getLicenseTotal, getMemberTotal, getProfileKV } from "client";
+import { checkRole, fetchPost, getChannelKV, getLicenseByChannel, getLicenseTotal, getMemberTotal, getProfileKV } from "client";
 import { truncateMiddle } from "utils/truncate";
-import * as Progress from '@radix-ui/react-progress';
-import * as Dialog from '@radix-ui/react-dialog';
-import * as Toast from '@radix-ui/react-toast';
 import { getNostrKV } from "client/nostr";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { ArrowLeftIcon, EllipsisVerticalIcon} from "@heroicons/react/24/outline";
@@ -23,13 +19,12 @@ import { HiMiniUserGroup } from "react-icons/hi2";
 import { IoChatboxOutline } from "react-icons/io5";
 import { SlUserFollow } from "react-icons/sl";
 import ChannelActions from "components/channel-actions";
-import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE } from "const";
 import ChannelPriceHistoryList from "components/channel-price-history-list";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
     //const id = context.query.id;
-    console.log('in channel details ' + JSON.stringify(slug))
+    //console.log('in channel details ' + JSON.stringify(slug))
     // let multisigAddress = ''
     // if ( context.query.multisigAddress ) {
     //     multisigAddress = context.query.multisigAddress as string
@@ -37,13 +32,10 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     // }
     let channel_id = slug[0]
     let multisigAddress = slug[1]
-    console.log('in channel details ' + channel_id + ' ' + multisigAddress)
+    //console.log('in channel details ' + channel_id + ' ' + multisigAddress)
     let nostr = await getNostrKV(multisigAddress)
-    // console.log('in channel details nostr ' + JSON.stringify(nostr.pub))
-    // if (!nostr) {
-    //    //redir
-    // }
 
+    let license = null
     let channel = await getChannelKV(multisigAddress, channel_id)
     let profile = await getProfileKV(multisigAddress, multisigAddress)
     let checkRoleRes = await checkRole(channel_id, multisigAddress)
@@ -55,60 +47,34 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     }
     let memberTotal = await getMemberTotal(multisigAddress, channel_id)
     let licenseTotal = await getLicenseTotal(multisigAddress, channel_id)
+    let licenseByChannel = await getLicenseByChannel(multisigAddress, channel_id)
+   // console.log('in channel details ' + JSON.stringify(licenseByChannel))
+    if (licenseByChannel && licenseByChannel.length > 0) {
+        license= licenseByChannel[0]
+    }
 
     return { props: { multisigAddress: multisigAddress, nostr: nostr, channel: channel, 
-        profile: profile, role: role, memberTotal: memberTotal, licenseTotal: licenseTotal } };
+        profile: profile, role: role, memberTotal: memberTotal, licenseTotal: licenseTotal, license: license } };
 }
 
 
-const data = [
-    {
-      name: '1 Aug',
-      price: '1000',
-    },
-    {
-      name: '2 Aug',
-      price: 3000,
-    },
-    {
-      name: '3 Aug',
-      price: 2000,
-    },
-    {
-      name: '4 Aug',
-      price: 2780,
-    },
-    {
-      name: '5 Aug',
-      price: 1890,
-    },
-    {
-      name: '6 Aug',
-      price: 2390,
-    },
-    {
-      name: '7 Aug',
-      price: 3490,
-    },
-];
-
-const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-        return (
-            // <div className="custom-tooltip">
-                <p className="text-purpple border-2 border-purpple px-2 py-1 rounded-2xl">{`${label} : ${payload[0].value}`}</p>
-               // <p className="intro">{getIntroOfPage(label)}</p>
-               // <p className="desc">Anything you want can be displayed here.</p>
-            //</div>
-        );
-    }
+// const CustomTooltip = ({ active, payload, label }: any) => {
+//     if (active && payload && payload.length) {
+//         return (
+//             // <div className="custom-tooltip">
+//                 <p className="text-purpple border-2 border-purpple px-2 py-1 rounded-2xl">{`${label} : ${payload[0].value}`}</p>
+//                // <p className="intro">{getIntroOfPage(label)}</p>
+//                // <p className="desc">Anything you want can be displayed here.</p>
+//             //</div>
+//         );
+//     }
   
-    return null;
-}
+//     return null;
+// }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, channel, profile, role, memberTotal, licenseTotal} 
-    : {session: any, multisigAddress: string, nostr: any, channel: any, profile: any, role: any, memberTotal: any, licenseTotal: any}) => {
-        const { user } = session
+export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, channel, profile, role, memberTotal, licenseTotal, license} 
+    : {session: any, multisigAddress: string, nostr: any, channel: any, profile: any, role: any, memberTotal: any, licenseTotal: any, license: any}) => {
+        const { user, localSession } = session
         const [pubCopy, setPubCopy] = useState(false)
         const [loading, setLoading] = useState(true)
         const [open, setOpen] = useState(false)
@@ -122,44 +88,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
         console.log('in channel details ' + JSON.stringify(memberTotal) + ' ' + JSON.stringify(licenseTotal))
 
         let pub = ''
-
-
-        const onExit = async () => {
-            let members = await fetch('/api/member/upsert', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    },
-                body: JSON.stringify({
-                    pubkey: nostr.pubkey,
-                    ckb_address: multisigAddress,
-                    channel_event_id: channel.event_id,
-                    status: 'INACTIVE',
-                    updated_at: new Date()
-                }),
-            })
-            let m = await members.json()
-            window.location.href = `/channel/${channel.event_id}`
-        }
-    
-        const onJoin = async () => {
-            let members = await fetch('/api/member/upsert', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    },
-                body: JSON.stringify({
-                    pubkey: nostr.pubkey,
-                    ckb_address: multisigAddress,
-                    channel_event_id: channel.event_id,
-                    status: 'ACTIVE',
-                    created_at: new Date(),
-                    updated_at: new Date()
-                }),
-            })
-            let m = await members.json()
-            window.location.href = `/channel/${channel.event_id}`
-        }
     
         const handlePubCopyClick = () => {
             navigator.clipboard.writeText(pub) // Write text to clipboard
@@ -279,8 +207,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
             setFollowing(true)
         }
 
-
-
         return (
             <div className="w-screen h-auto">
                 <div className="grid grid-cols-3 p-2">
@@ -345,7 +271,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                                 <div className="text-violet-950 text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
                             </div>
                         </div>
-                        <ChannelActions role={role} channel={channel} nostr={nostr} multisigAddress={multisigAddress}/>
+                        <ChannelActions role={role} channel={channel} nostr={nostr} multisigAddress={multisigAddress} session={session} license={license}/>
                         {/* <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
@@ -376,39 +302,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                         <div className="flex flex-col h-auto px-2 overflow-auto">
                             <ChannelPriceHistoryList channel={channel}/>
                         </div>
-                        {/* <div className='flex justify-end pr-4'>
-                            <ToggleGroup.Root
-                                className="inline-flex bg-yellow rounded"
-                                type="single"
-                                defaultValue="1D"
-                                aria-label="Text alignment"
-                            >
-                                <ToggleGroup.Item onClick={() => setValue('1D')} className={toggleGroupItemClasses} value="1D" aria-label="Left aligned">
-                                1D
-                                </ToggleGroup.Item>
-                                <ToggleGroup.Item onClick={() => setValue('7D')} className={toggleGroupItemClasses} value="7D" aria-label="Center aligned">
-                                7D
-                                </ToggleGroup.Item>
-                                <ToggleGroup.Item onClick={() => setValue('30D')} className={toggleGroupItemClasses} value="30D" aria-label="Right aligned">
-                                30D
-                                </ToggleGroup.Item>
-                                <ToggleGroup.Item onClick={() => setValue('1Y')} className={toggleGroupItemClasses} value="1Y" aria-label="Right aligned">
-                                1Y
-                                </ToggleGroup.Item>
-                                <ToggleGroup.Item onClick={() => setValue('ALL')} className={toggleGroupItemClasses} value="ALL" aria-label="Right aligned">
-                                ALL
-                                </ToggleGroup.Item>
-                            </ToggleGroup.Root>
-                        </div> */}
                     </div>
                 </div>
                 <BottomNav index={2} user={null}/>
-                {/* <div className="flex gap-x-2 justify-around items-end h-full">
-                        <button className="text-white">About Channel</button>
-                        <button>Creator Bio</button>
-                        <button>Boost Channel</button>
-                    </div> */}
-                
             </div>
         )
 })  
