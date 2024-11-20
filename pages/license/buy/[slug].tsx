@@ -194,6 +194,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                 // on chain
                 let tx = await buyLicense({
                     multisigAddress: multisigAddress,
+                    protocol_destination: '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b',
                     coin_count: balance.coinObjectCount.toString(),
                     channel_pool_id: channel.channel_pool_id,
                     keyPair: localSession.ephemeralKeyPair,

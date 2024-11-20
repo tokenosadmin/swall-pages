@@ -385,7 +385,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                             <button className="bg-sky py-2 px-1 text-white text-base font-bold font-default rounded-xl">Sell License</button>
                         </div> */}
                         {/* {actions} */}
-                        <ChannelActions role={role} channel={channel} nostr={nostr} multisigAddress={multisigAddress}/>
+                        {/* <ChannelActions role={role} channel={channel} nostr={nostr} multisigAddress={multisigAddress}/> */}
                         {/* <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">

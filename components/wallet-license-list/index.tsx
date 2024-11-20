@@ -124,21 +124,6 @@ export default function WalletLicenseList({ multisigAddress, licenseToBeSold, ch
                 >
                     <RadioGroup.Root value={selectedLicense} onValueChange={handleLicenseChange} className="grid grid-cols-2 gap-4">
                         {licenses && licenses.map(license => (
-                            // <div key={t.name} className="w-44 h-auto shadow-lg">
-                            //     <div className="bg-yellow w-44 h-32">
-
-                            //     </div>
-                            //     <div className="flex justify-between px-2 items-center">
-                            //         <div>
-                            //             <div className="text-base font-semibold font-default text-purpple">{t.name}</div>
-                            //             <div className="text-sm font-normal font-default text-purpple">{t.current_price} Current Price</div>
-                            //             <div className="text-sm font-normal font-default text-purppl">{t.bought_price} Bought Price</div>
-                            //         </div>
-                            //         <RadioGroup.Item id={t.name} value={t.name} className="w-6 h-6 rounded-full border-2 border-violet-950">
-                            //             <RadioGroup.Indicator className="relative flex size-full items-center justify-center after:rounded-full after:bg-violet-950 after:block after:size-[12px]"/>
-                            //         </RadioGroup.Item>
-                            //     </div>
-                            // </div>
                             <WalletLicenseItem key={license.id} multisigAddress={multisigAddress} license={license} />
                             )
                         )}

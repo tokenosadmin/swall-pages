@@ -1,7 +1,12 @@
 //import * as recover from './recover'
 import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
-import { CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, CHANNEL_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_GET_BY_CHANNEL_API_ROUTE, LICENSE_GET_BY_EVENT_ID_API_ROUTE, LICENSE_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, PROFILE_CREATE_API_KV_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, SETTINGS_RELAY_CREATE_IN_USE_API_ROUTE, SETTINGS_RELAY_GET_KV_API_ROUTE, SETTINGS_RELAY_MUTATE_KV_API_ROUTE } from 'const';
+import { CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, LICENSE_CAHNNEL_TOTAL_API_ROUTE, 
+    LICENSE_GET_BY_CHANNEL_API_ROUTE,LICENSE_GET_BY_EVENT_ID_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, 
+    PROFILE_CREATE_API_KV_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, 
+    RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, 
+    RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, 
+    SETTINGS_RELAY_GET_KV_API_ROUTE, SETTINGS_RELAY_MUTATE_KV_API_ROUTE } from 'const';
 import * as passkey from './passkey'
 import * as nostr from './nostr'
 
@@ -172,7 +177,7 @@ export const getMemberTotal = async (multisigAddress: string, channel_event_id: 
 } 
 
 export const getLicenseTotal = async (multisigAddress: string, channel_event_id: string) => {
-    const result = await fetch(`${API_HOST}${LICENSE_TOTAL_API_ROUTE}`, {
+    const result = await fetch(`${API_HOST}${LICENSE_CAHNNEL_TOTAL_API_ROUTE}`, {
         method: "POST",
         body: JSON.stringify({multisigAddress: multisigAddress, channel_event_id: channel_event_id}),
         headers: {
