@@ -1,12 +1,12 @@
 
 
 
-import { sui } from "lib/api/shinami";
+// import { sui } from "lib/api/shinami";
 import prisma from "lib/prisma";
-import { withZkLoginUserRequired } from "lib/zklogin/server/pages";
+// import { withZkLoginUserRequired } from "lib/zklogin/server/pages";
 import type { NextApiRequest, NextApiResponse } from 'next'
 
-async function handler(
+export default async function handler(
     req: NextApiRequest,
     res: NextApiResponse) {
         
@@ -41,4 +41,4 @@ async function handler(
     }
 }
 
-export default withZkLoginUserRequired(sui, handler);
+// export default withZkLoginUserRequired(sui, handler);

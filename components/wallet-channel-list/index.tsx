@@ -1,4 +1,5 @@
 import axios from "axios";
+import WalletChannelItem from "components/wallet-channel-item";
 import { LICENSE_SUFFIX, MEMBER_SUFFIX, TOTAL_KV_API_ROUTE, WALLET_CHANNELS_API_ROUTE } from "const";
 import { useEffect, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
@@ -14,7 +15,7 @@ const defaultChannels = [
 
 
 export default function WalletChannelList({ multisigAddress }: {multisigAddress: string}) {
-    const [channels, setChannels] = useState<any[]>(defaultChannels);
+    const [channels, setChannels] = useState<any[]>([]);
     const [hasMore, setHasMore] = useState(true);
     const [page, setPage] = useState(2);
     const [loading, setLoading] = useState(true);
@@ -25,11 +26,11 @@ export default function WalletChannelList({ multisigAddress }: {multisigAddress:
         axios
             .post(`${WALLET_CHANNELS_API_ROUTE}`, { multisigAddress: multisigAddress, currentPage: page, pageSize: 20 })
             .then((res) => {
-          //setItems(res.data)
+            console.log(JSON.stringify(res.data))
             if (res.data.length === 0) {
                 setHasMore(false);
             }  else {
-                setChannels((prevItems) => [...prevItems, ...res.data.channels]);
+                setChannels((prevItems) => [...prevItems, ...res.data]);
                 }
             }).catch((err) => console.log(err));
         setLoading(false)
@@ -46,7 +47,8 @@ export default function WalletChannelList({ multisigAddress }: {multisigAddress:
             if (res.data.length === 0) {
                 setHasMore(false);
             }  else {
-                setChannels((prevItems) => [...prevItems, ...res.data.channels]);
+                //console.log(JSON.stringify(res.data))
+                setChannels((prevItems) => [...prevItems, ...res.data]);
                 }
             }).catch((err) => console.log(err));
 
@@ -94,16 +96,17 @@ export default function WalletChannelList({ multisigAddress }: {multisigAddress:
                 <WalletChannelGrid multisigAddress={multisigAddress} channel={c}/>
             )) : <div className="text-center text-purpple mt-2">No channels yet....</div>}
         </div> */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-4 pb-20">
             {channels && channels.map(c => (
-                <div key={c.id} className="w-44 h-auto shadow-lg">
-                    <div className="bg-yellow w-44 h-32">
+                // <div key={c.id} className="w-44 h-auto shadow-lg">
+                //     <div className="bg-yellow w-44 h-32">
 
-                    </div>
-                    <div className="text-base font-semibold font-default text-purpple">{c.channel_name}</div>
-                    <div className="text-sm font-normal font-default text-purpple">{memberTotal} members</div>
-                    <div className="text-sm font-normal font-default text-purppl">{licenseTotal} licenses</div>
-                </div>
+                //     </div>
+                //     <div className="text-base font-semibold font-default text-purpple">{c.channel_name}</div>
+                //     <div className="text-sm font-normal font-default text-purpple">{memberTotal} members</div>
+                //     <div className="text-sm font-normal font-default text-purppl">{licenseTotal} licenses</div>
+                // </div>
+                <WalletChannelItem key={c.id} multisigAddress={multisigAddress} channel={c}/>
             ))}
         </div>
       </InfiniteScroll>

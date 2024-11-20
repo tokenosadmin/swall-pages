@@ -1,0 +1,60 @@
+import axios from "axios";
+import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, LICENSE_SUFFIX, SUI_MIST, TOTAL_KV_API_ROUTE } from "const";
+import { MEMBER_SUFFIX } from "const";
+import { useState , useEffect} from "react";
+import * as RadioGroup from "@radix-ui/react-radio-group";
+import { sui } from "lib/api/shinami";
+
+
+export default function WalletLicenseItem({multisigAddress, license}
+    : {multisigAddress: string, license: any}) {
+
+    const [channel, setChannel] = useState<any>(null)
+    const [currentPrice, setCurrentPrice] = useState(0)
+
+    useEffect(() => {
+        const getData = async () => {
+            //console.log(JSON.stringify(license))
+            axios
+              .post(CHANNEL_GET_BY_EVENT_ID_API_ROUTE, { event_id: license.channel_event_id })
+              .then((res) => {
+                if (res.data) {
+                    setChannel(res.data)
+                }
+              })
+              .catch((err) => console.log(err))
+        }
+        getData()
+    }, [multisigAddress]);
+
+    useEffect(() => {
+        const getChannelPool = async () => {
+            if (channel) {
+                let channelPool: any = await sui.getObject({
+                    id: channel.channel_pool_id,
+                    options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
+                })
+                setCurrentPrice(channelPool.data?.content?.fields?.price)
+            }
+        }
+        getChannelPool()
+    }, [channel])
+
+    return (
+            <div key={license.event_id} className="w-44 h-auto shadow-lg">
+                <div className="w-44 h-32">
+                    <img src={channel?.banner} alt="avatar" className="w-full h-full object-cover" />
+                </div>
+                <div className="flex justify-between px-2 items-center">
+                    <div>
+                        <div className="text-base font-semibold font-default text-purpple">{channel?.channel_name}</div>
+                        <div className="text-sm font-normal font-default text-purpple">{currentPrice/ SUI_MIST} Current Price</div>
+                        <div className="text-sm font-normal font-default text-purppl">{license.price/ SUI_MIST} Bought Price</div>
+                    </div>
+                    <RadioGroup.Item id={license.event_id} value={license.event_id} className="w-6 h-6 rounded-full border-2 border-violet-950">
+                        <RadioGroup.Indicator className="relative flex size-full items-center justify-center after:rounded-full after:bg-violet-950 after:block after:size-[12px]"/>
+                    </RadioGroup.Item>
+                </div>
+            </div>
+    )
+}

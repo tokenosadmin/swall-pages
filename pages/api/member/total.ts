@@ -7,7 +7,7 @@ export default async function handler(
     res: NextApiResponse) {
         
         try {
-            //console.log(req.body.slug)
+            //console.log('in member total' + JSON.stringify(req.body))
             let members: any[] = await prisma.$queryRaw`SELECT *
             FROM members where multisig_address = ${req.body.multisigAddress} and channel_event_id = ${req.body.channel_event_id} and status = 'ACTIVE' FOR UPDATE;`
             let total = members.length

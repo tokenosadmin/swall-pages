@@ -181,7 +181,7 @@ export const LICENSE_BUY_TOTAL_KV_API_ROUTE = '/api/license/buyTotalKV'
 export const LICENSE_SELL_TOTAL_KV_API_ROUTE = '/api/license/sellTotalKV'
 export const LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE = '/api/license/buyChannelKV'
 export const LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE = '/api/license/sellChannelKV'
-export const LICENSE_TOTAL_API_ROUTE = '/api/license/total'
+export const LICENSE_CAHNNEL_TOTAL_API_ROUTE = '/api/license/total'
 export const LICENSE_GET_BY_CHANNEL_API_ROUTE = '/api/license/getbychannel'
 export const LICENSE_SUFFIX = 'license'
 

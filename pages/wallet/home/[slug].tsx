@@ -11,18 +11,24 @@ import { truncateMiddle } from "utils/truncate"
 import { useRouter } from "next/router";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
-import { getNostrKV } from "client/nostr";
+import { get } from "@github/webauthn-json";
 import axios from "axios";
 import { sui } from "lib/api/shinami";
-import { SUI_MIST, WALLET_WITHDRAW_ROUTE } from "const";
-import { fetchPost } from "client";
-import { Drawer } from "vaul";
-import QRCode from "react-qr-code";
+import { CHANNEL_MODULE_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE, LICENSE_GET_BY_EVENT_ID_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_SELL_TOTAL_KV_API_ROUTE, SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
+import { fetchPost, getChannelKV, getLicenseByEventId } from "client";
+import { API_HOST, RPID } from "lib/api/move";
 import BottomNav from "components/nav/BottomNav";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import WalletChannelList from "components/wallet-channel-list";
 import WalletLicenseList from "components/wallet-license-list";
-import { API_HOST } from "lib/api/move";
+import WalletDepositDrawer from "components/wallet-deposit-drawer";
+import WalletBuyDrawer from "components/wallet-buy-drawer";
+import SellLicenseCountdownDrawer from "components/sell-license-countdown-drawer";
+import { useLicenseSellMutation } from "lib/hooks/api";
+import { ravenAtom } from "atoms";
+import { useAtom } from "jotai";
+import { getNostrKV } from "client/nostr";
+import { Kind } from "nostr-tools";
 
 const tabs = [
     {id: 0, name: 'Tokens'},
@@ -44,25 +50,38 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let multisigAddress = slug
     let license_event_id = null
     let channel_event_id = null
+    let licenseToBeSold: any = null
+    let channel: any = null
+    let nostr = await getNostrKV(multisigAddress)
     if (context.query.license_event_id) {
         license_event_id = context.query.license_event_id
+        licenseToBeSold = await getLicenseByEventId(license_event_id)
+        //console.log('licenseToBeSold ' + JSON.stringify(licenseToBeSold))
+        if (licenseToBeSold) {
+            channel_event_id = licenseToBeSold.channel_event_id
+            let result = await getChannelKV(multisigAddress, channel_event_id)
+            if (result) {
+                channel = result
+            }
+        }
     }
     if (context.query.channel_event_id) {
         channel_event_id = context.query.channel_event_id
     }
     
-    console.log('in wallet home ' + multisigAddress + ' ' + license_event_id + ' ' + channel_event_id)
+    //console.log('in wallet home ' + multisigAddress + ' ' + license_event_id + ' ' + channel_event_id)
 
     let defaultIndex = 0
     if (context.query.activeIndex) {
         defaultIndex = context.query.activeIndex as number
     }
 
-    return { props: { multisigAddress: multisigAddress, defaultIndex: defaultIndex, licenseEventId: license_event_id, channelEventId: channel_event_id } };
+    return { props: { multisigAddress: multisigAddress, defaultIndex: defaultIndex, 
+        licenseToBeSold: licenseToBeSold, channel: channel } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIndex, licenseEventId, channelEventId} 
-    : {session: any, multisigAddress: string, defaultIndex: number, licenseEventId: string, channelEventId: string}) => {
+export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIndex, licenseToBeSold, channel, nostr} 
+    : {session: any, multisigAddress: string, defaultIndex: number, licenseToBeSold: any, channel: any, nostr: any}) => {
     const { user, localSession , isLoading } : { user: any, isLoading: boolean, localSession: any } = session;
     const [activeIndex, setActiveIndex] = useState(defaultIndex);
     const [ckbCopy, setCkbCopy] = useState(false)
@@ -73,9 +92,14 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     const [balance, setBalance] = useState(0)
     const [price, setPrice] = useState(0)
     const [depositOpen, setDepositOpen] = useState(false)
-    const [withdrawOpen, setWithdrawOpen] = useState(false)
     const [buyOpen, setBuyOpen] = useState(false)
-    const [loading, setLoading] = useState(true)
+    const [sellOpen, setSellOpen] = useState(false)
+    const [inbalance, setInbalance] = useState(false)
+    const [challenge, setChallenge] = useState("");
+    const {mutateAsync: sellLicense, isPending: isSelling } = useLicenseSellMutation()
+    const [raven] = useAtom(ravenAtom)
+
+    console.log('channel ' + JSON.stringify(channel))
 
     useEffect(() => {
         const getPrice = async () => {
@@ -102,19 +126,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     }, [balance])
 
 
-    const handleAddressCopyClick = () => {
-        navigator.clipboard.writeText(multisigAddress) // Write text to clipboard
-          .then(() => {
-            //console.log("Text copied to clipboard:", address);
-            setCkbCopy(true);
-          })
-          .catch(err => {
-            console.error("Failed to copy text: ", err);
-            setCkbCopy(false)
-            // alert("Failed to copy text. Please try again.");
-          });
-    };
-
     const getFaucet = async () => {
         setError('')
         const host = 'https://faucet.testnet.sui.io'
@@ -134,7 +145,94 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
         }
     }
 
+    const handleSellConfirm = async (suiPrice: number) => {
+        setInbalance(false)
+        let balance = await sui.getBalance({owner: multisigAddress})
+        // TODO get license price
+        if (parseInt(balance.totalBalance) < SUI_MIST * 2) {
+            console.log('in balance', balance.totalBalance)
+            console.log('required balance', SUI_MIST * 2)
+            setInbalance(true)
+            return 
+        }
+        setError("");
+        const credential = await get({
+            publicKey: {
+              challenge,
+              timeout: 6000,
+              userVerification: "required",
+              rpId: RPID,
+            },
+        });
+        const verifyRes = await fetch("/api/passkey/verify", {
+            method: "POST",
+            body: JSON.stringify({ credential }),
+            headers: {
+              "Content-Type": "application/json",
+            },
+        });
+        if (verifyRes.ok) {
+            let tx = await sellLicense({
+                multisigAddress: multisigAddress,
+                protocol_destination: '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b',
+                channel_pool_id: channel.channel_pool_id,
+                keyPair: localSession.ephemeralKeyPair,
+            })
+            let license = {
+                channel_event_id: channel.event_id,
+                owner: multisigAddress,
+                timestamp_ms: new Date().getTime(),
+            }
+            let licenseEventTags = []
+            licenseEventTags.push(['tx_hash', tx.txDigest])
+            licenseEventTags.push(['owner', multisigAddress])
+            licenseEventTags.push(['license_id', tx.license.license_id])
+            let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
+            let licenseRes = tx.license
+            let licenseBody = { 
+                pubkey: nostr.pub,
+                digest: licenseRes.digest,
+                current_address: user.wallet,
+                owner: multisigAddress,
+                event_id: licenseEvent.id || '',
+                channel_event_id: channel.event_id,
+                lower_budget_price: '0',
+                higher_buget_price: '0',
+                license_id: licenseRes.license_id,
+                channel_pool_id: licenseRes.channel_pool_id,
+                license_meta_id: licenseRes.license_meta_id,
+                price: licenseRes.price,
+                type: 'SELL',
+                package_id: licenseRes.package_id,
+                interval_id: licenseRes.interval_id,
+                updated_at: new Date(),
+                status: "INACTIVE"
+            }
+            let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
+            console.log(licenseDbRes)
+            let totalRes = {
+                multisigAddress: multisigAddress
+            }
+            let licenseTotal = await fetchPost(`${LICENSE_SELL_TOTAL_KV_API_ROUTE}`, totalRes)
+            console.log(licenseTotal)
+            let channelReq = {
+                licenseSUIPrice: licenseRes.price,
+                licenseUSDPrice: licenseRes.price as number * suiPrice,
+                channel: channel.event_id
+            }
 
+            let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE}`, channelReq)
+            console.log(licenseChannelTotal)
+
+        } else {
+            const { message } = await verifyRes.json();
+            setError(message);
+        }
+        
+        window.location.replace(`/${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${multisigAddress}`)
+    }
+
+    
     return (
     <div className="w-screen h-screen">
         <div className="bg-yellow h-auto">
@@ -187,126 +285,41 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                         <Toast.Viewport />
                     </Toast.Provider>
                 </div> */}
-                {activeIndex === 0 && (<div className="flex justify-around my-4 px-2">
-                    <Drawer.Root open={depositOpen} onOpenChange={setDepositOpen} defaultOpen={false} dismissible={false}>
-                        <Drawer.Trigger>
-                            <div className="flex flex-col items-center">
-                                <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
-                                    <IoMdAdd className="w-5 h-5 text-white"/>
-                                </div>
-                                <div className='text-sky text-sm font-normal font-default'>Deposit</div>
-                            </div>
-                        </Drawer.Trigger>
-                        <Drawer.Portal>
-                            <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
-                            <Drawer.Title className="text-white">Deposit Tokens</Drawer.Title>
-                            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[90%] fixed bottom-0 left-0 right-0">
-                                <div className="text-white text-xl font-bold font-default px-5 py-2">Deposit Tokens</div>
-                                <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">Please use your Wallet Address to make a deposit.</div>
-                                <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">
-                                    Ensure that the network you are withdrawing is set to SUI Mainnet to avoid loss of assets. <a className="underline">Learn more</a>
-                                </div>
-                                <div className="px-5 flex justify-center">
-                                    <div className="bg-white rounded-xl shadow-md py-2 mt-2 px-5 w-full">
-                                        {/* <div className="text-violet-950 text-sm font-normal font-default">SUI Wallet Address</div> */}
-                                        <div className="flex justify-between items-center w-full gap-x-5">
-                                            <div className="text-violet-950 text-sm font-normal font-default break-words w-full">{multisigAddress}</div>
-                                            {/* <div className="text-violet-950 text-sm font-normal font-default"><MdContentCopy className="w-5 h-5"/></div> */}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">
-                                    Scan the QR code or copy and paste your wallet address into the withdrawal platform to proceed.
-                                </div>
-                                <div className="flex justify-center items-center mt-5">
-                                    <div className="p-5 bg-white rounded-xl">
-                                        <QRCode value={multisigAddress} size={150}/>
-                                    </div>
-                                    {/* <QRCode value={multisigAddress} size={196}/> */}
-                                </div>
-                                <div className="flex justify-around mt-5">
-                                    <Toast.Provider swipeDirection="up">
-                                        {/* <div onClick={handleAddressCopyClick} className="text-violet-950 w-5 h-5 flex items-center">
-                                            <ClipboardDocumentIcon/>
-                                        </div> */}
-                                        <button onClick={handleAddressCopyClick} className="bg-sky py-3 rounded-xl">
-                                            <span className="font-bold text-white px-5">Copy Address</span>
-                                        </button>
-                                        <Toast.Root         
-                                            open={ckbCopy}
-                                            onOpenChange={setCkbCopy} duration={3000} className='absolute top-0 left-0 flex gap-x-2 justify-center items-center shadow-lg bg-sky text-white w-full'>
-                                            <Toast.Description className='font-bold px-2 py-6 text-center'>
-                                                <div>Address Copied</div>
-                                            </Toast.Description>
-                                        </Toast.Root>
-                                        <Toast.Viewport />
-                                    </Toast.Provider>
-                                    <button onClick={() => setDepositOpen(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
-                                        <span className="font-bold text-violet-950 px-10">Cancel</span>
-                                    </button>
-                                </div>
-                            </Drawer.Content>
-                        </Drawer.Portal>
-                    </Drawer.Root>
+                {activeIndex == 0 && (<div className="flex justify-around my-4 px-2">
+                    <div onClick={() => setDepositOpen(true)}  className="flex flex-col items-center">
+                        <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
+                            <IoMdAdd className="w-5 h-5 text-white"/>
+                        </div>
+                        <div className='text-sky text-sm font-normal font-default'>Deposit</div>
+                    </div>
+                    <WalletDepositDrawer 
+                        isOpen={depositOpen}
+                        onOpenChange={setDepositOpen}
+                        onCancel={() => {
+                            setDepositOpen(false)
+                            console.log('deposit cancel')
+                        }} 
+                        multisigAddress={multisigAddress}
+                    />
                     <div className="flex flex-col items-center">
                         <div onClick={() => window.location.replace(`${WALLET_WITHDRAW_ROUTE}/${multisigAddress}`)} className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
                             <IoMdRemove className="w-5 h-5 text-white"/>
                         </div>
                         <div className='text-sky text-sm font-normal font-default'>Withdraw</div>
                     </div>
-                    <Drawer.Root open={buyOpen} onOpenChange={setBuyOpen} defaultOpen={false} dismissible={false}>
-                        <Drawer.Trigger>
-                            <div className="flex flex-col items-center">
-                                <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
-                                    <FiShoppingCart className="w-5 h-5 text-white"/>
-                                </div>
-                                <div className='text-sky text-sm font-normal font-default'>Buy</div>
-                            </div>
-                        </Drawer.Trigger>
-                        <Drawer.Portal>
-                            <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
-                            <Drawer.Title className="text-white">Buy Tokens</Drawer.Title>
-                            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[80%] fixed bottom-0 left-0 right-0">
-                                <div className="text-white text-xl font-bold font-default p-5">Buy Tokens</div>
-                                <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">To securely purchase tokens through Transak.com, please follow the steps:</div>
-                                <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">1. Copy and paste your wallet address into the field on Transak.com, ensuring it’s correct.</div>
-                                <div className="px-5">
-                                    <div className="bg-white rounded-xl shadow-md py-2 mt-2 px-5">
-                                        <div className="text-violet-950 text-sm font-normal font-default">SUI Wallet Address</div>
-                                        <div className="flex justify-center items-center gap-x-2">
-                                            <div className="text-violet-950 text-sm font-normal font-default break-words w-5/6">{multisigAddress}</div>
-                                            {/* <div className="text-violet-950 text-sm font-normal font-default"><MdContentCopy className="w-5 h-5"/></div> */}
-                                            <Toast.Provider swipeDirection="up">
-                                                <div onClick={handleAddressCopyClick} className="text-violet-950 w-5 h-5 flex items-center right-5">
-                                                    <ClipboardDocumentIcon/>
-                                                </div>
-                                                <Toast.Root         
-                                                    open={ckbCopy}
-                                                    onOpenChange={setCkbCopy} duration={3000} className='absolute top-0 left-0 flex gap-x-2 items-center shadow-lg bg-sky text-white w-full'>
-                                                    <Toast.Description className='font-bold px-2 py-6 text-center w-full'>
-                                                        <div>Address Copied</div>
-                                                    </Toast.Description>
-                                                </Toast.Root>
-                                                <Toast.Viewport />
-                                            </Toast.Provider>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">2. Review all details before completing the transaction.</div>
-                                <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">3. Tap “Buy” to start your purchase on Transak.com! For more help, visit our support resources.</div>
-                                <div className="flex justify-around mt-20">
-                                    <button onClick={() => window.location.href = 'www.google.com'} className="bg-sky py-3 rounded-xl">
-                                        <span className="font-bold text-white px-14">Buy</span>
-                                    </button>
-                                    <button onClick={() => setBuyOpen(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
-                                        <span className="font-bold text-violet-950 px-10">Cancel</span>
-                                    </button>
-                                </div>
-                            </Drawer.Content>
-                        </Drawer.Portal>
-                    </Drawer.Root>
+                    <div onClick={() => setBuyOpen(true)} className="flex flex-col items-center">
+                        <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
+                            <FiShoppingCart className="w-5 h-5 text-white"/>
+                        </div>
+                        <div className='text-sky text-sm font-normal font-default'>Buy</div>
+                    </div>
+                    <WalletBuyDrawer 
+                        isOpen={buyOpen}
+                        onCancel={() => setBuyOpen(false)}
+                        multisigAddress={multisigAddress}
+                    />
                 </div>)}
-                {activeIndex === 1 && (
+                {activeIndex == 1 && (
                 <div className="my-4 w-screen flex justify-center">
                     <div className="flex flex-col items-center">
                         <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>    
@@ -315,37 +328,28 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                         <div className='text-sky text-sm font-normal font-default'>Add Channel</div>
                     </div>
                 </div>)}
-                {activeIndex === 2 && (
-                    <div className="my-4 w-screen flex justify-center">
-                    <div className="flex flex-col items-center">
+                {activeIndex == 2 && (
+                <div className="my-4 w-screen flex justify-center">
+                    <div onClick={() => setSellOpen(true)} className="flex flex-col items-center">
                         <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>    
                             <FaArrowRight className="w-5 h-5 text-white"/>
                         </div>
                         <div className='text-sky text-sm font-normal font-default'>Sell License</div>
                     </div>
+                    <SellLicenseCountdownDrawer
+                        isOpen={sellOpen}
+                        channelName={'test channel name'}
+                        inbalance={inbalance}
+                        onClose={() => setSellOpen(false)}
+                        onConfirm={handleSellConfirm}
+                        initialCountdown={10}
+                    />
                 </div>
                 )}
             </div>
         </div>
         {error && (<div className="text-red-500 text-sm font-bold font-default text-center">{error}</div>)}
         <TabGroup defaultIndex={activeIndex}>
-            {/* <TabList className='flex flex-1 gap-x-4 mt-4 px-2'>
-                {tabs.map((tab) => (
-                <Tab as={Fragment} key={tab.id}>
-                    {({ selected }) =>                         
-                        <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-2 rounded-md' : 'bg-gray-200 text-zinc-500 text-sm font-bold focus:outline-none px-4 py-2 rounded-md leading-relaxed' }
-                            //onClick={() => router.push(`${tab.url}`)}
-                            onClick={() => {
-                                console.log(tab.id)
-                                setActiveIndex(tab.id)
-                            }}
-                        >
-                        {tab.name}
-                        </button>
-                    }
-                </Tab>
-                ))}
-            </TabList> */}
             <div className="w-full px-5">
                 <TabList className='grid grid-cols-3 bg-gray-200 mt-4 w-full rounded-lg'>
                     {tabs.map((tab) => (
@@ -367,7 +371,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             <TabPanels className='pt-2'>
                 {tabs.map((tab) => (
                     <TabPanel key={tab.id}>
-                        {tab.id == 0 && (
+                        {activeIndex == 0 && (
                             <div className="flex flex-col h-auto px-2 overflow-auto">
                                 {tokens && tokens.map(t => (
                                     <div key={t.id} className="flex items-center shadow-lg px-2 py-4 justify-between mt-2">
@@ -384,40 +388,24 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                                 )}
                             </div>)
                         }
-                        {tab.id == 1 && (
+                        {activeIndex == 1 && (
                             <div className="px-2">
-                                {/* <div className="grid grid-cols-2 gap-4">
-                                        {channels && channels.map(t => (
-                                            // <div className="w-44 h-auto shadow-lg">
-                                            //     <div className="bg-yellow w-44 h-32">
-
-                                            //     </div>
-                                            //     <div className="text-base font-semibold font-default text-purpple">{t.name}</div>
-                                            //     <div className="text-sm font-normal font-default text-purpple">{t.members} members</div>
-                                            //     <div className="text-sm font-normal font-default text-purppl">{t.license} licenses</div>
-                                            // </div>
-                                            )
-                                        )}
-                                </div> */}
                                 <WalletChannelList multisigAddress={multisigAddress}/>
                             </div>
                         )}
-                        {tab.id == 2 && (
-                            <div className="px-2">
-                                { licenseEventId && (<div className="text-red-500 text-sm font-bold font-default text-center">{licenseEventId}</div>)}
-                                {/* <div className="grid grid-cols-2 gap-4">
-                                    {licenses && licenses.map(t => (
-                                        <div className="w-44 h-auto shadow-lg">
-                                            <div className="bg-yellow w-44 h-32">
-
-                                            </div>
-                                            <div className="text-base font-semibold font-default text-purpple">{t.name}</div>
-                                            <div className="text-sm font-normal font-default text-purpple">{t.current_price} Current Price</div>
-                                            <div className="text-sm font-normal font-default text-purppl">{t.bought_price} Bought Price</div>
-                                        </div>)
-                                    )}
-                                </div> */}
-                                <WalletLicenseList multisigAddress={multisigAddress} licenseEventId={licenseEventId}/>
+                        {activeIndex == 2 && (
+                            <div className="px-2 mt-2">
+                                { licenseToBeSold && (
+                                    <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${multisigAddress}?activeIndex=2`)} className="flex items-center border border-sky rounded-lg px-2 py-1 w-fit gap-x-2">
+                                        <div className="text-sm text-sky font-bold font-default ">
+                                            {truncateMiddle(licenseToBeSold.event_id, 18, '.....')}
+                                        </div>
+                                        <div className="text-sm font-normal font-default text-sky">X</div>
+                                    </div>
+                                )}    
+                                <div className="mt-4 pb-20">
+                                    <WalletLicenseList multisigAddress={multisigAddress} licenseToBeSold={licenseToBeSold} channel={channel}/>
+                                </div>
                             </div>
                         )}
                     </TabPanel>

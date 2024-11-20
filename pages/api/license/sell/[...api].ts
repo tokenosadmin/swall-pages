@@ -85,7 +85,7 @@ const parseTxRes: TransactionResponseParser<LicenseResponse> = async (req, txRes
         owner: licenseSoldData.seller,
         current_address: user.wallet,
         price: licenseSoldData.price,
-        type: 'sell',
+        type: 'SELL',
         package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
         interval_id: `${INTERVAL_OBJECT_ID}`,
         created_at: new Date(),

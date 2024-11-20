@@ -7,7 +7,7 @@ import { useRouter } from "next/router";
 import { MdOutlineGroupAdd } from "react-icons/md";
 import { MdOutlineGroupRemove } from "react-icons/md";
 import { fetchPost } from "client";
-import { supported, create, get } from "@github/webauthn-json";
+import { get } from "@github/webauthn-json";
 import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST, WALLET_HOME_ROUTE } from "const";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
@@ -195,18 +195,18 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                             </div>
                         </div>
         } else {
-            actions = <div className="w-screen px-4 flex justify-around items-center my-2">
+            actions = <div onClick={onExit}  className="w-screen px-4 flex justify-around items-center my-2">
                             <div className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <MdOutlineGroupRemove className="h-6 w-6 text-white"/>
                                 </div>
-                                <div onClick={onExit} className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
+                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
                             </div>
-                            <div className="group flex flex-col items-center">
+                            <div onClick={() => setBuyConfirm(true)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <LuBookPlus className="h-6 w-6 text-white"/>
                                 </div>
-                                <div onClick={() => setBuyConfirm(true)} className="text-sky group-hover:text-sky text-xs font-normal font-default">Buy License</div>
+                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Buy License</div>
                                 <BuyLicenseCountdownDrawer
                                     isOpen={buyConfirm}
                                     channelName={channel.name}
