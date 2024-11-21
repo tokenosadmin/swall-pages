@@ -1,4 +1,5 @@
 import { directMessagesAtom } from "atoms";
+import useLiveReplies from "hooks/use-live-replies";
 import { useAtom } from "jotai";
 import { FaFlag, FaGift } from "react-icons/fa";
 import { Profile } from "types";
@@ -20,14 +21,14 @@ const replyMessages = [
     }
 ]
 
-const ReplyMessagesList = ( ) => {
+const ReplyMessagesList = ({post}: {post: any}) => {
 
-    const [directMessages] = useAtom(directMessagesAtom);
+    const replies = useLiveReplies(post.event_id)
 
     return (
         <div>
             {/* {JSON.stringify(directMessages)} */}
-            {replyMessages && replyMessages.length > 0 && replyMessages.map(m => (
+            {replies && replies.length > 0 && replies.map(m => (
                 // console.log(m.creator + ' ' + fromProfile.pubkey),
                 m.me ? (
                     <div key={m.id} className="flex justify-end mt-4 px-2 w-full">

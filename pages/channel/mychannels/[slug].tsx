@@ -1,11 +1,12 @@
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { MagnifyingGlassIcon, PlusCircleIcon, ArrowLeftIcon } from "@heroicons/react/24/outline"
 import { useRouter } from "next/router"
-import MyChannels from "components/my-channels"
+import MyChannelsList from "components/my-channels-list"
 import BottomNav from "components/nav/BottomNav"
 import { LuPlus, LuTv } from "react-icons/lu"
 import { getNostrKV } from "client/nostr"
 import { GetServerSideProps } from "next"
+import { CHANNEL_CREATE_ROUTE, CHANNEL_OVERVIEW_ROUTE } from "const"
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -27,24 +28,16 @@ export default withZkLoginSessionRequired( ({ session, nostr, multisigAddress } 
     return (
         <>
             <div className="bg-white w-screen h-auto">
-                {/* <div className="flex justify-between items-center px-2 py-2">
-                    <div onClick={() => router.push('/channel/overview')} className="text-white text-sm font-bold font-default leading-snug">
-                        <ArrowLeftIcon className="w-6 h-6"/>
-                    </div>
-                    <div className="text-white text-lg font-bold font-default leading-snug">My Channels</div>
-                    <div className="flex gap-x-2">
-                        <MagnifyingGlassIcon className="w-6 h-6 text-white"/>
-                        <PlusCircleIcon onClick={() => router.push('/channel/create')} className="w-6 h-6 text-white"/>  
-                    </div>
-                </div> */}
                 <div className="grid grid-cols-3 p-2">
-                    <div className="text-sky text-sm font-bold font-default leading-snug">
+                    <div onClick={() => router.push(`${CHANNEL_OVERVIEW_ROUTE}`)} className="text-sky text-sm font-bold font-default leading-snug">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
-                    <div className="text-sky text-lg font-bold font-default leading-snug">My Channels</div>
+                    <div className="flex justify-center">
+                        <div className="text-sky text-lg font-bold font-default leading-snug">My Channels</div>
+                    </div>
                     <div className="flex justify-end gap-x-2">
                         <MagnifyingGlassIcon className="w-6 h-6 text-sky"/>
-                        <LuPlus  onClick={() => router.push(`/channel/create/${multisigAddress}`)} className="w-6 h-6 text-sky"/>  
+                        <LuPlus  onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="w-6 h-6 text-sky"/>  
                     </div>
                 </div>
                 <div className="px-10 w-screen">
@@ -57,7 +50,7 @@ export default withZkLoginSessionRequired( ({ session, nostr, multisigAddress } 
                 </div>
             </div>
             <div className="pb-20">
-                <MyChannels multisigAddress={multisigAddress}/>
+                <MyChannelsList multisigAddress={multisigAddress}/>
             </div>
             <BottomNav index={2} user={null}/>
         </>

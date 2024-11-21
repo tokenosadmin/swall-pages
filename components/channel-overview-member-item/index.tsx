@@ -11,7 +11,7 @@ export default function ChannelOverViewMemberItem({memberOverviewKey} : {memberO
             let memberOverview = await fetchPost('/api/getOverviewItemKV', {
                 keyByDay: memberOverviewKey
             })
-            console.log('in member overview ' + memberOverviewKey + ' ' + JSON.stringify(memberOverview))
+            //console.log('in member overview ' + memberOverviewKey + ' ' + JSON.stringify(memberOverview))
             setMember(memberOverview)
         }
         getMember()

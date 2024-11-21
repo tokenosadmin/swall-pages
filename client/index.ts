@@ -1,8 +1,10 @@
 //import * as recover from './recover'
 import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
-import { CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, LICENSE_CAHNNEL_TOTAL_API_ROUTE, 
+import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, 
     LICENSE_GET_BY_CHANNEL_API_ROUTE,LICENSE_GET_BY_EVENT_ID_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, 
+    MEMBER_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, 
+    POST_GET_BY_EVENT_ID_API_ROUTE, 
     PROFILE_CREATE_API_KV_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, 
     RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, 
     RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, 
@@ -212,5 +214,54 @@ export const getLicenseByEventId = async (event_id: string) => {
     });
     const data = await result.json();
    // console.log('license total', data);
+    return data
+}
+
+export const getPostByEventId = async (event_id: string) => {
+    const result = await fetch(`${API_HOST}${POST_GET_BY_EVENT_ID_API_ROUTE}`, {
+        method: "POST",   
+        body: JSON.stringify({event_id: event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    return data
+}
+
+
+export const getChannelByEventId = async (event_id: string) => {
+    const result = await fetch(`${API_HOST}${CHANNEL_GET_BY_EVENT_ID_API_ROUTE}`, {
+        method: "POST",   
+        body: JSON.stringify({event_id: event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    return data
+}
+
+export const getMemberByAddressIdentifier = async (multisig_address: string, channel_event_id: string) => {
+    const result = await fetch(`${API_HOST}${MEMBER_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
+        method: "POST",   
+        body: JSON.stringify({multisig_address: multisig_address, channel_event_id: channel_event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    return data
+}
+
+export const getContactByAddressIdentifier = async (follower_multisig_address: string, following_multisig_address: string) => {
+    const result = await fetch(`${API_HOST}${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
+        method: "POST",   
+        body: JSON.stringify({follower_multisig_address: follower_multisig_address, following_multisig_address: following_multisig_address}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
     return data
 }

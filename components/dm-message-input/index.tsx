@@ -70,8 +70,8 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
         //console.log('post ' + JSON.stringify(postr))
     }
 
-    const onSubmit = () => {
-        console.log('on submit')
+    const onSubmit = async () => {
+        
     }
 
     return (
@@ -93,9 +93,7 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
                             setImage(newImage);
                         }}
                     >
-                        {/* <PostPreview image={image.length > 0 && image[0]} open={dialogOpen} onComplete={undefined} /> */}
                     </ImageUploadingButton>}
-                    {/* <div onClick={() => setDialogOpen(true)}>Upload</div> */}
                 </Dialog.Trigger>
                 <Dialog.Portal>
                     <Dialog.Overlay className="fixed inset-0 bg-zinc-100 backdrop-blur"/>

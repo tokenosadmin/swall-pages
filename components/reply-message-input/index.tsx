@@ -32,7 +32,9 @@ const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChan
     );
 };
 
-export default function ReplyMessageInput () {
+export default function ReplyMessageInput ({post, channel, nostr, multisigAddress, session}
+    : {post: any, channel: any, nostr: any, multisigAddress: any, session: any}) {
+    const { user } = session
     const [message, setMessage] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [image, setImage] = useState<any>([]);
@@ -45,39 +47,89 @@ export default function ReplyMessageInput () {
         setMessage(e.target.value);
     }
 
-    const sendMessage = async () => {
+    const sendReply = async () => {
+        let data = JSON.stringify({message})
+        //console.log('channel id ' + JSON.stringify(channel))
+        // create event
+        let event = await raven!.sendReply(channel, data, [], post!.event_id)
+        console.log('event id is ' + event.id)
+        let replies = await fetch('/api/reply/upsert', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                },
+            body: JSON.stringify({
+                pubkey: nostr!.pub,
+                event_id: event.id,
+                multisig_address: multisigAddress,
+                current_address: user.wallet,
+                ckb_address: nostr!.ckbAddress,
+                channel_event_id: channel.event_id,
+                post_event_id: post.event_id,
+                content: message,
+                status: 'ACTIVE',
+                created_at: new Date(),
+                updated_at: new Date()
+            }),
+        })
+        let postr = await replies.json()
         setMessage('')
-        // console.log('message ' + toProfile.pubkey)
-        // //console.log('channel id ' + JSON.stringify(channel))
-        // // create event
-        // let event = await raven!.sendDirectMessage(toProfile.pubkey, message)
-        // console.log('event id is ' + event.id)
-        // let dm = {
-        //     id: '',
-        //     from_pubkey: fromProfile.pubkey,
-        //     to_pubkey     :    toProfile.pubkey,
-        //     from_current_address: currentAddress,
-        //     from_multisig_address: fromAddress,
-        //     to_multisig_address: toAddress,
-        //     event_id : event.id,
-        //     created_at : new Date(),
-        //     updated_at: new Date()
-        // }
-        // let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
-        // console.log('dm res ' + JSON.stringify(dmRes))
         //scrollToBottom()
-        //console.log('post ' + JSON.stringify(postr))
+        console.log('post ' + JSON.stringify(postr))
     }
 
-    const onSubmit = () => {
-        console.log('on submit')
+
+    const onSubmit = async () => {
+        // upload image
+        const file = image[0].file;
+        try {
+            let uploaded = await fetch('/api/upload', {
+                method: 'POST',
+                headers: { 'content-type': file?.type || 'application/octet-stream' },
+                body: file,
+            })
+            let result = await uploaded.json()
+            let attach = result.url
+            let data = JSON.stringify({attach, caption})
+            //console.log('channel id ' + JSON.stringify(channel))
+            // create event
+            let event = await raven!.sendReply(channel, data, [], post!.event_id)
+            console.log('event id is ' + event.id)
+            let replies = await fetch('/api/reply/upsert', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    },
+                body: JSON.stringify({
+                    pubkey: nostr!.pub,
+                    event_id: event.id,
+                    multisig_address: multisigAddress,
+                    current_address: user.wallet,
+                    ckb_address: nostr!.ckbAddress,
+                    channel_event_id: channel.event_id,
+                    post_event_id: post.event_id,
+                    content: message,
+                    status: 'ACTIVE',
+                    created_at: new Date(),
+                    updated_at: new Date()
+                }),
+            })
+            let postr = await replies.json()
+            //console.log('post ' + JSON.stringify(postr))
+        } catch (err) {
+            console.error(err)
+            //alert(err)
+        } finally {
+            setCaption('')
+        }
+        //setDialogOpen(false)
     }
 
     return (
     <div className="flex justify-center items-center gap-x-2 w-full">
         <input onKeyDown={(e) => {
                 if (e.key === 'Enter') {
-                    sendMessage();
+                    sendReply();
                 }
             }} value={message} onChange={handleMessageChange} className="rounded-3xl bg-zinc-100 py-1.5 px-3 focus:outline-none w-full">
         </input>

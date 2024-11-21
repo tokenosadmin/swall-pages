@@ -6,7 +6,7 @@ import prisma from "lib/prisma";
 import { withZkLoginUserRequired } from "lib/zklogin/server/pages";
 import type { NextApiRequest, NextApiResponse } from 'next'
 
-async function handler(
+export default async function handler(
     req: NextApiRequest,
     res: NextApiResponse) {
         
@@ -40,5 +40,3 @@ async function handler(
         res.status(500).json({ err })
     }
 }
-
-export default withZkLoginUserRequired(sui, handler);

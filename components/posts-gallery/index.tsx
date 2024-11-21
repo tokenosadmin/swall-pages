@@ -30,14 +30,16 @@ export default function MyPostsGallery({multisigAddress}: {multisigAddress: stri
 
     if (total > 2) {
         let first = posts[0]
+        let parsed = JSON.parse(first.content)
         let second = posts[1]
+        let parsed2 = JSON.parse(second.content)
         return (
             <div className="flex gap-x-2">
                 <div className="">
-                    <img src={first.image} className="w-32 h-32"/>
+                    <img src={parsed.attach} className="w-32 h-32"/>
                 </div>
                 <div className="">
-                    <img src={second.image} className="w-32 h-32"/>
+                    <img src={parsed2.attach} className="w-32 h-32"/>
                 </div>
                 <div className="bg-purpple w-32 h-32 flex justify-center items-center">
                     <div className="text-white text-2xl font-bold font-default leading-none">{total} +</div>
@@ -48,14 +50,16 @@ export default function MyPostsGallery({multisigAddress}: {multisigAddress: stri
 
     if (total === 2) {
         let first = posts[0]
+        let parsed = JSON.parse(first.content)
         let second = posts[1]
+        let parsed2 = JSON.parse(second.content)
         return (
             <div className="flex gap-x-2">
                 <div className="">
-                    <img src={first.image} className="w-32 h-32"/>
+                    <img src={parsed.attach} className="w-32 h-32"/>
                 </div>
                 <div className="">
-                    <img src={second.image} className="w-32 h-32"/>
+                    <img src={parsed2.attach} className="w-32 h-32"/>
                 </div>
             </div>
         )
@@ -63,10 +67,11 @@ export default function MyPostsGallery({multisigAddress}: {multisigAddress: stri
 
     if (total === 1) {
         let first = posts[0]
+        let parsed = JSON.parse(first.content)
         return (
             <div className="flex gap-x-2">
                 <div className="">
-                    <img src={first.banner} className="w-32 h-32"/>
+                    <img src={parsed.attach} className="w-32 h-32"/>
                 </div>
             </div>
         )

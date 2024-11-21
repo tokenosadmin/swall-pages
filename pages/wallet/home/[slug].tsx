@@ -99,7 +99,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     const {mutateAsync: sellLicense, isPending: isSelling } = useLicenseSellMutation()
     const [raven] = useAtom(ravenAtom)
 
-    console.log('channel ' + JSON.stringify(channel))
+    //console.log('channel ' + JSON.stringify(channel))
 
     useEffect(() => {
         const getPrice = async () => {

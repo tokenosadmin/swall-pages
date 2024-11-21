@@ -79,7 +79,7 @@ const MyPostsChannel = ({profile, channel}: {profile: any, channel: any}) => {
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
         >
             <div className="px-2 pb-20">
-                {dummyPosts && dummyPosts.length > 0 ? posts.map(p => (
+                {posts && posts.length > 0 ? posts.map(p => (
                     <div onClick={() => router.push(`/posts/${p.event_id}`)} className="flex flex-col w-full mt-4 border-b-2 border-b-sky">
                         <div className="flex justify-between items-center">
                             <div className="flex gap-x-2 items-center">

@@ -1,6 +1,6 @@
 import axios from "axios";
 import WalletChannelItem from "components/wallet-channel-item";
-import { LICENSE_SUFFIX, MEMBER_SUFFIX, TOTAL_KV_API_ROUTE, WALLET_CHANNELS_API_ROUTE } from "const";
+import { CHANNEL_GET_BY_ADDRESS_API_ROUTE, LICENSE_SUFFIX, MEMBER_SUFFIX, TOTAL_KV_API_ROUTE, WALLET_CHANNELS_API_ROUTE } from "const";
 import { useEffect, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 
@@ -24,7 +24,7 @@ export default function WalletChannelList({ multisigAddress }: {multisigAddress:
   
     const fetchMoreData = () => {
         axios
-            .post(`${WALLET_CHANNELS_API_ROUTE}`, { multisigAddress: multisigAddress, currentPage: page, pageSize: 20 })
+            .post(`${CHANNEL_GET_BY_ADDRESS_API_ROUTE}`, { multisigAddress: multisigAddress, currentPage: page, pageSize: 20 })
             .then((res) => {
             console.log(JSON.stringify(res.data))
             if (res.data.length === 0) {

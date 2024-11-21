@@ -32,7 +32,7 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
 
   useEffect(() => {
     const getData = async () => {
-        console.log('in channel price history list ' + JSON.stringify(channel))
+        //console.log('in channel price history list ' + JSON.stringify(channel))
       axios
           .post('/api/channel/totalKV', { channel_event_id: channel.event_id })
           .then((res) => {
@@ -40,7 +40,7 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
             if (res.data.length === 0) {
               setHasMore(false);
             }  else {
-                console.log('in channel price history list ' + JSON.stringify(res.data))
+                //console.log('in channel price history list ' + JSON.stringify(res.data))
                 setKeys(res.data.paginatedKeys);
             }
             setLoading(false)

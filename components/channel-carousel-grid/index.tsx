@@ -7,9 +7,10 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { TbLicense } from "react-icons/tb";
 import { HiMiniUserGroup } from "react-icons/hi2";
+import { LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE } from "const";
 
 
-export default function ChannelCarouselGrid({nostr, multisigAddress, channel}: {nostr: any, multisigAddress: any, channel: any}) {
+export default function ChannelCarouselGrid({multisigAddress, channel}: {multisigAddress: any, channel: any}) {
     const router = useRouter()
     const [keys] = useAtom(keysAtom)
     const [memberTotal, setMemberTotal] = useState(0)
@@ -21,18 +22,18 @@ export default function ChannelCarouselGrid({nostr, multisigAddress, channel}: {
         const getData = async () => {
 
             axios
-              .post('/api/member/total', { multisigAddress: multisigAddress, channel_event_id: channel.channel_event_id })
+              .post(MEMBER_CHANNEL_TOTAL_API_ROUTE, { multisigAddress: multisigAddress, channel_event_id: channel.channel_event_id })
               .then((res) => {
                 //console.log(res.data)
-                setMemberTotal(res.data.total) 
+                setMemberTotal(res.data) 
               })
               .catch((err) => console.log(err))
 
             axios
-              .post('/api/license/total', { multisigAddress: multisigAddress, channel_event_id: channel.channel_event_id })
+              .post(LICENSE_CAHNNEL_TOTAL_API_ROUTE, { multisigAddress: multisigAddress, channel_event_id: channel.channel_event_id })
               .then((res) => {
                 //console.log(res.data)
-                setLicenseTotal(res.data.total)
+                setLicenseTotal(res.data)
               })
               .catch((err) => console.log(err))
 

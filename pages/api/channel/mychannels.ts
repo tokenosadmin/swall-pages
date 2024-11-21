@@ -18,13 +18,9 @@ export default async function handler(
             where m.multisig_address = ${req.body.multisigAddress} and m.status = 'ACTIVE'
             order by c.created_at DESC
             limit ${pageSize} offset ${offset};`
-            let result = {
-                channels: channels,
-                total: channels.length
-            }
             
             //console.log('in get channels ' + JSON.stringify(channels))
-            res.status(200).json( result )
+            res.status(200).json( channels )
 
         } catch(err) {
             res.status(500).json({ err })

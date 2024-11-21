@@ -7,6 +7,13 @@ import { TbLicense } from "react-icons/tb";
 import { HiMiniUserGroup } from "react-icons/hi2";
 import ReplyMessagesList from "components/reply-message-list";
 import ReplyMessageInput from "components/reply-message-input";
+import { GetServerSideProps } from "next";
+import { getNostrKV } from "client/nostr";
+import { getPostByEventId, getProfileKV } from "client";
+import { getChannelKV } from "client";
+import { useEffect } from "react";
+import { useState } from "react";
+import { DEFAULT_AVATAR } from "const";
 
 const replies = [
     {
@@ -24,30 +31,61 @@ const post = {
     image: "https://images.unsplash.com/photo-1491528323818-fdd1faba62cc?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
 }
 
-const profile = {
-    avatar: "https://images.unsplash.com/photo-1491528323818-fdd1faba62cc?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80",
-    user_name: "JohnDoe0827",
-    full_name: "John Doe",
-    timestamp: "2024-01-01 00:00:00"
+// const profile = {
+//     avatar: "https://images.unsplash.com/photo-1491528323818-fdd1faba62cc?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80",
+//     user_name: "JohnDoe0827",
+//     full_name: "John Doe",
+//     timestamp: "2024-01-01 00:00:00"
+// }
+
+export const getServerSideProps: GetServerSideProps = async (context) => {
+    const { slug } = context.params as { slug: string };
+    //const id = context.query.id;
+    //console.log('in channel details ' + JSON.stringify(slug))
+    // let multisigAddress = ''
+    // if ( context.query.multisigAddress ) {
+    //     multisigAddress = context.query.multisigAddress as string
+    //     console.log('in channel details ' + multisigAddress)
+    // }
+    let post_id = slug[0]
+    let multisigAddress = slug[1]
+    //console.log('in channel details ' + channel_id + ' ' + multisigAddress)
+    let nostr = await getNostrKV(multisigAddress)
+    let post = await getPostByEventId(post_id)
+    console.log('in post details ' + JSON.stringify(post))
+    let channel = await getChannelKV(multisigAddress, post.channel_event_id)
+    let profile = await getProfileKV(multisigAddress, nostr.pub)
+    //console.log('in post channel details ' + JSON.stringify(profile))
+
+    return { props: { multisigAddress: multisigAddress, nostr: nostr, channel: channel, 
+        profile: profile, post: post } };
 }
 
 export default withZkLoginSessionRequired(
-    ({session, multisigAddress, nostr, channel} 
-    : {session: any, multisigAddress: string, nostr: any, channel: any}) => {
+    ({session, multisigAddress, nostr, channel, post, profile} 
+    : {session: any, multisigAddress: string, nostr: any, channel: any, post: any, profile: any}) => {
         const router = useRouter()
-
-        const memberTotal = 100
-        const licenseTotal = 100
-
+        //console.log('in post details ' + JSON.stringify(profile))
         const {user} = session
+        const [image, setImage] = useState(null);
+        const [caption, setCaption] = useState('');
+
+        useEffect(() => {
+            //console.log('post ' + post.content)
+            let p = JSON.parse(post.content);
+            setImage(p.attach);
+            setCaption(p.message);
+        }, [post])
+
+
         return (
             <div className="w-screen h-auto">
                 <div className="flex justify-between items-center px-2 py-2">
-                    <div onClick={() => router.push(`/posts/channel/${channel.event_id}`)} className="text-sky text-sm font-bold font-default leading-snug">
+                    <div onClick={() => router.push(`/post/channel/${channel?.event_id}/${multisigAddress}`)} className="text-sky text-sm font-bold font-default leading-snug">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
                     <div className="text-sky text-lg font-bold font-default leading-snug flex items-center gap-x-2">
-                        <div className="text-sky text-center text-lg font-bold font-default">Marvel Memes</div>
+                        <div className="text-sky text-center text-lg font-bold font-default">{channel?.channel_name}</div>
                     </div>
                     <div className="text-sky flex gap-x-2">
                         <MagnifyingGlassIcon className="w-6 h-6"/>
@@ -64,7 +102,7 @@ export default withZkLoginSessionRequired(
                         </Popover.Root>
                     </div>
                 </div>
-                <div className="bg-yellow p-2">
+                {/* <div className="bg-yellow p-2">
                     <div className="flex justify-between items-center">
                         <div className="flex items-center gap-x-2">
                             <div>
@@ -82,7 +120,7 @@ export default withZkLoginSessionRequired(
                             <FaBookmark className="w-4 h-4 text-white"/>
                         </div>
                     </div>
-                </div>
+                </div> */}
                 <div className="flex flex-col w-full mt-4 border-b-2 border-b-gray-300 px-2">
                     <div className="flex justify-between items-center">
                         <div className="flex gap-x-2 items-center">
@@ -99,35 +137,28 @@ export default withZkLoginSessionRequired(
                         
                     </div>
                     <div className="text-zinc-500 text-base font-normal font-default leading-tight w-full break-words mt-2">
-                        {post.caption}
+                        {caption}
                     </div>
-                    <div className="flex justify-center mt-2">
-                        <img src={post.image} className="w-52 h-64" />
+                    {image ? (
+                        <div className="flex justify-center mt-2">
+                            <img src={image} className="w-52 h-64" />
+                        </div>
+                    ) : (
+                        <div className="flex justify-center mt-2">
+                            <img src={DEFAULT_AVATAR} className="w-52 h-64" />
+                        </div>
+                    )}
+                    <div className="flex gap-x-2 my-4">
+                        <div className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1">
+                            <div className="text-sky w-4 h-4"><FaGift /></div>
+                            <span className="text-sky text-sm font-bold">Tip</span>
+                            <div className="bg-sky text-sm text-white font-bold rounded-full px-1">99+</div>
+                        </div>
+                        <div className="px-4 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1">
+                            <div className="text-sky w-4 h-4"><FaFlag /></div>
+                            <span className="text-sky text-sm font-bold">Block</span>
+                        </div>
                     </div>
-                    {/* <div className="flex gap-x-4 my-4">
-                        <div className="bg-gray-100 rounded-xl px-6 py-0.5">
-                            <span className="text-purpple text-xs font-default">Chat</span>
-                        </div>
-                        <div className="bg-gray-100 rounded-3xl px-4 py-0.5">
-                            <span className="text-purpple text-xs font-default">Tip</span>
-                        </div>
-                        <div className="bg-gray-100 rounded-3xl px-4 py-0.5">
-                            <span className="text-purpple text-xs font-default">Report</span>
-                        </div>
-                    </div> */}
-                    {/* <div className="flex gap-x-2 mt-2"> */}
-                        <div className="flex gap-x-2 my-4">
-                            <div className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1">
-                                <div className="text-sky w-4 h-4"><FaGift /></div>
-                                <span className="text-sky text-sm font-bold">Tip</span>
-                                <div className="bg-sky text-sm text-white font-bold rounded-full px-1">99+</div>
-                            </div>
-                            <div className="px-4 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1">
-                                <div className="text-sky w-4 h-4"><FaFlag /></div>
-                                <span className="text-sky text-sm font-bold">Block</span>
-                            </div>
-                        </div>
-                    {/* </div> */}
                 </div>
                 <div className="px-2 pb-14">
                     {/* {replies && replies.length > 0 && replies.map(r => (
@@ -153,10 +184,10 @@ export default withZkLoginSessionRequired(
                             </div>
                         </div>
                     ))} */}
-                    <ReplyMessagesList />
+                    <ReplyMessagesList post={post} />
                 </div>
                 <div className="w-screen fixed bottom-0 px-2 bg-white">
-                    <ReplyMessageInput />
+                    <ReplyMessageInput post={post} channel={channel} nostr={nostr} multisigAddress={multisigAddress} session={session}/>
                 </div>
             </div>
         )

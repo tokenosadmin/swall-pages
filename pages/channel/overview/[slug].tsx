@@ -16,7 +16,7 @@ import MyChatsReplyList from "components/my-chats-reply-list";
 import { fetchPost } from "client";
 import ChannelOverviewMemberList from "components/channel-overview-member-list";
 import ChannelOverviewLicenseList from "components/channel-overview-license-list";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_MYCHANNELS_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE } from "const";
 import Link from "next/link";
 
 const responsive = {
@@ -112,29 +112,16 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
           //console.log('in my transaction ' + currentPage)
           //await fetchPost('/api/channel/mychannels', { pubkey: nostr.pub,  currentPage: 1, pageSize: 5 })
             axios
-              .post('/api/channel/mychannels', { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 5 })
+              .post(CHANNEL_MYCHANNELS_API_ROUTE, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 5 })
               .then((res: any) =>{
                 //console.log(res.data.channels)
-                setItems(res.data.channels)
+                setItems(res.data)
               })
               .catch((err: any) => console.log(err))
-            // axios
-            //   .post('/api/member/numbersbyday', { pubkey: keys!.pub})
-            //   .then((res) =>{
-                
-            //     setMembers(res.data.members)
-            //   })
-            //   .catch((err) => console.log(err))
-            // axios
-            //   .post('/api/licens/numbersbyday', { pubkey: keys!.pub,  currentPage: 1, pageSize: 5 })
-            //   .then((res) =>{
-            //     setItems(res.data.channels)
-            //   })
-            //   .catch((err) => console.log(err))
         }
         getData();
         setLoading(false)
-      }, [nostr.pubkey]);
+      }, [multisigAddress]);
 
     const router = useRouter()
     return (
@@ -170,7 +157,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                         showDots={true} swipeable
                         itemClass="">
                         {items && items.length > 0 && items.map((i: any) => (
-                            <ChannelCarouselGrid key={i.id} nostr={nostr} multisigAddress={multisigAddress} channel={i}/>
+                            <ChannelCarouselGrid key={i.id} multisigAddress={multisigAddress} channel={i}/>
                         ))}
                     </Carousel>
                 </div>

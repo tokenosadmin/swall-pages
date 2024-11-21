@@ -8,7 +8,6 @@ import { useEffect, useState } from "react"
 
 export default function MyChannelsGallery({multisigAddress}: {multisigAddress: string}) {
     const [channels, setChannels] = useState<any[]>([])
-    const [keys] = useAtom(keysAtom)
     const [total, setTotal] = useState(0)
     const [loading, setLoading] = useState(true)
 

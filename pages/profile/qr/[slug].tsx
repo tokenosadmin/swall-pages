@@ -11,6 +11,7 @@ import { getNostrKV } from "client/nostr";
 import { getProfileKV } from "client";
 import { GetServerSideProps } from "next";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
+import { DEFAULT_AVATAR, PROFILE_DETAILS_ROUTE } from "const";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -68,14 +69,14 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             <div className="w-screen h-screen relative  bg-purpple">
                 <div className="text-center text-white text-lg font-bold font-default leading-snug pt-2 w-full relative">
                     QR Code
-                    <div onClick={() => window.location.href=`/profile/${multisigAddress}`} className="text-white absolute bottom-0 left-2">
+                    <div onClick={() => window.location.href=`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`} className="text-white absolute bottom-0 left-2">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
                 </div>
                 <div className="flex flex-col items-center relative mt-20">
-                    <img src={avatar} className="w-16 h-16 bg-yellow rounded-full absolute -top-12">
-
-                    </img>
+                    {avatar && <img src={avatar} alt="avatar" className="w-16 h-16 bg-yellow rounded-full absolute -top-12"/>}
+                    {!avatar && <img src={DEFAULT_AVATAR} className="w-16 h-16 bg-yellow rounded-full absolute -top-12"/>}
+                    {/* <img src={avatar} className="w-16 h-16 bg-yellow rounded-full absolute -top-12"/> */}
                     <div className="w-80 h-80 rounded-2xl bg-white flex items-center justify-center">
                         <QRCode value="test" className="p-6 w-72 h-72" />
                     </div>

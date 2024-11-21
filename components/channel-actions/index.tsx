@@ -8,7 +8,7 @@ import { MdOutlineGroupAdd } from "react-icons/md";
 import { MdOutlineGroupRemove } from "react-icons/md";
 import { fetchPost } from "client";
 import { get } from "@github/webauthn-json";
-import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST, WALLET_HOME_ROUTE } from "const";
+import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, POST_CHANNEL_ROUTE, SUI_MIST, WALLET_HOME_ROUTE } from "const";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { useState } from "react";
@@ -223,7 +223,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
     if (isCreator) {
         if (isLicenseHolder) {
             actions =  <div className="w-screen px-4 flex justify-around items-center my-2">
-                            <div className="group flex flex-col items-center">
+                            <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${multisigAddress}`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <IoIosSend className="h-6 w-6 text-white"/>
                                 </div>

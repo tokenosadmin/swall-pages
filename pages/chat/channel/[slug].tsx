@@ -1,8 +1,8 @@
-import { ArrowLeftIcon, ArrowUpIcon, BookmarkIcon, EllipsisVerticalIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline"
-import ChatMessagesList from "components/dm-messages-list"
+import { ArrowLeftIcon, EllipsisVerticalIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline"
+import ChannelChatMessagesList from "components/channel-chat-message-list"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { LuChevronRight } from "react-icons/lu"
-import MessageInput from "components/dm-message-input";
+import ChannelChatMessageInput from "components/channel-chat-message-input";
 import * as Popover from '@radix-ui/react-popover';
 
 
@@ -44,10 +44,10 @@ export default withZkLoginSessionRequired(
                     <div className="w-8 h-8 text-violet-950 flex items-center justify-center"><LuChevronRight/></div>  
                 </div>
                 <div>
-                    <ChatMessagesList toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} nostr={nostr} fromProfile={fromProfile}/>
+                    <ChannelChatMessagesList toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} nostr={nostr} fromProfile={fromProfile}/>
                 </div>
                 <div className="w-screen fixed bottom-0 px-2 bg-white">
-                    <MessageInput toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} nostr={nostr} fromProfile={fromProfile} currentAddress={user.wallet}/>
+                    <ChannelChatMessageInput toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} nostr={nostr} fromProfile={fromProfile} currentAddress={user.wallet}/>
                 </div>
             </div>
         )

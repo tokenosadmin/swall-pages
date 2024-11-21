@@ -1,12 +1,12 @@
 import React,{ Fragment, useEffect, useState } from "react";
-import { checkRole, fetchPost, getChannelKV, getLicenseByChannel, getLicenseTotal, getMemberTotal, getProfileKV } from "client";
-import { truncateMiddle } from "utils/truncate";
+import { checkRole, getChannelKV, getLicenseByChannel, getLicenseTotal, getMemberTotal, getProfileKV } from "client";
 import { getNostrKV } from "client/nostr";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
-import { ArrowLeftIcon, EllipsisVerticalIcon} from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, EllipsisVerticalIcon, MagnifyingGlassIcon} from "@heroicons/react/24/outline";
 import { IoShareSocialOutline } from "react-icons/io5";
 import { AiOutlinePlus } from "react-icons/ai";
 import { FaBookmark, FaPlus, FaRegBookmark } from "react-icons/fa6";
+import * as Popover from '@radix-ui/react-popover';
 import { GetServerSideProps } from "next"
 import { useRouter } from "next/router";
 import { useAtom } from "jotai";
@@ -20,6 +20,7 @@ import { IoChatboxOutline } from "react-icons/io5";
 import { SlUserFollow } from "react-icons/sl";
 import ChannelActions from "components/channel-actions";
 import ChannelPriceHistoryList from "components/channel-price-history-list";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_CREATOR_BIO_ROUTE } from "const";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -39,7 +40,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let channel = await getChannelKV(multisigAddress, channel_id)
     let profile = await getProfileKV(multisigAddress, multisigAddress)
     let checkRoleRes = await checkRole(channel_id, multisigAddress)
-    console.log('in channel details ' + JSON.stringify(checkRoleRes))
+    //console.log('in channel details ' + JSON.stringify(checkRoleRes))
     let role = {
         isCreator: checkRoleRes?.isCreator || false ,
         isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
@@ -85,7 +86,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
         const [follower_profile, setFollowerProfile] = useState<any>(null)
         const [contact, setContact] = useState<any>(null)
         const router = useRouter();
-        console.log('in channel details ' + JSON.stringify(memberTotal) + ' ' + JSON.stringify(licenseTotal))
+        //console.log('in channel details ' + JSON.stringify(memberTotal) + ' ' + JSON.stringify(licenseTotal))
 
         let pub = ''
     
@@ -207,6 +208,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
             setFollowing(true)
         }
 
+        const handleShareClick = () => {
+            console.log('in handle share click')
+        }
+
         return (
             <div className="w-screen h-auto">
                 <div className="grid grid-cols-3 p-2">
@@ -216,15 +221,29 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                     <div className="text-sky text-lg font-bold font-default leading-snug grid-cols-1">{channel.channel_name}</div>
                     <div className="flex justify-end items-center">
                         <div className="flex gap-x-2 items-center grid-cols-1">
-                            <div onClick={() => router.push('/channel/create')} className="flex">
+                            <div onClick={() => router.push(CHANNEL_CREATE_ROUTE)} className="flex">
                                 <AiOutlinePlus className="w-6 h-6 text-sky"/>  
                             </div>
-                            <div onClick={() => router.push('/channel/create')} className="flex">
+                            <div onClick={handleShareClick} className="flex">
                                 <IoShareSocialOutline  className="w-6 h-6 text-sky"/>  
                             </div>
-                            <div onClick={() => router.push('/channel/create')} className="flex gap-x-2">
-                                <EllipsisVerticalIcon className="w-6 h-6 text-sky"/>  
-                            </div>
+                            <Popover.Root>
+                            <Popover.Trigger asChild>
+                                <EllipsisVerticalIcon className="w-6 h-6 text-sky"/>
+                            </Popover.Trigger>
+                            <Popover.Portal>
+                                <Popover.Content className="bg-sky rounded-md focus:outline-none" side='left' align='start' alignOffset={30}>
+                                    <div className="border-b border-white flex items-center px-2 py-1">
+                                        <MagnifyingGlassIcon className="w-4 h-4 text-white"/>
+                                        <div className="text-white font-default font-semibold text-base px-2 py-1">Search</div>
+                                    </div>
+                                    {/* <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${multisigAddress}`)} className="border-b border-white">
+                                        <div className="text-white font-default font-semibold text-base px-2 py-1">About Channel</div>
+                                    </div> */}
+                                    <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${multisigAddress}`)} className="text-white font-default font-semibold text-base p-2">Creator Bio</div>
+                                </Popover.Content>
+                            </Popover.Portal>
+                        </Popover.Root>  
                         </div>
                     </div>
                 </div>
