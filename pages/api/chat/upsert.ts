@@ -16,10 +16,10 @@ export default async function handler(
             const {     
                 pubkey,       
                 event_id,   
-                ckb_address, 
                 channel_event_id, 
-                image,        
-                text_message,
+                current_address,
+                multisig_address,
+                content,
                 status,    
                 created_at,    
                 updated_at 
@@ -36,21 +36,21 @@ export default async function handler(
                   // Fields to update if the account exists
                     pubkey,       
                     event_id,   
-                    ckb_address, 
                     channel_event_id,  
-                    image,        
-                    text_message, 
+                    current_address,
+                    multisig_address,
+                    content,
                     status,  
                     updated_at
                 },
                 create: {
                   // Fields to create a new account if it doesn't exist
-                    pubkey,       
+                    pubkey,
+                    current_address,
+                    multisig_address,
+                    content,
                     event_id,   
-                    ckb_address,  
                     channel_event_id,
-                    image,        
-                    text_message, 
                     status,    
                     created_at,    
                     updated_at 

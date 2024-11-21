@@ -1,5 +1,5 @@
 import axios from "axios"
-import { CHANNEL_SUFFIX, CONTACT_GET_BY_ADDRESS_PAIR_API_ROUTE, CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_MY_DETAILS_ROUTE, CONTACT_MY_ROUTE, CONTACT_OUT_SWALL_DETAILS_ROUTE, DEFAULT_PICTURE, LICENSE_SUFFIX, 
+import { CHANNEL_SUFFIX, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_MY_DETAILS_ROUTE, LICENSE_SUFFIX, 
     MEMBER_SUFFIX, PROFILE_GET_BY_EVENT_ID_API_ROUTE, TOTAL_KV_API_ROUTE } from "const"
 import router from "next/router"
 import { useEffect, useState } from "react"
@@ -18,7 +18,7 @@ export default function MyContactGrid( { followingContact, multisigAddress, exis
     const [channelTotal, setChannelTotal] = useState<any>(null)
 
     useEffect(() => {
-        axios.post(`${CONTACT_GET_BY_ADDRESS_PAIR_API_ROUTE}`, {
+        axios.post(`${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
                 follower_multisig_address: multisigAddress,
                 following_multisig_address: followingContact.following_multisig_address
             }).then((res: any) => {

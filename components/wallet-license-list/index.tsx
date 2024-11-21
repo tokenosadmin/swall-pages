@@ -1,6 +1,5 @@
 import axios from "axios";
-import { LICENSE_GET_BY_EVENT_ID_API_ROUTE, SUI_MIST, WALLET_CHANNELS_API_ROUTE, 
-    WALLET_LICENSE_GET_PRICE_API_ROUTE, WALLET_LICENSES_API_ROUTE } from "const";
+import {  SUI_MIST, WALLET_LICENSES_API_ROUTE } from "const";
 import { useEffect, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import * as RadioGroup from "@radix-ui/react-radio-group";
