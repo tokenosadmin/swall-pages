@@ -8,7 +8,7 @@ import { MdOutlineGroupAdd } from "react-icons/md";
 import { MdOutlineGroupRemove } from "react-icons/md";
 import { fetchPost } from "client";
 import { get } from "@github/webauthn-json";
-import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, POST_CHANNEL_ROUTE, SUI_MIST, WALLET_HOME_ROUTE } from "const";
+import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, POST_CHANNEL_ROUTE, PROTOCOL_DESTINATION, SUI_MIST, WALLET_HOME_ROUTE } from "const";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { useState } from "react";
@@ -62,7 +62,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
         if (verifyRes.ok) {
             let tx = await buyLicense({
                 multisigAddress: multisigAddress,
-                protocol_destination: '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b',
+                protocol_destination: PROTOCOL_DESTINATION,
                 channel_pool_id: channel.channel_pool_id,
                 coin_count: balance.coinObjectCount.toString(),
                 keyPair: localSession.ephemeralKeyPair

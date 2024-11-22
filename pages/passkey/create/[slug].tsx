@@ -17,15 +17,10 @@ import { createPasskeyKV, createPasskeyRecord, getPasskeyKV } from "client/passk
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
-    // let redirectTo = ''
-    // if ( context.query.redirectTo ) {
-    //   redirectTo = context.query.redirectTo as string
-    //   console.log('in redirect redirectTo ' + redirectTo)
-    // }
     let newPasskey = ''
     if ( context.query.newPasskey ) {
         newPasskey = context.query.newPasskey as string
-        console.log('in newPasskey ' + newPasskey)
+        //console.log('in newPasskey ' + newPasskey)
     }
     let multisigAddress = slug
     let existingPasskey = await getPasskeyKV(multisigAddress)
@@ -61,35 +56,33 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
             } else {
                 redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${user.wallet}`
             }
-            if (user) {
                 //let getPasskey = await fetchPost(PASSKEY_RETRIEVE_KV_API_ROUTE, {multisigAddress: multisigAddress})
-                console.log('passkeyNew', !existingPasskey, passkeyNew)
-                if (existingPasskey) {
-                    setUsername(existingPasskey.username)
-                }
-                if (passkeyNew && !existingPasskey) {
-                    // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
-                    const today = moment().format('YYYYMMDD')
-                    const nanoid = customAlphabet(
-                        '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
-                        10
-                    )
-                    let username = 'Swall-' + today + nanoid()
-                    
-                    window.sessionStorage.setItem('passkey', username)
-                    router.replace(redirectURL, undefined, { shallow: true })
-                }
-                let getMain = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
-                console.log('getResult', getMain)
-                if (getMain) {
-                    //let mainJSON = JSON.parse(getMain)
-                    setMain(getMain)
-                }
-                let username = window.sessionStorage.getItem('passkey')
-                setUsername(username)
-                console.log('username', username)
-                //window.location.replace(redirectURL)
+            console.log('passkeyNew', !existingPasskey, passkeyNew)
+            if (existingPasskey) {
+                setUsername(existingPasskey.username)
             }
+            if (passkeyNew && !existingPasskey) {
+                // await createRecoveryKV({current_address: user.wallet, recovery: newrecord})
+                const today = moment().format('YYYYMMDD')
+                const nanoid = customAlphabet(
+                    '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+                    10
+                )
+                let username = 'Swall-' + today + nanoid()
+                
+                window.sessionStorage.setItem('passkey', username)
+                router.replace(redirectURL, undefined, { shallow: true })
+            }
+            let getMain = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
+            console.log('getResult', getMain)
+            if (getMain) {
+                //let mainJSON = JSON.parse(getMain)
+                setMain(getMain)
+            }
+            let username = window.sessionStorage.getItem('passkey')
+            setUsername(username)
+            console.log('username', username)
+            //window.location.replace(redirectURL)
         }
         addPasskey()
     }, [user, passkeyNew])

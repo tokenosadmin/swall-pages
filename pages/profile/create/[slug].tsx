@@ -201,7 +201,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             //console.log('in profile create result ' + JSON.stringify(result))
             await createProfileKV(multisigAddress, nostr.pub, profile)
             if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                router.push(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}?redirectTo=${redirect}`);
+                router.push(`${redirect}`);
             } else {
                 router.push(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`);
             }

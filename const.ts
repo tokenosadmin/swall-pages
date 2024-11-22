@@ -44,10 +44,7 @@ export const LICENSE_STATUS = {
     INACTIVE: 'INACTIVE'
 }
 
-// export const EXPLORED_CHANNELS = [
-//     {id: '0x00', icon: "https://abs.twimg.com/sticky/default_profile_images/default_profile.png", name: "explored channel 11", last_update_datetime: new Date().toLocaleTimeString(), about:"explored channel 1", subscribers: 0, contributors: 1, current_price: 1, category: 'explored'},
-//     {id: '0x01', icon: "https://abs.twimg.com/sticky/default_profile_images/default_profile.png", name: "explored channel 21", last_update_datetime: new Date().toLocaleTimeString(), about:"explored channel 1", subscribers: 0, contributors: 1, current_price: 1, category: 'explored'}
-// ]
+export const PROTOCOL_DESTINATION = '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'
 
 export const EXPLORED_CHANNELS = [
     {id: 'f412192fdc846952c75058e911d37a7392aa7fd2e727330f4344badc92fb8a22', icon: "https://abs.twimg.com/sticky/default_profile_images/default_profile.png", name: "Global Chat", last_update_datetime: new Date().toLocaleTimeString(), about:"Whatever you want it to be, just be nice", subscribers: 0, contributors: 0, current_price: 0, category: 'explored'},

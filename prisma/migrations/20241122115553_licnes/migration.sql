@@ -221,19 +221,23 @@ CREATE TABLE "members" (
 -- CreateTable
 CREATE TABLE "licenses" (
     "id" TEXT NOT NULL,
-    "pubkey" TEXT,
+    "pubkey" TEXT NOT NULL,
     "digest" TEXT NOT NULL,
+    "channel_digest" TEXT NOT NULL,
     "current_address" TEXT NOT NULL,
     "owner" TEXT NOT NULL,
-    "event_id" TEXT,
-    "channel_event_id" TEXT,
-    "lower_budget_price" TEXT,
-    "higher_buget_price" TEXT,
+    "event_id" TEXT NOT NULL,
+    "channel_event_id" TEXT NOT NULL,
     "license_id" TEXT NOT NULL,
     "channel_pool_id" TEXT NOT NULL,
-    "license_meta_id" TEXT NOT NULL,
     "price" TEXT NOT NULL,
     "type" TEXT NOT NULL,
+    "buy_protocol_fee" TEXT,
+    "buy_subject_fee" TEXT,
+    "sell_protocol_fee" TEXT,
+    "sell_subject_fee" TEXT,
+    "coefficient" TEXT NOT NULL,
+    "timestamp_ms" TEXT NOT NULL,
     "package_id" TEXT NOT NULL,
     "interval_id" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -322,6 +326,9 @@ CREATE UNIQUE INDEX "licenses_digest_key" ON "licenses"("digest");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "licenses_event_id_key" ON "licenses"("event_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "licenses_channel_digest_owner_status_key" ON "licenses"("channel_digest", "owner", "status");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "contacts_event_id_key" ON "contacts"("event_id");

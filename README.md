@@ -68,6 +68,10 @@ sui client publish --skip-dependency-verification
 
 sui client transfer-sui --to 0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b --sui-coin-object-id \  0x9568d44fbe704d0affb1a3a0be9416a4c3ed3b3687580d649d293c041b0151b4
 
+sui client envs
+
+sui client new-env --alias <ALIAS> --rpc <RPC-SERVER-URL>
+
 # remove all keys in redis
 redis-cli FLUSHALL
 

@@ -2,10 +2,11 @@ import { getProfileKV } from "client";
 import { getMultisigKV } from "client/multisig";
 import { getNostrKV } from "client/nostr";
 import { getPasskeyKV } from "client/passkey";
-import { AUTH_IDENTIFIER, CHANNEL_CREATE_ROUTE, MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER, NEW_NOSTR_IDENTIFIER, NEW_PASSKEY_IDENTIFIER, NOSTR_CREATE_API_ROUTE, PASSKEY_CREATE_ROUTE, PROFILE_CREATE_ROUTE, RECOVERY_CREATE_ROUTE } from "const";
+import { AUTH_IDENTIFIER, CHANNEL_CREATE_ROUTE, CHANNEL_OVERVIEW_ROUTE, MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER, NEW_NOSTR_IDENTIFIER, NEW_PASSKEY_IDENTIFIER, NOSTR_CREATE_API_ROUTE, PASSKEY_CREATE_ROUTE, PROFILE_CREATE_ROUTE, RECOVERY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
+import { escape } from "querystring";
 import { useEffect } from "react";
 
 
@@ -23,8 +24,8 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
         const checkOnboarding = async () => {
             const multisig = await getMultisigKV(user.wallet);
             //console.log('in redirect checkOnboarding', JSON.stringify(multisig))
-            const nostr = await getNostrKV(multisig)
-            const profile = await getProfileKV(multisig, nostr.pub)
+            //const nostr = await getNostrKV(multisig)
+            //const profile = await getProfileKV(multisig, nostr.pub)
             //console.log('in redirect checkOnboarding', JSON.stringify(profile))
                 if (newEmail1) {
                     if (redirect && redirect.length > 0 && redirect !== asPath) { 
@@ -46,19 +47,39 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
                     }
                 } else {
                     if (multisig) {
-                        if (profile) {
-                            if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                                window.location.replace(`${redirect}`);
+                        const passkey = await getPasskeyKV(multisig)
+                        if (passkey) {
+                            const nostr = await getNostrKV(multisig)
+                            if (nostr) {
+                                const profile = await getProfileKV(multisig, nostr.pub)
+                                if (profile) {
+                                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                                        window.location.replace(`${redirect}`);
+                                    } else {
+                                        window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}/${multisig}`);
+                                    }
+                                } else {
+                                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                                        window.location.replace(`${PROFILE_CREATE_ROUTE}/${multisig}?redirectTo=${redirect}`);
+                                    } else {
+                                        window.location.replace(`${PROFILE_CREATE_ROUTE}/${multisig}`);
+                                    }
+                                }
                             } else {
-                                window.location.replace(`${CHANNEL_CREATE_ROUTE}/${multisig}`);
+                                if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                                    window.location.replace(`${NOSTR_CREATE_API_ROUTE}/${multisig}?redirectTo=${redirect}&${NEW_NOSTR_IDENTIFIER}=true`);
+                                } else {
+                                    window.location.replace(`${NOSTR_CREATE_API_ROUTE}/${multisig}?${NEW_NOSTR_IDENTIFIER}=true`);
+                                }
                             }
                         } else {
                             if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                                window.location.replace(`${redirect}`);
+                                window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?redirectTo=${redirect}&${NEW_PASSKEY_IDENTIFIER}=true`);
                             } else {
-                                window.location.replace(`${PROFILE_CREATE_ROUTE}/${multisig}`);
+                                window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?${NEW_PASSKEY_IDENTIFIER}=true`);
                             }
                         }
+                        
                     } else {
                         if (redirect && redirect.length > 0 && redirect !== asPath) {  
                             window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${AUTH_IDENTIFIER}=true`);

@@ -80,7 +80,7 @@ export const getEmail1KV = async (current_address: string) => {
     });
     //console.log('in getEmail1KV response ' + response.ok)
     const result = await response.json();
-    console.log('email1 kv ' +  current_address + ' ' +  JSON.stringify(result))
+    //console.log('email1 kv ' +  current_address + ' ' +  JSON.stringify(result))
     return result
 }
 

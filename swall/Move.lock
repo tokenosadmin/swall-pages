@@ -32,3 +32,9 @@ chain-id = "4c78adac"
 original-published-id = "0x4d5a8f74cf3b7e27c2a5f149195547114821c0dd0594691247612fb8412cad23"
 latest-published-id = "0x4d5a8f74cf3b7e27c2a5f149195547114821c0dd0594691247612fb8412cad23"
 published-version = "1"
+
+[env.suiscan-test]
+chain-id = "4c78adac"
+original-published-id = "0xbcec80939410c5375185ec20183aab81a53011cb032365b43a4046377ba554f9"
+latest-published-id = "0xbcec80939410c5375185ec20183aab81a53011cb032365b43a4046377ba554f9"
+published-version = "1"
