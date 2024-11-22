@@ -1,7 +1,7 @@
 import { ArrowLeftIcon } from "@heroicons/react/24/outline"
 import { getChannelKV } from "client";
 import { IoWalletOutline } from "react-icons/io5";
-import { CHANNEL_OVERVIEW_ROUTE } from "const"
+import { CHANNEL_OVERVIEW_ROUTE, WALLET_HOME_ROUTE } from "const"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
 import axios from "axios";
@@ -69,9 +69,9 @@ export default withZkLoginSessionRequired( ({ channel }
                 <img src={channel.banner} alt="channel" className="w-full h-full object-cover" />
             </div>
             <div className="bg-yellow">
-                <div className="text-violet-950 text-lg font-bold font-default leading-snug px-2">Programmer Jokes</div>
+                <div className="text-violet-950 text-lg font-bold font-default leading-snug px-2">{channel.channel_name}</div>
                 <div className="flex flex-col items-center justify-center py-2">
-                    <div className="bg-sky rounded-full w-10 h-10 flex items-center justify-center">
+                    <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)} className="bg-sky rounded-full w-10 h-10 flex items-center justify-center">
                         <IoWalletOutline className="text-white w-6 h-6" />
                     </div>
                     <div className="text-sky text-sm font-bold font-default leading-snug">Check Wallet</div>

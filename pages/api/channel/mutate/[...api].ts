@@ -18,7 +18,7 @@ import {
 } from "lib/zklogin/server/pages";
 import { mask, validate } from "superstruct";
 import {  ChannelRequest, ChannelResponse, CommonResponse, } from "lib/shared/interfaces";
-import { CHANNEL_MUTATEDB_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE } from "const";
+import { CHANNEL_MUTATEDB_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_TRANSACTION_TYPE } from "const";
 import { ChannelCreated, LicenseCreated } from "types";
 import { fetchPost } from "client";
 
@@ -75,67 +75,41 @@ const parseTxRes: TransactionResponseParser<ChannelResponse> = async (req, txRes
     if (!event) throw new Error("Event missing from tx response");
 
     let channelCreatedData = txRes.events?.at(0)?.parsedJson as ChannelCreated;
-    let body = {
-            owner: channelCreatedData.owner,
-            digest: txRes.digest,
-            channel_id: channelCreatedData.channel_id,
-            channel_pool_id: channelCreatedData.channel_pool_id,
-            current_address: user.wallet,
-            channel_meta_id: channelCreatedData.id,
-            package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
-            interval_id: `${INTERVAL_OBJECT_ID}`,
-            created_at: new Date(),
-            updated_at: new Date()
-    }
-    const channelRes = await fetchPost(`${API_HOST}${CHANNEL_MUTATEDB_API_ROUTE}`, body)
-    // const channelRes = await fetch(`${API_HOST}${CHANNEL_MUTATEDB_API_ROUTE}`, {
-    //     method: 'POST',
-    //     headers: {
-    //         'Content-Type': 'application/json',
-    //     },
-    //     body: JSON.stringify(body)
-    // })
-    //let channelJson = await channelRes.json()
+    // let body = {
+    //     owner: channelCreatedData.owner,
+    //     digest: txRes.digest,
+    //     channel_id: channelCreatedData.channel_id,
+    //     channel_pool_id: channelCreatedData.channel_pool_id,
+    //     current_address: user.wallet,
+    //     channel_meta_id: channelCreatedData.id,
+    //     package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
+    //     interval_id: `${INTERVAL_OBJECT_ID}`,
+    //     created_at: new Date(),
+    //     updated_at: new Date()
+    // }
+    // const channelRes = await fetchPost(`${API_HOST}${CHANNEL_MUTATEDB_API_ROUTE}`, body)
     let licenseCreatedData = txRes.events?.at(1)?.parsedJson as LicenseCreated;
-    let licenseBody = {
-        digest: txRes.digest,
-        license_id: licenseCreatedData.license_id,
-        channel_pool_id: licenseCreatedData.channel_pool_id,
-        license_meta_id: licenseCreatedData.license_meta_id,
-        owner: licenseCreatedData.buyer,
-        current_address: user.wallet,
-        price: '0',
-        type: 'buy',
-        package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
-        interval_id: `${INTERVAL_OBJECT_ID}`,
-        created_at: new Date(),
-        updated_at: new Date()
-    }
-    const licenseRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
-    // // const licenseRes = await fetch(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, {
-    // //     method: 'POST',
-    //     headers: {
-    //         'Content-Type': 'application/json',
-    //     },
-    //     body: JSON.stringify(followBody)
-    // })
-    // let licenseJson = await licenseRes.json()
-    // await fetch(`${CHANNEL_CREATE_KV_API_ROUTE}`, {
-    //     method: "POST",
-    //     body: JSON.stringify({ channel, multisigAddress, txDigest: tx.txDigest }),
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //     },
-    // }),
-    // await fetch(`${LICENSE_CREATE_KV_API_ROUTE}`, {
-    //     method: "POST",
-    //     body: JSON.stringify({ license, multisigAddress, txDigest: tx.txDigest }),
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //     },
-    // })
+    // let licenseBody = {
+    //     digest: txRes.digest,
+    //     channel_digest: txRes.digest,
+    //     license_id: licenseCreatedData.license_id,
+    //     channel_pool_id: licenseCreatedData.channel_pool_id,
+    //     owner: licenseCreatedData.buyer,
+    //     current_address: user.wallet,
+    //     price: licenseCreatedData.price,
+    //     type: LICENSE_TRANSACTION_TYPE.BUY,
+    //     buy_protocol_fee: licenseCreatedData.buy_protocol_fee,
+    //     buy_subject_fee: licenseCreatedData.buy_subject_fee,
+    //     coefficient: licenseCreatedData.coefficient,
+    //     timestamp_ms: licenseCreatedData.timestamp_ms,
+    //     package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
+    //     interval_id: `${INTERVAL_OBJECT_ID}`,
+    //     created_at: new Date(),
+    //     updated_at: new Date()
+    // }
+    //const licenseRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
 
-    return { txDigest: txRes.digest, channel: channelRes, license: licenseRes };
+    return { txDigest: txRes.digest, channel: channelCreatedData, license: licenseCreatedData };
 };
 
 

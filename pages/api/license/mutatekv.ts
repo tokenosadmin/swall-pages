@@ -9,9 +9,14 @@ export default async function handler(
   response: NextApiResponse,
 ) {
 
-
-  const data = await kvclient.set(`${request.body.multisigAddress}:${request.body.eventID}:${LICENSE_SUFFIX}`, request.body.license);
+  let result = null
+  const license = await kvclient.get(`${request.body.multisigAddress}:${request.body.eventID}:${LICENSE_SUFFIX}`);
+  if (license) {
+    result = await kvclient.getdel(`${request.body.multisigAddress}:${request.body.eventID}:${LICENSE_SUFFIX}`);
+  }  else {
+    result = await kvclient.set(`${request.body.multisigAddress}:${request.body.eventID}:${LICENSE_SUFFIX}`, request.body.license);
+  }  
 
  
-  return response.status(200).json({ data });
+  return response.status(200).json(result);
 }

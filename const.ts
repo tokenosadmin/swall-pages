@@ -28,7 +28,21 @@ export const MESSAGE_PER_PAGE = 30;
 export const ACCEPTABLE_LESS_PAGE_MESSAGES = 5;
 export const SCROLL_DETECT_THRESHOLD = 5;
 
+export const GAS_FEE = 0.1
+export const BUY_PROTOCOL_FEE = 0.05
+export const SELL_PROTOCOL_FEE = 0.05
+export const MINIMUM_SUBJECT_FEE = 0.05
+export const MAXIMUM_SUBJECT_FEE = 0.2
 
+export const LICENSE_TRANSACTION_TYPE = {
+    BUY: 'BUY',
+    SELL: 'SELL'
+}
+
+export const LICENSE_STATUS = {
+    ACTIVE: 'ACTIVE',
+    INACTIVE: 'INACTIVE'
+}
 
 // export const EXPLORED_CHANNELS = [
 //     {id: '0x00', icon: "https://abs.twimg.com/sticky/default_profile_images/default_profile.png", name: "explored channel 11", last_update_datetime: new Date().toLocaleTimeString(), about:"explored channel 1", subscribers: 0, contributors: 1, current_price: 1, category: 'explored'},

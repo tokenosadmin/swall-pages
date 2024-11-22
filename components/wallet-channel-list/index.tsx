@@ -26,7 +26,7 @@ export default function WalletChannelList({ multisigAddress }: {multisigAddress:
         axios
             .post(`${CHANNEL_GET_BY_ADDRESS_API_ROUTE}`, { multisigAddress: multisigAddress, currentPage: page, pageSize: 20 })
             .then((res) => {
-            console.log(JSON.stringify(res.data))
+            //console.log(JSON.stringify(res.data))
             if (res.data.length === 0) {
                 setHasMore(false);
             }  else {
@@ -106,7 +106,7 @@ export default function WalletChannelList({ multisigAddress }: {multisigAddress:
                 //     <div className="text-sm font-normal font-default text-purpple">{memberTotal} members</div>
                 //     <div className="text-sm font-normal font-default text-purppl">{licenseTotal} licenses</div>
                 // </div>
-                <WalletChannelItem key={c.id} multisigAddress={multisigAddress} channel={c}/>
+                <WalletChannelItem key={c.event_id} multisigAddress={multisigAddress} channel={c}/>
             ))}
         </div>
       </InfiniteScroll>

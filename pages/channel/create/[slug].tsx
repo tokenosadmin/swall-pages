@@ -4,12 +4,12 @@ import useTranslation from "hooks/use-translation";
 import Joi from "joi";
 import { useAtom } from "jotai";
 import React, { useContext, useEffect, useMemo } from "react";
-import { API_HOST, RPID } from "lib/api/move";
+import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import { useState } from "react";
 import ImageUploading from 'react-images-uploading'
 import { Drawer } from "vaul";
 import { CHANNEL_CONFIRM_ROUTE, CHANNEL_CREATE_KV_API_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, CHANNEL_OVERVIEW_ROUTE, CKB_SHANOON, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_CREATE_KV_API_ROUTE, 
-    LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, MEMBER_CHANNEL_JOIN_KV_API_ROUTE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST } from 'const';
+    LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_CHANNEL_JOIN_KV_API_ROUTE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST } from 'const';
 import { cropImage } from "utils/crop";
 import Cropper from "react-easy-crop";
 import {
@@ -368,9 +368,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             channelEventTags.push(['owner', multisigAddress])
             channelEventTags.push(['channel_pool_id', tx.channel.channel_pool_id])
             channelEvent = await raven!.createOnChainEvent(Kind.ChannelCreation, channel, channelEventTags)
-            let channelRes = tx.channel
+            let channelCreatedData = tx.channel
             let channelBody = {
-                digest: channelRes.digest,
+                digest: tx.txDigest,
                 owner: multisigAddress,
                 pubkey: nostr.pub,
                 event_id : channelEvent.id || '',
@@ -378,11 +378,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 banner:  result.url || '',
                 channel_name: channelName,
                 channel_description: description,
-                channel_id: channelRes.channel_id,
-                channel_pool_id: channelRes.channel_pool_id,
-                channel_meta_id: channelRes.channel_meta_id,
-                package_id: channelRes.package_id,
-                interval_id: channelRes.interval_id,
+                channel_id: channelCreatedData.channel_id,
+                channel_pool_id: channelCreatedData.channel_pool_id,
+                channel_meta_id: channelCreatedData.channel_meta_id,
+                package_id: channelCreatedData.package_id,
+                interval_id: channelCreatedData.interval_id,
                 created_at: new Date(),
                 updated_at: new Date()
             }
@@ -406,26 +406,26 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             licenseEventTags.push(['owner', multisigAddress])
             licenseEventTags.push(['license_id', tx.license.license_id])
             let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
-            let licenseRes = tx.license
+            let licenseCreatedData = tx.license
             let licenseBody = { 
                 pubkey: nostr.pub,
-                digest: licenseRes.digest,
+                digest: tx.txDigest,
                 current_address: user.wallet,
                 owner: multisigAddress,
                 event_id: licenseEvent.id || '',
                 channel_event_id: channelEvent.id,
                 lower_budget_price: '0',
                 higher_buget_price: '0',
-                license_id: licenseRes.license_id,
-                channel_pool_id: licenseRes.channel_pool_id,
-                license_meta_id: licenseRes.license_meta_id,
-                price: licenseRes.price,
-                type: 'BUY',
-                package_id: licenseRes.package_id,
-                interval_id: licenseRes.interval_id,
+                license_id: licenseCreatedData.license_id,
+                channel_pool_id: licenseCreatedData.channel_pool_id,
+                license_meta_id: licenseCreatedData.license_meta_id,
+                price: licenseCreatedData.price,
+                type: LICENSE_TRANSACTION_TYPE.BUY,
+                package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
+                interval_id: `${INTERVAL_OBJECT_ID}`,
                 created_at: new Date(),
                 updated_at: new Date(),
-                status: "ACTIVE"
+                status: LICENSE_STATUS.ACTIVE
             }
             let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
             let licenseKVBody = {

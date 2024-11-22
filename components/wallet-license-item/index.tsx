@@ -6,8 +6,8 @@ import * as RadioGroup from "@radix-ui/react-radio-group";
 import { sui } from "lib/api/shinami";
 
 
-export default function WalletLicenseItem({multisigAddress, license}
-    : {multisigAddress: string, license: any}) {
+export default function WalletLicenseItem({ multisigAddress, license, price }
+    : {multisigAddress: string, license: any, price: number }) {
 
     const [channel, setChannel] = useState<any>(null)
     const [currentPrice, setCurrentPrice] = useState(0)
@@ -25,7 +25,7 @@ export default function WalletLicenseItem({multisigAddress, license}
               .catch((err) => console.log(err))
         }
         getData()
-    }, [multisigAddress]);
+    }, [license]);
 
     useEffect(() => {
         const getChannelPool = async () => {
@@ -48,10 +48,10 @@ export default function WalletLicenseItem({multisigAddress, license}
                 <div className="flex justify-between px-2 items-center">
                     <div>
                         <div className="text-base font-semibold font-default text-purpple">{channel?.channel_name}</div>
-                        <div className="text-sm font-normal font-default text-purpple">{currentPrice/ SUI_MIST} Current Price</div>
-                        <div className="text-sm font-normal font-default text-purppl">{license.price/ SUI_MIST} Bought Price</div>
+                        <div className="text-sm font-normal font-default text-purpple">$ {Math.round(currentPrice/ SUI_MIST * price * 100) / 100} Current Price</div>
+                        <div className="text-sm font-normal font-default text-purppl">$ {Math.round(license.price/ SUI_MIST * price * 100) / 100 } Bought Price</div>
                     </div>
-                    <RadioGroup.Item id={license.event_id} value={license.event_id} className="w-6 h-6 rounded-full border-2 border-violet-950">
+                    <RadioGroup.Item id={license.event_id} value={license} className="w-6 h-6 rounded-full border-2 border-violet-950">
                         <RadioGroup.Indicator className="relative flex size-full items-center justify-center after:rounded-full after:bg-violet-950 after:block after:size-[12px]"/>
                     </RadioGroup.Item>
                 </div>

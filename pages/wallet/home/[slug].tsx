@@ -14,9 +14,9 @@ import { GetServerSideProps } from "next";
 import { get } from "@github/webauthn-json";
 import axios from "axios";
 import { sui } from "lib/api/shinami";
-import { CHANNEL_MODULE_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE, LICENSE_GET_BY_EVENT_ID_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_SELL_TOTAL_KV_API_ROUTE, SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
+import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE, LICENSE_GET_BY_EVENT_ID_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_SELL_TOTAL_KV_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
 import { fetchPost, getChannelKV, getLicenseByEventId } from "client";
-import { API_HOST, RPID } from "lib/api/move";
+import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import BottomNav from "components/nav/BottomNav";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import WalletChannelList from "components/wallet-channel-list";
@@ -29,6 +29,7 @@ import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { getNostrKV } from "client/nostr";
 import { Kind } from "nostr-tools";
+import WalletLicenseSingle from "components/wallet-licnse-single";
 
 const tabs = [
     {id: 0, name: 'Tokens'},
@@ -80,7 +81,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
         licenseToBeSold: licenseToBeSold, channel: channel } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIndex, licenseToBeSold, channel, nostr} 
+export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIndex, licenseToBeSold, nostr} 
     : {session: any, multisigAddress: string, defaultIndex: number, licenseToBeSold: any, channel: any, nostr: any}) => {
     const { user, localSession , isLoading } : { user: any, isLoading: boolean, localSession: any } = session;
     const [activeIndex, setActiveIndex] = useState(defaultIndex);
@@ -98,6 +99,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     const [challenge, setChallenge] = useState("");
     const {mutateAsync: sellLicense, isPending: isSelling } = useLicenseSellMutation()
     const [raven] = useAtom(ravenAtom)
+    const [licenseSelected, setLicenseSelected] = useState<any>(null)
+    const [channel, setChannel] = useState<any>(null)
 
     //console.log('channel ' + JSON.stringify(channel))
 
@@ -125,6 +128,24 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
         getPrice()
     }, [balance])
 
+    useEffect(() => {
+        if (licenseSelected) { 
+            const getData = async () => {
+                //console.log(JSON.stringify(license))
+            axios
+              .post(CHANNEL_GET_BY_EVENT_ID_API_ROUTE, { event_id: licenseSelected.channel_event_id })
+              .then((res) => {
+                if (res.data) {
+                    //console.log('channel ' + JSON.stringify(res.data))
+                    setChannel(res.data)
+                }
+              })
+                .catch((err) => console.log(err))
+            }
+            getData()
+        }
+    }, [licenseSelected])
+
 
     const getFaucet = async () => {
         setError('')
@@ -146,15 +167,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     }
 
     const handleSellConfirm = async (suiPrice: number) => {
-        setInbalance(false)
-        let balance = await sui.getBalance({owner: multisigAddress})
-        // TODO get license price
-        if (parseInt(balance.totalBalance) < SUI_MIST * 2) {
-            console.log('in balance', balance.totalBalance)
-            console.log('required balance', SUI_MIST * 2)
-            setInbalance(true)
-            return 
-        }
         setError("");
         const credential = await get({
             publicKey: {
@@ -188,36 +200,42 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             licenseEventTags.push(['owner', multisigAddress])
             licenseEventTags.push(['license_id', tx.license.license_id])
             let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
-            let licenseRes = tx.license
+            let licenseSoldData = tx.license
             let licenseBody = { 
                 pubkey: nostr.pub,
-                digest: licenseRes.digest,
+                digest: tx.txDigest,
+                channel_digest: channel.digest,
                 current_address: user.wallet,
                 owner: multisigAddress,
                 event_id: licenseEvent.id || '',
                 channel_event_id: channel.event_id,
-                lower_budget_price: '0',
-                higher_buget_price: '0',
-                license_id: licenseRes.license_id,
-                channel_pool_id: licenseRes.channel_pool_id,
-                license_meta_id: licenseRes.license_meta_id,
-                price: licenseRes.price,
-                type: 'SELL',
-                package_id: licenseRes.package_id,
-                interval_id: licenseRes.interval_id,
+                license_id: licenseSoldData.license_id,
+                channel_pool_id: licenseSoldData.channel_pool_id,
+                price: licenseSoldData.price,
+                sell_protocol_fee: licenseSoldData.sell_protocol_fee,
+                sell_subject_fee: licenseSoldData.sell_subject_fee,
+                coefficient: licenseSoldData.coefficient,
+                timestamp_ms: licenseSoldData.timestamp_ms,
+                type: LICENSE_TRANSACTION_TYPE.SELL,
+                package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
+                interval_id: `${INTERVAL_OBJECT_ID}`,
                 updated_at: new Date(),
-                status: "INACTIVE"
+                status: LICENSE_STATUS.INACTIVE
             }
             let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
             console.log(licenseDbRes)
+
+            let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, null)
+            console.log('in license kv', JSON.stringify(licenseKVRes))
+            
             let totalRes = {
                 multisigAddress: multisigAddress
             }
             let licenseTotal = await fetchPost(`${LICENSE_SELL_TOTAL_KV_API_ROUTE}`, totalRes)
             console.log(licenseTotal)
             let channelReq = {
-                licenseSUIPrice: licenseRes.price,
-                licenseUSDPrice: licenseRes.price as number * suiPrice,
+                licenseSUIPrice: licenseSoldData.price as number / SUI_MIST,
+                licenseUSDPrice: licenseSoldData.price as number / SUI_MIST * suiPrice,
                 channel: channel.event_id
             }
 
@@ -229,7 +247,20 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             setError(message);
         }
         
-        window.location.replace(`/${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${multisigAddress}`)
+        window.location.replace(`/${WALLET_HOME_ROUTE}/${multisigAddress}?activeIndex=2`)
+    }
+
+    const handleLicenseSelect = (license: any) => {
+        console.log('license select ' + JSON.stringify(license))
+        setLicenseSelected(license)
+    }
+
+    const handleSell = () => {
+        if (!licenseSelected) {
+            alert('Please select a license to sell')
+            return
+        }
+        setSellOpen(true)
     }
 
     
@@ -268,23 +299,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                         <Toast.Viewport />
                     </Toast.Provider> 
                 </div>
-                {/* <div className="flex justify-center items-center gap-x-2 mt-2">
-                    <div className="text-violet-950 text-xs font-bold font-default text-center">{truncateMiddle(multisigAddress, 18, '.....')}</div>
-                    <Toast.Provider swipeDirection="up">
-                        <div onClick={handleAddressCopyClick} className="text-violet-950 w-5 h-5 flex items-center">
-                            <ClipboardDocumentIcon/>
-                        </div>
-                        <Toast.Root         
-                            open={ckbCopy}
-                            onOpenChange={setCkbCopy} duration={3000} className='absolute bottom-10 right-10 flex gap-x-2 items-center shadow-lg bg-sky text-white rounded-xl'>
-                            <Toast.Description className='font-bold px-2 py-1 text-center w-32'>
-                                <div>Private key</div>
-                                <div>Copied!</div>
-                            </Toast.Description>
-                        </Toast.Root>
-                        <Toast.Viewport />
-                    </Toast.Provider>
-                </div> */}
                 {activeIndex == 0 && (<div className="flex justify-around my-4 px-2">
                     <div onClick={() => setDepositOpen(true)}  className="flex flex-col items-center">
                         <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
@@ -330,7 +344,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                 </div>)}
                 {activeIndex == 2 && (
                 <div className="my-4 w-screen flex justify-center">
-                    <div onClick={() => setSellOpen(true)} className="flex flex-col items-center">
+                    <div onClick={handleSell} className="flex flex-col items-center">
                         <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>    
                             <FaArrowRight className="w-5 h-5 text-white"/>
                         </div>
@@ -338,12 +352,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                     </div>
                     <SellLicenseCountdownDrawer
                         isOpen={sellOpen}
-                        channelName={'test channel name'}
-                        inbalance={inbalance}
+                        channel={channel}
+                        licenseSelected={licenseSelected}
                         onClose={() => setSellOpen(false)}
                         onConfirm={handleSellConfirm}
                         initialCountdown={10}
                     />
+                    
                 </div>
                 )}
             </div>
@@ -402,10 +417,16 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                                         </div>
                                         <div className="text-sm font-normal font-default text-sky">X</div>
                                     </div>
-                                )}    
-                                <div className="mt-4 pb-20">
-                                    <WalletLicenseList multisigAddress={multisigAddress} licenseToBeSold={licenseToBeSold} channel={channel}/>
-                                </div>
+                                )} 
+                                {licenseToBeSold ? (
+                                    <div className="mt-4 pb-20">
+                                        <WalletLicenseSingle licenseToBeSold={licenseToBeSold} onLicenseChange={handleLicenseSelect} price={price}/>
+                                    </div>
+                                ) : (
+                                    <div className="mt-4 pb-20">
+                                        <WalletLicenseList multisigAddress={multisigAddress} licenseSelected={licenseSelected} onLicenseSelect={handleLicenseSelect} price={price}/>
+                                    </div>
+                                )}
                             </div>
                         )}
                     </TabPanel>

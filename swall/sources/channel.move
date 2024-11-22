@@ -82,7 +82,6 @@ module swall::channel {
     }
 
     public struct LicenseCreated has copy, drop {
-        license_meta_id: ID,
         license_id: ID,
         channel_pool_id: ID,
         price: u64,
@@ -98,7 +97,7 @@ module swall::channel {
         channel_pool_id: ID,
         price: u64,
         sell_subject_fee: u64,
-        protocol_fee: u64,
+        sell_protocol_fee: u64,
         coefficient: u64,
         seller: address,
         timestamp_ms: u64
@@ -162,7 +161,6 @@ module swall::channel {
         let license_id = object::new(ctx);
         let inner_license_id = object::uid_to_inner(&license_id);
         let license_metadata_id = object::new(ctx);
-        let license_metadata_inner_id = object::uid_to_inner(&license_metadata_id);
 
         let param = Param {
             buy_protocol_fee: 5,
@@ -227,7 +225,6 @@ module swall::channel {
         };
         event::emit(
             LicenseCreated {
-                license_meta_id: license_metadata_inner_id,
                 license_id: inner_license_id,
                 channel_pool_id: inner_pool_id,
                 price: 0,
@@ -299,7 +296,6 @@ module swall::channel {
             let license_id = object::new(ctx);
             let inner_license_id = object::uid_to_inner(&license_id);
             let license_metadata_id = object::new(ctx);
-            let license_metadata_inner_id = object::uid_to_inner(&license_metadata_id);
 
             let value = coin::value(&payment);
             let current_price = getChannelPrice(channel_pool.no_of_licenses, channel_pool.param.coefficient);
@@ -341,7 +337,6 @@ module swall::channel {
             };
             event::emit(
                 LicenseCreated {
-                    license_meta_id: license_metadata_inner_id,
                     license_id: inner_license_id,
                     channel_pool_id: object::uid_to_inner(&channel_pool.id),
                     price: current_price,
@@ -415,7 +410,7 @@ module swall::channel {
                 price: current_price,
                 seller: sender(ctx),
                 sell_subject_fee: sell_subject_fee_percent,
-                protocol_fee: protocol_fee_percent,
+                sell_protocol_fee: protocol_fee_percent,
                 coefficient: coefficient,
                 timestamp_ms: clock.timestamp_ms(),
             });

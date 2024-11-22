@@ -11,6 +11,7 @@ export default async function handler(
         try {
             let licenses: any[] = await prisma.$queryRaw`SELECT *
             FROM licenses where licenses.owner = ${req.body.multisigAddress} and licenses.status = 'ACTIVE'
+            order by licenses.created_at desc
             limit ${pageSize} offset ${offset};`
 
            

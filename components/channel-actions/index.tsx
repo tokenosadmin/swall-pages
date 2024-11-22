@@ -8,11 +8,11 @@ import { MdOutlineGroupAdd } from "react-icons/md";
 import { MdOutlineGroupRemove } from "react-icons/md";
 import { fetchPost } from "client";
 import { get } from "@github/webauthn-json";
-import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, POST_CHANNEL_ROUTE, SUI_MIST, WALLET_HOME_ROUTE } from "const";
+import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, POST_CHANNEL_ROUTE, SUI_MIST, WALLET_HOME_ROUTE } from "const";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { useState } from "react";
-import { API_HOST, RPID } from "lib/api/move";
+import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import BuyLicenseCountdownDrawer from "components/buy-license-countdown-drawer";
 import { sui } from "lib/api/shinami";
 import { useLicenseBuyMutation } from "lib/hooks/api";
@@ -65,7 +65,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                 protocol_destination: '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b',
                 channel_pool_id: channel.channel_pool_id,
                 coin_count: balance.coinObjectCount.toString(),
-                keyPair: localSession.ephemeralKeyPair,
+                keyPair: localSession.ephemeralKeyPair
             })
             let license = {
                 channel_event_id: channel.event_id,
@@ -77,37 +77,46 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
             licenseEventTags.push(['owner', multisigAddress])
             licenseEventTags.push(['license_id', tx.license.license_id])
             let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
-            let licenseRes = tx.license
+            let licenseCreatedData = tx.license
             let licenseBody = { 
                 pubkey: nostr.pub,
-                digest: licenseRes.digest,
+                channel_digest: channel.digest,
+                digest: tx.txDigest,
                 current_address: user.wallet,
                 owner: multisigAddress,
                 event_id: licenseEvent.id || '',
                 channel_event_id: channel.event_id,
-                lower_budget_price: '0',
-                higher_buget_price: '0',
-                license_id: licenseRes.license_id,
-                channel_pool_id: licenseRes.channel_pool_id,
-                license_meta_id: licenseRes.license_meta_id,
-                price: licenseRes.price,
-                type: 'BUY',
-                package_id: licenseRes.package_id,
-                interval_id: licenseRes.interval_id,
+                license_id: licenseCreatedData.license_id,
+                channel_pool_id: licenseCreatedData.channel_pool_id,
+                price: licenseCreatedData.price,
+                type: LICENSE_TRANSACTION_TYPE.BUY,
+                buy_protocol_fee: licenseCreatedData.buy_protocol_fee,
+                buy_subject_fee: licenseCreatedData.buy_subject_fee,
+                coefficient: licenseCreatedData.coefficient,
+                timestamp_ms: licenseCreatedData.timestamp_ms,
+                package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
+                interval_id: `${INTERVAL_OBJECT_ID}`,
                 created_at: new Date(),
                 updated_at: new Date(),
-                status: "ACTIVE"
+                status: LICENSE_STATUS.ACTIVE
             }
             let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
             console.log(licenseDbRes)
             let totalRes = {
                 multisigAddress: multisigAddress
             }
+            let licenseKVBody = {
+                license: licenseDbRes,
+                multisigAddress: multisigAddress,
+                eventID: licenseEvent.id,
+            }
+            let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKVBody)
+            console.log('in license kv', JSON.stringify(licenseKVRes))
             let licenseTotal = await fetchPost(`${LICENSE_BUY_TOTAL_KV_API_ROUTE}`, totalRes)
             console.log(licenseTotal)
             let channelReq = {
-                licenseSUIPrice: licenseRes.price,
-                licenseUSDPrice: licenseRes.price as number * suiPrice,
+                licenseSUIPrice: licenseCreatedData.price as number / SUI_MIST,
+                licenseUSDPrice: licenseCreatedData.price as number / SUI_MIST * suiPrice,
                 channel: channel.event_id
             }
 

@@ -16,6 +16,7 @@ async function handler(
         console.log(req.body.multisigAddress)
         let channels = await prisma.$queryRaw`SELECT *
         FROM channels where channels.owner = ${req.body.multisigAddress}
+        order by channels.created_at desc
         limit ${pageSize} offset ${offset};;`
 
         //console.log('in get list' + JSON.stringify(channels))

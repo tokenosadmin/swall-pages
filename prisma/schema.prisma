@@ -204,24 +204,29 @@ model members {
 
 model licenses {
 	id                  String  @id @default(cuid())
-	pubkey              String?
+	pubkey              String
   digest              String  @unique
+  channel_digest      String
   current_address     String
   owner               String
-	event_id            String?  @unique
-  channel_event_id    String?
-	lower_budget_price  String?
-	higher_buget_price  String?
+	event_id            String  @unique
+  channel_event_id    String
   license_id          String  
   channel_pool_id     String
-  license_meta_id     String
   price               String
   type                String
+  buy_protocol_fee    String?
+  buy_subject_fee     String?
+  sell_protocol_fee   String?
+  sell_subject_fee    String?
+  coefficient         String
+  timestamp_ms        String
   package_id          String
   interval_id         String
 	created_at          DateTime  @default(now())
   updated_at          DateTime  @updatedAt
-  status              String   @default("ACTIVE")
+  status              String    @default("ACTIVE")
+  @@unique(name: "identifier", [channel_digest, owner, status])
 }
 
 model contacts {

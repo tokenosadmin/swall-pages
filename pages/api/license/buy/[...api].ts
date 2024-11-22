@@ -18,7 +18,7 @@ import {
 } from "lib/zklogin/server/pages";
 import { mask, validate } from "superstruct";
 import {  BuyLicenseRequest, LicenseResponse, } from "lib/shared/interfaces";
-import { CHANNEL_MUTATEDB_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE } from "const";
+import { CHANNEL_MUTATEDB_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_TRANSACTION_TYPE } from "const";
 import { ChannelCreated, LicenseCreated } from "types";
 import { fetchPost } from "client";
 
@@ -50,7 +50,7 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
         // Source code for this example Move function:
         // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
         txb.moveCall({
-            target: `${SWALL_CHANNEL_PACKAGE_ID}::channel::create_channel`,
+            target: `${SWALL_CHANNEL_PACKAGE_ID}::channel::buy_license`,
             arguments: [
                 txb.pure.address(body.protocol_destination),
                 txb.object(coindata.data[0].coinObjectId),
@@ -68,69 +68,31 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
 const parseTxRes: TransactionResponseParser<LicenseResponse> = async (req, txRes, user) => {
     // Requires "showEvents: true" in tx response options.
     const event = first(txRes.events);
+    let channelDigest = req.body.channel_digest
     if (!event) throw new Error("Event missing from tx response");
 
-    // let channelCreatedData = txRes.events?.at(0)?.parsedJson as ChannelCreated;
-    // let body = {
-    //         owner: channelCreatedData.owner,
-    //         digest: txRes.digest,
-    //         channel_id: channelCreatedData.channel_id,
-    //         channel_pool_id: channelCreatedData.channel_pool_id,
-    //         channel_meta_id: channelCreatedData.id,
-    //         package_id: `${SWALL_MOVE_PACKAGE_ID}`,
-    //         interval_id: `${INTERVAL_OBJECT_ID}`,
-    //         created_at: new Date(),
-    //         updated_at: new Date()
-    // }
-    // const channelRes = await fetchPost(`${API_HOST}${CHANNEL_MUTATEDB_API_ROUTE}`, body)
-    // const channelRes = await fetch(`${API_HOST}${CHANNEL_MUTATEDB_API_ROUTE}`, {
-    //     method: 'POST',
-    //     headers: {
-    //         'Content-Type': 'application/json',
-    //     },
-    //     body: JSON.stringify(body)
-    // })
-    //let channelJson = await channelRes.json()
     let licenseCreatedData = txRes.events?.at(0)?.parsedJson as LicenseCreated;
-    let licenseBody = {
-        digest: txRes.digest,
-        license_id: licenseCreatedData.license_id,
-        channel_pool_id: licenseCreatedData.channel_pool_id,
-        license_meta_id: licenseCreatedData.license_meta_id,
-        owner: licenseCreatedData.buyer,
-        current_address: user.wallet,
-        price: licenseCreatedData.price,
-        type: 'buy',
-        package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
-        interval_id: `${INTERVAL_OBJECT_ID}`,
-        created_at: new Date(),
-        updated_at: new Date()
-    }
-    const licenseRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
-    // // const licenseRes = await fetch(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, {
-    // //     method: 'POST',
-    //     headers: {
-    //         'Content-Type': 'application/json',
-    //     },
-    //     body: JSON.stringify(followBody)
-    // })
-    // let licenseJson = await licenseRes.json()
-    // await fetch(`${CHANNEL_CREATE_KV_API_ROUTE}`, {
-    //     method: "POST",
-    //     body: JSON.stringify({ channel, multisigAddress, txDigest: tx.txDigest }),
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //     },
-    // }),
-    // await fetch(`${LICENSE_CREATE_KV_API_ROUTE}`, {
-    //     method: "POST",
-    //     body: JSON.stringify({ license, multisigAddress, txDigest: tx.txDigest }),
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //     },
-    // })
+    // let licenseBody = {
+    //     digest: txRes.digest,
+    //     channel_digest: channelDigest,
+    //     current_address: user.wallet,
+    //     owner: licenseCreatedData.buyer,
+    //     license_id: licenseCreatedData.license_id,
+    //     channel_pool_id: licenseCreatedData.channel_pool_id,
+    //     price: licenseCreatedData.price,
+    //     type: LICENSE_TRANSACTION_TYPE.BUY,
+    //     buy_protocol_fee: licenseCreatedData.buy_protocol_fee,
+    //     buy_subject_fee: licenseCreatedData.buy_subject_fee,
+    //     coefficient: licenseCreatedData.coefficient,
+    //     timestamp_ms: licenseCreatedData.timestamp_ms,
+    //     package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
+    //     interval_id: `${INTERVAL_OBJECT_ID}`,
+    //     created_at: new Date(),
+    //     updated_at: new Date()
+    // }
+    // const licenseRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
 
-    return { txDigest: txRes.digest, license: licenseRes };
+    return { txDigest: txRes.digest, license: licenseCreatedData };
 };
 
 
