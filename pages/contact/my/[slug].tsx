@@ -59,7 +59,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
                     <div className="col-span-1">
                     </div>
                     <div className="col-span-1">
-                        <div className="flex items-center">
+                        <div className="flex justify-center items-center">
                             <div className="text-sky text-lg font-bold font-default leading-snug">My Contacts</div>
                         </div>
                     </div>

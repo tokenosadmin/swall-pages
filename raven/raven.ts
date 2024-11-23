@@ -480,8 +480,8 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
     // }
     public async follow(tags: any[]) {
         //const tags = [['p', follower, relay, petname]];
-        console.log('in raven follow ' + JSON.stringify(tags))
-        return this.publish(3, tags, 'follow');
+        console.log('in raven follow ' + tags)
+        return this.publish(Kind.Contacts, tags, 'follow');
     }
 
     public async sendReply(channel: any, message: string, mentions?: string[], parent?: string) {
@@ -618,43 +618,6 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         })
     }
 
-    private async publishSignedEvent(event: any) {
-        return new Promise((resolve, reject) => {
-            const pool = new SimplePool();
-            this.pushToEventBuffer(event);
-
-            let resolved = false;
-            const okRelays: string[] = [];
-            const failedRelays: string[] = [];
-
-            const pub = pool.publish(this.writeRelays, event);
-
-            const closePool = () => {
-                if ([...okRelays, ...failedRelays].length === this.writeRelays.length) {
-                    pool.close(this.writeRelays);
-                }
-            }
-            //console.log('in raven publish ' + JSON.stringify(event))
-
-            pub.on('ok', (r: string) => {
-
-                okRelays.push(r);
-                if (!resolved) {
-                    resolve(event);
-                    resolved = true;
-                }
-                closePool();
-            });
-
-            pub.on('failed', (r: string) => {
-                failedRelays.push(r);
-                if (failedRelays.length === this.writeRelays.length) {
-                    reject("Event couldn't be published on any relay!");
-                }
-                closePool();
-            })
-        })
-    }
 
     private async publish(kind: number, tags: Array<any>[], content: string): Promise<Event> {
         
@@ -680,6 +643,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
                 let resolved = false;
                 const okRelays: string[] = [];
                 const failedRelays: string[] = [];
+                console.log('in raven publish ' + JSON.stringify(event))
 
                 const pub = pool.publish(this.writeRelays, event);
 
@@ -688,7 +652,6 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
                         pool.close(this.writeRelays);
                     }
                 }
-                //console.log('in raven publish ' + JSON.stringify(event))
 
                 pub.on('ok', (r: string) => {
 
@@ -706,6 +669,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
                     if (failedRelays.length === this.writeRelays.length) {
                         reject("Event couldn't be published on any relay!");
                     }
+                    console.log('in raven publish failed ' + JSON.stringify(event))
                     closePool();
                 })
             }).catch(() => {

@@ -39,6 +39,8 @@ export default async function handler(
 
                 },
                 update: {
+                  following_pubkey,
+                  follower_pubkey,
                   // Fields to update if the account exists
                   following_multisig_address,
                   follower_multisig_address,

@@ -13,7 +13,7 @@ async function handler(
     let offset = pageNumber * pageSize;
         
     try {
-        console.log(req.body.multisigAddress)
+        //console.log(req.body.multisigAddress)
         let contacts = await prisma.$queryRaw`SELECT *
         FROM contacts where contacts.follower_multisig_address = ${req.body.multisigAddress} and contacts.status = 'ACTIVE'
         limit ${pageSize} offset ${offset};;`

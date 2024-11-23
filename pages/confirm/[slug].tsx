@@ -145,9 +145,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingM
             </div>
             {error && <div className="text-center text-red-500 text-sm font-normal font-default mt-2 px-2">{error}</div>}
             <div className="w-full px-5 my-4">
-                <div onClick={handleProceed} className="bg-sky py-2.5 rounded-lg flex justify-center">
+                <button onClick={handleProceed} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
                     <span className="text-white text-base text-center font-bold font-default">Proceed</span>
-                </div>
+                </button>
             </div>
         </div>
     </div>

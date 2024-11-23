@@ -5,10 +5,9 @@ import { MultiSigPublicKey } from '@mysten/sui/multisig';
 import {PublicKey } from '@mysten/sui/cryptography';
 import { toZkLoginPublicIdentifier } from '@mysten/sui/zklogin';
 import { AUTH_IDENTIFIER, EMAIL1_SUFFIX, EMAIL2_SUFFIX, MAIN_CHANGE_IDENTIFIER, MAIN_SUFFIX, 
-    MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, MULTISIG_RETRIEVE_KV_ROUTE, 
-    NEW_EMAIL1_IDENTIFIER,  NEW_EMAIL2_IDENTIFIER, 
-    PASSKEY_CREATE_ROUTE, 
-    RECOVERY_CREATE_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, RECOVERY_EMAIL1_MUTATE_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, 
+    MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, NEW_EMAIL1_IDENTIFIER,  NEW_EMAIL2_IDENTIFIER, 
+    PASSKEY_CREATE_ROUTE, RECOVERY_CREATE_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, 
+    RECOVERY_EMAIL1_MUTATE_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, 
     RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, 
     RECOVERY_EMAIL2_MUTATE_API_ROUTE, 
     RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, 
@@ -20,6 +19,7 @@ import * as Separator from "@radix-ui/react-separator";
 import { CheckCircleIcon, EllipsisHorizontalCircleIcon, MinusCircleIcon, PlusCircleIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import { fetchPost, getEmail1KV, getEmail2KV, getMainKV } from "client";
 import { Drawer } from "vaul";
+import { getRecoveryKV } from "client/recover";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in recover add slug ' + JSON.stringify(context.query))
@@ -51,14 +51,19 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     if (email2CheckResponse) {
         existingEmail2 = email2CheckResponse
     }
+    let existingRecovery = null
+    const existingRecoveryResponse = await getRecoveryKV(slug)
+    if (existingRecoveryResponse) {
+        existingRecovery = existingRecoveryResponse
+    }
 
     return { props: { existingMultisig: existingMultisig, existingMain: existingMain, 
-        existingEmail1: existingEmail1, existingEmail2: existingEmail2 } };
+        existingEmail1: existingEmail1, existingEmail2: existingEmail2, existingRecovery: existingRecovery } };
 }
 
 export default withZkLoginSessionRequired( (
-    {session, existingMultisig, existingMain, existingEmail1, existingEmail2 } 
-    : {session: any, existingMultisig: any, existingMain: any, existingEmail1: any, existingEmail2: any }) => {
+    {session, existingMultisig, existingMain, existingEmail1, existingEmail2, existingRecovery} 
+    : {session: any, existingMultisig: any, existingMain: any, existingEmail1: any, existingEmail2: any, existingRecovery: any }) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [identifiers, setIdentifiers] = useState<any[]>([]);
     const [msAddress, setMsAddress] = useState<string>('');
@@ -82,6 +87,7 @@ export default withZkLoginSessionRequired( (
 
     useEffect(() => {
         const addMain = async () => {
+            //console.log('in recover add existingMain' + JSON.stringify(existingMain))
             let redirectURL = ''
             if (redirect && redirect.length > 0 && redirect !== asPath) {
                 redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
@@ -209,6 +215,7 @@ export default withZkLoginSessionRequired( (
 
     useEffect(() => {
         const addEmail1 = async () => {
+            //console.log('in recover add existingEmail1' + JSON.stringify(existingEmail1))
             let redirectURL = ''
             if (redirect && redirect.length > 0 && redirect !== asPath) {
                 redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
@@ -267,6 +274,7 @@ export default withZkLoginSessionRequired( (
 
     useEffect(() => {
         const addEmail2 = async () => {
+            // console.log('in recover add existingEmail2' + JSON.stringify(existingEmail2))
             let redirectURL = ''
             if (redirect && redirect.length > 0 && redirect !== asPath) {
                 redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
@@ -692,11 +700,18 @@ export default withZkLoginSessionRequired( (
             {email2Error && (
                 <p className="mt-5 text-red-500">{email2Error}</p>
             )}
-            <div className="w-full px-5 my-4">
-                <div onClick={toMultisigAddress} className="bg-sky py-2.5 rounded-lg flex justify-center">
+            { email1 && email2 && main ? (<div className="w-full px-5 my-4">
+                <button onClick={toMultisigAddress} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
                     <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                </button>
+            </div>) : (
+                <div className="w-full px-5 my-4">
+                    <button className="bg-sky/50 py-2.5 rounded-lg flex justify-center w-full">
+                        <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                    </button>
                 </div>
-            </div>
+
+            )}
 
         </div>
     </div>

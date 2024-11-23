@@ -315,9 +315,6 @@ CREATE UNIQUE INDEX "chats_event_id_key" ON "chats"("event_id");
 CREATE UNIQUE INDEX "dms_event_id_key" ON "dms"("event_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "members_pubkey_channel_event_id_status_key" ON "members"("pubkey", "channel_event_id", "status");
-
--- CreateIndex
 CREATE UNIQUE INDEX "members_multisig_address_channel_event_id_status_key" ON "members"("multisig_address", "channel_event_id", "status");
 
 -- CreateIndex
@@ -331,9 +328,6 @@ CREATE UNIQUE INDEX "licenses_channel_digest_owner_status_key" ON "licenses"("ch
 
 -- CreateIndex
 CREATE UNIQUE INDEX "contacts_event_id_key" ON "contacts"("event_id");
-
--- CreateIndex
-CREATE UNIQUE INDEX "contacts_following_pubkey_follower_pubkey_status_key" ON "contacts"("following_pubkey", "follower_pubkey", "status");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "contacts_following_multisig_address_follower_multisig_addre_key" ON "contacts"("following_multisig_address", "follower_multisig_address", "status");

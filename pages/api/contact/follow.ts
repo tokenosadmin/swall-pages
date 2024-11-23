@@ -1,4 +1,5 @@
 
+import { FOLLOW_STATUS } from "const";
 import prisma from "lib/prisma";
 import type { NextApiRequest, NextApiResponse } from 'next'
 
@@ -33,18 +34,20 @@ export default async function handler(
                   address_identifier: {
                     following_multisig_address: following_multisig_address,
                     follower_multisig_address: follower_multisig_address,
-                    status: 'ACTIVE'
+                    status: FOLLOW_STATUS.INACTIVE
                   },
                   // Use your @@unique fields here as a composite identifier
 
                 },
                 update: {
+                  following_pubkey,
+                  follower_pubkey,
                   // Fields to update if the account exists
                   following_multisig_address,
                   follower_multisig_address,
                   follower_current_address,
                   event_id,
-                  status,
+                  status: FOLLOW_STATUS.ACTIVE,
                   updated_at
                 },
                 create: {
@@ -55,7 +58,7 @@ export default async function handler(
                   follower_multisig_address,
                   follower_current_address,
                   event_id,
-                  status,
+                  status: FOLLOW_STATUS.ACTIVE,
                   updated_at,
                   created_at
                 },

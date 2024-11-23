@@ -14,7 +14,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
         // TODO: check if multisig exists based on user.wallet
         const checkMultisig = async () => {
             const multisig = await getMultisigKV(user.wallet);
-            console.log('multisig', JSON.stringify(multisig))
+            // console.log('multisig', JSON.stringify(multisig))
             if(multisig) {
                 router.push(`${CHAT_MY_ROUTE}/${multisig}`);
             } else {

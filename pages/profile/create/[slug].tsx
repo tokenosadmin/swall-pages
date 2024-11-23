@@ -337,10 +337,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                     {errorMessage}
                 </div>
                 <div className='flex justify-between w-full mb-5'>
-                    <div onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex">
+                    <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
                         <div className="Label text-center text-white text-base font-bold font-default">Create</div>
-                    </div>
-                    <div onClick={() => window.location.replace(`/profile/${multisigAddress}`)} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
+                    </button>
+                    <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)} className="w-40 h-12 px-4 py-2.5 hover:border-pupple/80 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
                         <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
                     </div>
                 </div>

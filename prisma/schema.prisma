@@ -197,8 +197,7 @@ model members {
   status              String   @default("ACTIVE")
 	created_at          DateTime  @default(now())
   updated_at          DateTime  @updatedAt
-  @@unique(name: "identifier", [pubkey, channel_event_id, status])
-  @@unique(name: "address_identifier", [multisig_address, channel_event_id, status])
+  @@unique(name: "identifier", [multisig_address, channel_event_id, status])
 }
 
 model licenses {
@@ -225,7 +224,7 @@ model licenses {
 	created_at          DateTime  @default(now())
   updated_at          DateTime  @updatedAt
   status              String    @default("ACTIVE")
-  @@unique(name: "identifier", [channel_digest, owner, status])
+  @@unique(name: "identifier", [channel_digest, owner, type, status])
 }
 
 model contacts {
@@ -236,12 +235,10 @@ model contacts {
   follower_multisig_address   String
   follower_current_address    String
   event_id                    String  @unique
-  deleted_event_id            String?
   status                      String   @default("ACTIVE")
   created_at                  DateTime  @default(now())
   updated_at                  DateTime  @updatedAt
-  @@unique(name: "key_identifier", [following_pubkey, follower_pubkey, status])
-  @@unique(name: "address_identifier", [following_multisig_address, follower_multisig_address, status])
+  @@unique(name: "identifier", [following_multisig_address, follower_multisig_address, status])
 }
 
 

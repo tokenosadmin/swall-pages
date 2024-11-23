@@ -26,8 +26,8 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
     let following_address = slug
     const swall = context.query.swall;
-    console.log('in contact details' + swall)
-    console.log('in contact details' + slug)
+    // console.log('in contact details' + swall)
+    // console.log('in contact details' + slug)
     let event_id = slug
     let nostrRes = await getNostrKV(following_address)
     let following_profile = null

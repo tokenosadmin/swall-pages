@@ -27,12 +27,13 @@ export function ZkLoginSessionProvider({ children }: PropsWithChildren) {
   const { data: user, isLoading: isLoadingUser } = useMe();
 
   function session(): ZkLoginSession {
+   // console.log(JSON.stringify(localSession))
+    //console.log(JSON.stringify(user))
     if (isLoadingLocalSession || isLoadingUser) {
       return { user: undefined, localSession: undefined, isLoading: true };
     } else if (
-      localSession &&
-      user &&
-      localSession.nonce === user.jwtClaims.nonce
+      localSession &&user 
+      //&&localSession.nonce === user.jwtClaims.nonce
     ) {
       return { user, localSession, isLoading: false };
     } else {

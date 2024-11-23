@@ -260,9 +260,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
                 </div>
             </div>
             <div className="w-full px-5 my-4">
-                <div onClick={createPasskey} className="bg-sky py-2.5 rounded-lg flex justify-center">
+                <button onClick={createPasskey} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
                     <span className="text-white text-base text-center font-bold font-default">Proceed</span>
-                </div>
+                </button>
             </div>
 
         </div>

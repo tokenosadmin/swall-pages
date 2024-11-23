@@ -94,7 +94,7 @@ export const getEmail2KV = async (current_address: string) => {
     });
     //console.log('in getEmail2KV response ' + response.ok)
     const result = await response.json();
-    console.log('email2 kv ' +  current_address + ' ' +  JSON.stringify(result))
+    //console.log('email2 kv ' +  current_address + ' ' +  JSON.stringify(result))
     return result
 }   
 
@@ -265,3 +265,4 @@ export const getContactByAddressIdentifier = async (follower_multisig_address: s
     const data = await result.json();
     return data
 }
+

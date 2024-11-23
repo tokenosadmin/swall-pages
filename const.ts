@@ -4,8 +4,8 @@ import {RelayDict, Platform} from './types/index';
 
 export const DEFAULT_RELAYS: any = {
     // IN_USE, DEFAULT, RECOMMEND, INVALID
-    'wss://relay1.nostrchat.io': {read: true, write: false, status: 'IN_USE'},
-    'wss://relay2.nostrchat.io': {read: true, write: false, status: 'IN_USE'},
+    'wss://relay1.nostrchat.io': {read: true, write: true, status: 'IN_USE'},
+    'wss://relay2.nostrchat.io': {read: true, write: true, status: 'IN_USE'},
     'wss://relay.damus.io': {read: true, write: false, status: 'IN_USE'},
     'wss://relay.snort.social': {read: true, write: false, status: 'IN_USE'},
     'wss://nos.lol': {read: true, write: false, status: 'IN_USE'},
@@ -40,6 +40,11 @@ export const LICENSE_TRANSACTION_TYPE = {
 }
 
 export const LICENSE_STATUS = {
+    ACTIVE: 'ACTIVE',
+    INACTIVE: 'INACTIVE'
+}
+
+export const FOLLOW_STATUS = {
     ACTIVE: 'ACTIVE',
     INACTIVE: 'INACTIVE'
 }
@@ -248,6 +253,7 @@ export const CONTACT_MY_DETAILS_ROUTE = '/contact/mydetails'
 export const CONTACT_MYCONTACTS_API_ROUTE = '/api/contact/mycontacts'
 export const CONTACT_FOLLOW_API_ROUTE = '/api/contact/follow'
 export const CONTACT_UNFOLLOW_API_ROUTE = '/api/contact/unfollow'
+export const CONTACT_MUTATE_API_ROUTE = '/api/contact/mutate'
 export const CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE = '/api/contact/getbyAddressIdentifier'
 export const CONTACT_GET_FOLLOWING_LIST_API_ROUTE = '/api/contact/getfollowinglist'
 

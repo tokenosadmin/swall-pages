@@ -35,15 +35,15 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
                     }
                 } else if (newEmail2) {
                     if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                        window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${NEW_EMAIL2_IDENTIFIER}=true`);
+                        window.location.replace(`${RECOVERY_CREATE_ROUTE}?redirectTo=${redirect}&${NEW_EMAIL2_IDENTIFIER}=true`);
                     } else {
-                        window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${NEW_EMAIL2_IDENTIFIER}=true`);
+                        window.location.replace(`${RECOVERY_CREATE_ROUTE}?${NEW_EMAIL2_IDENTIFIER}=true`);
                     }
                 } else if (mainChange) {
                     if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                        window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${MAIN_CHANGE_IDENTIFIER}=true`);
+                        window.location.replace(`${RECOVERY_CREATE_ROUTE}?redirectTo=${redirect}&${MAIN_CHANGE_IDENTIFIER}=true`);
                     } else {
-                        window.location.replace(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${MAIN_CHANGE_IDENTIFIER}=true`);
+                        window.location.replace(`${RECOVERY_CREATE_ROUTE}?${MAIN_CHANGE_IDENTIFIER}=true`);
                     }
                 } else {
                     if (multisig) {

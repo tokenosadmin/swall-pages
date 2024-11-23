@@ -1,10 +1,10 @@
 
 
-import { ChevronRightIcon, ClipboardDocumentIcon, KeyIcon, PlusCircleIcon, ShareIcon, UsersIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, ChevronRightIcon, ClipboardDocumentIcon, KeyIcon, PlusCircleIcon, ShareIcon, UsersIcon } from "@heroicons/react/24/outline";
 import { ChatBubbleLeftEllipsisIcon } from "@heroicons/react/24/outline";
 import * as Toast from '@radix-ui/react-toast';
 import { fetchPost, getProfileKV } from "client";
-import { CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_FOLLOWING_LIST_API_ROUTE, DEFAULT_PICTURE, MULTISIG_RETRIEVE_KV_ROUTE, PROFILE_GET_BY_EVENT_ID_API_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE } from "const";
+import { CONTACT_EXPLORE_ROUTE, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_GET_FOLLOWING_LIST_API_ROUTE, CONTACT_MUTATE_API_ROUTE, CONTACT_UNFOLLOW_API_ROUTE, DEFAULT_PICTURE, FOLLOW_STATUS, MULTISIG_RETRIEVE_KV_ROUTE, PROFILE_GET_BY_EVENT_ID_API_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE } from "const";
 import { useAtom } from "jotai";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next"
@@ -15,7 +15,7 @@ import router from "next/router";
 import MyPostsGallery from "components/posts-gallery";
 import MyChannelsGallery from "components/channels-gallery";
 import { truncateMiddle } from "utils/truncate";
-import { SlUserFollow } from "react-icons/sl";
+import { SlUserFollow, SlUserUnfollow } from "react-icons/sl";
 import axios from "axios";
 import { ravenAtom } from "atoms";
 import { getNostrKV } from "client/nostr";
@@ -42,25 +42,48 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
 
         const [follower_address, setFollowerAddress] = useState<string>('')
         const [follower_profile, setFollowerProfile] = useState<any>(null)
+        const [isLoading, setIsLoading] = useState<boolean>(true)
+        const [isFollowing, setIsFollowing] = useState<boolean>(false)
         const [pubCopy, setPubCopy] = useState<boolean>(false)
         const [raven] = useAtom(ravenAtom)
 
 
+        // useEffect(() => {
+        //     //console.log('in contact details' + swall)
+        //     axios.post(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
+        //         wallet: user.wallet
+        //     }).then((res: any) => {
+        //         console.log(res.data)
+        //         setFollowerAddress(res.data)
+        //         axios.post(`${PROFILE_RETRIEVE_KV_API_ROUTE}`, {
+        //             multisig: res.data
+        //         }).then((res: any) => {
+        //             console.log(res.data)
+        //             setFollowerProfile(res.data)
+        //         })
+        //     })
+        // }, [])
+
         useEffect(() => {
-            //console.log('in contact details' + swall)
-            axios.post(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
-                wallet: user.wallet
-            }).then((res: any) => {
-                console.log(res.data)
-                setFollowerAddress(res.data)
-                axios.post(`${PROFILE_RETRIEVE_KV_API_ROUTE}`, {
-                    multisig: res.data
-                }).then((res: any) => {
-                    console.log(res.data)
-                    setFollowerProfile(res.data)
+            const getData = async () => {   
+                let multisig = await fetchPost(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
+                    wallet: user.wallet
                 })
-            })
-        }, [])
+                setFollowerAddress(multisig)
+                let nostrRes = await getNostrKV(multisig)
+                let profileRes = await getProfileKV(multisig, nostrRes.pub)
+                setFollowerProfile(profileRes)
+                let following = await fetchPost(`${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
+                    follower_multisig_address: multisig,
+                    following_multisig_address: following_address
+                })
+                if (following) {
+                    setIsFollowing(true)
+                }
+            }
+            getData()
+            setIsLoading(false)
+        }, [following_address])
 
         const handlePubCopyClick = () => {
             navigator.clipboard.writeText(following_profile.pubkey) // Write text to clipboard
@@ -76,17 +99,16 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
         };
 
         const handleFollowClick = async () => {
-            console.log('in handle follow click')
             let tags = []
             // get follower list
             let following_list = await fetchPost(`${CONTACT_GET_FOLLOWING_LIST_API_ROUTE}`, {
                 multisigAddress: follower_address
             })
-
-            console.log(following_list)
+            console.log('following list', following_list)
             for (let i = 0; i < following_list.length; i++) {
                 let following_pubkey = following_list[i]
-                let tag = ['p', following_pubkey, 'wss://balancer.swall.xyz', following_profile.full_name]
+                console.log('following pubkey', following_pubkey)
+                let tag = ['p', following_pubkey.following_pubkey, 'wss://balancer.swall.xyz', following_profile.full_name]
                 tags.push(tag)
                 
             }
@@ -102,20 +124,89 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                 follower_multisig_address: follower_address,
                 follower_current_address: user.wallet,
                 event_id: event?.id,
-                status: 'ACTIVE',
+                status: FOLLOW_STATUS.ACTIVE,
                 created_at: new Date(),
                 updated_at: new Date()  
             }
             let contactRes = await fetchPost(`${CONTACT_FOLLOW_API_ROUTE}`, contact)
-            console.log(contactRes)
+            setIsFollowing(true)
+        }
+
+        const handleUnfollowClick = async () => {
+            console.log('in handle unfollow click')
+            // Get current follow event
+            // let followDBRes = await fetchPost(`${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
+            //     follower_multisig_address: follower_address,
+            //     following_multisig_address: following_address
+            // })
+
+            // Delete old follow event
+            //await raven?.deleteEvents([followDBRes.event_id])
+
+            // Create new follow tags without current user
+            let tags = []
+            let following_list = await fetchPost(`${CONTACT_GET_FOLLOWING_LIST_API_ROUTE}`, {
+                multisigAddress: follower_address
+            })
+
+            // Filter out current user and create new tags
+            for (let i = 0; i < following_list.length; i++) {
+                let following_pubkey = following_list[i]
+                if (following_pubkey !== following_profile.pubkey) {
+                    let tag = ['p', following_pubkey.following_pubkey , 'wss://balancer.swall.xyz', following_profile.full_name]
+                    tags.push(tag)
+                }
+            }
+
+            // Create new follow event without current user
+            let newEvent = await raven?.follow(tags)
+            console.log('following address', following_address)
+            console.log('follower address', follower_address)
+
+            // Update contact status to inactive
+            let contact = {
+                following_multisig_address: following_address,
+                following_pubkey: following_profile.pubkey, 
+                follower_pubkey: follower_profile.pubkey,
+                follower_multisig_address: follower_address,
+                follower_current_address: user.wallet,
+                event_id: newEvent?.id,
+                status: FOLLOW_STATUS.INACTIVE,
+                updated_at: new Date()
+            }
+            await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
+            setIsFollowing(false)
+        }
+
+
+        if (isLoading) {
+            return <div>Loading...</div>
         }
 
         return (
             <div className="w-screen h-auto relative overflow-auto">
                 <div className="h-fit bg-white">
-                    <div className="flex justify-center">
-                        <div className="text-center text-violet-950 text-lg font-bold font-default leading-snug pt-2 w-full relative">
-                            Contact Details
+                    <div className="grid grid-cols-3 px-2">
+                        <div className="col-span-1">
+                            <div className="flex items-center">
+                                <ArrowLeftIcon onClick={() => router.replace(`${CONTACT_EXPLORE_ROUTE}`)} className="w-6 h-6 text-violet-950 pt-2"/>
+                            </div>
+                        </div>
+                        <div className="col-span-1">
+                            <div className="flex justify-center items-center">
+                                <div className="text-center text-violet-950 text-lg font-bold font-default leading-snug pt-2 w-full relative">
+                                    Contact Details
+                                </div>
+                            </div>
+                        </div>
+                        <div className="col-span-1">
+                            {/* <div className="flex items-center justify-end">
+                                <div className="flex gap-x-2 items-center">
+                                    <div onClick={() => setSearch(true)} className="text-sky text-sm font-bold font-default leading-snug">
+                                        <MagnifyingGlassIcon className="w-6 h-6"/>
+                                    </div>
+                                </div>
+                            </div> */}
                         </div>
                     </div>
                     <div className="flex flex-col justify-center items-center gap-y-2">
@@ -162,30 +253,28 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                             </div>
                         </div>
                         <div className="w-screen px-4 flex justify-center items-center my-2">
-                            {/* <div className="flex flex-col items-center">
-                                <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                    <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
-                                </div>
-                                <div className="text-white text-xs font-normal font-default">Chat</div>
-                            </div> */}
-                            <div onClick={handleFollowClick}  className="group flex flex-col items-center">
+                            {!isFollowing &&  <div onClick={handleFollowClick}  className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <SlUserFollow className="h-6 w-6 text-white"/>
                                 </div>
                                 <div className="text-white group-hover:text-sky text-xs font-normal font-default">Follow</div>
-                            </div>
-                            {/* <div onClick={() => router.push('/channel/create')} className="flex flex-col items-center">
-                                <div className="bg-sky rounded-full h-10 w-10 flex items-center justify-center">
-                                    <PlusCircleIcon className="h-6 w-6 text-white"/>
+                            </div>}
+                            {isFollowing && 
+                            <div className="flex gap-x-4"> 
+                                <div className="flex flex-col items-center">
+                                    <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                                        <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
+                                    </div>
+                                    <div className="text-white text-xs font-normal font-default">Chat</div>
                                 </div>
-                                <div className="text-white text-xs font-normal font-default">Add Channel</div>
-                            </div>
-                            <div onClick={() => window.location.href='/profile/invite'} className="flex flex-col items-center">
-                                <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                    <ShareIcon className="h-6 w-6 text-white"/>
+                                <div onClick={handleUnfollowClick}  className="group flex flex-col items-center">
+                                    <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                                        <SlUserUnfollow className="h-6 w-6 text-white"/>
+                                    </div>
+                                    <div className="text-white group-hover:text-sky text-xs font-normal font-default">Unfollow</div>
                                 </div>
-                                <div className="text-white text-xs font-normal font-default">Invite Friends</div>
-                            </div> */}
+                            </div>}
+
                         </div>
                     </div>
                 </div>
