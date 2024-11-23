@@ -27,8 +27,8 @@ export default async function handler (
     console.log('in licens totalKV' + sortedKeys)
 
     // Get first 30 keys
-    const paginatedKeys = sortedKeys.slice(0, 30);
+    const licneses = sortedKeys.slice(0, 30);
 
  
-    return response.status(200).json({total, keys});
+    return response.status(200).json(licneses);
 }

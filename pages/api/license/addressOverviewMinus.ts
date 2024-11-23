@@ -20,42 +20,42 @@ export default async function handler(
     
     // let licenseSUIPrice = request.body.licenseSUIPrice
     // let licenseUSDPrice = request.body.licenseUSDPrice
+    
     let multisigAddress = request.body.multisigAddress
     
-    let todayValue: any = await kvclient.get(`${todayStr}:${multisigAddress}:member:total`);
-    let yesterdayValue: any = await kvclient.get(`${yesterdayStr}:${multisigAddress}:member:total`);
+    let todayValue: any = await kvclient.get(`${todayStr}:${multisigAddress}:license:total`);
+    let yesterdayValue: any = await kvclient.get(`${yesterdayStr}:${multisigAddress}:license:total`);
     //console.log('in overviewKV today ' + JSON.stringify(todayValue))
     //console.log('in overviewKV yesterday ' + JSON.stringify(yesterdayValue))
     if (todayValue) {
-            if (todayValue.memberTotal > 0) {  
-                memberTotal = todayValue.memberTotal - 1
-                todayMemberDecrease = todayValue.todayMemberDecrease + 1
+            if (todayValue.licenseTotal > 0) {  
+                licenseTotal = todayValue.licenseTotal - 1
+                todayLicenseDecrease = todayValue.todayLicenseDecrease + 1
             } else {
-                memberTotal = 0
-                todayMemberDecrease = todayValue.todayMemberDecrease
+                licenseTotal = 0
+                todayLicenseDecrease = todayValue.todayLicenseDecrease
             }
-            licenseTotal = todayValue.licenseTotal
+            memberTotal = todayValue.memberTotal
             todayLicenseIncrease = todayValue.todayLicenseIncrease
-            todayLicenseDecrease = todayValue.todayLicenseDecrease
             todayMemberIncrease = todayValue.todayMemberIncrease
-            
+            todayMemberDecrease = todayValue.todayMemberDecrease
     } else {
         if (yesterdayValue) {
-            if (yesterdayValue.memberTotal > 0) {
-                memberTotal = yesterdayValue.memberTotal - 1
-                todayMemberDecrease = yesterdayValue.todayMemberDecrease + 1
+            if (yesterdayValue.licenseTotal > 0) {
+                licenseTotal = yesterdayValue.licenseTotal - 1
+                todayLicenseDecrease = yesterdayValue.todayLicenseDecrease + 1
             } else {
-                memberTotal = 0
-                todayMemberDecrease = yesterdayValue.todayMemberDecrease
+                licenseTotal = 0
+                todayLicenseDecrease = yesterdayValue.todayLicenseDecrease
             }
-            licenseTotal = yesterdayValue.licenseTotal
+            memberTotal = yesterdayValue.memberTotal
             todayLicenseIncrease = yesterdayValue.todayLicenseIncrease
             todayMemberIncrease = yesterdayValue.todayMemberIncrease
             todayMemberDecrease = yesterdayValue.todayMemberDecrease
         } 
     }
 
-    await kvclient.set(`${todayStr}:${multisigAddress}:member:total`, {date: todayStr, licenseTotal, memberTotal, todayLicenseIncrease, todayLicenseDecrease, todayMemberIncrease, todayMemberDecrease});
+    await kvclient.set(`${todayStr}:${multisigAddress}:license:total`, {date: todayStr, licenseTotal,  todayLicenseIncrease, todayLicenseDecrease });
  
-    return response.status(200).json({licenseTotal,  memberTotal, todayLicenseIncrease, todayLicenseDecrease, todayMemberIncrease, todayMemberDecrease});
+    return response.status(200).json({licenseTotal, todayLicenseIncrease, todayLicenseDecrease });
 }

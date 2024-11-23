@@ -20,8 +20,8 @@ export default async function handler (
         console.log('in sort bTiemstam' + bTimestamp)
         return Number(bTimestamp) - Number(aTimestamp); // Sort descending
     });
-    const paginatedKeys = sortedKeys.slice(0, 30);
+    const members = sortedKeys.slice(0, 30);
       //console.log('in member totalKV paginated KVs ' + paginatedKeys)
 
-  return response.status(200).json({total, paginatedKeys});
+  return response.status(200).json(members);
 }

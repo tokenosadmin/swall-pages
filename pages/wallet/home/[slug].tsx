@@ -9,12 +9,14 @@ import { FaFaucetDrip } from "react-icons/fa6";
 import { MdContentCopy } from "react-icons/md";
 import { truncateMiddle } from "utils/truncate"
 import { useRouter } from "next/router";
-import { withZkLoginSessionRequired } from "lib/zklogin/client";
+import { ApiError, withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
 import { get } from "@github/webauthn-json";
 import axios from "axios";
 import { sui } from "lib/api/shinami";
-import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE, LICENSE_GET_BY_EVENT_ID_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_SELL_TOTAL_KV_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
+import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE,
+     LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, 
+     SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
 import { fetchPost, getChannelKV, getLicenseByEventId } from "client";
 import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import BottomNav from "components/nav/BottomNav";
@@ -78,7 +80,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     }
 
     return { props: { multisigAddress: multisigAddress, defaultIndex: defaultIndex, 
-        licenseToBeSold: licenseToBeSold, channel: channel } };
+        licenseToBeSold: licenseToBeSold, channel: channel, nostr: nostr } };
 }
 
 export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIndex, licenseToBeSold, nostr} 
@@ -97,11 +99,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     const [sellOpen, setSellOpen] = useState(false)
     const [inbalance, setInbalance] = useState(false)
     const [challenge, setChallenge] = useState("");
-    const {mutateAsync: sellLicense, isPending: isSelling } = useLicenseSellMutation()
+    const {mutateAsync: sellLicense, isPending: isSelling } = useLicenseSellMutation(setError)
     const [raven] = useAtom(ravenAtom)
     const [licenseSelected, setLicenseSelected] = useState<any>(null)
     const [channel, setChannel] = useState<any>(null)
-
     //console.log('channel ' + JSON.stringify(channel))
 
     useEffect(() => {
@@ -184,12 +185,17 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             },
         });
         if (verifyRes.ok) {
+            setSellOpen(false)
             let tx = await sellLicense({
                 multisigAddress: multisigAddress,
                 protocol_destination: '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b',
                 channel_pool_id: channel.channel_pool_id,
                 keyPair: localSession.ephemeralKeyPair,
             })
+            if (error) {
+                setError(error)
+                return
+            }
             let license = {
                 channel_event_id: channel.event_id,
                 owner: multisigAddress,
@@ -231,7 +237,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             let totalRes = {
                 multisigAddress: multisigAddress
             }
-            let licenseTotal = await fetchPost(`${LICENSE_SELL_TOTAL_KV_API_ROUTE}`, totalRes)
+            let licenseTotal = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE}`, totalRes)
             console.log(licenseTotal)
             let channelReq = {
                 licenseSUIPrice: licenseSoldData.price as number / SUI_MIST,
@@ -239,7 +245,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                 channel: channel.event_id
             }
 
-            let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE}`, channelReq)
+            let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE}`, channelReq)
             console.log(licenseChannelTotal)
 
         } else {
@@ -261,6 +267,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             return
         }
         setSellOpen(true)
+    }
+
+    if (isSelling) {
+        return <div>Selling license...</div>
     }
 
     

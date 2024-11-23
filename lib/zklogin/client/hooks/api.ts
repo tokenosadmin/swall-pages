@@ -55,11 +55,17 @@ export async function callJsonApi<T>({
   //console.log("uri ", JSON.stringify(uri));
   const data: unknown = await resp.json();
   if (!resp.ok) {
-    throw new ApiError(
-      resp.status,
-      is(data, ApiErrorBody) ? data : { error: JSON.stringify(data) },
-    );
+    // throw new ApiError(
+    //   resp.status,
+    //   is(data, ApiErrorBody) ? data : { error: JSON.stringify(data) },
+    // );
+    return {
+      success: false,
+      status: resp.status,
+      error: is(data, ApiErrorBody) ? data : { error: JSON.stringify(data) },
+    } as T;
   }
+  
   return resultSchema ? mask(data, resultSchema) : (data as T);
 }
 

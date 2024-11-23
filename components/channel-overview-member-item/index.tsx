@@ -12,6 +12,7 @@ export default function ChannelOverViewMemberItem({memberOverviewKey} : {memberO
                 keyByDay: memberOverviewKey
             })
             //console.log('in member overview ' + memberOverviewKey + ' ' + JSON.stringify(memberOverview))
+            //console.log('in member overview ' + memberOverviewKey + ' ' + JSON.stringify(memberOverview))
             setMember(memberOverview)
         }
         getMember()
@@ -24,26 +25,26 @@ export default function ChannelOverViewMemberItem({memberOverviewKey} : {memberO
                 {member?.date}
             </td>
             <td>
-                {member?.licenseTotal}
+                {member?.memberTotal}
             </td>
-            {/* <td>
+            <td>
                 {member?.todayMemberIncrease}
             </td>
             <td>
                 {member?.todayMemberDecrease}
-            </td> */}
+            </td>
             {/* <td>
                 {member?.todayLicenseIncrease}
             </td>
             <td>
                 {member?.todayLicenseDecrease}
             </td> */}
-            <td>
+            {/* <td>
                 {member?.licenseSUIPrice}
             </td>
             <td>
                 {member?.licenseUSDPrice}
-            </td>
+            </td> */}
         </>
     )
 }

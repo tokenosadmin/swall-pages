@@ -12,34 +12,35 @@ const ChannelOverviewMemberList = ({multisigAddress}: {multisigAddress: string})
   const [loading, setLoading] = useState(true);
   const router = useRouter()
 
-  const fetchMoreData = () => {
-    axios
-      .post('/api/member/totalKV', { multisigAddress: multisigAddress, currentPage: page, pageSize: 20 })
-      .then((res) => {
-        //setItems(res.data)
-        if (res.data.length === 0) {
-          setHasMore(false);
-        }  else {
-            setKeys((prevItems) => [...prevItems, ...res.data.channels]);
-        }
-      })
-      .catch((err) => console.log(err));
-      setLoading(false)
-    setPage((prevPage) => prevPage + 1);
-  };
+  // const fetchMoreData = () => {
+  //   axios
+  //     .post('/api/member/totalKV', { multisigAddress: multisigAddress, currentPage: page, pageSize: 20 })
+  //     .then((res) => {
+  //       //setItems(res.data)
+  //       if (res.data.length === 0) {
+  //         setHasMore(false);
+  //       }  else {
+  //           setKeys((prevItems) => [...prevItems, ...res.data.channels]);
+  //       }
+  //     })
+  //     .catch((err) => console.log(err));
+  //     setLoading(false)
+  //   setPage((prevPage) => prevPage + 1);
+  // };
 
 
 
   useEffect(() => {
     const getData = async () => {
       axios
-          .post('/api/member/totalKV', { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
+          .post('/api/member/totalKV', { multisigAddress: multisigAddress})
           .then((res) => {
             //console.log('member totalKV ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
               setHasMore(false);
             }  else {
-                setKeys(res.data.keys);
+              console.log('in member totalKV ' + JSON.stringify(res.data))
+                setKeys(res.data);
             }
             setLoading(false)
           })
@@ -107,8 +108,8 @@ const ChannelOverviewMemberList = ({multisigAddress}: {multisigAddress: string})
             </tbody>
         </table>
         </div>)
-        : (<div>
-            no new members
+        : (<div className='font-normal font-default text-zinc-500 text-center py-4'>
+            no data available at the moment
         </div>)}
     </div>
 

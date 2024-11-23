@@ -20,7 +20,7 @@ const ChannelOverviewLicenseList = ({multisigAddress}: {multisigAddress: string}
         if (res.data.length === 0) {
           setHasMore(false);
         }  else {
-            setKeys((prevItems) => [...prevItems, ...res.data.channels]);
+            setKeys((prevItems) => [...prevItems, ...res.data.licneses]);
         }
       })
       .catch((err) => console.log(err));
@@ -39,8 +39,8 @@ const ChannelOverviewLicenseList = ({multisigAddress}: {multisigAddress: string}
             if (res.data.length === 0) {
               setHasMore(false);
             }  else {
-              console.log(res.data)
-                setKeys(res.data.keys);
+              //console.log(res.data)
+              setKeys(res.data);
             }
             setLoading(false)
           })

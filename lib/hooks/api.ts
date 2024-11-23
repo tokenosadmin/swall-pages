@@ -22,6 +22,7 @@ import {
   SellLicenseRequest,
 } from "../shared/interfaces";
 import { CHANNEL_MUTATE_API_ROUTE, LICENSE_BUY_API_ROUTE, LICENSE_SELL_API_ROUTE } from "const";
+import { useState } from "react";
 
 export function useChannelMutation(): UseMutationResult<
   ChannelResponse,
@@ -29,6 +30,8 @@ export function useChannelMutation(): UseMutationResult<
   ChannelRequest & WithKeyPair
 > {
   const qc = useQueryClient();
+  const [errorMsg, setErrorMsg] = useState('')
+
   return useMutation({
     mutationFn: apiTxExecMutationFn({
       baseUri: () => `${CHANNEL_MUTATE_API_ROUTE}`,
@@ -38,6 +41,10 @@ export function useChannelMutation(): UseMutationResult<
     onSuccess: ({txDigest}) => {
       console.log('success ' + txDigest)
     },
+    onError: (error) => {
+      setErrorMsg(error.message)
+      console.log('error ' + error)
+    }
   });
 }
 
@@ -59,12 +66,13 @@ export function useLicenseBuyMutation(): UseMutationResult<
   });
 }
 
-export function useLicenseSellMutation(): UseMutationResult<
+export function useLicenseSellMutation(onErrorCallback?: (error: string) => void): UseMutationResult<
   LicenseResponse,
   ApiError,
   SellLicenseRequest & WithKeyPair
 > {
   const qc = useQueryClient();
+  const [errorMsg, setErrorMsg] = useState('')
   return useMutation({
     mutationFn: apiTxExecMutationFn({
       baseUri: () => `${LICENSE_SELL_API_ROUTE}`,
@@ -74,6 +82,10 @@ export function useLicenseSellMutation(): UseMutationResult<
     onSuccess: ({txDigest}) => {
       console.log('success ' + txDigest)
     },
+    onError: (error) => {
+      onErrorCallback && onErrorCallback(error.message)
+      console.log('error ' + error)
+    }
   });
 }
 /**

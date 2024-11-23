@@ -16,6 +16,6 @@ export const getMultisigKV = async (current_address: string) => {
     
 
     const result = await response.json();
-    console.log('in getMultisigKV ' +  current_address + ' ' +  JSON.stringify(result))
+    //console.log('in getMultisigKV ' +  current_address + ' ' +  JSON.stringify(result))
     return result
 }

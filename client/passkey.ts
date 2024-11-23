@@ -18,7 +18,7 @@ export const getPasskeyKV = async (current_address: string) => {
     
 
     const result = await response.json();
-    console.log('passkey ' +  current_address + ' ' +  JSON.stringify(result))
+    //console.log('passkey ' +  current_address + ' ' +  JSON.stringify(result))
     return result
 }
 
@@ -29,9 +29,9 @@ export const createPasskeyKV = async ( passkey: any, multisigAddress: string ) =
         headers: {
           "Content-Type": "application/json",
         },
-      });
-      const data = await result.json();
-      console.log('passkey kv', data);
+	});
+	const data = await result.json();
+     // console.log('passkey kv', data);
 }
 
 export const createPasskeyRecord = async ( displayname: string, username: string, credential: any, 
@@ -42,9 +42,9 @@ export const createPasskeyRecord = async ( displayname: string, username: string
         headers: {
           "Content-Type": "application/json",
         },
-      });
-      //console.log('result', result);
-      const data = await result.json();
-      console.log('passkey record', data);
-      return data
+	});
+	//console.log('result', result);
+	const data = await result.json();
+	//console.log('passkey record', data);
+	return data
 }

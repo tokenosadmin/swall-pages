@@ -8,8 +8,13 @@ import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "li
 import { useState } from "react";
 import ImageUploading from 'react-images-uploading'
 import { Drawer } from "vaul";
-import { CHANNEL_CONFIRM_ROUTE, CHANNEL_CREATE_KV_API_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, CHANNEL_OVERVIEW_ROUTE, CKB_SHANOON, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_CREATE_KV_API_ROUTE, 
-    LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_CHANNEL_JOIN_KV_API_ROUTE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, SUI_MIST } from 'const';
+import { CHANNEL_CONFIRM_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, 
+    CHANNEL_OVERVIEW_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
+    LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, 
+     MEMBER_MUTATEDB_API_ROUTE, SUI_MIST, 
+    LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE,
+    MEMBER_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE,
+    LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE} from 'const';
 import { cropImage } from "utils/crop";
 import Cropper from "react-easy-crop";
 import {
@@ -123,7 +128,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     
     let multisigAddress = slug
     let nostr = await getNostrKV(slug)
-    console.log('in channel create', JSON.stringify(nostr))
+    //console.log('in channel create', JSON.stringify(nostr))
     return { props: { multisigAddress, nostr: nostr } };
 }
 
@@ -380,9 +385,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 channel_description: description,
                 channel_id: channelCreatedData.channel_id,
                 channel_pool_id: channelCreatedData.channel_pool_id,
-                channel_meta_id: channelCreatedData.channel_meta_id,
-                package_id: channelCreatedData.package_id,
-                interval_id: channelCreatedData.interval_id,
+                package_id: SWALL_CHANNEL_PACKAGE_ID,
+                interval_id: INTERVAL_OBJECT_ID,
                 created_at: new Date(),
                 updated_at: new Date()
             }
@@ -410,17 +414,20 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             let licenseBody = { 
                 pubkey: nostr.pub,
                 digest: tx.txDigest,
+                channel_digest: tx.txDigest,
                 current_address: user.wallet,
                 owner: multisigAddress,
                 event_id: licenseEvent.id || '',
                 channel_event_id: channelEvent.id,
-                lower_budget_price: '0',
-                higher_buget_price: '0',
                 license_id: licenseCreatedData.license_id,
                 channel_pool_id: licenseCreatedData.channel_pool_id,
                 license_meta_id: licenseCreatedData.license_meta_id,
                 price: licenseCreatedData.price,
                 type: LICENSE_TRANSACTION_TYPE.BUY,
+                buy_protocol_fee: licenseCreatedData.buy_protocol_fee,
+                buy_subject_fee: licenseCreatedData.buy_subject_fee,
+                coefficient: licenseCreatedData.coefficient,
+                timestamp_ms: licenseCreatedData.timestamp_ms,
                 package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
                 interval_id: `${INTERVAL_OBJECT_ID}`,
                 created_at: new Date(),
@@ -452,25 +459,27 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             let totalRes = {
                 multisigAddress: multisigAddress
             }
-            let memberTotal = await fetchPost(`${MEMBER_JOIN_TOTAL_KV_API_ROUTE}`, totalRes)
+            let memberTotal = await fetchPost(`${MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
             console.log(memberTotal)
 
-            let licenseTotal = await fetchPost(`${LICENSE_BUY_TOTAL_KV_API_ROUTE}`, totalRes)
+            let licenseTotal = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
             console.log(licenseTotal)
             let channelReq = {
                 licenseSUIPrice: 0,
                 licenseUSDPrice: 0,
                 channel: channelEvent.id
             }
-            let memberChannelTotal = await fetchPost(`${MEMBER_CHANNEL_JOIN_KV_API_ROUTE}`, channelReq)
+            let memberChannelTotal = await fetchPost(`${MEMBER_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
             console.log(memberChannelTotal)
 
-            let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE}`, channelReq)
+            let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
+            window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${multisigAddress}?channel_id=${channelEvent?.id}`)
         } else {
             const { message } = await verifyRes.json();
             setError(message);
+            alert(message)
         }
-        window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${multisigAddress}?channel_id=${channelEvent?.id}`)
+        
     }
 
 
@@ -610,7 +619,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                     </Drawer.Portal>
                 </Drawer.Root> */}
                 
-                <button onClick={() => router.back()} className="bg-white py-3 rounded-xl">
+                <button onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="bg-white py-3 rounded-xl">
                     <span className="font-bold text-purpple px-10">Cancel</span>
                 </button>
             </div>

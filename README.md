@@ -66,7 +66,13 @@ sui client publish --gas-budget 1000000000
 
 sui client publish --skip-dependency-verification
 
-sui client transfer-sui --to 0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b --sui-coin-object-id \  0x9568d44fbe704d0affb1a3a0be9416a4c3ed3b3687580d649d293c041b0151b4
+sui client active-address
+
+sui client balance
+
+sui client objects
+
+sui client transfer-sui --to 0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b --sui-coin-object-id 0x11b7ae45eaca0c268ae466187cc79466394524b92f1a61bc8929f546ca36e824
 
 sui client envs
 

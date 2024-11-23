@@ -8,11 +8,11 @@ export default function ChannelOverViewLicenseItem({licenseOverviewKey} : {licen
 
     useEffect(() => {
         const getLicense = async () => {
-            let memberOverview = await fetchPost('/api/getOverviewItemKV', {
+            let licenseOverview = await fetchPost('/api/getOverviewItemKV', {
                 keyByDay: licenseOverviewKey
             })
-            //console.log('in member overview ' + licenseOverviewKey + ' ' + memberOverview)
-            setLicense(memberOverview)
+            //console.log('in license overview ' + licenseOverviewKey + ' ' + JSON.stringify(licenseOverview))
+            setLicense(licenseOverview)
         }
         getLicense()
     }, [])

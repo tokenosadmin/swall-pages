@@ -1,5 +1,5 @@
 import { ArrowLeftIcon, LockClosedIcon } from "@heroicons/react/24/outline"
-import { DEFAULT_AVATAR } from "const"
+import { DEFAULT_AVATAR, SETTINGS_PRIVACY_ROUTE, SETTINGS_ROUTE } from "const"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { useEffect, useState } from "react"
 import { Drawer } from "vaul"
@@ -292,7 +292,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
     return (
     <div className="w-screen">
         <div className='flex justify-between items-center px-2 mt-2'>
-                <div onClick={() => window.location.href = '/profile'} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
+                <div onClick={() => window.location.href = SETTINGS_ROUTE} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
                 <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Import Nostr Account</div>
                 <img src={`${DEFAULT_AVATAR}`} className='h-8 w-8 rounded-full'/>
         </div>

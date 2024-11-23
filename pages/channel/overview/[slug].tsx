@@ -135,12 +135,12 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                         <div className="text-sky text-lg font-bold font-default leading-snug">My Channels</div>
                     </div>
                     <div className="flex justify-end gap-x-2">
-                        <MagnifyingGlassIcon className="w-6 h-6 text-sky"/>
-                        <LuPlus  onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="w-6 h-6 text-sky"/>  
+                        <MagnifyingGlassIcon className="w-6 h-6 text-sky hover:text-sky/50"/>
+                        <LuPlus  onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="w-6 h-6 text-sky hover:text-sky/50"/>  
                     </div>
                 </div>
                 <div className="px-10 w-screen">
-                    <button onClick={() => router.push('/channel/explore')} className="bg-sky py-2 w-full rounded-xl my-4 text-white text-base font-bold font-default">
+                    <button onClick={() => router.push('/channel/explore')} className="bg-sky hover:bg-sky/50 py-2 w-full rounded-xl my-4 text-white text-base font-bold font-default">
                         <div className="flex justify-center items-center gap-x-2">
                             Explore Channels
                             <LuTv className="w-5 h-5 text-white"/>
@@ -149,11 +149,11 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                 </div>
                 {items && items.length > 0 ? 
                 <div className='pb-8 relative px-2 w-screen h-80 bg-yellow'>
-                    <div onClick={() => router.push('/channel/mychannels')} className="flex justify-end items-center gap-x-1 pt-4">
-                        <Link href={CHANNEL_MYCHANNELS_ROUTE} className="text-sky text-base font-default">View All</Link>
-                        <div className="text-sky w-4 h-4"><ChevronRightIcon/></div>
+                    <div onClick={() => router.push('/channel/mychannels')} className="flex justify-end items-center gap-x-1 py-2">
+                        <Link href={CHANNEL_MYCHANNELS_ROUTE} className="text-sky hover:text-sky/50 text-base font-default">View All</Link>
+                        <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
                     </div>
-                    <Carousel responsive={responsive} renderDotsOutside={true} 
+                    <Carousel responsive={responsive} renderDotsOutside={true}
                         showDots={true} swipeable
                         itemClass="">
                         {items && items.length > 0 && items.map((i: any) => (

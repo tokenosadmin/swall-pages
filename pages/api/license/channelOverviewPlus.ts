@@ -17,42 +17,41 @@ export default async function handler(
     let todayLicenseDecrease = 0
     let todayMemberIncrease = 0
     let todayMemberDecrease = 0
+    let channel = request.body.channel
     
     let licenseSUIPrice = request.body.licenseSUIPrice
     let licenseUSDPrice = request.body.licenseUSDPrice
     
-    let channel = request.body.channel
-    
-    let todayValue: any = await kvclient.get(`${todayStr}:${channel}:member:total`);
-    let yesterdayValue: any = await kvclient.get(`${yesterdayStr}:${channel}:member:total`);
+    let todayValue: any = await kvclient.get(`${todayStr}:${channel}:license:total`);
+    let yesterdayValue: any = await kvclient.get(`${yesterdayStr}:${channel}:license:total`);
     //console.log('in overviewKV today ' + JSON.stringify(todayValue))
     //console.log('in overviewKV yesterday ' + JSON.stringify(yesterdayValue))
     if (todayValue) {
-            licenseTotal = todayValue.licenseTotal 
-            memberTotal = todayValue.memberTotal + 1    
-            todayLicenseIncrease = todayValue.todayLicenseIncrease 
+            licenseTotal = todayValue.licenseTotal + 1
+            memberTotal = todayValue.memberTotal
+            todayLicenseIncrease = todayValue.todayLicenseIncrease + 1
             todayLicenseDecrease = todayValue.todayLicenseDecrease
-            todayMemberIncrease = todayValue.todayMemberIncrease + 1
+            todayMemberIncrease = todayValue.todayMemberIncrease
             todayMemberDecrease = todayValue.todayMemberDecrease
     } else {
         if (yesterdayValue) {
-            licenseTotal = yesterdayValue.licenseTotal 
-            memberTotal = yesterdayValue.memberTotal + 1
-            todayLicenseIncrease = yesterdayValue.todayLicenseIncrease 
+            licenseTotal = yesterdayValue.licenseTotal + 1
+            memberTotal = yesterdayValue.memberTotal
+            todayLicenseIncrease = yesterdayValue.todayLicenseIncrease + 1
             todayLicenseDecrease = yesterdayValue.todayLicenseDecrease
-            todayMemberIncrease = yesterdayValue.todayMemberIncrease + 1
+            todayMemberIncrease = yesterdayValue.todayMemberIncrease
             todayMemberDecrease = yesterdayValue.todayMemberDecrease
         } else {
-            licenseTotal = 0
-            memberTotal = 1
-            todayLicenseIncrease = 0
+            licenseTotal = 1
+            memberTotal = 0
+            todayLicenseIncrease = 1
             todayLicenseDecrease = 0
-            todayMemberIncrease = 1
+            todayMemberIncrease = 0
             todayMemberDecrease = 0
         }
     }
 
-    await kvclient.set(`${todayStr}:${channel}:member:total`, {licenseTotal,  memberTotal, licenseSUIPrice, licenseUSDPrice, todayLicenseIncrease, todayLicenseDecrease, todayMemberIncrease, todayMemberDecrease});
+    await kvclient.set(`${todayStr}:${channel}:license:total`, {licenseTotal,  licenseSUIPrice, licenseUSDPrice, todayLicenseIncrease, todayLicenseDecrease, });
  
-    return response.status(200).json({licenseTotal,  memberTotal, licenseSUIPrice, licenseUSDPrice, todayLicenseIncrease, todayLicenseDecrease, todayMemberIncrease, todayMemberDecrease});
+    return response.status(200).json({licenseTotal,  licenseSUIPrice, licenseUSDPrice, todayLicenseIncrease, todayLicenseDecrease });
 }

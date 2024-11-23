@@ -127,7 +127,6 @@ model channels {
   channel_description String?
   channel_id          String  
   channel_pool_id     String
-  channel_meta_id     String
   package_id          String
   interval_id         String
   created_at          DateTime  @default(now())

@@ -8,7 +8,9 @@ import { MdOutlineGroupAdd } from "react-icons/md";
 import { MdOutlineGroupRemove } from "react-icons/md";
 import { fetchPost } from "client";
 import { get } from "@github/webauthn-json";
-import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_BUY_TOTAL_KV_API_ROUTE, LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_JOIN_TOTAL_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, POST_CHANNEL_ROUTE, PROTOCOL_DESTINATION, SUI_MIST, WALLET_HOME_ROUTE } from "const";
+import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
+    LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, POST_CHANNEL_ROUTE, 
+    PROTOCOL_DESTINATION, SUI_MIST, WALLET_HOME_ROUTE } from "const";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { useState } from "react";
@@ -112,7 +114,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
             }
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKVBody)
             console.log('in license kv', JSON.stringify(licenseKVRes))
-            let licenseTotal = await fetchPost(`${LICENSE_BUY_TOTAL_KV_API_ROUTE}`, totalRes)
+            let licenseTotal = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
             console.log(licenseTotal)
             let channelReq = {
                 licenseSUIPrice: licenseCreatedData.price as number / SUI_MIST,
@@ -120,7 +122,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                 channel: channel.event_id
             }
 
-            let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_BUY_TOTAL_KV_API_ROUTE}`, channelReq)
+            let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
             console.log(licenseChannelTotal)
 
         } else {
@@ -144,7 +146,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
         console.log('total', result)
 
         // modify overview member total kv
-        let memberResult = await fetchPost(MEMBER_JOIN_TOTAL_KV_API_ROUTE, {
+        let memberResult = await fetchPost(MEMBER_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, {
             multisigAddress: multisigAddress
         })
         console.log('memberResult', memberResult)
@@ -165,7 +167,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
         console.log('total', result)
 
         // modify overview member total kv
-        let memberResult = await fetchPost(MEMBER_JOIN_TOTAL_KV_API_ROUTE, {
+        let memberResult = await fetchPost(MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, {
             multisigAddress: multisigAddress
         })
         console.log('memberResult', memberResult)

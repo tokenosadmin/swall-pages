@@ -55,7 +55,7 @@ export default async function handler(
         } 
     }
 
-        await kvclient.set(`${todayStr}:${channel}:license:total`, {licenseTotal,  memberTotal, licenseSUIPrice, licenseUSDPrice, todayLicenseIncrease, todayLicenseDecrease, todayMemberIncrease, todayMemberDecrease});
+        await kvclient.set(`${todayStr}:${channel}:license:total`, {licenseTotal, licenseSUIPrice, licenseUSDPrice, todayLicenseIncrease, todayLicenseDecrease});
  
-    return response.status(200).json({licenseTotal,  memberTotal, licenseSUIPrice, licenseUSDPrice, todayLicenseIncrease, todayLicenseDecrease, todayMemberIncrease, todayMemberDecrease});
+    return response.status(200).json({licenseTotal, licenseSUIPrice, licenseUSDPrice, todayLicenseIncrease, todayLicenseDecrease });
 }

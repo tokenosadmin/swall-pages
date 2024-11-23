@@ -129,7 +129,6 @@ CREATE TABLE "channels" (
     "channel_description" TEXT,
     "channel_id" TEXT NOT NULL,
     "channel_pool_id" TEXT NOT NULL,
-    "channel_meta_id" TEXT NOT NULL,
     "package_id" TEXT NOT NULL,
     "interval_id" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
