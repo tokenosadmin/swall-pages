@@ -14,7 +14,7 @@ const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChan
     return (
       <ImageUploading value={value} onChange={onChange}>
         {({ onImageUpload, onImageUpdate }) => (
-            <button
+            <div
             color="primary"
             onClick={value ? onImageUpload : () => onImageUpdate(0)}
             {...props}
@@ -26,7 +26,7 @@ const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChan
                 <div>
                     <FaImage className="h-6 w-6 text-sky"/>
                 </div>
-            </button>
+            </div>
         )}
       </ImageUploading>
     );
@@ -51,7 +51,7 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
         console.log('message ' + toProfile.pubkey)
         //console.log('channel id ' + JSON.stringify(channel))
         // create event
-        let event = await raven!.sendDirectMessage(toProfile.pubkey, message)
+        let event = await raven!.sendDirectMessage(toProfile.pubkey, JSON.stringify({message: message}))
         console.log('event id is ' + event.id)
         // let dm = {
         //     id: '',
@@ -72,7 +72,45 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
     }
 
     const onSubmit = async () => {
-        
+        const file = image[0].file;
+        try {
+            let uploaded = await fetch('/api/upload', {
+                method: 'POST',
+                headers: { 'content-type': file?.type || 'application/octet-stream' },
+                body: file,
+            })
+            let result = await uploaded.json()
+            let attach = result.url
+            let data = JSON.stringify({attach, caption})
+            //console.log('channel id ' + JSON.stringify(channel))
+            // create event
+            let event = await raven!.sendDirectMessage(toProfile.pubkey, data)
+            setDialogOpen(false)
+           // console.log('event id is ' + event.id)
+            // let posts = await fetch(POST_MUTATE_API_ROUTE, {
+            //     method: 'POST',
+            //     headers: {
+            //         'Content-Type': 'application/json',
+            //         },
+            //     body: JSON.stringify({
+            //         pubkey: nostr!.pub,
+            //         current_address: user.wallet,
+            //         multisig_address: multisigAddress,
+            //         event_id: event.id,
+            //         channel_event_id: channel.event_id,
+            //         content: data,
+            //         status: 'ACTIVE',
+            //         created_at: new Date(),
+            //         updated_at: new Date()
+            //     }),
+            // })
+            // let post = await posts.json()
+            //console.log('post ' + JSON.stringify(post))
+            //window.location.href = `${POST_CHANNEL_ROUTE}/${channel.event_id}/${multisigAddress}`
+        } catch (err) {
+            console.error(err)
+            //alert(err)
+        }
     }
 
     return (

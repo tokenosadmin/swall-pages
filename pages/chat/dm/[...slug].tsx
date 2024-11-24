@@ -52,22 +52,24 @@ export default withZkLoginSessionRequired(
 
         useEffect(() => {
             const getData = async () => {
-                let fromAddress = await getMultisigKV(user.wallet)
-                if (fromAddress) {
-                    setFromAddress(fromAddress)
-                }
-                let nostr = await getNostrKV(fromAddress)
-                if (nostr) {
-                    setNostr(nostr)
-                }
-                let fromProfile = await getProfileKV(fromAddress, nostr.pub)
-                if (fromProfile) {
-                    setFromProfile(fromProfile)
+                if (user.wallet) {
+                    let fromAddress = await getMultisigKV(user.wallet)
+                    if (fromAddress) {
+                        setFromAddress(fromAddress)
+                    }
+                    let nostr = await getNostrKV(fromAddress)
+                    if (nostr) {
+                        setNostr(nostr)
+                    }
+                    let fromProfile = await getProfileKV(fromAddress, nostr.pub)
+                    if (fromProfile) {
+                        setFromProfile(fromProfile)
+                    }
                 }
             }
             getData()
             setLoading(false)
-        }, [])
+        }, [user])
 
 
         return (
@@ -94,9 +96,8 @@ export default withZkLoginSessionRequired(
                     <div className="w-8 h-8 text-violet-950 flex items-center justify-center"><LuChevronRight/></div>  
                 </div>
                 {/* {JSON.stringify(toProfile)} */}
-                <div>
-                    <ChatMessagesList toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} nostr={nostr} fromProfile={fromProfile}/>
-                </div>
+                <ChatMessagesList toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} nostr={nostr} fromProfile={fromProfile}/>
+
                 <div className="w-screen fixed bottom-2 px-2 bg-white">
                     <MessageInput toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} nostr={nostr} 
                     fromProfile={fromProfile} currentAddress={user.wallet}/>

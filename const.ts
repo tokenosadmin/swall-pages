@@ -4,10 +4,10 @@ import {RelayDict, Platform} from './types/index';
 
 export const DEFAULT_RELAYS: any = {
     // IN_USE, DEFAULT, RECOMMEND, INVALID
-    'wss://relay1.nostrchat.io': {read: true, write: true, status: 'IN_USE'},
-    'wss://relay2.nostrchat.io': {read: true, write: true, status: 'IN_USE'},
-    'wss://relay.damus.io': {read: true, write: false, status: 'IN_USE'},
-    'wss://relay.snort.social': {read: true, write: false, status: 'IN_USE'},
+    'wss://relay1.nostrchat.io': {read: true, write: false, status: 'IN_USE'},
+    'wss://relay2.nostrchat.io': {read: true, write: false, status: 'IN_USE'},
+    'wss://relay.damus.io': {read: false, write: false, status: 'IN_USE'},
+    'wss://relay.snort.social': {read: false, write: false, status: 'IN_USE'},
     'wss://nos.lol': {read: true, write: false, status: 'IN_USE'},
     //'ws://68.183.185.57:8008': {read: true, write: true},
     'wss://balancer.swall.xyz': {read: true, write: true, status: 'DEFAULT'},
