@@ -53,19 +53,20 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
         // create event
         let event = await raven!.sendDirectMessage(toProfile.pubkey, message)
         console.log('event id is ' + event.id)
-        let dm = {
-            id: '',
-            from_pubkey: fromProfile.pubkey,
-            to_pubkey     :    toProfile.pubkey,
-            from_current_address: currentAddress,
-            from_multisig_address: fromAddress,
-            to_multisig_address: toAddress,
-            event_id : event.id,
-            created_at : new Date(),
-            updated_at: new Date()
-        }
-        let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
-        console.log('dm res ' + JSON.stringify(dmRes))
+        // let dm = {
+        //     id: '',
+        //     from_pubkey: fromProfile.pubkey,
+        //     to_pubkey     :    toProfile.pubkey,
+        //     from_current_address: currentAddress,
+        //     from_multisig_address: fromAddress,
+        //     to_multisig_address: toAddress,
+        //     content: message,
+        //     event_id : event.id,
+        //     created_at : new Date(),
+        //     updated_at: new Date()
+        // }
+        // let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
+        // console.log('dm res ' + JSON.stringify(dmRes))
         //scrollToBottom()
         //console.log('post ' + JSON.stringify(postr))
     }

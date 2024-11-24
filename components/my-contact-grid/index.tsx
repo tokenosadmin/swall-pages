@@ -1,6 +1,6 @@
 import axios from "axios"
 import { fetchPost, getProfileKV } from "client";
-import { CHANNEL_SUFFIX, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_MY_DETAILS_ROUTE, LICENSE_SUFFIX, 
+import { CHANNEL_SUFFIX, CHAT_DM_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_MY_DETAILS_ROUTE, LICENSE_SUFFIX, 
     MEMBER_SUFFIX, PROFILE_GET_BY_EVENT_ID_API_ROUTE, TOTAL_KV_API_ROUTE } from "const"
 import router from "next/router"
 import { useEffect, useState } from "react"
@@ -106,7 +106,7 @@ export default function MyContactGrid( { followingContact, multisigAddress, exis
                 </div>
             </div>
             <div className="flex justify-end">
-                <div className="border border-sky-500 rounded-3xl px-2 py-1 flex gap-x-2">
+                <div onClick={() => {window.location.replace(`${CHAT_DM_ROUTE}/${followingContact.following_pubkey}/${followingContact.following_multisig_address}`)}} className="border border-sky-500 rounded-3xl px-2 py-1 flex gap-x-2">
                     <div className="w-4 h-4 text-sky">
                         <CiChat1 />
                     </div>

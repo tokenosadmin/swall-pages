@@ -4,7 +4,7 @@ import { ArrowLeftIcon, ChevronRightIcon, ClipboardDocumentIcon, KeyIcon, PlusCi
 import { ChatBubbleLeftEllipsisIcon } from "@heroicons/react/24/outline";
 import * as Toast from '@radix-ui/react-toast';
 import { fetchPost, getProfileKV } from "client";
-import { CONTACT_EXPLORE_ROUTE, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_GET_FOLLOWING_LIST_API_ROUTE, CONTACT_MUTATE_API_ROUTE, CONTACT_UNFOLLOW_API_ROUTE, DEFAULT_PICTURE, FOLLOW_STATUS, MULTISIG_RETRIEVE_KV_ROUTE, PROFILE_GET_BY_EVENT_ID_API_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE } from "const";
+import { CHAT_DM_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_GET_FOLLOWING_LIST_API_ROUTE, CONTACT_MUTATE_API_ROUTE, CONTACT_UNFOLLOW_API_ROUTE, DEFAULT_PICTURE, FOLLOW_STATUS, MULTISIG_RETRIEVE_KV_ROUTE, PROFILE_GET_BY_EVENT_ID_API_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE } from "const";
 import { useAtom } from "jotai";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next"
@@ -261,7 +261,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                             </div>}
                             {isFollowing && 
                             <div className="flex gap-x-4"> 
-                                <div className="flex flex-col items-center">
+                                <div onClick={() => {router.replace(`${CHAT_DM_ROUTE}/${following_profile.pubkey}/${following_address}`)}} className="flex flex-col items-center">
                                     <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                         <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
                                     </div>
