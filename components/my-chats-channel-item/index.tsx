@@ -1,58 +1,74 @@
 import axios from "axios"
-import { CHANNEL_SUFFIX, CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_OUT_SWALL_DETAILS_ROUTE, DEFAULT_PICTURE, LICENSE_SUFFIX, 
-    MEMBER_SUFFIX, PROFILE_GET_BY_EVENT_ID_API_ROUTE, TOTAL_KV_API_ROUTE } from "const"
 import router from "next/router"
 import { useEffect, useState } from "react"
-import { truncate, truncateMiddle } from "utils/truncate"
+import { truncate } from "utils/truncate"
 import { LuChevronRight } from "react-icons/lu";
+import { getProfileKV } from "client"
+import { CHAT_CHANNEL_ROUTE } from "const";
 
 
 
 
-export default function MyChatsChannelItem( {exploredProfile}: {exploredProfile: any} ) {
+export default function MyChatsChannelItem( {chat}: {chat: any} ) {
 
     const [profile, setProfile] = useState<any>(null)
-    const [memberTotal, setMemberTotal] = useState<any>(null)
-    const [licenseTotal, setLicenseTotal] = useState<any>(null)
-    const [channelTotal, setChannelTotal] = useState<any>(null)
+    const [messageContent, setMessageContent] = useState(null)
+    const [messageCaption, setMessageCaption] = useState(null)
+    const [wrongFormat, setWrongFormat] = useState(false)
 
     useEffect(() => {
-        // axios.post(`${PROFILE_GET_BY_EVENT_ID_API_ROUTE}`, {
-        //         event_id: exploredProfile.id
-        //     }).then((res: any) => {
-        //         let profile = res.data
-        //         if (profile) {
-        //             setProfile(profile)
-        //             axios.post(`${TOTAL_KV_API_ROUTE}`, {
-        //                 matchkey: `${profile.multisig_address}:*:${MEMBER_SUFFIX}`
-        //             }).then((res: any) => {
-        //                 setMemberTotal(res.data)
-        //             })
-                
-        //         axios.post(`${TOTAL_KV_API_ROUTE}`, {
-        //             matchkey: `${profile.multisig_address}:*:${LICENSE_SUFFIX}`
-        //             }).then((res: any) => {
-        //                 setLicenseTotal(res.data)
-        //             })
-                
-        //         axios.post(`${TOTAL_KV_API_ROUTE}`, {
-        //             matchkey: `${profile.multisig_address}:*:${CHANNEL_SUFFIX}`
-        //             }).then((res: any) => {
-        //                 setChannelTotal(res.data)
-        //             })
-        //         }
-        //     })
-    }, [exploredProfile])
+        const getProfile = async () => {
+            //console.log(chat)
+            let profile = await getProfileKV(chat.multisig_address, chat.pubkey)
+            if (profile) {
+                setProfile(profile)
+                //console.log(profile)
+            }
+        }
+        getProfile()
+    }, [chat])
+
+    useEffect(() => {
+        // Check if message.content is already a JSON object or needs parsing
+        let isValidJSON = false;
+        try {
+            //console.log(message.content);
+            //JSON.parse(chat.content);
+            isValidJSON = true;
+        } catch (e) {
+            isValidJSON = false;
+        }
+        if (isValidJSON) {
+            //const parsedMessage = JSON.parse(message.content);
+            const parsedMessage = JSON.parse(chat.content);
+            //console.log(parsedMessage);
+            if (parsedMessage.caption) {
+                setMessageCaption(parsedMessage.caption)
+            } 
+            if (parsedMessage.message) {
+                setMessageContent(parsedMessage.message)
+            }
+        } else {
+            setWrongFormat(true)
+        }
+    }, [chat]);
 
     return (
-        <div className="flex justify-between items-center border-b border-zinc-200 py-2">
+        <div onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${chat.channel_event_id}/${chat.multisig_address}`)} className="flex justify-between items-center border-b border-zinc-200 py-2">
             <div className="flex items-center w-full gap-x-2">
-                <div className="w-14 h-14 rounded-xl bg-zinc-200"></div>
+                { profile?.avatar ? (
+                    <img src={profile?.avatar} alt="avatar" className="w-14 h-14 rounded-xl" />
+                ) : (
+                    <div className="w-14 h-14 rounded-xl bg-zinc-200"></div>
+                )}
                 <div className="flex flex-col">
                     <div className="text-zinc-500 text-xs font-normal font-default">12:00 01/08/2024</div>
-                    <div className="text-violet-900 text-base font-bold font-default">RWSwalletChannel</div>
-                    <div className="text-sm font-normal font-default break-words">
-                        {truncate("lorem ipsum dolor sit amet, fdsffsdfdf dfcons ectdsfdsfdfdsfdsdsetur...", 40)}</div>
+                    <div className="text-violet-900 text-base font-bold font-default">{profile?.full_name}</div>
+                    <div className="text-sm font-normal font-default break-all">
+                        { messageContent && <div>{truncate(messageContent, 40)}</div> }
+                        { messageCaption && <div>{truncate(messageCaption, 40)}</div> }
+                        { wrongFormat && <div></div> }
+                    </div>
                 </div>
             </div>
             <div className="w-8 h-8 text-zinc-500"><LuChevronRight /></div>

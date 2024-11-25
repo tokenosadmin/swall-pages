@@ -16,28 +16,6 @@ import { useState } from "react";
 import { DEFAULT_AVATAR } from "const";
 import { getMultisigKV } from "client/multisig";
 
-const replies = [
-    {
-        avatar: "https://images.unsplash.com/photo-1491528323818-fdd1faba62cc?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80",
-        name: "John Doe",
-        message: "Hello, how are you?",
-        event_id: "1234567890",
-        caption: "This is a caption",
-        attach: "https://images.unsplash.com/photo-1491528323818-fdd1faba62cc?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-    }
-]
-
-const post = {
-    caption: "This is a caption",
-    image: "https://images.unsplash.com/photo-1491528323818-fdd1faba62cc?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-}
-
-// const profile = {
-//     avatar: "https://images.unsplash.com/photo-1491528323818-fdd1faba62cc?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80",
-//     user_name: "JohnDoe0827",
-//     full_name: "John Doe",
-//     timestamp: "2024-01-01 00:00:00"
-// }
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -49,16 +27,16 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     //     console.log('in channel details ' + multisigAddress)
     // }
     let post_id = slug[0]
-    let multisigAddress = slug[1]
+    let owner = slug[1]
     //console.log('in channel details ' + channel_id + ' ' + multisigAddress)
-    let nostr = await getNostrKV(multisigAddress)
+    let nostr = await getNostrKV(owner)
     let post = await getPostByEventId(post_id)
    // console.log('in post details ' + JSON.stringify(post))
-    let channel = await getChannelKV(multisigAddress, post.channel_event_id)
-    let profile = await getProfileKV(multisigAddress, nostr.pub)
+    let channel = await getChannelKV(owner, post.channel_event_id)
+    let profile = await getProfileKV(owner, nostr.pub)
     //console.log('in post channel details ' + JSON.stringify(profile))
 
-    return { props: { multisigAddress: multisigAddress, channel: channel, 
+    return { props: { owner: owner, channel: channel , 
         profile: profile, post: post } };
 }
 

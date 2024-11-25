@@ -51,7 +51,8 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
        // console.log('message ' + toProfile.pubkey)
         //console.log('channel id ' + JSON.stringify(channel))
         // create event
-        let event = await raven!.sendDirectMessage(toProfile.pubkey, JSON.stringify({message: message}))
+        let content = JSON.stringify({message: message})
+        let event = await raven!.sendDirectMessage(toProfile.pubkey, content)
         console.log('event id is ' + event.id)
         let dm = {
             id: '',
@@ -60,7 +61,7 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
             from_current_address: currentAddress,
             from_multisig_address: fromAddress,
             to_multisig_address: toAddress,
-            content: message,
+            content: content,
             event_id : event.id,
             created_at : new Date(),
             updated_at: new Date()
@@ -88,7 +89,7 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
             let dm = {
                 id: '',
                 from_pubkey: fromProfile.pubkey,
-                to_pubkey     :    toProfile.pubkey,
+                to_pubkey: toProfile.pubkey,
                 from_current_address: currentAddress,
                 from_multisig_address: fromAddress,
                 to_multisig_address: toAddress,

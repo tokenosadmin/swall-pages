@@ -5,7 +5,7 @@ import axios from "axios";
 import { useRouter } from "next/router";
 import { RiContactsFill } from "react-icons/ri";
 import { GrChannel } from "react-icons/gr";
-import { CHANNEL_EXPLORE_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE } from "const";
+import { CHANNEL_EXPLORE_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE, REPLY_GET_MY_REPLIES_API_ROUTE } from "const";
 import MyChatsDMItem from "components/my-chats-dm-item";
 import MyChatsReplyItem from "components/my-chats-reply-item";
 
@@ -13,7 +13,7 @@ import MyChatsReplyItem from "components/my-chats-reply-item";
 const dummyChats = [{id: 1}, {id: 2}]
 
 const MyChatsReplyList = ( { multisigAddress, existingProfile }: { multisigAddress: string, existingProfile: any } ) => {
-  const [contacts, setContacts] = useState<any[]>([]);
+  const [replies, setReplies] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
@@ -21,13 +21,13 @@ const MyChatsReplyList = ( { multisigAddress, existingProfile }: { multisigAddre
 
   const fetchMoreData = () => {
     axios
-      .post(`${CONTACT_MYCONTACTS_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: page, pageSize: 20 })
+      .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: page, pageSize: 20 })
       .then((res) => {
         //setItems(res.data)
         if (res.data.length === 0) {
           setHasMore(false);
         }  else {
-            setContacts((prevItems) => [...prevItems, ...res.data]);
+            setReplies((prevItems) => [...prevItems, ...res.data]);
         }
       })
       .catch((err) => console.log(err));
@@ -40,13 +40,13 @@ const MyChatsReplyList = ( { multisigAddress, existingProfile }: { multisigAddre
   useEffect(() => {
     const getData = async () => {
       axios
-          .post(`${CONTACT_MYCONTACTS_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
+          .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
           .then((res) => {
             //console.log('in my contacts ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
               setHasMore(false);
             }  else {
-                setContacts(res.data);
+                setReplies(res.data);
             }
             setLoading(false)
           })
@@ -62,21 +62,21 @@ const MyChatsReplyList = ( { multisigAddress, existingProfile }: { multisigAddre
 
   return (
     <InfiniteScroll
-        dataLength={contacts.length}
+        dataLength={replies.length}
         next={fetchMoreData}
         hasMore={hasMore}
         loader={loading && <div>Loading</div>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
-            {contacts.length > 0 && <b>no more data</b>}
+            {replies.length > 0 && <b>no more data</b>}
             </p>}
     >
         <div
             role="list"
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white py-2"
         >
-            {dummyChats.length > 0 ? dummyChats.map(c => (
-                <MyChatsReplyItem key={c.id} exploredProfile={c}/>
+            {replies.length > 0 ? replies.map(c => (
+                <MyChatsReplyItem key={c.id} chat={c}/>
             )) 
             :
             <div className="w-screen grid grid-rows-3 justify-center items-center">

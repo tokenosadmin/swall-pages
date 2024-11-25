@@ -1,3 +1,6 @@
+
+import { ravenAtom } from "atoms";
+import { useAtom } from "jotai";
 import { useEffect, useState } from "react";
 
 
@@ -6,6 +9,7 @@ export default function DmMessageMyItem({message, fromCurrentProfile} : {message
     const [messageCaption, setMessageCaption] = useState(null)
     const [messageAttach, setMessageAttach] = useState(null)
     const [wrongFormat, setWrongFormat] = useState(false)
+    const [raven] = useAtom(ravenAtom)
 
     useEffect(() => {
         // Check if message.content is already a JSON object or needs parsing
@@ -35,6 +39,11 @@ export default function DmMessageMyItem({message, fromCurrentProfile} : {message
         }
     }, [message]);
 
+    const handleDelete = () => {
+        console.log(message)
+        raven!.deleteEvents([message.id])
+    }
+
     return (
         <div key={message.id} className="flex justify-end gap-x-2 mt-4 px-2 w-full">
             <div className="flex justify-end break-all">
@@ -46,6 +55,7 @@ export default function DmMessageMyItem({message, fromCurrentProfile} : {message
                 </div>
             </div>
             <img src={fromCurrentProfile?.avatar} alt='profile' className="w-10 h-10 rounded-full bg-zinc-200"/>
+            {/* <button onClick={handleDelete}>delete</button> */}
         </div>
     )
 }

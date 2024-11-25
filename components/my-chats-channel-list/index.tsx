@@ -6,15 +6,14 @@ import { useRouter } from "next/router";
 import { RiContactsFill } from "react-icons/ri";
 import { GrChannel } from "react-icons/gr";
 import MyContactGrid from "components/my-contact-grid";
-import { CHANNEL_EXPLORE_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE } from "const";
+import { CHANNEL_EXPLORE_ROUTE, CHAT_GET_MY_CHATS_API_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE } from "const";
 import MyChatsDMItem from "components/my-chats-dm-item";
 import MyChatsChannelItem from "components/my-chats-channel-item";
 
 
-const dummyChats = [{id: 1}, {id: 2}]
-
-const MyChannelChats = ( { multisigAddress, existingProfile }: { multisigAddress: string, existingProfile: any } ) => {
-  const [contacts, setContacts] = useState<any[]>([]);
+const MyChannelChats = ( { multisigAddress, myProfile }: 
+  { multisigAddress: string, myProfile: any } ) => {
+  const [chats, setChats] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
@@ -22,13 +21,13 @@ const MyChannelChats = ( { multisigAddress, existingProfile }: { multisigAddress
 
   const fetchMoreData = () => {
     axios
-      .post(`${CONTACT_MYCONTACTS_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: page, pageSize: 20 })
+      .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: page, pageSize: 20 })
       .then((res) => {
         //setItems(res.data)
         if (res.data.length === 0) {
           setHasMore(false);
         }  else {
-            setContacts((prevItems) => [...prevItems, ...res.data]);
+            setChats((prevItems) => [...prevItems, ...res.data]);
         }
       })
       .catch((err) => console.log(err));
@@ -41,13 +40,13 @@ const MyChannelChats = ( { multisigAddress, existingProfile }: { multisigAddress
   useEffect(() => {
     const getData = async () => {
       axios
-          .post(`${CONTACT_MYCONTACTS_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
+          .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
           .then((res) => {
             //console.log('in my contacts ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
               setHasMore(false);
             }  else {
-                setContacts(res.data);
+                setChats(res.data);
             }
             setLoading(false)
           })
@@ -63,21 +62,21 @@ const MyChannelChats = ( { multisigAddress, existingProfile }: { multisigAddress
 
   return (
     <InfiniteScroll
-        dataLength={contacts.length}
+        dataLength={chats.length}
         next={fetchMoreData}
         hasMore={hasMore}
         loader={loading && <div>Loading</div>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
-            {contacts.length > 0 && <b>no more data</b>}
+            {chats.length > 0 && <b>no more data</b>}
             </p>}
     >
         <div
             role="list"
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white py-2"
         >
-            {dummyChats.length > 0 ? dummyChats.map(c => (
-                <MyChatsChannelItem key={c.id} exploredProfile={c}/>
+            {chats.length > 0 ? chats.map(c => (
+                <MyChatsChannelItem key={c.id} chat={c}/>
             )) 
             :
             <div className="w-screen grid grid-rows-3 justify-center items-center">
