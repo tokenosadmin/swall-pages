@@ -28,7 +28,7 @@ const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChan
     return (
       <ImageUploading value={value} onChange={onChange}>
         {({ onImageUpload, onImageUpdate }) => (
-            <button className="w-screen px-6"
+            <div className="w-screen px-6"
             onClick={value ? onImageUpload : () => onImageUpdate(0)}
             {...props}
             >
@@ -36,7 +36,7 @@ const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChan
                     <PlusIcon className="h-6 w-6 text-xl font-extrabold text-white"/>
                     <div className="text-xl font-extrabold font-default leading-none text-white">Create Post</div>
                 </div>
-            </button>
+            </div>
         )}
       </ImageUploading>
     );

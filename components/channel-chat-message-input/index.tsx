@@ -7,14 +7,14 @@ import { IoMdSend } from "react-icons/io";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { fetchPost } from "client";
-import { DM_MUTATE_API_ROUTE } from "const";
+import { CHAT_CHANNEL_MUTATE_API_ROUTE, DM_MUTATE_API_ROUTE } from "const";
 
 
 const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
     return (
       <ImageUploading value={value} onChange={onChange}>
         {({ onImageUpload, onImageUpdate }) => (
-            <button
+            <div
             color="primary"
             onClick={value ? onImageUpload : () => onImageUpdate(0)}
             {...props}
@@ -26,14 +26,14 @@ const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChan
                 <div>
                     <FaImage className="h-6 w-6 text-sky"/>
                 </div>
-            </button>
+            </div>
         )}
       </ImageUploading>
     );
 };
 
-export default function DMMessageInput ({toAddress, fromAddress, toProfile, nostr, fromProfile, currentAddress}
-    : {toAddress: string, fromAddress: string, toProfile: any, nostr: any, fromProfile: any, currentAddress: string}) {
+export default function DMMessageInput ({channel, currentAddress, multisigAddress, nostr}
+    : {channel: any, currentAddress: string, multisigAddress: string, nostr: any}) {
     const [message, setMessage] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [image, setImage] = useState<any>([]);
@@ -47,31 +47,69 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
     }
 
     const sendMessage = async () => {
-        setMessage('')
-        console.log('message ' + toProfile.pubkey)
-        //console.log('channel id ' + JSON.stringify(channel))
-        // create event
-        let event = await raven!.sendDirectMessage(toProfile.pubkey, message)
+        let targetChannel = {
+            id: channel.event_id,
+            creator: channel.owner,
+            created: 0
+        }
+        let content = JSON.stringify({message: message})
+        let event = await raven!.sendCommunityMessage(targetChannel, content)
         console.log('event id is ' + event.id)
-        let dm = {
-            id: '',
-            from_pubkey: fromProfile.pubkey,
-            to_pubkey     :    toProfile.pubkey,
-            from_current_address: currentAddress,
-            from_multisig_address: fromAddress,
-            to_multisig_address: toAddress,
+        let chatMessage = {
+            pubkey: nostr.pub,
             event_id : event.id,
+            current_address: currentAddress,
+            multisig_address: multisigAddress,
+            channel_event_id: channel.event_id,
+            content: content,
             created_at : new Date(),
             updated_at: new Date()
         }
-        let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
-        console.log('dm res ' + JSON.stringify(dmRes))
+        let chatMessageRes = await fetchPost(`${CHAT_CHANNEL_MUTATE_API_ROUTE}`, chatMessage)
+        console.log('chatMessage res ' + JSON.stringify(chatMessageRes))
+        setMessage('')
         //scrollToBottom()
         //console.log('post ' + JSON.stringify(postr))
     }
 
     const onSubmit = async () => {
-        
+        const file = image[0].file;
+        try {
+            let uploaded = await fetch('/api/upload', {
+                method: 'POST',
+                headers: { 'content-type': file?.type || 'application/octet-stream' },
+                body: file,
+            })
+            let result = await uploaded.json()
+            let attach = result.url
+            let targetChannel = {
+                id: channel.event_id,
+                creator: channel.owner,
+                created: 0
+            }
+            let content = JSON.stringify({attach, caption})
+            //console.log('channel id ' + JSON.stringify(channel))
+            // create event
+            let event = await raven!.sendCommunityMessage(targetChannel, content)
+            console.log('event id is ' + event.id)
+            let chatMessage = {
+                pubkey: nostr.pub,
+                event_id : event.id,
+                current_address: currentAddress,
+                multisig_address: multisigAddress,
+                channel_event_id: channel.event_id,
+                content: content,
+                created_at : new Date(),
+                updated_at: new Date()
+            }
+            let chatMessageRes = await fetchPost(`${CHAT_CHANNEL_MUTATE_API_ROUTE}`, chatMessage)
+            console.log('chatMessage res ' + JSON.stringify(chatMessageRes))
+            setMessage('')
+            setDialogOpen(false)
+        } catch (err) {
+            console.error(err)
+            //alert(err)
+        }
     }
 
     return (

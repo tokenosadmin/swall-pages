@@ -47,28 +47,27 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
     }
 
     const sendMessage = async () => {
-        setMessage('')
         console.log('message ' + toProfile.pubkey)
         //console.log('channel id ' + JSON.stringify(channel))
         // create event
         let event = await raven!.sendDirectMessage(toProfile.pubkey, JSON.stringify({message: message}))
         console.log('event id is ' + event.id)
-        // let dm = {
-        //     id: '',
-        //     from_pubkey: fromProfile.pubkey,
-        //     to_pubkey     :    toProfile.pubkey,
-        //     from_current_address: currentAddress,
-        //     from_multisig_address: fromAddress,
-        //     to_multisig_address: toAddress,
-        //     content: message,
-        //     event_id : event.id,
-        //     created_at : new Date(),
-        //     updated_at: new Date()
-        // }
-        // let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
-        // console.log('dm res ' + JSON.stringify(dmRes))
-        //scrollToBottom()
-        //console.log('post ' + JSON.stringify(postr))
+        let dm = {
+            id: '',
+            from_pubkey: fromProfile.pubkey,
+            to_pubkey     :    toProfile.pubkey,
+            from_current_address: currentAddress,
+            from_multisig_address: fromAddress,
+            to_multisig_address: toAddress,
+            content: message,
+            event_id : event.id,
+            created_at : new Date(),
+            updated_at: new Date()
+        }
+        let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
+        console.log('dm res ' + JSON.stringify(dmRes))
+        setMessage('')
+       // console.log('post ' + JSON.stringify(postr))
     }
 
     const onSubmit = async () => {
@@ -81,32 +80,27 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
             })
             let result = await uploaded.json()
             let attach = result.url
-            let data = JSON.stringify({attach, caption})
+            let content = JSON.stringify({attach, caption})
             //console.log('channel id ' + JSON.stringify(channel))
             // create event
-            let event = await raven!.sendDirectMessage(toProfile.pubkey, data)
+            let event = await raven!.sendDirectMessage(toProfile.pubkey, content)
+            let dm = {
+                id: '',
+                from_pubkey: fromProfile.pubkey,
+                to_pubkey     :    toProfile.pubkey,
+                from_current_address: currentAddress,
+                from_multisig_address: fromAddress,
+                to_multisig_address: toAddress,
+                content: content,
+                event_id : event.id,
+                created_at : new Date(),
+                updated_at: new Date()
+            }
+            let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
+            console.log('dm res ' + JSON.stringify(dmRes))
+            setMessage('')
             setDialogOpen(false)
-           // console.log('event id is ' + event.id)
-            // let posts = await fetch(POST_MUTATE_API_ROUTE, {
-            //     method: 'POST',
-            //     headers: {
-            //         'Content-Type': 'application/json',
-            //         },
-            //     body: JSON.stringify({
-            //         pubkey: nostr!.pub,
-            //         current_address: user.wallet,
-            //         multisig_address: multisigAddress,
-            //         event_id: event.id,
-            //         channel_event_id: channel.event_id,
-            //         content: data,
-            //         status: 'ACTIVE',
-            //         created_at: new Date(),
-            //         updated_at: new Date()
-            //     }),
-            // })
-            // let post = await posts.json()
-            //console.log('post ' + JSON.stringify(post))
-            //window.location.href = `${POST_CHANNEL_ROUTE}/${channel.event_id}/${multisigAddress}`
+           
         } catch (err) {
             console.error(err)
             //alert(err)

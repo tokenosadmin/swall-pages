@@ -241,7 +241,7 @@ const RavenProvider = (props: { children: React.ReactNode }) => {
     // Community Message
     const handleCommunityMessage = async (data: any[]) => {
         logger.info('handleCommunityMessages', data)
-        console.log('in community message ' + JSON.stringify(data))
+       // console.log('in community message ' + JSON.stringify(data))
         //const append = data.filter(x => communityMessages.find(y => y.id === x.id) === undefined);
         //raven?.loadProfiles(append.map(x => x.creator));
         let result = []
@@ -252,7 +252,7 @@ const RavenProvider = (props: { children: React.ReactNode }) => {
                     d.name = p.userName
                     d.avatar = p.avatar
                 }
-                console.log('in community message ' + JSON.stringify(p))
+               // console.log('in community message ' + JSON.stringify(p))
                 d.attach = JSON.parse(d.content).attach
                 d.message =  JSON.parse(d.content).message
                 d.caption = JSON.parse(d.content).caption

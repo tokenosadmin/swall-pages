@@ -4,11 +4,11 @@ import {RelayDict, Platform} from './types/index';
 
 export const DEFAULT_RELAYS: any = {
     // IN_USE, DEFAULT, RECOMMEND, INVALID
-    'wss://relay1.nostrchat.io': {read: true, write: false, status: 'IN_USE'},
-    'wss://relay2.nostrchat.io': {read: true, write: false, status: 'IN_USE'},
+    'wss://relay1.nostrchat.io': {read: false, write: false, status: 'IN_USE'},
+    'wss://relay2.nostrchat.io': {read: false, write: false, status: 'IN_USE'},
     'wss://relay.damus.io': {read: false, write: false, status: 'IN_USE'},
     'wss://relay.snort.social': {read: false, write: false, status: 'IN_USE'},
-    'wss://nos.lol': {read: true, write: false, status: 'IN_USE'},
+    'wss://nos.lol': {read: false, write: false, status: 'IN_USE'},
     //'ws://68.183.185.57:8008': {read: true, write: true},
     'wss://balancer.swall.xyz': {read: true, write: true, status: 'DEFAULT'},
     // 'ws://localhost:8008': {read: true, write: true},
@@ -262,4 +262,5 @@ export const CONTACT_GET_FOLLOWING_LIST_API_ROUTE = '/api/contact/getfollowingli
 export const CHAT_MY_ROUTE = '/chat/my'
 export const CHAT_DM_ROUTE = '/chat/dm'
 export const DM_MUTATE_API_ROUTE = '/api/dm/mutate'
-
+export const CHAT_CHANNEL_ROUTE = '/chat/channel'
+export const CHAT_CHANNEL_MUTATE_API_ROUTE = '/api/chat/mutate'

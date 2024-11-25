@@ -234,13 +234,13 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
     if (isCreator) {
         if (isLicenseHolder) {
             actions =  <div className="w-screen px-4 flex justify-around items-center my-2">
-                            <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${multisigAddress}`)} className="group flex flex-col items-center">
+                            <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <IoIosSend className="h-6 w-6 text-white"/>
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Post</div>
                             </div>
-                            <div className="group flex flex-col items-center">
+                            <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <IoChatboxOutline className="h-6 w-6 text-white"/>
                                 </div>
@@ -256,13 +256,13 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                         </div>
         } else {
             actions = <div className="w-screen px-4 flex justify-around items-center my-2">
-                        <div className="group flex flex-col items-center">
+                        <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
                             <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                 <IoIosSend className="h-6 w-6 text-white"/>
                             </div>
                             <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Post</div>
                         </div>
-                        <div className="group flex flex-col items-center">
+                        <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
                             <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                 <IoChatboxOutline className="h-6 w-6 text-white"/>
                             </div>

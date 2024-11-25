@@ -55,9 +55,6 @@ const DMMessagesList = ( {toAddress, fromAddress, toProfile, nostr, fromProfile}
 
     return (
         <div className="pb-20">
-            {/* {JSON.stringify(directMessages)} */}
-            {/* {JSON.stringify(toCurrentProfile)}
-            {JSON.stringify(fromCurrentProfile)} */}
             {directMessages && directMessages.length > 0 && directMessages.map(m => (
                 //console.log(m.creator + ' ' + fromProfile.pubkey),
                 m.creator == fromCurrentProfile?.pubkey ? (

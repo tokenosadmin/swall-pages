@@ -456,6 +456,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
 
     public async sendCommunityMessage(channel: Channel, message: string, mentions?: string[], parent?: string) {
         const root = parent || channel.id;
+        //console.log('in raven sendCommunityMessage ' + JSON.stringify(root))
         const relay = await this.bgRaven.where(root);
         const tags = [['e', root, relay, 'root']];
         if (mentions) {
@@ -817,6 +818,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
 
         const communityMessages: CommunityMessage[] = this.eventQueue.filter(x => x.kind === 43).map(ev => {
             const root = Raven.findNip10MarkerValue(ev, 'root');
+            //console.log('in raven community message ' + JSON.stringify(root))
             const mentions = Raven.filterTagValue(ev, 'p').map((x: any) => x?.[1]).filter(notEmpty);
             if (!root) return null;
             let myself = ev.pubkey === this.pub

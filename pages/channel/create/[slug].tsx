@@ -323,6 +323,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             return 
         }
         setError("");
+        setDialogOpen(false)
         const credential = await get({
             publicKey: {
               challenge,
@@ -507,6 +508,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
     //       </Drawer.Root>
     //     );
     //   }
+    if (isCreating) {
+        return (
+            <div className="w-screen h-auto">
+                <div className="text-violet-950 text-base font-normal font-default leading-tigh mt-4">Creating channel...</div>
+            </div>
+        )
+    }
 
 
     return (

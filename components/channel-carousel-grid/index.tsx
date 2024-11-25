@@ -42,7 +42,7 @@ export default function ChannelCarouselGrid({multisigAddress, channel}: {multisi
     }, [keys!.pub]);
 
     return (
-    <div onClick={() => router.push(`/channel/details/${channel.channel_event_id}/${multisigAddress}`)} key={channel.id} className='w-auto h-auto mx-6 shadow-2xl rounded-2xl p-2 mb-4 bg-white'>
+    <div onClick={() => router.push(`/channel/details/${channel.channel_event_id}/${channel.owner}`)} key={channel.id} className='w-auto h-auto mx-6 shadow-2xl rounded-2xl p-2 mb-4 bg-white'>
         {/* <div className='bg-sky w-full h-40 rounded-2xl'></div> */}
         <img src={channel.banner} className="w-full h-40 rounded-xl"></img>
         <div className="flex justify-between items-center mt-2">

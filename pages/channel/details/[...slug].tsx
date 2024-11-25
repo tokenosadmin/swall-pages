@@ -20,7 +20,8 @@ import { IoChatboxOutline } from "react-icons/io5";
 import { SlUserFollow } from "react-icons/sl";
 import ChannelActions from "components/channel-actions";
 import ChannelPriceHistoryList from "components/channel-price-history-list";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_CREATOR_BIO_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_OVERVIEW_ROUTE } from "const";
+import { getMultisigKV } from "client/multisig";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -32,29 +33,29 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     //     console.log('in channel details ' + multisigAddress)
     // }
     let channel_id = slug[0]
-    let multisigAddress = slug[1]
-    //console.log('in channel details ' + channel_id + ' ' + multisigAddress)
-    let nostr = await getNostrKV(multisigAddress)
+    let owner = slug[1]
+    //console.log('in channel details ' + channel_id + ' ' + owner)
+    let nostr = await getNostrKV(owner)
 
     let license = null
-    let channel = await getChannelKV(multisigAddress, channel_id)
-    let profile = await getProfileKV(multisigAddress, multisigAddress)
-    let checkRoleRes = await checkRole(channel_id, multisigAddress)
+    let channel = await getChannelKV(owner, channel_id)
+    let profile = await getProfileKV(owner, nostr.pub)
+    let checkRoleRes = await checkRole(channel_id, owner)
     //console.log('in channel details ' + JSON.stringify(checkRoleRes))
     let role = {
         isCreator: checkRoleRes?.isCreator || false ,
         isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
         isMember: checkRoleRes?.isMember || false
     }
-    let memberTotal = await getMemberTotal(multisigAddress, channel_id)
-    let licenseTotal = await getLicenseTotal(multisigAddress, channel_id)
-    let licenseByChannel = await getLicenseByChannel(multisigAddress, channel_id)
+    let memberTotal = await getMemberTotal(owner, channel_id)
+    let licenseTotal = await getLicenseTotal(owner, channel_id)
+    let licenseByChannel = await getLicenseByChannel(owner, channel_id)
    // console.log('in channel details ' + JSON.stringify(licenseByChannel))
     if (licenseByChannel && licenseByChannel.length > 0) {
         license= licenseByChannel[0]
     }
 
-    return { props: { multisigAddress: multisigAddress, nostr: nostr, channel: channel, 
+    return { props: { owner: owner, channel: channel, 
         profile: profile, role: role, memberTotal: memberTotal, licenseTotal: licenseTotal, license: license } };
 }
 
@@ -73,8 +74,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 //     return null;
 // }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, channel, profile, role, memberTotal, licenseTotal, license} 
-    : {session: any, multisigAddress: string, nostr: any, channel: any, profile: any, role: any, memberTotal: any, licenseTotal: any, license: any}) => {
+export default withZkLoginSessionRequired( ({session, owner, channel, profile, role, memberTotal, licenseTotal, license} 
+    : {session: any, owner: string, channel: any, profile: any, role: any, memberTotal: any, licenseTotal: any, license: any}) => {
         const { user, localSession } = session
         const [pubCopy, setPubCopy] = useState(false)
         const [loading, setLoading] = useState(true)
@@ -85,10 +86,34 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
         const [follower_address, setFollowerAddress] = useState<string>('')
         const [follower_profile, setFollowerProfile] = useState<any>(null)
         const [contact, setContact] = useState<any>(null)
+        const [multisigAddress, setMultisigAddress] = useState<string>('')
+        const [nostr, setNostr] = useState<any>(null)
+        const [myProfile, setMyProfile] = useState<any>(null)
         const router = useRouter();
         //console.log('in channel details ' + JSON.stringify(memberTotal) + ' ' + JSON.stringify(licenseTotal))
 
         let pub = ''
+
+        useEffect(() => {
+            const getData = async () => {
+                if (user.wallet) {
+                    let multisigAddress = await getMultisigKV(user.wallet)
+                    if (multisigAddress) {
+                        setMultisigAddress(multisigAddress)
+                    }
+                    let nostr = await getNostrKV(multisigAddress)
+                    if (nostr) {
+                        setNostr(nostr)
+                    }
+                    let myProfile = await getProfileKV(multisigAddress, nostr.pub)
+                    if (myProfile) {
+                        setMyProfile(myProfile)
+                    }
+                }
+            }
+            getData()
+            setLoading(false)
+        }, [user.wallet])
     
         const handlePubCopyClick = () => {
             navigator.clipboard.writeText(pub) // Write text to clipboard
@@ -215,7 +240,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
         return (
             <div className="w-screen h-auto">
                 <div className="grid grid-cols-3 p-2">
-                    <div onClick={() => router.back()} className="text-white text-sm font-bold font-default leading-snug grid-cols-1">
+                    <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="text-white text-sm font-bold font-default leading-snug grid-cols-1">
                         <ArrowLeftIcon className="w-6 h-6 text-sky"/>
                     </div>
                     <div className="text-sky text-lg font-bold font-default leading-snug grid-cols-1">{channel.channel_name}</div>
@@ -240,7 +265,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                                     {/* <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${multisigAddress}`)} className="border-b border-white">
                                         <div className="text-white font-default font-semibold text-base px-2 py-1">About Channel</div>
                                     </div> */}
-                                    <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${multisigAddress}`)} className="text-white font-default font-semibold text-base p-2">Creator Bio</div>
+                                    <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${channel.owner}`)} className="text-white font-default font-semibold text-base p-2">Creator Bio</div>
                                 </Popover.Content>
                             </Popover.Portal>
                         </Popover.Root>  
@@ -323,7 +348,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                         </div>
                     </div>
                 </div>
-                <BottomNav index={2} user={null}/>
+                {/* <BottomNav index={2} user={null}/> */}
             </div>
         )
 })  
