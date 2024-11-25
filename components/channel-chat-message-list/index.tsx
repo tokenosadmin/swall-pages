@@ -1,31 +1,11 @@
-import { communityMessagesAtom, directMessagesAtom } from "atoms";
 import ChannelChatMessageMyItem from "components/channel-chat-message-item-my";
 import ChannelChatMessageOtherItem from "components/channel-chat-message-item-other";
 import useLiveCommunityMessages from "hooks/use-live-community-messages";
-import { useAtom } from "jotai";
-import { FaFlag, FaGift } from "react-icons/fa";
-import { Profile } from "types";
 
-const communityMessages = [
-    {
-        id: 1,
-        message: 'Why would doom take his xxx    xxxxxxxx    xxxxxxx   xxxxxxx   xxxx',
-        caption: null,
-        attach: null,
-        me: true
-    },
-    {
-        id: 2,
-        message: 'Why would doom take his xxx    xxxxxxxx    xxxxxxx   xxxxxxx   xxxx',
-        caption: null,
-        attach: null,
-        me: false
-    }
-]
+
 
 const ChannelChatMessagesList = ( {myProfile, channel} : {myProfile: any, channel: any} ) => {
 
-    const [directMessages] = useAtom(directMessagesAtom);
     const communityMessages = useLiveCommunityMessages(channel.event_id);
 
     return (

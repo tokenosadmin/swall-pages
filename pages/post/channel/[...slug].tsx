@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { CHANNEL_CREATE_ROUTE } from "const";
 import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
-import { getProfileKV } from "client";
+import { getMemberTotal, getLicenseTotal, getProfileKV, checkRole } from "client";
 import { getChannelKV } from "client";
 import { IoMdSend } from "react-icons/io";
 import { useAtom } from "jotai";
@@ -23,6 +23,7 @@ import { TbLicense } from "react-icons/tb";
 import axios from "axios";
 import { FaBookmark } from "react-icons/fa";
 import { truncateMiddle } from "utils/truncate";
+import { getMultisigKV } from "client/multisig";
 
 const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
     return (
@@ -44,62 +45,46 @@ const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChan
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
-    //const id = context.query.id;
-    //console.log('in channel details ' + JSON.stringify(slug))
-    // let multisigAddress = ''
-    // if ( context.query.multisigAddress ) {
-    //     multisigAddress = context.query.multisigAddress as string
-    //     console.log('in channel details ' + multisigAddress)
-    // }
     let channel_id = slug[0]
-    let multisigAddress = slug[1]
-    //console.log('in channel details ' + channel_id + ' ' + multisigAddress)
-    let nostr = await getNostrKV(multisigAddress)
+    let owner = slug[1]
+    //console.log('in channel details ' + channel_id + ' ' + owner)
+    let nostr = await getNostrKV(owner)
 
     let license = null
-    let channel = await getChannelKV(multisigAddress, channel_id)
-    let profile = await getProfileKV(multisigAddress, nostr.pub)
+    let channel = await getChannelKV(owner, channel_id)
+    let profile = await getProfileKV(owner, nostr.pub)
+
+    let checkRoleRes = await checkRole(channel_id, owner)
+    let role = {
+        isCreator: checkRoleRes?.isCreator || false ,
+        isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
+        isMember: checkRoleRes?.isMember || false
+    }
+
+    let memberTotal = await getMemberTotal(owner, channel_id)
+    let licenseTotal = await getLicenseTotal(owner, channel_id)
     //console.log('in post channel details ' + JSON.stringify(profile))
 
 
-    return { props: { multisigAddress: multisigAddress, nostr: nostr, channel: channel, 
-        profile: profile,license: license } };
+    return { props: { owner: owner, channel: channel, 
+        profile: profile,license: license, memberTotal: memberTotal, licenseTotal: licenseTotal } };
 }
 
 
 export default withZkLoginSessionRequired(
-    ({session, multisigAddress, nostr, channel, profile} 
-    : {session: any, multisigAddress: string, nostr: any, channel: any, profile: any}) => {
+    ({session, owner, channel, profile, memberTotal, licenseTotal} 
+    : {session: any, owner: string, nostr: any, channel: any, profile: any, memberTotal: number, licenseTotal: number}) => {
         const { user } = session      
         const router = useRouter();
         const [dialogOpen, setDialogOpen] = useState<boolean>(false);
         const [image, setImage] = useState<any>([]);
         const [message, setMessage] = useState<string>('');
+        const [multisigAddress, setMultisigAddress] = useState<string>('')
+        const [nostr, setNostr] = useState<any>(null)
+        const [myProfile, setMyProfile] = useState<any>(null)
+        const [loading, setLoading] = useState(true)
         const [raven] = useAtom(ravenAtom)
-        const [memberTotal, setMemberTotal] = useState(0)
-        const [licenseTotal, setLicenseTotal] = useState(0)
 
-        useEffect(() => {
-            const getData = async () => {
-                axios
-                  .post(MEMBER_CHANNEL_TOTAL_API_ROUTE, { multisigAddress: multisigAddress, channel_event_id: channel.event_id })
-                  .then((res) => {
-                    console.log('member total ' + res.data)
-                    setMemberTotal(res.data) 
-                  })
-                  .catch((err) => console.log(err))
-    
-                axios
-                  .post(LICENSE_CAHNNEL_TOTAL_API_ROUTE, { multisigAddress: multisigAddress, channel_event_id: channel.event_id })
-                  .then((res) => {
-                    console.log('license total ' + res.data)
-                    setLicenseTotal(res.data)
-                  })
-                  .catch((err) => console.log(err))
-    
-            }
-            getData()
-        }, [multisigAddress]);
 
         const onSubmit = async () => {
             const file = image[0].file;
@@ -135,17 +120,38 @@ export default withZkLoginSessionRequired(
                 })
                 let post = await posts.json()
                 //console.log('post ' + JSON.stringify(post))
-                window.location.href = `${POST_CHANNEL_ROUTE}/${channel.event_id}/${multisigAddress}`
+                window.location.href = `${POST_CHANNEL_ROUTE}/${channel.event_id}/${owner}`
             } catch (err) {
                 console.error(err)
                 //alert(err)
             }
         }
+
+        useEffect(() => {
+            const getData = async () => {
+                if (user.wallet) {
+                    let multisigAddress = await getMultisigKV(user.wallet)
+                    if (multisigAddress) {
+                        setMultisigAddress(multisigAddress)
+                    }
+                    let nostr = await getNostrKV(multisigAddress)
+                    if (nostr) {
+                        setNostr(nostr)
+                    }
+                    let myProfile = await getProfileKV(multisigAddress, nostr.pub)
+                    if (myProfile) {
+                        setMyProfile(myProfile)
+                    }
+                }
+            }
+            getData()
+            setLoading(false)
+        }, [user.wallet])
         
         return (
             <div className="w-screen h-auto relative">
                 <div className="grid grid-cols-3 p-2">
-                    <div className="text-sky text-sm font-bold font-default leading-snug">
+                    <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)} className="text-sky text-sm font-bold font-default leading-snug">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
                     <div className="flex justify-center gap-x-2 items-center">
@@ -165,10 +171,10 @@ export default withZkLoginSessionRequired(
                                         <MagnifyingGlassIcon className="w-5 h-5 text-white"/>
                                         <div className="text-white font-default font-semibold text-base px-2 py-1">Search</div>
                                     </div>
-                                    <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${multisigAddress}`)} className="border-b border-white">
+                                    <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)} className="border-b border-white">
                                         <div className="text-white font-default font-semibold text-base px-2 py-1">About Channel</div>
                                     </div>
-                                    <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.owner}/${multisigAddress}`)} className="text-white font-default font-semibold text-base px-2 py-1">Creator Bio</div>
+                                    <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${owner}`)} className="text-white font-default font-semibold text-base px-2 py-1">Creator Bio</div>
                                 </Popover.Content>
                             </Popover.Portal>
                         </Popover.Root>  
@@ -191,7 +197,7 @@ export default withZkLoginSessionRequired(
                         <FaBookmark  className="w-4 h-4 text-white"/>
                     </div>
                 </div>
-                <ChannelPostsList multisigAddress={multisigAddress} channel={channel} profile={profile}/>
+                <ChannelPostsList owner={owner} multisigAddress={multisigAddress} channel={channel} profile={profile}/>
                 {/* <MyPostsChannel channel={channel} profile={profile}/> */}
                 <div className="w-full fixed bottom-0 px-2 bg-white flex justify-center">
                     <div className="flex w-full items-center justify-center">

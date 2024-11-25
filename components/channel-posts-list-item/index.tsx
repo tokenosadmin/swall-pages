@@ -7,7 +7,7 @@ import { FaFlag } from "react-icons/fa";
 import { IoChatboxSharp } from "react-icons/io5";
 
 
-export default function ChannelPostsListItem ({post, profile, multisigAddress}: {post: any, profile: any, multisigAddress: string}) {
+export default function ChannelPostsListItem ({post, profile, owner}: {post: any, profile: any, owner: string}) {
 
     const router = useRouter();
     const [image, setImage] = useState(null);
@@ -31,7 +31,7 @@ export default function ChannelPostsListItem ({post, profile, multisigAddress}: 
             </div>
             <EllipsisHorizontalIcon className="w-6 h-6"/>
         </div>
-        <div onClick={() => router.push(`${POST_DETAILS_ROUTE}/${post.event_id}/${multisigAddress}`)} className="mt-2">
+        <div onClick={() => router.push(`${POST_DETAILS_ROUTE}/${post.event_id}/${owner}`)} className="mt-2">
             <div className="text-zinc-500 text-base font-normal font-default leading-tight w-full break-words">{caption}</div>
             <div className="flex justify-center mt-2">
                 {/* <div className=" bg-yellow"></div> */}

@@ -47,6 +47,7 @@ export default function DMMessageInput ({channel, currentAddress, multisigAddres
     }
 
     const sendMessage = async () => {
+        setMessage('')
         let targetChannel = {
             id: channel.event_id,
             creator: channel.owner,
@@ -67,12 +68,12 @@ export default function DMMessageInput ({channel, currentAddress, multisigAddres
         }
         let chatMessageRes = await fetchPost(`${CHAT_CHANNEL_MUTATE_API_ROUTE}`, chatMessage)
         console.log('chatMessage res ' + JSON.stringify(chatMessageRes))
-        setMessage('')
         //scrollToBottom()
         //console.log('post ' + JSON.stringify(postr))
     }
 
     const onSubmit = async () => {
+        setCaption('')
         const file = image[0].file;
         try {
             let uploaded = await fetch('/api/upload', {
@@ -104,7 +105,6 @@ export default function DMMessageInput ({channel, currentAddress, multisigAddres
             }
             let chatMessageRes = await fetchPost(`${CHAT_CHANNEL_MUTATE_API_ROUTE}`, chatMessage)
             console.log('chatMessage res ' + JSON.stringify(chatMessageRes))
-            setMessage('')
             setDialogOpen(false)
         } catch (err) {
             console.error(err)

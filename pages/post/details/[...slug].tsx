@@ -14,6 +14,7 @@ import { getChannelKV } from "client";
 import { useEffect } from "react";
 import { useState } from "react";
 import { DEFAULT_AVATAR } from "const";
+import { getMultisigKV } from "client/multisig";
 
 const replies = [
     {
@@ -52,23 +53,27 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     //console.log('in channel details ' + channel_id + ' ' + multisigAddress)
     let nostr = await getNostrKV(multisigAddress)
     let post = await getPostByEventId(post_id)
-    console.log('in post details ' + JSON.stringify(post))
+   // console.log('in post details ' + JSON.stringify(post))
     let channel = await getChannelKV(multisigAddress, post.channel_event_id)
     let profile = await getProfileKV(multisigAddress, nostr.pub)
     //console.log('in post channel details ' + JSON.stringify(profile))
 
-    return { props: { multisigAddress: multisigAddress, nostr: nostr, channel: channel, 
+    return { props: { multisigAddress: multisigAddress, channel: channel, 
         profile: profile, post: post } };
 }
 
 export default withZkLoginSessionRequired(
-    ({session, multisigAddress, nostr, channel, post, profile} 
-    : {session: any, multisigAddress: string, nostr: any, channel: any, post: any, profile: any}) => {
+    ({session, owner, channel, post, profile} 
+    : {session: any, owner: string, channel: any, post: any, profile: any}) => {
         const router = useRouter()
         //console.log('in post details ' + JSON.stringify(profile))
         const {user} = session
         const [image, setImage] = useState(null);
         const [caption, setCaption] = useState('');
+        const [myProfile, setMyProfile] = useState(null);
+        const [nostr, setNostr] = useState(null);
+        const [loading, setLoading] = useState(true);
+        const [multisigAddress, setMultisigAddress] = useState(null);
 
         useEffect(() => {
             //console.log('post ' + post.content)
@@ -77,11 +82,32 @@ export default withZkLoginSessionRequired(
             setCaption(p.message);
         }, [post])
 
+        useEffect(() => {
+            const getData = async () => {
+                if (user.wallet) {
+                    let multisigAddress = await getMultisigKV(user.wallet)
+                    if (multisigAddress) {
+                        setMultisigAddress(multisigAddress)
+                    }
+                    let nostr = await getNostrKV(multisigAddress)
+                    if (nostr) {
+                        setNostr(nostr)
+                    }
+                    let myProfile = await getProfileKV(multisigAddress, nostr.pub)
+                    if (myProfile) {
+                        setMyProfile(myProfile)
+                    }
+                }
+            }
+            getData()
+            setLoading(false)
+        }, [user.wallet])
+
 
         return (
             <div className="w-screen h-auto">
                 <div className="flex justify-between items-center px-2 py-2">
-                    <div onClick={() => router.push(`/post/channel/${channel?.event_id}/${multisigAddress}`)} className="text-sky text-sm font-bold font-default leading-snug">
+                    <div onClick={() => router.push(`/post/channel/${channel?.event_id}/${owner}`)} className="text-sky text-sm font-bold font-default leading-snug">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
                     <div className="text-sky text-lg font-bold font-default leading-snug flex items-center gap-x-2">
@@ -184,10 +210,10 @@ export default withZkLoginSessionRequired(
                             </div>
                         </div>
                     ))} */}
-                    <ReplyMessagesList post={post} />
+                    <ReplyMessagesList post={post} myProfile={myProfile}/>
                 </div>
                 <div className="w-screen fixed bottom-0 px-2 bg-white">
-                    <ReplyMessageInput post={post} channel={channel} nostr={nostr} multisigAddress={multisigAddress} session={session}/>
+                    <ReplyMessageInput post={post} channel={channel} multisigAddress={multisigAddress} owner={owner} myProfile={myProfile} user={user} nostr={nostr}/>
                 </div>
             </div>
         )

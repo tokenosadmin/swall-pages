@@ -41,7 +41,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let channel = await getChannelKV(owner, channel_id)
     let profile = await getProfileKV(owner, nostr.pub)
     let checkRoleRes = await checkRole(channel_id, owner)
-    //console.log('in channel details ' + JSON.stringify(checkRoleRes))
     let role = {
         isCreator: checkRoleRes?.isCreator || false ,
         isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
@@ -83,8 +82,6 @@ export default withZkLoginSessionRequired( ({session, owner, channel, profile, r
         const [licensePrices, setLicensePrices] = useState<any[]>([])
         const [raven] = useAtom(ravenAtom);
         const [following, setFollowing] = useState(false)
-        const [follower_address, setFollowerAddress] = useState<string>('')
-        const [follower_profile, setFollowerProfile] = useState<any>(null)
         const [contact, setContact] = useState<any>(null)
         const [multisigAddress, setMultisigAddress] = useState<string>('')
         const [nostr, setNostr] = useState<any>(null)

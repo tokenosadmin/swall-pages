@@ -47,7 +47,8 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
     }
 
     const sendMessage = async () => {
-        console.log('message ' + toProfile.pubkey)
+        setMessage('')
+       // console.log('message ' + toProfile.pubkey)
         //console.log('channel id ' + JSON.stringify(channel))
         // create event
         let event = await raven!.sendDirectMessage(toProfile.pubkey, JSON.stringify({message: message}))
@@ -66,11 +67,11 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
         }
         let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
         console.log('dm res ' + JSON.stringify(dmRes))
-        setMessage('')
        // console.log('post ' + JSON.stringify(postr))
     }
 
     const onSubmit = async () => {
+        setCaption('')
         const file = image[0].file;
         try {
             let uploaded = await fetch('/api/upload', {
@@ -98,7 +99,6 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
             }
             let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
             console.log('dm res ' + JSON.stringify(dmRes))
-            setMessage('')
             setDialogOpen(false)
            
         } catch (err) {

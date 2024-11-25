@@ -7,14 +7,14 @@ import { IoMdSend } from "react-icons/io";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { fetchPost } from "client";
-import { DM_MUTATE_API_ROUTE } from "const";
+import { DM_MUTATE_API_ROUTE, REPLY_MUTATE_API_ROUTE, REPLY_STATUS } from "const";
 
 
 const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
     return (
       <ImageUploading value={value} onChange={onChange}>
         {({ onImageUpload, onImageUpdate }) => (
-            <button
+            <div
             color="primary"
             onClick={value ? onImageUpload : () => onImageUpdate(0)}
             {...props}
@@ -26,15 +26,14 @@ const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChan
                 <div>
                     <FaImage className="h-6 w-6 text-sky"/>
                 </div>
-            </button>
+            </div>
         )}
       </ImageUploading>
     );
 };
 
-export default function ReplyMessageInput ({post, channel, nostr, multisigAddress, session}
-    : {post: any, channel: any, nostr: any, multisigAddress: any, session: any}) {
-    const { user } = session
+export default function ReplyMessageInput ({post, channel, multisigAddress, owner, myProfile, user, nostr}
+    : {post: any, channel: any, multisigAddress: any, owner: string, myProfile: any, user: any, nostr: any}) {
     const [message, setMessage] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [image, setImage] = useState<any>([]);
@@ -48,38 +47,56 @@ export default function ReplyMessageInput ({post, channel, nostr, multisigAddres
     }
 
     const sendReply = async () => {
-        let data = JSON.stringify({message})
+        setMessage('')
+        let content = JSON.stringify({message})
         //console.log('channel id ' + JSON.stringify(channel))
         // create event
-        let event = await raven!.sendReply(channel, data, [], post!.event_id)
+        let channelTarget = {
+            id: channel.event_id,
+            creator: channel.owner,
+            created: 0
+        }
+        let event = await raven!.sendReply(channelTarget, content, [], post!.event_id)
         console.log('event id is ' + event.id)
-        let replies = await fetch('/api/reply/upsert', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                },
-            body: JSON.stringify({
-                pubkey: nostr!.pub,
-                event_id: event.id,
-                multisig_address: multisigAddress,
-                current_address: user.wallet,
-                ckb_address: nostr!.ckbAddress,
-                channel_event_id: channel.event_id,
-                post_event_id: post.event_id,
-                content: message,
-                status: 'ACTIVE',
-                created_at: new Date(),
-                updated_at: new Date()
-            }),
-        })
-        let postr = await replies.json()
-        setMessage('')
+        // let replies = await fetch('/api/reply/upsert', {
+        //     method: 'POST',
+        //     headers: {
+        //         'Content-Type': 'application/json',
+        //         },
+        //     body: JSON.stringify({
+        //         pubkey: nostr!.pub,
+        //         multisig_address: multisigAddress,
+        //         current_address: user.wallet,
+        //         event_id: event.id,
+        //         channel_event_id: channel.event_id,
+        //         post_event_id: post.event_id,
+        //         content: content,
+        //         status: 'ACTIVE',
+        //         created_at: new Date(),
+        //         updated_at: new Date()
+        //     }),
+        // })
+        // let postr = await replies.json()
+        let replayBody = {
+            pubkey: nostr!.pub,
+            multisig_address: multisigAddress,
+            current_address: user.wallet,
+            event_id: event.id,
+            channel_event_id: channel.event_id,
+            post_event_id: post.event_id,
+            content: content,
+            status: REPLY_STATUS.ACTIVE,
+            created_at: new Date(),
+            updated_at: new Date()
+        }
+        let replyRes = await fetchPost(REPLY_MUTATE_API_ROUTE, replayBody)
+        console.log('reply res ' + JSON.stringify(replyRes))
         //scrollToBottom()
-        console.log('post ' + JSON.stringify(postr))
     }
 
 
     const onSubmit = async () => {
+        setCaption('')
         // upload image
         const file = image[0].file;
         try {
@@ -90,37 +107,30 @@ export default function ReplyMessageInput ({post, channel, nostr, multisigAddres
             })
             let result = await uploaded.json()
             let attach = result.url
-            let data = JSON.stringify({attach, caption})
+            let content = JSON.stringify({attach, caption})
             //console.log('channel id ' + JSON.stringify(channel))
             // create event
-            let event = await raven!.sendReply(channel, data, [], post!.event_id)
+            let event = await raven!.sendReply(channel, content, [], post!.event_id)
             console.log('event id is ' + event.id)
-            let replies = await fetch('/api/reply/upsert', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    },
-                body: JSON.stringify({
-                    pubkey: nostr!.pub,
-                    event_id: event.id,
-                    multisig_address: multisigAddress,
-                    current_address: user.wallet,
-                    ckb_address: nostr!.ckbAddress,
-                    channel_event_id: channel.event_id,
-                    post_event_id: post.event_id,
-                    content: message,
-                    status: 'ACTIVE',
-                    created_at: new Date(),
-                    updated_at: new Date()
-                }),
-            })
-            let postr = await replies.json()
-            //console.log('post ' + JSON.stringify(postr))
+            let replayBody = {
+                pubkey: nostr!.pub,
+                multisig_address: multisigAddress,
+                current_address: user.wallet,
+                event_id: event.id,
+                channel_event_id: channel.event_id,
+                post_event_id: post.event_id,
+                content: content,
+                status: REPLY_STATUS.ACTIVE,
+                created_at: new Date(),
+                updated_at: new Date()
+            }
+            let replyRes = await fetchPost(REPLY_MUTATE_API_ROUTE, replayBody)
+            console.log('reply res ' + JSON.stringify(replyRes))
         } catch (err) {
             console.error(err)
             //alert(err)
         } finally {
-            setCaption('')
+            setDialogOpen(false)
         }
         //setDialogOpen(false)
     }

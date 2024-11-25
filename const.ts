@@ -49,6 +49,11 @@ export const FOLLOW_STATUS = {
     INACTIVE: 'INACTIVE'
 }
 
+export const REPLY_STATUS = {
+    ACTIVE: 'ACTIVE',
+    INACTIVE: 'INACTIVE'
+}
+
 export const PROTOCOL_DESTINATION = '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'
 
 export const EXPLORED_CHANNELS = [
@@ -264,3 +269,6 @@ export const CHAT_DM_ROUTE = '/chat/dm'
 export const DM_MUTATE_API_ROUTE = '/api/dm/mutate'
 export const CHAT_CHANNEL_ROUTE = '/chat/channel'
 export const CHAT_CHANNEL_MUTATE_API_ROUTE = '/api/chat/mutate'
+
+// reply
+export const REPLY_MUTATE_API_ROUTE = '/api/reply/mutate'
