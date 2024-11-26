@@ -3,6 +3,8 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
 import { useRouter } from "next/router";
 import ChannelOverViewMemberItem from "components/channel-overview-member-item";
+import ChannelOverviewLicenseItem from "components/channel-overview-license-item";
+import ChannelPriceHistoryItem from "components/channel-price-history-item";
 
 const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
   const [keys, setKeys] = useState<any[]>([]);
@@ -36,7 +38,7 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
       axios
           .post('/api/channel/totalKV', { channel_event_id: channel.event_id })
           .then((res) => {
-            //console.log('member totalKV ' + JSON.stringify(res.data))
+            console.log('channel price history list ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
               setHasMore(false);
             }  else {
@@ -115,7 +117,9 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
                 {keys.map(k => (
                     <tr key={k} className="text-center">
                         {/* {JSON.stringify(k)} */}
-                        <ChannelOverViewMemberItem memberOverviewKey={k} />
+                        {/* <ChannelOverViewMemberItem memberOverviewKey={k} /> */}
+                        {/* <ChannelOverviewLicenseItem licenseOverviewKey={k} /> */}
+                        <ChannelPriceHistoryItem priceHistoryKey={k} />
                     </tr>
                 ))}
             </tbody>

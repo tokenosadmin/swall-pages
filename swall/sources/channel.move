@@ -19,7 +19,9 @@ module swall::channel {
     use swall::subject::{Self, Interval};
     use swall::subject::get_subject_fee;
     use sui::package;
+    use swall::sui_usd_price::{Self, SuiUsdPriceOracle};
 
+    const SUI_MIST: u64 = 1_000_000_000;
     // struct Channel has key {
     //     id: UID,
     //     owner: address,
@@ -30,6 +32,8 @@ module swall::channel {
         description: String,
         avatar: String,
     }
+
+    public struct ChannelFeeCap has key, store { id: UID }
 
     public struct ChannelPool has key {
         id: UID,
@@ -120,7 +124,14 @@ module swall::channel {
         sell_protocol_fee: u64,
         buy_subject_fee: u64,
         coefficient: u64,
-        channel_fee: u64,
+        channel_fee_usd: u64,
+    }
+
+    public struct ChannelFeeUsd has key, store {
+        id: UID,
+        price: u64,
+        address: address,
+        last_update: u64,
     }
 
     const INSUFFICIENT_FUND: u64 = 1;
@@ -142,7 +153,27 @@ module swall::channel {
         // Claim the `Publisher` for the package!
         let publisher = package::claim(otw, ctx);
         transfer::public_transfer(publisher, sender(ctx));
+        transfer::share_object(ChannelFeeUsd {
+            id: object::new(ctx),
+            price: 5,
+            address: sender(ctx),
+            last_update: 0,
+        });
+        let cap = ChannelFeeCap { id: object::new(ctx) };
+        transfer::public_transfer(cap, sender(ctx));
         // create global, make it share object
+    }
+
+    public fun update_price(
+        _: &ChannelFeeCap,
+        channel_fee_usd: &mut ChannelFeeUsd,
+        new_price: u64,
+        timestamp: u64,
+        ctx: &mut TxContext
+    ) {
+        channel_fee_usd.price = new_price;
+        channel_fee_usd.last_update = timestamp;
+        channel_fee_usd.address = sender(ctx);
     }
 
     public entry fun create_channel(
@@ -151,6 +182,8 @@ module swall::channel {
         avatar: vector<u8>,
         protocol_destination: address,
         payment: Coin<SUI>,
+        channel_fee_usd: &ChannelFeeUsd,
+        sui_usd_price: &SuiUsdPriceOracle,
         clock: &Clock,
         ctx: &mut TxContext
     ) {
@@ -167,14 +200,15 @@ module swall::channel {
             sell_protocol_fee: 5,
             buy_subject_fee: 5,
             coefficient: 10,
-            channel_fee: 2000000000,
+            channel_fee_usd: channel_fee_usd.price * SUI_MIST,
         };
         let value = coin::value(&payment);
-        let channel_fee = param.channel_fee;
+        let _price_with_mist = sui_usd_price::get_price(sui_usd_price);
+        let channel_fee_sui = channel_fee_usd.price * SUI_MIST * SUI_MIST / _price_with_mist;
 
         debug::print(&value);
-        debug::print(&channel_fee);
-        assert!(value >= channel_fee, INSUFFICIENT_FUND);
+        debug::print(&channel_fee_sui);
+        assert!(value >= channel_fee_sui, INSUFFICIENT_FUND);
 
         let channel = Channel {
             id: id,
@@ -423,5 +457,16 @@ module swall::channel {
     #[test_only]
     public fun init_for_testing(otw: CHANNEL, ctx: &mut TxContext) {
         init(otw, ctx);
+    }
+
+    #[test_only]
+    public fun fetch_channel_fee_usd(ctx: &mut TxContext) {
+        let price = ChannelFeeUsd {
+            id: object::new(ctx),
+            address: ctx.sender(),
+            price: 5,
+            last_update: 0
+        };
+        transfer::share_object(price);
     }
 }

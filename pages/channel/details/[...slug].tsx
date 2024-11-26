@@ -125,27 +125,27 @@ export default withZkLoginSessionRequired( ({session, owner, channel, profile, r
               });
         };
     
-        const handleUnfollow = async () => {
-            console.log(JSON.stringify(contact))
-            let event = await raven?.deleteEvents([contact!.event_id]);
-            let members = await fetch('/api/contact/upsert', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    },
-                body: JSON.stringify({
-                    pubkey:  profile.pubkey,
-                    follower_pubkey: nostr.pubkey,
-                    event_id: contact!.event_id,
-                    new_event_id: event?.id,
-                    status: 'INACTIVE',
-                    created_at: contact!.created_at,
-                    updated_at: new Date()
-                }),
-            })
-            let m = await members.json()
-            setFollowing(false)
-        }
+        // const handleUnfollow = async () => {
+        //     console.log(JSON.stringify(contact))
+        //     let event = await raven?.deleteEvents([contact!.event_id]);
+        //     let members = await fetch('/api/contact/upsert', {
+        //         method: 'POST',
+        //         headers: {
+        //             'Content-Type': 'application/json',
+        //             },
+        //         body: JSON.stringify({
+        //             pubkey:  profile.pubkey,
+        //             follower_pubkey: nostr.pubkey,
+        //             event_id: contact!.event_id,
+        //             new_event_id: event?.id,
+        //             status: 'INACTIVE',
+        //             created_at: contact!.created_at,
+        //             updated_at: new Date()
+        //         }),
+        //     })
+        //     let m = await members.json()
+        //     setFollowing(false)
+        // }
 
         // const handleUnFollowClick = async () => {
         //     console.log('in handle unfollow click')
@@ -209,26 +209,26 @@ export default withZkLoginSessionRequired( ({session, owner, channel, profile, r
         //     console.log(contactRes)
         // }
     
-        const handleFollow = async () => {
-            let event = await raven?.follow([['p', nostr.pubkey, 'wss://balancer.swall.xyz', profile.full_name]]);
-            // console.log(JSON.stringify(event!.id))
-            let members = await fetch('/api/contact/upsert', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    },
-                body: JSON.stringify({
-                    pubkey:  profile.pubkey,
-                    follower_pubkey: nostr.pubkey,
-                    event_id: event!.id,
-                    status: 'ACTIVE',
-                    created_at: new Date(),
-                    updated_at: new Date()
-                }),
-            })
-            let m = await members.json()
-            setFollowing(true)
-        }
+        // const handleFollow = async () => {
+        //     let event = await raven?.follow([['p', nostr.pubkey, 'wss://balancer.swall.xyz', profile.full_name]]);
+        //     // console.log(JSON.stringify(event!.id))
+        //     let members = await fetch('/api/contact/upsert', {
+        //         method: 'POST',
+        //         headers: {
+        //             'Content-Type': 'application/json',
+        //             },
+        //         body: JSON.stringify({
+        //             pubkey:  profile.pubkey,
+        //             follower_pubkey: nostr.pubkey,
+        //             event_id: event!.id,
+        //             status: 'ACTIVE',
+        //             created_at: new Date(),
+        //             updated_at: new Date()
+        //         }),
+        //     })
+        //     let m = await members.json()
+        //     setFollowing(true)
+        // }
 
         const handleShareClick = () => {
             console.log('in handle share click')

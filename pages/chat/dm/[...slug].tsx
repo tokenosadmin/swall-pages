@@ -9,7 +9,7 @@ import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
 import { useEffect, useState } from "react";
 import { getMultisigKV } from "client/multisig";
-import { CONTACT_MY_ROUTE } from "const";
+import { CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_MY_ROUTE } from "const";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
@@ -86,7 +86,7 @@ export default withZkLoginSessionRequired(
                         <MagnifyingGlassIcon className="w-6 h-6"/>
                     </div>
                 </div>
-                <div className="flex items-center justify-between bg-yellow px-2 py-1">
+                <div onClick={() => window.location.replace(`${CONTACT_IN_SWALL_DETAILS_ROUTE}/${toProfile.pubkey}/${toAddress}`)} className="flex items-center justify-between bg-yellow px-2 py-1">
                     <div className="w-9 h-9 rounded-full border border-white bg-zinc-200">
                         <img src={toProfile?.avatar} alt="profile" className="w-full h-full rounded-full" />
                     </div>

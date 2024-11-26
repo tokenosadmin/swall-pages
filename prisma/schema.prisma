@@ -129,6 +129,8 @@ model channels {
   channel_pool_id     String
   package_id          String
   interval_id         String
+  sui_usd_price_id    String
+  channel_fee_id      String
   created_at          DateTime  @default(now())
   updated_at          DateTime  @updatedAt
 }

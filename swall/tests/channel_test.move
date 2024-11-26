@@ -3,11 +3,12 @@
 module swall::channel_test {
     use sui::test_scenario as ts;
     use sui::test_utils;
-    use swall::channel::{Self, Channel, ChannelPool, CHANNEL, Param, LicenseMetadata, License};
+    use swall::channel::{Self, Channel, ChannelPool, CHANNEL, Param, LicenseMetadata, License, ChannelFeeUsd};
     use sui::sui::SUI;
     use sui::object_table;
     use sui::clock::{Self, Clock};
     use swall::subject::{Self, Interval};
+    use swall::sui_usd_price::{Self, SuiUsdPriceOracle};
     use sui::coin;
     use std::debug;
 
@@ -28,22 +29,29 @@ module swall::channel_test {
                 ts::ctx(&mut ts)
             );
             subject::create_interval(ts::ctx(&mut ts));
+            sui_usd_price::fetch_sui_usd_price(ts::ctx(&mut ts));
+            channel::fetch_channel_fee_usd(ts::ctx(&mut ts));
         };
         {
             ts::next_tx(&mut ts, ALICE);
             let coin = coin::mint_for_testing<SUI>(MINIMUM_FUND, ts::ctx(&mut ts));
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
+            let sui_usd_price: SuiUsdPriceOracle = ts::take_shared(&ts);
+            let channel_fee_usd: ChannelFeeUsd = ts::take_shared(&ts);
             channel::create_channel(
                 b"alice",
                 b"bio",
                 b"avatar",
                 PROTOCOL,
                 coin,
+                &channel_fee_usd,
+                &sui_usd_price,
                 &clock,
                 ts::ctx(&mut ts)
             );
             clock::destroy_for_testing(clock);
-            //coin::burn_for_testing(coin);
+            ts::return_shared<SuiUsdPriceOracle>(sui_usd_price);
+            ts::return_shared<ChannelFeeUsd>(channel_fee_usd);
         };
         {
             ts::next_tx(&mut ts, ALICE);
@@ -56,16 +64,24 @@ module swall::channel_test {
             ts::next_tx(&mut ts, ALICE);
             let coin = coin::mint_for_testing<SUI>(MINIMUM_FUND, ts::ctx(&mut ts));
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
+            sui_usd_price::fetch_sui_usd_price(ts::ctx(&mut ts));
+            channel::fetch_channel_fee_usd(ts::ctx(&mut ts));
+            let channel_fee_usd: ChannelFeeUsd = ts::take_shared(&ts);
+            let sui_usd_price: SuiUsdPriceOracle = ts::take_shared(&ts);
             channel::create_channel(
                 b"alice",
                 b"bio",
                 b"avatar",
                 PROTOCOL,
                 coin,
+                &channel_fee_usd,
+                &sui_usd_price,
                 &clock,
                 ts::ctx(&mut ts)
             );
             clock::destroy_for_testing(clock);
+            ts::return_shared<SuiUsdPriceOracle>(sui_usd_price);
+            ts::return_shared<ChannelFeeUsd>(channel_fee_usd);
             //coin::burn_for_testing(coin);
         };
         {

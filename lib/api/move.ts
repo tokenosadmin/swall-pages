@@ -43,6 +43,17 @@ if (!process.env.NEXT_PUBLIC_API_HOST) {
   console.warn("Warning: API_HOST is not set");
 }
 
+export const SUI_USD_PRICE_OBJECT_ID = process.env.NEXT_PUBLIC_SUI_USD_PRICE_OBJECT_ID || '';
+if (!process.env.NEXT_PUBLIC_SUI_USD_PRICE_OBJECT_ID) {
+  console.warn("Warning: SUI_USD_PRICE_OBJECT_ID is not set");
+}
+
+
+export const CHANNEL_FEE_OBJECT_ID = process.env.NEXT_PUBLIC_CHANNEL_FEE_OBJECT_ID || '';
+if (!process.env.NEXT_PUBLIC_CHANNEL_FEE_OBJECT_ID) {
+  console.warn("Warning: CHANNEL_FEE_OBJECT_ID is not set");
+}
+
 //console.log('EXAMPLE_MOVE_PACKAGE_ID:', EXAMPLE_MOVE_PACKAGE_ID);
 
 // //console.log('process.env.RPID ', JSON.stringify(process.env.RPID))

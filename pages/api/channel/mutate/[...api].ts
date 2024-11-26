@@ -6,7 +6,7 @@
 // insert channel kv
 
 import { gas, sui } from "lib/api/shinami";
-import { SWALL_CHANNEL_PACKAGE_ID, INTERVAL_OBJECT_ID, API_HOST,  } from 'lib/api/move'
+import { SWALL_CHANNEL_PACKAGE_ID, INTERVAL_OBJECT_ID, SUI_USD_PRICE_OBJECT_ID, API_HOST, CHANNEL_FEE_OBJECT_ID,  } from 'lib/api/move'
 import { buildGaslessTransaction } from "@shinami/clients/sui";
 import { first } from "lib/shared/utils";
 import {
@@ -18,7 +18,7 @@ import {
 } from "lib/zklogin/server/pages";
 import { mask, validate } from "superstruct";
 import {  ChannelRequest, ChannelResponse, CommonResponse, } from "lib/shared/interfaces";
-import { CHANNEL_MUTATEDB_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_TRANSACTION_TYPE } from "const";
+import { CHANNEL_MUTATEDB_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_TRANSACTION_TYPE, SUI_MIST } from "const";
 import { ChannelCreated, LicenseCreated } from "types";
 import { fetchPost } from "client";
 
@@ -30,6 +30,20 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
     let multisigAddress = req.body.multisigAddress
   
     console.log("Preparing create buy tx for zkLogin wallet", multisigAddress);
+
+    let suiUsePriceData: any= await sui.getObject({
+        id: SUI_USD_PRICE_OBJECT_ID,
+        options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+    })
+    console.log(suiUsePriceData.data?.content?.fields.price)
+    let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
+
+    let channelFeeData: any= await sui.getObject({
+        id: CHANNEL_FEE_OBJECT_ID,
+        options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+    })
+    console.log(channelFeeData.data?.content?.fields.price)
+    let channelFeeMIST = channelFeeData.data?.content?.fields.price * SUI_MIST
 
     let coindata = await sui.getCoins({owner: multisigAddress})
 
@@ -46,7 +60,9 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 i = i + 1;   
             }
         }
-        const [payment] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [2000000000])
+        let amount = Math.floor((channelFeeMIST / suiUSDMIST) * SUI_MIST)
+        console.log("amount", amount)
+        const [payment] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [amount])
         //console.log("txb.setSender", req.body.multisigAddress);
         // Source code for this example Move function:
         // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
@@ -59,6 +75,8 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 txb.pure.address(req.body.protocol_destination),
                 //txb.object(coindata.data[0].coinObjectId),
                 payment,
+                txb.object(CHANNEL_FEE_OBJECT_ID),
+                txb.object(SUI_USD_PRICE_OBJECT_ID),
                 txb.object('0x6'),
             ],
         });

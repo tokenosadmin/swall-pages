@@ -4,7 +4,7 @@ import useTranslation from "hooks/use-translation";
 import Joi from "joi";
 import { useAtom } from "jotai";
 import React, { useContext, useEffect, useMemo } from "react";
-import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
+import { API_HOST, CHANNEL_FEE_OBJECT_ID, INTERVAL_OBJECT_ID, RPID, SUI_USD_PRICE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import { useState } from "react";
 import ImageUploading from 'react-images-uploading'
 import { Drawer } from "vaul";
@@ -388,6 +388,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 channel_pool_id: channelCreatedData.channel_pool_id,
                 package_id: SWALL_CHANNEL_PACKAGE_ID,
                 interval_id: INTERVAL_OBJECT_ID,
+                sui_usd_price_id: SUI_USD_PRICE_OBJECT_ID,
+                channel_fee_id: CHANNEL_FEE_OBJECT_ID,
                 created_at: new Date(),
                 updated_at: new Date()
             }

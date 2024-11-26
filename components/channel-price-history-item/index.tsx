@@ -2,17 +2,17 @@ import { fetchPost } from "client"
 import { useEffect, useState } from "react"
 
 
-export default function ChannelPriceHistoryItem({memberOverviewKey} : {memberOverviewKey: any}) {
+export default function ChannelPriceHistoryItem({priceHistoryKey} : {priceHistoryKey: any}) {
 
-    const [member, setMember] = useState<any>(null)
+    const [priceHistory, setPriceHistory] = useState<any>(null)
 
     useEffect(() => {
         const getMember = async () => {
-            let memberOverview = await fetchPost('/api/getOverviewItemKV', {
-                keyByDay: memberOverviewKey
+            let priceHistory = await fetchPost('/api/getPriceHistoryKV', {
+                keyByDay: priceHistoryKey
             })
             //console.log('in member overview ' + memberOverviewKey + ' ' + memberOverview)
-            setMember(memberOverview)
+            setPriceHistory(priceHistory)
         }
         getMember()
     }, [])
@@ -21,28 +21,16 @@ export default function ChannelPriceHistoryItem({memberOverviewKey} : {memberOve
     return (
         <>
             <td>
-                {member?.date}
+                {priceHistory?.date}
             </td>
             <td>
-                {member?.memberTotal}
+                {priceHistory?.toal}
             </td>
             <td>
-            {member?.todayMemberIncrease}
+                {priceHistory?.priceSUI}
             </td>
             <td>
-            {member?.todayMemberDecrease}
-            </td>
-            <td>
-            {member?.todayLicenseIncrease}
-            </td>
-            <td>
-            {member?.todayLicenseDecrease}
-            </td>
-            <td>
-            {member?.licensePriceSUI}
-            </td>
-            <td>
-            {member?.licensePriceUSD}
+                {priceHistory?.priceUSD}
             </td>
         </>
     )
