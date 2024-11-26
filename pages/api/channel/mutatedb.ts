@@ -51,8 +51,8 @@ export default async function handler(
                     current_address,
                     package_id,
                     interval_id,
-                    // sui_usd_price_id,
-                    // channel_fee_id,
+                    sui_usd_price_id,
+                    channel_fee_id,
                     updated_at
                 },
                 create: {
@@ -69,8 +69,8 @@ export default async function handler(
                     channel_pool_id,
                     package_id,
                     interval_id,  
-                    // sui_usd_price_id,
-                    // channel_fee_id,
+                    sui_usd_price_id,
+                    channel_fee_id,
                     created_at,    
                     updated_at 
                 },
