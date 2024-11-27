@@ -131,6 +131,8 @@ CREATE TABLE "channels" (
     "channel_pool_id" TEXT NOT NULL,
     "package_id" TEXT NOT NULL,
     "interval_id" TEXT NOT NULL,
+    "sui_usd_price_id" TEXT NOT NULL,
+    "channel_fee_id" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -255,7 +257,6 @@ CREATE TABLE "contacts" (
     "follower_multisig_address" TEXT NOT NULL,
     "follower_current_address" TEXT NOT NULL,
     "event_id" TEXT NOT NULL,
-    "deleted_event_id" TEXT,
     "status" TEXT NOT NULL DEFAULT 'ACTIVE',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -324,7 +325,7 @@ CREATE UNIQUE INDEX "licenses_digest_key" ON "licenses"("digest");
 CREATE UNIQUE INDEX "licenses_event_id_key" ON "licenses"("event_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "licenses_channel_digest_owner_status_key" ON "licenses"("channel_digest", "owner", "status");
+CREATE UNIQUE INDEX "licenses_channel_digest_owner_type_status_key" ON "licenses"("channel_digest", "owner", "type", "status");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "contacts_event_id_key" ON "contacts"("event_id");

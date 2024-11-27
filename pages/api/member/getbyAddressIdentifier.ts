@@ -23,7 +23,7 @@ export default async function handler(
               const channel = await prisma.members.findUnique({
                 where: {
                   // Use your @@unique fields here as a composite identifier
-                  address_identifier: {
+                  identifier: {
                     multisig_address: multisig_address, 
                     channel_event_id: channel_event_id, 
                     status: 'ACTIVE'

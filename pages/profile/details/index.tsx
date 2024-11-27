@@ -12,12 +12,13 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     useEffect(() => {
         // TODO: check if multisig exists based on user.wallet
         const checkMultisig = async () => {
-            const multisig = await getMultisigKV(user.wallet);
-            console.log('multisig', JSON.stringify(multisig))
-            if(multisig) {
-                router.push(`/${PROFILE_DETAILS_ROUTE}/${multisig}`);
-            } else {
-                router.push(`/redirect?redirectTo=${asPath}`);
+            if (user.wallet) {
+                const multisig = await getMultisigKV(user.wallet);
+                if(multisig) {
+                    router.push(`/${PROFILE_DETAILS_ROUTE}/${multisig}`);
+                } else {
+                    router.push(`/redirect?redirectTo=${asPath}`);
+                }
             }
         }
         checkMultisig();

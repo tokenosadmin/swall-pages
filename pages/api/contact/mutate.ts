@@ -1,4 +1,5 @@
 
+import { FOLLOW_STATUS } from "const";
 import prisma from "lib/prisma";
 import type { NextApiRequest, NextApiResponse } from 'next'
 
@@ -30,10 +31,10 @@ export default async function handler(
             try {
               const tx = await prisma.contacts.upsert({
                 where: {
-                  address_identifier: {
+                  identifier: {
                     following_multisig_address: following_multisig_address,
                     follower_multisig_address: follower_multisig_address,
-                    status: 'ACTIVE'
+                    status: FOLLOW_STATUS.ACTIVE
                   },
                   // Use your @@unique fields here as a composite identifier
 

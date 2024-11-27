@@ -31,7 +31,7 @@ export default async function handler(
             try {
               const tx = await prisma.contacts.upsert({
                 where: {
-                  address_identifier: {
+                  identifier: {
                     following_multisig_address: following_multisig_address,
                     follower_multisig_address: follower_multisig_address,
                     status: FOLLOW_STATUS.INACTIVE

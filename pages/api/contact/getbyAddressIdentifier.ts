@@ -24,7 +24,7 @@ export default async function handler(
               	const contact = await prisma.contacts.findUnique({
 
 					where: {
-						address_identifier: {
+						identifier: {
 							follower_multisig_address: follower_multisig_address,
 							following_multisig_address: following_multisig_address,
 							status: FOLLOW_STATUS.ACTIVE
