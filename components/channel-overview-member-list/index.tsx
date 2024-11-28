@@ -39,7 +39,7 @@ const ChannelOverviewMemberList = ({multisigAddress}: {multisigAddress: string})
             if (res.data.length === 0) {
               setHasMore(false);
             }  else {
-              console.log('in member totalKV ' + JSON.stringify(res.data))
+              //console.log('in member totalKV ' + JSON.stringify(res.data))
                 setKeys(res.data);
             }
             setLoading(false)

@@ -31,50 +31,6 @@ const responsive = {
     },
 }
 
-const data = [
-    {
-      name: '1 Aug',
-      price: '1000',
-    },
-    {
-      name: '2 Aug',
-      price: 3000,
-    },
-    {
-      name: '3 Aug',
-      price: 2000,
-    },
-    {
-      name: '4 Aug',
-      price: 2780,
-    },
-    {
-      name: '5 Aug',
-      price: 1890,
-    },
-    {
-      name: '6 Aug',
-      price: 2390,
-    },
-    {
-      name: '7 Aug',
-      price: 3490,
-    },
-];
-
-const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-        return (
-            // <div className="custom-tooltip">
-                <p className="text-purpple border-2 border-purpple px-2 py-1 rounded-2xl">{`${label} : ${payload[0].value}`}</p>
-               // <p className="intro">{getIntroOfPage(label)}</p>
-               // <p className="desc">Anything you want can be displayed here.</p>
-            //</div>
-        );
-    }
-  
-    return null;
-}
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -201,12 +157,12 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                         <TabPanel key={tab.id}>
                             {tab.id == 0 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    <ChannelOverviewMemberList multisigAddress={multisigAddress}/>
+                                    {/* <ChannelOverviewMemberList multisigAddress={multisigAddress}/> */}
                                 </div>)
                             }
                             {tab.id == 1 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    <ChannelOverviewLicenseList multisigAddress={multisigAddress}/>
+                                    {/* <ChannelOverviewLicenseList multisigAddress={multisigAddress}/> */}
                                 </div>
                             )}
                         </TabPanel>

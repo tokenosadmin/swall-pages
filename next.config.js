@@ -6,7 +6,7 @@ const nextConfig = {
     //     API_HOST: process.env.NEXT_PUBLIC_API_HOST,
     //     RPID: process.env.NEXT_PUBLIC_RPID
     // },
-  //reactStrictMode: true,
+  reactStrictMode: false,
   images: {
         remotePatterns: [
             {
