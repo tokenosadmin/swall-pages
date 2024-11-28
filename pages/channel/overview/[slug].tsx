@@ -16,7 +16,7 @@ import MyChatsReplyList from "components/my-chats-reply-list";
 import { fetchPost } from "client";
 import ChannelOverviewMemberList from "components/channel-overview-member-list";
 import ChannelOverviewLicenseList from "components/channel-overview-license-list";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE } from "const";
 import Link from "next/link";
 
 const responsive = {
@@ -100,7 +100,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                     </div>
                 </div>
                 <div className="px-10 w-screen">
-                    <button onClick={() => window.location.replace(`${CHANNEL_EXPLORE_API_ROUTE}`)} className="bg-sky hover:bg-sky/50 py-2 w-full rounded-xl my-4 text-white text-base font-bold font-default">
+                    <button onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}`)} className="bg-sky hover:bg-sky/50 py-2 w-full rounded-xl my-4 text-white text-base font-bold font-default">
                         <div className="flex justify-center items-center gap-x-2">
                             Explore Channels
                             <LuTv className="w-5 h-5 text-white"/>

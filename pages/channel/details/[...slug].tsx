@@ -33,12 +33,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let license = null
     let channel = await getChannelKV(owner, channel_id)
     let profile = await getProfileKV(owner, nostr.pub)
-    let checkRoleRes = await checkRole(channel_id, owner)
-    let role = {
-        isCreator: checkRoleRes?.isCreator || false ,
-        isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
-        isMember: checkRoleRes?.isMember || false
-    }
     let memberTotal = await getMemberTotal(owner, channel_id)
     let licenseTotal = await getLicenseTotal(owner, channel_id)
     let licenseByChannel = await getLicenseByChannel(owner, channel_id)

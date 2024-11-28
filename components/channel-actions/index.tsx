@@ -45,10 +45,19 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
     const handleBuyConfirm = async (suiPrice: number) => {
         setInbalance(false)
         let balance = await sui.getBalance({owner: multisigAddress})
+        // Get license price from channel pool
+        let channelPool: any = await sui.getObject({
+            id: channel.channel_pool_id,
+            options: {
+                showContent: true
+            }
+        })
+        //console.log(channelPool.data?.content?.fields?.last_price)
+        let price = channelPool.data?.content?.fields?.last_price
         // TODO get license price
-        if (parseInt(balance.totalBalance) < SUI_MIST * 2) {
+        if (parseInt(balance.totalBalance) < price) {
             console.log('in balance', balance.totalBalance)
-            console.log('required balance', SUI_MIST * 2)
+            console.log('required balance', price)
             setInbalance(true)
             return 
         }
@@ -169,7 +178,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
         })
         console.log('memberResult', memberResult)
         
-        window.location.replace(`${API_HOST}${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${owner}`)
+        window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)
     }
 
     const onJoin = async () => {
@@ -190,7 +199,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
         })
         console.log('memberResult', memberResult)
         
-        window.location.replace(`${API_HOST}${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${owner}`)
+        window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)
     }
 
     if (loading) {
@@ -198,21 +207,21 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
     }
 
     let actions = <div className="w-screen px-4 flex justify-around items-center my-2">
-                    <div className="group flex flex-col items-center">
+                    <div onClick={onJoin} className="group flex flex-col items-center">
                         <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                             <MdOutlineGroupAdd className="h-6 w-6 text-white"/>
                         </div>
-                        <div onClick={onJoin} className="text-sky group-hover:text-sky text-xs font-normal font-default">Join</div>
+                        <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Join</div>
                     </div>
                 </div>
     if (role?.isMember) {
         if (role?.isLicenseHolder) {
             actions = <div className="w-screen px-4 flex justify-around items-center my-2">
-                            <div className="group flex flex-col items-center">
+                            <div onClick={onExit}  className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <MdOutlineGroupRemove className="h-6 w-6 text-white"/>
                                 </div>
-                                <div onClick={onExit} className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
+                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
                             </div>
                             <div className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
@@ -228,8 +237,8 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                             </div>
                         </div>
         } else {
-            actions = <div onClick={onExit}  className="w-screen px-4 flex justify-around items-center my-2">
-                            <div className="group flex flex-col items-center">
+            actions = <div className="w-screen px-4 flex justify-around items-center my-2">
+                            <div onClick={onExit} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <MdOutlineGroupRemove className="h-6 w-6 text-white"/>
                                 </div>

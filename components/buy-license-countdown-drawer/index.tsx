@@ -43,10 +43,10 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                 id: channel.channel_pool_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
             })
-            console.log(channelPool.data?.content?.fields?.last_price)
+            console.log(channelPool.data?.content?.fields?.price)
             console.log(channelPool.data?.content?.fields?.param.fields.buy_protocol_fee)
             console.log(channelPool.data?.content?.fields?.param.fields.buy_subject_fee)
-            setToBeBoughtPrice(channelPool.data?.content?.fields?.last_price)
+            setToBeBoughtPrice(channelPool.data?.content?.fields?.price)
             setBuyProtocolFee(channelPool.data?.content?.fields?.param.fields.buy_protocol_fee)
             setSubjectFee(channelPool.data?.content?.fields?.param.fields.buy_subject_fee)
         }
