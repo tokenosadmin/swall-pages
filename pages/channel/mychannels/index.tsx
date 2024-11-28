@@ -16,9 +16,9 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             const multisig = await getMultisigKV(user.wallet);
             //console.log('multisig', JSON.stringify(multisig))
             if(multisig) {
-                router.push(`${CHANNEL_MYCHANNELS_ROUTE}/${multisig}`);
+                window.location.replace(`${CHANNEL_MYCHANNELS_ROUTE}/${multisig}`);
             } else {
-                router.push(`/redirect?redirectTo=${asPath}`);
+                window.location.replace(`/redirect?redirectTo=${asPath}`);
             }
         }
         checkMultisig();
