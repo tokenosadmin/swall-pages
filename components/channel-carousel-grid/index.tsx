@@ -1,5 +1,5 @@
 import { BookmarkIcon } from "@heroicons/react/24/outline";
-import { FaBookmark } from "react-icons/fa";
+import { FaBookmark, FaRegBookmark } from "react-icons/fa";
 import { keysAtom } from "atoms";
 import axios from "axios";
 import { useAtom } from "jotai";
@@ -48,7 +48,7 @@ export default function ChannelCarouselGrid({multisigAddress, channel}: {multisi
         <div className="flex justify-between items-center mt-2">
             <div className="text-lg font-bold font-default text-purpple">{channel.channel_name}</div>
             <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
-                <FaBookmark  className="w-4 h-4 text-white"/>
+                <FaRegBookmark  className="w-4 h-4 text-white"/>
             </div>
         </div>
         <div className="flex items-center gap-x-2 mt-2">

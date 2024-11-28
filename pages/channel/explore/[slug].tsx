@@ -50,9 +50,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
     useEffect(() => {
         const getData = async () => {
           //console.log('in my transaction ' + currentPage)
-          axios
+            axios
               .post(CHANNEL_EXPLORE_API_ROUTE, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 5 })
-              .then((res) =>{
+              .then((res) => {
                 // if (res.data.length === 0) {
                 //   setHasMore(false);
                 // }  else {
@@ -63,8 +63,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
               .catch((err) => console.log(err))
               .finally ( () => {
                 setLoading(false)
-              })
-               
+              })   
         }
         getData();
     }, [multisigAddress]);

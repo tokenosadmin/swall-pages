@@ -1,11 +1,11 @@
 import { BookmarkIcon } from "@heroicons/react/24/outline";
 import { keysAtom } from "atoms";
 import axios from "axios";
-import { LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE } from "const";
+import { CHANNEL_DETAILS_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE } from "const";
 import { useAtom } from "jotai";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import { FaBookmark } from "react-icons/fa";
+import { FaBookmark, FaRegBookmark } from "react-icons/fa";
 import { HiMiniUserGroup } from "react-icons/hi2";
 import { TbLicense } from "react-icons/tb";
 
@@ -39,13 +39,13 @@ export default function ExploreChannelsListItem({channel, multisigAddress}: {cha
     }, [multisigAddress]);
 
     return (
-        <div onClick={() => router.push(`/channel/${channel.channel_event_id}`)} key={channel.id} className="flex shadow-md mt-2 px-2 py-2 gap-x-2">
+        <div onClick={() => router.push(`${CHANNEL_DETAILS_ROUTE}/${channel.channel_event_id}/${channel.owner}`)} key={channel.id} className="flex shadow-md mt-2 px-2 py-2 gap-x-2">
             <img src={channel.banner} className="w-36 h-24 rounded-xl"></img>
             <div className="flex flex-col w-full">
                 <div className="flex justify-between items-center">
                     <div className="text-lg font-bold font-default text-purpple">{channel.channel_name}</div>
                     <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
-                        <FaBookmark  className="w-4 h-4 text-white"/>
+                        <FaRegBookmark  className="w-4 h-4 text-white"/>
                     </div>
                 </div>
                 <div className="flex items-center gap-x-2 mt-2">
