@@ -1,59 +1,78 @@
 import { ArrowLeftIcon } from "@heroicons/react/24/outline"
 import { getChannelKV } from "client";
 import { IoWalletOutline } from "react-icons/io5";
-import { CHANNEL_OVERVIEW_ROUTE, WALLET_HOME_ROUTE } from "const"
+import { CHANNEL_FEE_USD, CHANNEL_OVERVIEW_ROUTE, SUI_MIST, WALLET_HOME_ROUTE } from "const"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { SUI_USD_PRICE_OBJECT_ID } from "lib/api/move";
+import { sui } from "lib/api/shinami";
+import ChannelFeeStructure from "components/channel-fee-structure";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
+
     const { slug } = context.params as { slug: string };
-    let channel_id = ''
-    if ( context.query.channel_id ) {
-      channel_id = context.query.channel_id as string
-      //console.log('in redirect channelId ' + channel_id)
+    let channel_id = slug[0]
+    let owner = slug[1]
+
+    let channel = null
+    let channelRes = await getChannelKV(owner, channel_id)
+    if (channelRes) {
+        channel = channelRes
     }
-    
-    let multisigAddress = slug
-    let channel = await getChannelKV(multisigAddress, channel_id)
-    //console.log('in channel confirm', JSON.stringify(channel))
-    return { props: { multisigAddress, channel: channel } };
+
+
+    return { props: { owner, channel: channel } };
 }
 
 
 
-export default withZkLoginSessionRequired( ({ channel } 
-    : { channel: any }) => {
+export default withZkLoginSessionRequired( ({ owner, channel } 
+    : { owner: string, channel: any }) => {
 
     const [price, setPrice] = useState(0)
 
+    // useEffect(() => {
+    //     const getData = async () => {
+    //         let API_HOST2 = 'https://api.binance.com'
+    //         axios
+    //         .get(`${API_HOST2}/api/v3/ticker/price`)
+    //         .then((res) => {
+    //             //console.log(JSON.stringify(res.data))
+    //             if (res.data && res.data.length > 0) {
+    //                 let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
+    //                 setPrice(pr[0].price)
+    //             }
+    //         })
+    //         .catch((err) => console.log(err))
+    //     }
+    //     const interval = setInterval(() => {
+    //         // Logic to refresh the drawer content
+    //         console.log("Refreshing drawer content");
+    //         getData()
+    //         // You can add any state update or API call here to refresh the content
+    //     }, 10000); // 5000 milliseconds = 5 seconds
+
+    //     return () => clearInterval(interval); // Cleanup interval on component unmount
+        
+    // }, [])
+
     useEffect(() => {
         const getData = async () => {
-            let API_HOST2 = 'https://api.binance.com'
-            axios
-            .get(`${API_HOST2}/api/v3/ticker/price`)
-            .then((res) => {
-                //console.log(JSON.stringify(res.data))
-                if (res.data && res.data.length > 0) {
-                    let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
-                    setPrice(pr[0].price)
-                }
+            let suiUsePriceData: any= await sui.getObject({
+                id: SUI_USD_PRICE_OBJECT_ID,
+                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
-            .catch((err) => console.log(err))
+            console.log(suiUsePriceData.data?.content?.fields.price)
+            let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
+            setPrice(suiUSDMIST / SUI_MIST)
         }
-        const interval = setInterval(() => {
-            // Logic to refresh the drawer content
-            console.log("Refreshing drawer content");
-            getData()
-            // You can add any state update or API call here to refresh the content
-        }, 10000); // 5000 milliseconds = 5 seconds
+        getData()
+    }, [channel])
 
-        return () => clearInterval(interval); // Cleanup interval on component unmount
-        
-    }, [])
 
 
     return (
@@ -83,14 +102,15 @@ export default withZkLoginSessionRequired( ({ channel }
             <div className="text-violet-950 text-sm font-normal font-default px-2 mt-2">
             Your new channel has been successfully processed. The transaction is complete, and your account will reflect the completed purchase shortly.
             </div>
-            <div className="shadow-lg rounded-xl bg-zinc-200 mt-4 px-4 mx-2">
+            <ChannelFeeStructure channelName={channel.channel_name} price={price} />
+            {/* <div className="shadow-lg rounded-xl bg-zinc-200 mt-4 px-4 mx-2">
                 <div className="flex justify-between py-2 border-b border-zinc-500">
                     <div className="text-zinc-500 text-sm font-normal font-default">Channel Name</div>
-                    <div className="text-violet-950 text-sm font-normal font-default">{channel.channelName}</div>
+                    <div className="text-violet-950 text-sm font-normal font-default">{channel.channel_name}</div>
                 </div>
                 <div className="flex justify-between py-2">
-                    <div className="text-zinc-500 text-sm font-normal font-default">Channel Price ≈ { Math.round(price * 2 * 100) / 100} USD</div>
-                    <div className="text-violet-950 text-sm font-normal font-default">2 SUI</div>
+                    <div className="text-zinc-500 text-sm font-normal font-default">Channel Price (USD)</div>
+                    <div className="text-violet-950 text-sm font-normal font-default">$ {CHANNEL_FEE_USD}</div>
                 </div>
                 <div className="flex justify-between py-2">
                     <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
@@ -104,7 +124,7 @@ export default withZkLoginSessionRequired( ({ channel }
                     <div className="text-zinc-500 text-sm font-bold font-default">Total Amount ≈ { Math.round(price *  2.2 * 100) / 100} USD</div>
                     <div className="text-violet-950 text-sm font-normal font-default">2.2 SUI</div>
                 </div>
-            </div>
+            </div> */}
         </div>
     )
 })

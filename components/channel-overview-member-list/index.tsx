@@ -85,18 +85,20 @@ const ChannelOverviewMemberList = ({multisigAddress}: {multisigAddress: string})
         (<div className="flex justify-center">
         <table className="">
             <thead className="">
-                <th className="font-bold px-2">
-                    Date
-                </th>
-                <th className="font-bold px-2">
-                    Total
-                </th>
-                <th className="font-bold px-2">
-                    Member+
-                </th>
-                <th className="font-bold px-2">
-                    Member-
-                </th>
+                <tr className="text-center">
+                    <th className="font-bold px-2">
+                        Date
+                    </th>
+                    <th className="font-bold px-2">
+                        Total
+                    </th>
+                    <th className="font-bold px-2">
+                        Member+
+                    </th>
+                    <th className="font-bold px-2">
+                        Member-
+                    </th>
+                </tr>
             </thead>
             <tbody>
                 {keys.map(k => (

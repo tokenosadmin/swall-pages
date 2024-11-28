@@ -18,9 +18,7 @@ import {
 } from "lib/zklogin/server/pages";
 import { mask, validate } from "superstruct";
 import {  BuyLicenseRequest, LicenseResponse, } from "lib/shared/interfaces";
-import { CHANNEL_MUTATEDB_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_TRANSACTION_TYPE } from "const";
 import { ChannelCreated, LicenseCreated } from "types";
-import { fetchPost } from "client";
 
 
 const buildTx: GaslessTransactionBuilder = async ( req ) => {

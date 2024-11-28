@@ -133,6 +133,7 @@ CREATE TABLE "channels" (
     "interval_id" TEXT NOT NULL,
     "sui_usd_price_id" TEXT NOT NULL,
     "channel_fee_id" TEXT NOT NULL,
+    "price_mist" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -323,9 +324,6 @@ CREATE UNIQUE INDEX "licenses_digest_key" ON "licenses"("digest");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "licenses_event_id_key" ON "licenses"("event_id");
-
--- CreateIndex
-CREATE UNIQUE INDEX "licenses_channel_digest_owner_type_status_key" ON "licenses"("channel_digest", "owner", "type", "status");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "contacts_event_id_key" ON "contacts"("event_id");

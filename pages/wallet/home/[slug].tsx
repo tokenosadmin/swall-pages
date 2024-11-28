@@ -15,7 +15,8 @@ import { get } from "@github/webauthn-json";
 import axios from "axios";
 import { sui } from "lib/api/shinami";
 import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE,
-     LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, 
+     LICENSE_MUTATEKV_API_ROUTE,
+     LICENSE_SELL_MUTATEDB_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, 
      SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
 import { fetchPost, getChannelKV, getLicenseByEventId } from "client";
 import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
@@ -109,12 +110,12 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
         const getPrice = async () => {
             let API_HOST2 = 'https://api.binance.com'
             axios
-                .get(`${API_HOST2}/api/v3/ticker/price`)
+                .get(`${API_HOST2}/api/v3/ticker/price?symbol=SUIUSDT`)
                 .then((res) => {
-                    if (res.data && res.data.length > 0) {
-                        let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
+                    if (res.data) {
+                        //let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
                         //console.log(pr[0].price)
-                        setPrice(pr[0].price)
+                        setPrice(res.data.price)
                     }
                 // setPrice(res.data)
                 })
@@ -185,13 +186,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             },
         });
         if (verifyRes.ok) {
-            setSellOpen(false)
             let tx = await sellLicense({
                 multisigAddress: multisigAddress,
                 protocol_destination: '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b',
                 channel_pool_id: channel.channel_pool_id,
                 keyPair: localSession.ephemeralKeyPair,
             })
+            setSellOpen(false)
             if (error) {
                 setError(error)
                 return
@@ -226,12 +227,17 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                 package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
                 interval_id: `${INTERVAL_OBJECT_ID}`,
                 updated_at: new Date(),
-                status: LICENSE_STATUS.INACTIVE
+                status: LICENSE_STATUS.ACTIVE
             }
-            let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
+            let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_SELL_MUTATEDB_API_ROUTE}`, licenseBody)
             console.log(licenseDbRes)
 
-            let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, null)
+            let licenseKV = {
+                multisigAddress: multisigAddress,
+                eventID: channel.event_id,
+            }
+
+            let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKV)
             console.log('in license kv', JSON.stringify(licenseKVRes))
             
             let totalRes = {
@@ -253,11 +259,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             setError(message);
         }
         
-        window.location.replace(`/${WALLET_HOME_ROUTE}/${multisigAddress}?activeIndex=2`)
+        window.location.replace(`${API_HOST}${WALLET_HOME_ROUTE}/${multisigAddress}?activeIndex=2`)
     }
 
     const handleLicenseSelect = (license: any) => {
-        console.log('license select ' + JSON.stringify(license))
+       // console.log('license select ' + JSON.stringify(license))
         setLicenseSelected(license)
     }
 
@@ -430,7 +436,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                                 )} 
                                 {licenseToBeSold ? (
                                     <div className="mt-4 pb-20">
-                                        <WalletLicenseSingle licenseToBeSold={licenseToBeSold} onLicenseChange={handleLicenseSelect} price={price}/>
+                                        <WalletLicenseSingle licenseSelected={licenseSelected} licenseToBeSold={licenseToBeSold} onLicenseChange={handleLicenseSelect} price={price}/>
                                     </div>
                                 ) : (
                                     <div className="mt-4 pb-20">

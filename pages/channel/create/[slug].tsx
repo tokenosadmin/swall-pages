@@ -9,12 +9,14 @@ import { useState } from "react";
 import ImageUploading from 'react-images-uploading'
 import { Drawer } from "vaul";
 import { CHANNEL_CONFIRM_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, 
-    CHANNEL_OVERVIEW_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
+    CHANNEL_OVERVIEW_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
     LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, 
      MEMBER_MUTATEDB_API_ROUTE, SUI_MIST, 
     LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE,
     MEMBER_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE,
-    LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE} from 'const';
+    LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE,
+    PROTOCOL_DESTINATION,
+    LICENSE_BUY_MUTATEDB_API_ROUTE} from 'const';
 import { cropImage } from "utils/crop";
 import Cropper from "react-easy-crop";
 import {
@@ -140,25 +142,39 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
     const [banner, setBanner] = useState('')
     const [channelName, setChannelName] = useState('')
     const [description, setDescription] = useState('')
-    const [images, setImages] = React.useState([]);
     const [errorMessage, setErrorMessage] = useState('');
-    const [countdown, setCountdown] = useState(10); 
     const [inbalance, setInbalance] = useState(false)
     const [confirmOpen, setConfirmOpen] = useState(false)
     const [raven] = useAtom(ravenAtom);
-    const [keys] = useAtom(keysAtom)
-    const [toastOpen, setToastOpen] = useState(false)
     const [image, setImage] = useState<any>([]);
-    const [croppedImage, setCroppedImage] = useState(null);
-    const [dialogOpen, setDialogOpen] = useState(false);
-    const [crop, setCrop] = useState({ x: 0, y: 0 });
-    const [zoom, setZoom] = useState(1);
-    const [price , setPrice] = useState(0)
     const router = useRouter()
     const [challenge, setChallenge] = useState("");
-    const {mutateAsync: createChannel, isPending: isCreating } = useChannelMutation()
-    const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+    const [dialogOpen, setDialogOpen] = useState(false)
+    const [suiUSDMIST, setSuiUSDMIST] = useState(0)
+    const [channelFeeMIST, setChannelFeeMIST] = useState(0)
+    const {mutateAsync: createChannel, isPending: isCreating } = useChannelMutation(setErrorMessage)
 
+
+    useEffect(() => {
+        const getData = async () => {
+            let suiUsePriceData: any= await sui.getObject({
+                id: SUI_USD_PRICE_OBJECT_ID,
+                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+            })
+            console.log(suiUsePriceData.data?.content?.fields.price)
+            let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
+            setSuiUSDMIST(suiUSDMIST)
+        
+            let channelFeeData: any= await sui.getObject({
+                id: CHANNEL_FEE_OBJECT_ID,
+                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+            })
+            console.log(channelFeeData.data?.content?.fields.price)
+            let channelFeeMIST = channelFeeData.data?.content?.fields.price * SUI_MIST
+            setChannelFeeMIST(channelFeeMIST)
+        }
+        getData()
+    }, [])
 
 
     // useEffect(() => {
@@ -313,17 +329,17 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
         //localStorage.setItem("drawerOpen", JSON.stringify(true));
     }
 
-    const handleConfirm = async () => {
+    const handleConfirm = async (amount: number) => {
         console.log('multisig address', multisigAddress)
         let balance = await sui.getBalance({owner: multisigAddress})
-        if (parseInt(balance.totalBalance) < SUI_MIST * 2) {
+        console.log('required balance', amount)
+        if (parseInt(balance.totalBalance) < amount) {
             console.log('in balance', balance.totalBalance)
-            console.log('required balance', SUI_MIST * 2)
+            
             setInbalance(true)
             return 
         }
         setError("");
-        setDialogOpen(false)
         const credential = await get({
             publicKey: {
               challenge,
@@ -343,6 +359,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
         });
         let channelEvent = null
         if (verifyRes.ok) {
+            setConfirmOpen(false)
             const file = image[0].file;
             let uploaded = await fetch('/api/upload', {
                 method: 'POST',
@@ -362,9 +379,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 multisigAddress: multisigAddress,
                 coin_count: balance.coinObjectCount.toString(),
                 name: channelName,
+                channelFeeMIST: channelFeeMIST.toString(),
+                suiUSDMIST: suiUSDMIST.toString(),
                 description: description,
                 avatar: result.url,
-                protocol_destination: '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b',
+                protocol_destination: PROTOCOL_DESTINATION,
                 keyPair: localSession.ephemeralKeyPair,
             })
             // channel 
@@ -390,6 +409,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 interval_id: INTERVAL_OBJECT_ID,
                 sui_usd_price_id: SUI_USD_PRICE_OBJECT_ID,
                 channel_fee_id: CHANNEL_FEE_OBJECT_ID,
+                price_mist: suiUSDMIST,
                 created_at: new Date(),
                 updated_at: new Date()
             }
@@ -437,7 +457,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 updated_at: new Date(),
                 status: LICENSE_STATUS.ACTIVE
             }
-            let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
+            let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_BUY_MUTATEDB_API_ROUTE}`, licenseBody)
             let licenseKVBody = {
                 license: licenseDbRes,
                 multisigAddress: multisigAddress,
@@ -476,7 +496,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             console.log(memberChannelTotal)
 
             let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
-            window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${multisigAddress}?channel_id=${channelEvent?.id}`)
+            window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${channelEvent?.id}/${multisigAddress}`)
         } else {
             const { message } = await verifyRes.json();
             setError(message);

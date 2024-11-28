@@ -12,7 +12,7 @@ import { Drawer } from "vaul";
 import { AreaChart, XAxis, YAxis, Tooltip, Legend, Area } from 'recharts';
 import { useAtom } from "jotai";
 import { ravenAtom } from "atoms";
-import { LICENSE_CREATE_BUY_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_REMOVE_BUY_KV_API_ROUTE, SUI_MIST } from "const";
+import { LICENSE_CREATE_BUY_KV_API_ROUTE, LICENSE_BUY_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, LICENSE_REMOVE_BUY_KV_API_ROUTE, SUI_MIST } from "const";
 import { supported, create, get } from "@github/webauthn-json";
 import { sui } from "lib/api/shinami";
 import { API_HOST, RPID } from "lib/api/move";
@@ -233,7 +233,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ch
                     created_at: new Date(),
                     updated_at: new Date()
                 }
-                let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
+                let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_BUY_MUTATEDB_API_ROUTE}`, licenseBody)
 
                 // save into kv
                 let licenseKVBody = {

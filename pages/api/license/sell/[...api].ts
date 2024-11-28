@@ -18,9 +18,7 @@ import {
 } from "lib/zklogin/server/pages";
 import { mask, validate } from "superstruct";
 import {  LicenseResponse, SellLicenseRequest, } from "lib/shared/interfaces";
-import { CHANNEL_MUTATEDB_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEFALSE_API_ROUTE, LICENSE_TRANSACTION_TYPE } from "const";
-import { ChannelCreated, LicenseCreated, LicenseSold } from "types";
-import { fetchPost } from "client";
+import { LicenseSold } from "types";
 
 
 const buildTx: GaslessTransactionBuilder = async ( req ) => {
@@ -69,13 +67,6 @@ const parseTxRes: TransactionResponseParser<LicenseResponse> = async (req, txRes
     // Requires "showEvents: true" in tx response options.
     const event = first(txRes.events);
     if (!event) throw new Error("Event missing from tx response");
-
-    // mutate false
-
-    await fetchPost(`${API_HOST}${LICENSE_MUTATEFALSE_API_ROUTE}`, {
-        digest: txRes.digest,
-        state: 'INACTIVE'
-    })
 
     let licenseSoldData = txRes.events?.at(0)?.parsedJson as LicenseSold;
     // let licenseBody = {

@@ -1,5 +1,6 @@
 import { fetchPost } from "client"
 import { useEffect, useState } from "react"
+import { truncate } from "utils/truncate"
 
 
 export default function ChannelPriceHistoryItem({priceHistoryKey} : {priceHistoryKey: any}) {
@@ -7,30 +8,30 @@ export default function ChannelPriceHistoryItem({priceHistoryKey} : {priceHistor
     const [priceHistory, setPriceHistory] = useState<any>(null)
 
     useEffect(() => {
-        const getMember = async () => {
+        const getPriceHistory = async () => {
             let priceHistory = await fetchPost('/api/getPriceHistoryKV', {
                 keyByDay: priceHistoryKey
             })
-            //console.log('in member overview ' + memberOverviewKey + ' ' + memberOverview)
+            //console.log('in price history ' + priceHistoryKey + ' ' + JSON.stringify(priceHistory))
             setPriceHistory(priceHistory)
         }
-        getMember()
+        getPriceHistory()
     }, [])
 
 
     return (
         <>
             <td>
-                {priceHistory?.date}
+                {priceHistoryKey && priceHistoryKey.split(':')[0]}
             </td>
             <td>
-                {priceHistory?.toal}
+                {priceHistory?.licenseTotal}
             </td>
             <td>
-                {priceHistory?.priceSUI}
+                {priceHistory?.licenseSUIPrice}
             </td>
             <td>
-                {priceHistory?.priceUSD}
+                {priceHistory?.licenseUSDPrice}
             </td>
         </>
     )

@@ -38,7 +38,7 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
       axios
           .post('/api/channel/totalKV', { channel_event_id: channel.event_id })
           .then((res) => {
-            console.log('channel price history list ' + JSON.stringify(res.data))
+            //console.log('channel price history list ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
               setHasMore(false);
             }  else {
@@ -88,30 +88,20 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
         (<div className="flex justify-center">
         <table className="mt-4">
             <thead className="">
-                <th className="font-bold px-2">
-                    Date
-                </th>
-                <th className="font-bold px-2">
-                    Total
-                </th>
-                {/* <th className="font-bold px-2">
-                    Member+
-                </th>
-                <th className="font-bold px-2">
-                    Member-
-                </th> */}
-                {/* <th className="font-bold px-2">
-                    License+
-                </th>
-                <th className="font-bold px-2">
-                    License-
-                </th> */}
-                <th className="font-bold px-2">
-                    SUI Price
-                </th>
-                <th className="font-bold px-2">
-                    USD Price
-                </th>
+                <tr className="text-center">
+                    <th className="font-bold px-2">
+                        Date
+                    </th>
+                    <th className="font-bold px-2">
+                        Total
+                    </th>
+                    <th className="font-bold px-2">
+                        SUI Price
+                    </th>
+                    <th className="font-bold px-2">
+                        USD Price
+                    </th>
+                </tr>
             </thead>
             <tbody>
                 {keys.map(k => (

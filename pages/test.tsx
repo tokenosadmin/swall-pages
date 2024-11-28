@@ -26,11 +26,11 @@ export default function Test() {
 
     const getFaucet = async () => {
         const host = 'https://faucet.testnet.sui.io'
-        const recipient = '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'
+        const recipient = '0x0842d08d7ad533fd63a8b058eb0bb93daf762da81da5728222ce13800c82332e'
         //const res = await requestSuiFromFaucetV1({ host, recipient });
-       //const balance = await sui.getBalance({ owner : '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'})
+       // const balance = await sui.getBalance({ owner : '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'})
         
-        let res = await fetchPost("/api/faucet", {})
+        let res = await fetchPost("/api/faucet", {recipient: recipient, host: host})
         console.log('in test ' + JSON.stringify(res))
         if (res.error) {
             setError(res.error)
@@ -159,12 +159,12 @@ export default function Test() {
         {/* <h1>Page with Disabled Back Button</h1>
         {profiles.length}
         {profiles.map(p => <div key={p.id}>{p.id} {JSON.stringify(p)}</div>)} */}
-        {/* <button onClick={getFaucet}>Get Faucet</button> */}
+        <button onClick={getFaucet}>Get Faucet</button>
         {/* <button onClick={getKV}>Get KV Keys</button> */}
         {/* {error && <div>{error}</div>} */}
-        {/* {faucet && <div>{JSON.stringify(faucet)}</div>}
-        {balance && <div>{JSON.stringify(balance)}</div>} */}
-        <div>License USD Price</div>
+        {faucet && <div>{JSON.stringify(faucet)}</div>}
+        {balance && <div>{JSON.stringify(balance)}</div>}
+        {/* <div>License USD Price</div>
         <input type="text" value={licenseSUIPrice} onChange={e => setLicenseSUIPrice(e.target.value)} />
         <div>License SUI Price</div>
         <input type="text" value={licenseUSDPrice} onChange={e => setLicenseUSDPrice(e.target.value)} />
@@ -174,6 +174,6 @@ export default function Test() {
             <button onClick={handleBuy}>Buy</button>
             <button onClick={handleSell}>Sell</button>
         </div>
-        {result && <div>{JSON.stringify(result)}</div>}
+        {result && <div>{JSON.stringify(result)}</div>} */}
     </div>
 }   

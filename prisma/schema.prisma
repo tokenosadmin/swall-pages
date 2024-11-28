@@ -131,6 +131,7 @@ model channels {
   interval_id         String
   sui_usd_price_id    String
   channel_fee_id      String
+  price_mist          String
   created_at          DateTime  @default(now())
   updated_at          DateTime  @updatedAt
 }
@@ -226,7 +227,6 @@ model licenses {
 	created_at          DateTime  @default(now())
   updated_at          DateTime  @updatedAt
   status              String    @default("ACTIVE")
-  @@unique(name: "identifier", [channel_digest, owner, type, status])
 }
 
 model contacts {

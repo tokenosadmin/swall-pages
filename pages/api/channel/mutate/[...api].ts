@@ -18,7 +18,7 @@ import {
 } from "lib/zklogin/server/pages";
 import { mask, validate } from "superstruct";
 import {  ChannelRequest, ChannelResponse, CommonResponse, } from "lib/shared/interfaces";
-import { CHANNEL_MUTATEDB_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_TRANSACTION_TYPE, SUI_MIST } from "const";
+import { NETWORK_FEE_PERCENT, SUI_MIST } from "const";
 import { ChannelCreated, LicenseCreated } from "types";
 import { fetchPost } from "client";
 
@@ -31,19 +31,24 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
   
     console.log("Preparing create buy tx for zkLogin wallet", multisigAddress);
 
-    let suiUsePriceData: any= await sui.getObject({
-        id: SUI_USD_PRICE_OBJECT_ID,
-        options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-    })
-    console.log(suiUsePriceData.data?.content?.fields.price)
-    let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
+    // let suiUsePriceData: any= await sui.getObject({
+    //     id: SUI_USD_PRICE_OBJECT_ID,
+    //     options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+    // })
+    // console.log(suiUsePriceData.data?.content?.fields.price)
+    // let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
 
-    let channelFeeData: any= await sui.getObject({
-        id: CHANNEL_FEE_OBJECT_ID,
-        options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-    })
-    console.log(channelFeeData.data?.content?.fields.price)
-    let channelFeeMIST = channelFeeData.data?.content?.fields.price * SUI_MIST
+    // let channelFeeData: any= await sui.getObject({
+    //     id: CHANNEL_FEE_OBJECT_ID,
+    //     options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+    // })
+    // console.log(channelFeeData.data?.content?.fields.price)
+    // let channelFeeMIST = channelFeeData.data?.content?.fields.price * SUI_MIST
+
+
+    let networkFeeMIST = req.body.channelFeeMIST * NETWORK_FEE_PERCENT / 100
+
+    let totalFeeMIST = req.body.channelFeeMIST + networkFeeMIST
 
     let coindata = await sui.getCoins({owner: multisigAddress})
 
@@ -60,7 +65,7 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 i = i + 1;   
             }
         }
-        let amount = Math.floor((channelFeeMIST / suiUSDMIST) * SUI_MIST)
+        let amount = Math.floor((totalFeeMIST / req.body.suiUSDMIST))
         console.log("amount", amount)
         const [payment] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [amount])
         //console.log("txb.setSender", req.body.multisigAddress);
@@ -93,39 +98,8 @@ const parseTxRes: TransactionResponseParser<ChannelResponse> = async (req, txRes
     if (!event) throw new Error("Event missing from tx response");
 
     let channelCreatedData = txRes.events?.at(0)?.parsedJson as ChannelCreated;
-    // let body = {
-    //     owner: channelCreatedData.owner,
-    //     digest: txRes.digest,
-    //     channel_id: channelCreatedData.channel_id,
-    //     channel_pool_id: channelCreatedData.channel_pool_id,
-    //     current_address: user.wallet,
-    //     channel_meta_id: channelCreatedData.id,
-    //     package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
-    //     interval_id: `${INTERVAL_OBJECT_ID}`,
-    //     created_at: new Date(),
-    //     updated_at: new Date()
-    // }
-    // const channelRes = await fetchPost(`${API_HOST}${CHANNEL_MUTATEDB_API_ROUTE}`, body)
+
     let licenseCreatedData = txRes.events?.at(1)?.parsedJson as LicenseCreated;
-    // let licenseBody = {
-    //     digest: txRes.digest,
-    //     channel_digest: txRes.digest,
-    //     license_id: licenseCreatedData.license_id,
-    //     channel_pool_id: licenseCreatedData.channel_pool_id,
-    //     owner: licenseCreatedData.buyer,
-    //     current_address: user.wallet,
-    //     price: licenseCreatedData.price,
-    //     type: LICENSE_TRANSACTION_TYPE.BUY,
-    //     buy_protocol_fee: licenseCreatedData.buy_protocol_fee,
-    //     buy_subject_fee: licenseCreatedData.buy_subject_fee,
-    //     coefficient: licenseCreatedData.coefficient,
-    //     timestamp_ms: licenseCreatedData.timestamp_ms,
-    //     package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
-    //     interval_id: `${INTERVAL_OBJECT_ID}`,
-    //     created_at: new Date(),
-    //     updated_at: new Date()
-    // }
-    //const licenseRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
 
     return { txDigest: txRes.digest, channel: channelCreatedData, license: licenseCreatedData };
 };

@@ -8,7 +8,7 @@ import { MdOutlineGroupAdd } from "react-icons/md";
 import { MdOutlineGroupRemove } from "react-icons/md";
 import { fetchPost } from "client";
 import { get } from "@github/webauthn-json";
-import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE, LICENSE_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
+import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE, LICENSE_BUY_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
     LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, POST_CHANNEL_ROUTE, 
     PROTOCOL_DESTINATION, SUI_MIST, WALLET_HOME_ROUTE } from "const";
 import { ravenAtom } from "atoms";
@@ -21,8 +21,8 @@ import { useLicenseBuyMutation } from "lib/hooks/api";
 import { Kind } from "nostr-tools";
 
 
-export default function ChannelActions ({role, channel, nostr, multisigAddress, session, license} 
-    : {role: any, channel: any, nostr: any, multisigAddress: any, session: any, license: any}) {
+export default function ChannelActions ({role, channel, nostr, multisigAddress, session, license, owner, onLoadingChange } 
+    : {role: any, channel: any, nostr: any, multisigAddress: any, session: any, license: any, owner: any, onLoadingChange: any }) {
     let { user, localSession } = session
     let { isCreator, isLicenseHolder, isMember } = role
     const [raven] = useAtom(ravenAtom)
@@ -31,7 +31,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
     const [inbalance, setInbalance] = useState(false)
     const [error, setError] = useState("")
     const [challenge, setChallenge] = useState("");
-    const {mutateAsync: buyLicense, isPending: isBuying } = useLicenseBuyMutation()
+    const {mutateAsync: buyLicense, isPending: isBuying } = useLicenseBuyMutation(setError)
     const router = useRouter()
 
 
@@ -69,6 +69,14 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                 coin_count: balance.coinObjectCount.toString(),
                 keyPair: localSession.ephemeralKeyPair
             })
+            // console.log('tx', tx.success)
+            // console.log('error', error)
+            // if (tx.success === false) {
+            //    // setError(error)
+            //     setBuyConfirm(false)
+            //     return
+            // }
+
             let license = {
                 channel_event_id: channel.event_id,
                 owner: multisigAddress,
@@ -102,7 +110,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                 updated_at: new Date(),
                 status: LICENSE_STATUS.ACTIVE
             }
-            let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
+            let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_BUY_MUTATEDB_API_ROUTE}`, licenseBody)
             console.log(licenseDbRes)
             let totalRes = {
                 multisigAddress: multisigAddress
@@ -130,7 +138,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
             setError(message);
         }
         
-        window.location.replace(`/${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${multisigAddress}`)
+        window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)
     }
 
     const onExit = async () => {
@@ -151,7 +159,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
         })
         console.log('memberResult', memberResult)
         
-        window.location.replace(`/${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${multisigAddress}`)
+        window.location.replace(`${API_HOST}${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${owner}`)
     }
 
     const onJoin = async () => {
@@ -172,7 +180,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
         })
         console.log('memberResult', memberResult)
         
-        window.location.replace(`/${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${multisigAddress}`)
+        window.location.replace(`${API_HOST}${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${owner}`)
     }
 
     let actions = <div className="w-screen px-4 flex justify-around items-center my-2">
@@ -213,20 +221,20 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
                             </div>
-                            <div onClick={() => setBuyConfirm(true)} className="group flex flex-col items-center">
+                            <div onClick={() => setBuyConfirm(true)}  className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <LuBookPlus className="h-6 w-6 text-white"/>
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Buy License</div>
-                                <BuyLicenseCountdownDrawer
-                                    isOpen={buyConfirm}
-                                    channelName={channel.name}
-                                    inbalance={inbalance}
-                                    onClose={() => setBuyConfirm(false)}
-                                    onConfirm={handleBuyConfirm}
-                                    initialCountdown={10} // Set initial countdown time
-                                />
                             </div>
+                            <BuyLicenseCountdownDrawer
+                                isOpen={buyConfirm}
+                                channel={channel}
+                                inbalance={inbalance}
+                                onClose={() => setBuyConfirm(false)}
+                                onConfirm={handleBuyConfirm}
+                                initialCountdown={10} // Set initial countdown time
+                             />
                         </div>
         }
     }
@@ -268,19 +276,32 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                             </div>
                             <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
                         </div>
-                        <div className="group flex flex-col items-center">
+                        <div onClick={() => setBuyConfirm(true)} className="group flex flex-col items-center">
                             <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                 <LuBookPlus className="h-6 w-6 text-white"/>
                             </div>
                             <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Buy License</div>
                         </div>
+                        <BuyLicenseCountdownDrawer
+                            isOpen={buyConfirm}
+                            channel={channel}
+                            inbalance={inbalance}
+                            onClose={() => setBuyConfirm(false)}
+                            onConfirm={handleBuyConfirm}
+                            initialCountdown={10} // Set initial countdown time
+                        />
                     </div>
         }
+    }
+
+    if (isBuying) {
+        onLoadingChange(true)
     }
 
     return (
         <>
             {actions}
+            {error && (<div className="text-red-500 text-sm font-bold font-default text-center">{error}</div>)}
         </>
     )
 }

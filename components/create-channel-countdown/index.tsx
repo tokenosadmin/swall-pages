@@ -1,5 +1,8 @@
 import axios from "axios";
-import { WALLET_HOME_ROUTE } from "const";
+import ChannelFeeStructure from "components/channel-fee-structure";
+import { CHANNEL_FEE_USD, NETWORK_FEE_PERCENT, SUI_MIST, WALLET_HOME_ROUTE } from "const";
+import { SUI_USD_PRICE_OBJECT_ID } from "lib/api/move";
+import { sui } from "lib/api/shinami";
 import React, { useEffect, useState } from "react";
 import { Drawer } from "vaul";
 
@@ -8,7 +11,7 @@ interface CountdownDrawerProps {
     channelName: string;
     inbalance: boolean;
     onClose: () => void;
-    onConfirm: () => void;
+    onConfirm: (amount: number) => void;
     initialCountdown: number;
 }
 
@@ -16,21 +19,31 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
     const [countdown, setCountdown] = useState(initialCountdown);
     const [price, setPrice] = useState<number>(0)
 
+    // const getData = async () => {
+    //     const API_HOST2 = 'https://api.binance.com';
+    //     try {
+    //         const res = await axios.get(`${API_HOST2}/api/v3/ticker/price`);
+    //         if (res.data && res.data.length > 0) {
+    //             const pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT');
+    //             if (pr.length > 0) {
+    //                 setPrice(pr[0].price);
+    //             }
+    //             console.log(pr[0].price)
+    //         }
+    //     } catch (err) {
+    //         console.log(err);
+    //     }
+    // };
+
     const getData = async () => {
-        const API_HOST2 = 'https://api.binance.com';
-        try {
-            const res = await axios.get(`${API_HOST2}/api/v3/ticker/price`);
-            if (res.data && res.data.length > 0) {
-                const pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT');
-                if (pr.length > 0) {
-                    setPrice(pr[0].price);
-                }
-                console.log(pr[0].price)
-            }
-        } catch (err) {
-            console.log(err);
-        }
-    };
+        let suiUsePriceData: any= await sui.getObject({
+            id: SUI_USD_PRICE_OBJECT_ID,
+            options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+        })
+        console.log(suiUsePriceData.data?.content?.fields.price)
+        let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
+        setPrice(suiUSDMIST / SUI_MIST)
+    }
 
     useEffect(() => {
         if (isOpen) {
@@ -53,6 +66,8 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
         }
     }, [isOpen, initialCountdown]);
 
+    let TOTAL_FEE_USD = CHANNEL_FEE_USD + CHANNEL_FEE_USD * NETWORK_FEE_PERCENT / 100
+
     return (
         <Drawer.Root dismissible={false} open={isOpen}>
             <Drawer.Portal>
@@ -63,28 +78,33 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
                     <div className="text-white text-base font-normal font-default">
                         Before proceeding, review the information to ensure everything is correct.
                     </div>
-                    <div className="shadow-lg rounded-xl bg-white mt-4 px-4">
+                    <ChannelFeeStructure channelName={channelName} price={price} />
+                    {/* <div className="shadow-lg rounded-xl bg-white mt-4 px-4">
                         <div className="flex justify-between py-2 border-b border-zinc-500">
                             <div className="text-zinc-500 text-sm font-normal font-default">Channel Name</div>
                             <div className="text-violet-950 text-sm font-normal font-default">{channelName}</div>
                         </div>
                         <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Channel Price ≈ { Math.round(price * 2 * 100) / 100} USD</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">2 SUI</div>
+                            <div className="text-zinc-500 text-sm font-normal font-default">Channel Price (USD)</div>
+                            <div className="text-violet-950 text-sm font-normal font-default">$ {CHANNEL_FEE_USD}</div>
                         </div>
                         <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">0.1 SUI</div>
+                            <div className="text-zinc-500 text-sm font-normal font-default">Network Fee (USD)</div>
+                            <div className="text-violet-950 text-sm font-normal font-default">$ {CHANNEL_FEE_USD * NETWORK_FEE_PERCENT / 100}</div>
                         </div>
-                        <div className="flex justify-between py-2">
+                        {/* <div className="flex justify-between py-2">
                             <div className="text-zinc-500 text-sm font-normal font-default">Gas Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
                             <div className="text-violet-950 text-sm font-normal font-default">0.1 SUI</div>
+                        </div> */}
+                        {/* <div className="flex justify-between py-2">
+                            <div className="text-zinc-500 text-sm font-bold font-default">Total Amount (USD)</div>
+                            <div className="text-violet-950 text-sm font-normal font-default">$ {TOTAL_FEE_USD}</div>
                         </div>
                         <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-bold font-default">Total Amount ≈ { Math.round(price *  2.2 * 100) / 100} USD</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">2.2 SUI</div>
+                            <div className="text-zinc-500 text-sm font-bold font-default">Total Withdraw(SUI) </div>
+                            <div className="text-violet-950 text-sm font-normal font-default">{Math.floor(TOTAL_FEE_USD/ price * 10000) / 10000} SUI</div>
                         </div>
-                    </div>
+                    </div> */}
                     <div className="text-white text-lg font-bold mt-4">
                         Time remaining: {countdown} seconds
                     </div>
@@ -96,7 +116,7 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
                             <button className="bg-sky py-3 rounded-xl" onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)}>
                             <span className="font-bold text-white px-10">Top up</span>
                         </button>
-                         : <button className="bg-sky py-3 rounded-xl" onClick={onConfirm}>
+                         : <button className="bg-sky py-3 rounded-xl" onClick={() => onConfirm(TOTAL_FEE_USD * SUI_MIST/ price )}>
                             <span className="font-bold text-white px-10">Confirm</span>
                         </button>}
                         

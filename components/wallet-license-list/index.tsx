@@ -69,7 +69,7 @@ export default function WalletLicenseList({ multisigAddress, licenseSelected, on
     }
 
     const handleLicenseChange = (value: string) => {
-        //console.log(value)
+        console.log('license select ' + JSON.stringify(value))
         //setSelectedLicense(value);
         onLicenseSelect(value);
     }
@@ -84,13 +84,13 @@ export default function WalletLicenseList({ multisigAddress, licenseSelected, on
                 loader={loading && <div>Loading</div>}
                 endMessage={
                     <p style={{ textAlign: 'center' }}>
-                    <b>no more data</b>
+                        <b>no more data</b>
                     </p>
                 }
             >
                 <RadioGroup.Root value={licenseSelected} onValueChange={handleLicenseChange} className="grid grid-cols-2 gap-4">
                     {licenses && licenses.map(license => (
-                        <WalletLicenseItem key={license.event_id} multisigAddress={multisigAddress} license={license} price={price} />
+                        <WalletLicenseItem key={license.id} multisigAddress={multisigAddress} license={license} price={price} />
                         )
                     )}
                 </RadioGroup.Root>

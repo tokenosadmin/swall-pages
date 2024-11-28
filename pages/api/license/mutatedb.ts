@@ -13,7 +13,7 @@ export default async function handler(
     let result;
     try {
         if (req.method === 'POST') {
-          const {
+            const {
                digest,
                channel_digest,
                pubkey,
@@ -106,7 +106,7 @@ export default async function handler(
             res.status(405).end(`Method ${req.method} Not Allowed`);
         }
         res.status(200).json( result )
-      } catch (err) {
+    } catch (err) {
         res.status(500).json({ err })
-      }
+    }
 }

@@ -25,13 +25,6 @@ import { getMultisigKV } from "client/multisig";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
-    //const id = context.query.id;
-    //console.log('in channel details ' + JSON.stringify(slug))
-    // let multisigAddress = ''
-    // if ( context.query.multisigAddress ) {
-    //     multisigAddress = context.query.multisigAddress as string
-    //     console.log('in channel details ' + multisigAddress)
-    // }
     let channel_id = slug[0]
     let owner = slug[1]
     //console.log('in channel details ' + channel_id + ' ' + owner)
@@ -240,7 +233,9 @@ export default withZkLoginSessionRequired( ({session, owner, channel, profile, r
                     <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="text-white text-sm font-bold font-default leading-snug grid-cols-1">
                         <ArrowLeftIcon className="w-6 h-6 text-sky"/>
                     </div>
-                    <div className="text-sky text-lg font-bold font-default leading-snug grid-cols-1">{channel.channel_name}</div>
+                    <div className="flex justify-center items-center">
+                        <div className="text-sky text-lg font-bold font-default leading-snug grid-cols-1">{channel.channel_name}</div>
+                    </div>
                     <div className="flex justify-end items-center">
                         <div className="flex gap-x-2 items-center grid-cols-1">
                             <div onClick={() => router.push(CHANNEL_CREATE_ROUTE)} className="flex">
@@ -312,7 +307,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, profile, r
                                 <div className="text-violet-950 text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
                             </div>
                         </div>
-                        <ChannelActions role={role} channel={channel} nostr={nostr} multisigAddress={multisigAddress} session={session} license={license}/>
+                        <ChannelActions role={role} channel={channel} nostr={nostr} multisigAddress={multisigAddress} session={session} license={license} owner={owner} onLoadingChange={setLoading}/>
                         {/* <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">

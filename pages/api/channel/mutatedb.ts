@@ -27,6 +27,7 @@ export default async function handler(
                 interval_id,
                 sui_usd_price_id,
                 channel_fee_id,
+                price_mist,
                 created_at,
                 updated_at
             } = req.body;
@@ -53,6 +54,7 @@ export default async function handler(
                     interval_id,
                     sui_usd_price_id,
                     channel_fee_id,
+                    price_mist,
                     updated_at
                 },
                 create: {
@@ -71,6 +73,7 @@ export default async function handler(
                     interval_id,  
                     sui_usd_price_id,
                     channel_fee_id,
+                    price_mist,
                     created_at,    
                     updated_at 
                 },

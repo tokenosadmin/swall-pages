@@ -1,0 +1,96 @@
+import { LICENSE_STATUS, LICENSE_TYPE } from "const";
+import { sui } from "lib/api/shinami";
+import prisma from "lib/prisma";
+import { withZkLoginUserRequired } from "lib/zklogin/server/pages";
+import type { NextApiRequest, NextApiResponse } from 'next'
+
+async function handler(
+    req: NextApiRequest,
+    res: NextApiResponse) {
+
+        let result;
+        try {
+            if (req.method === 'POST') {
+                const {
+                    digest,
+                    channel_digest,
+                    pubkey,
+                    current_address,
+                    owner,
+                    event_id,
+                    channel_event_id,
+                    license_id,
+                    channel_pool_id,
+                    price,
+                    type,
+                    buy_protocol_fee,
+                    buy_subject_fee,
+                    sell_protocol_fee,
+                    sell_subject_fee,
+                    coefficient,
+                    timestamp_ms,
+                    package_id,
+                    interval_id,
+                    created_at,
+                    updated_at,
+                    status
+               } = req.body;
+            
+            try {
+                let tx = await prisma.$transaction([
+                    prisma.licenses.updateMany({
+                        where: {
+                            channel_digest,
+                            status: LICENSE_STATUS.ACTIVE,
+                            type: LICENSE_TYPE.SELL,
+                            owner
+                        },
+                        data: {
+                            status: LICENSE_STATUS.INACTIVE
+                        }
+                    }),
+                    prisma.licenses.create({
+                        data: {
+                            digest,
+                            channel_digest,
+                            pubkey,
+                            current_address,
+                            owner,
+                            event_id,
+                            channel_event_id,
+                            license_id,
+                            channel_pool_id,
+                            price,
+                            type,
+                            buy_protocol_fee,
+                            buy_subject_fee,
+                            sell_protocol_fee,
+                            sell_subject_fee,
+                            coefficient,
+                            timestamp_ms,
+                            package_id,
+                            interval_id, 
+                            created_at,    
+                            updated_at,
+                            status
+                        }
+                    })
+                ])
+                  res.status(200).json(tx);
+                } catch (error) {
+                  console.error("Failed to sell license:", error);
+                  res.status(500).json({ error: "Failed to sell license" });
+                }
+            } else {
+                // Handle any other HTTP methods
+                res.setHeader('Allow', ['POST']);
+                res.status(405).end(`Method ${req.method} Not Allowed`);
+            }
+            res.status(200).json( result )
+        } catch (err) {
+            res.status(500).json({ err })
+        }
+
+}   
+
+export default withZkLoginUserRequired(sui, handler)

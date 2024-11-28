@@ -34,6 +34,17 @@ export const SELL_PROTOCOL_FEE = 0.05
 export const MINIMUM_SUBJECT_FEE = 0.05
 export const MAXIMUM_SUBJECT_FEE = 0.2
 
+export const SHORT_TERM_TIME = 86400000
+export const LONG_TERM_TIME = 864000000
+export const HOLD_TERM_TIME = 2592000000
+export const HOLD_TIGHT_TERM_TIME = 18446744073709551615
+
+export const SHORT_TERM_FEE_PERCENT = 20
+export const LONG_TERM_FEE_PERCENT = 15
+export const HOLD_TERM_FEE_PERCENT = 10
+export const HOLD_TIGHT_TERM_FEE_PERCENT = 5
+
+
 export const LICENSE_TRANSACTION_TYPE = {
     BUY: 'BUY',
     SELL: 'SELL'
@@ -42,6 +53,11 @@ export const LICENSE_TRANSACTION_TYPE = {
 export const LICENSE_STATUS = {
     ACTIVE: 'ACTIVE',
     INACTIVE: 'INACTIVE'
+}
+
+export const LICENSE_TYPE = {
+    BUY: 'BUY',
+    SELL: 'SELL'
 }
 
 export const FOLLOW_STATUS = {
@@ -69,6 +85,10 @@ export const DEFAULT_AVATAR = 'https://abs.twimg.com/sticky/default_profile_imag
 export const CKB_SHANOON = 100000000
 
 export const SUI_MIST = 1000000000
+
+export const NETWORK_FEE_PERCENT = 6
+
+export const CHANNEL_FEE_USD= 5
 
 export const TOTAL_KV_API_ROUTE = '/api/totalKV'
 
@@ -192,7 +212,8 @@ export const MEMBER_SUFFIX = 'member'
 export const LICENSE_CREATE_API_ROUTE = '/api/license/create'
 export const LICENSE_BUY_API_ROUTE = '/api/license/buy'
 export const LICENSE_SELL_API_ROUTE = '/api/license/sell'
-export const LICENSE_MUTATEDB_API_ROUTE = '/api/license/mutatedb'
+export const LICENSE_SELL_MUTATEDB_API_ROUTE = '/api/license/sell/mutatedb'
+export const LICENSE_BUY_MUTATEDB_API_ROUTE = '/api/license/buy/mutatedb'
 export const LICENSE_MUTATEFALSE_API_ROUTE = '/api/license/mutatefalse'
 export const LICENSE_MUTATEKV_API_ROUTE = '/api/license/mutatekv'
 export const LICENSE_CREATE_KV_API_ROUTE = '/api/license/createkv'
