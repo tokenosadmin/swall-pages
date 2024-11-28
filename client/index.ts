@@ -174,7 +174,7 @@ export const getMemberTotal = async (multisigAddress: string, channel_event_id: 
         },
     });
     const data = await result.json();
-    console.log('member total', data);
+   // console.log('member total', data);
     return data
 } 
 

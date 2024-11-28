@@ -101,9 +101,7 @@ function execHandler<TAuth = unknown, TRes = unknown>(
       //const { pkSingle, pkZklogin } = await fetchMultiSigPublicKeysFromDatabase(user.id);
       // Fetch passkey users associated with the multisig address
      // const multiSigPublicKey = new MultiSigPublicKey(new TextEncoder().encode("0x785f805d109fdb7691a71ef8c88ef632a45ef74da8f01dfbc252afef3b30ac0c"))
-
-      console.log('in execHandler multisigAddress', req.body.multisigAddress)
-      
+    
       const response = await prisma.auth_recovery.findMany({
         where: {
           wallet: user.wallet,
@@ -111,9 +109,7 @@ function execHandler<TAuth = unknown, TRes = unknown>(
       });
       if (response.length > 0) { 
         let multisigAddressRaw = response[0].multisig_address_raw
-        console.log("multisigAddressRaw", multisigAddressRaw)
         const multiSigPublicKey = new MultiSigPublicKey(base64ToUint8Array(multisigAddressRaw))
-
         const suiAddres = multiSigPublicKey.toSuiAddress();
         console.log("suiAddres in execHandler ", suiAddres)
         console.log('in execHandler user.wallet', user.wallet)

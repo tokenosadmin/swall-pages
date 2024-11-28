@@ -387,10 +387,10 @@ export default withZkLoginSessionRequired( (
             });
             const msAddress = multiSigPublicKey.toSuiAddress();
             setMsAddress(msAddress)
-           // console.log('multiSigPublicKey raw bytes', multiSigPublicKey.toRawBytes());
+            console.log('sui multisig address', msAddress);
             const msAddressRawBase64 = btoa(String.fromCharCode.apply(null, Array.from(multiSigPublicKey.toRawBytes())));
             let multisigResult = await createMultisig(msAddress, msAddressRawBase64)
-           // console.log('multisigResult', JSON.stringify(multisigResult))
+            //console.log('multisigResult', JSON.stringify(multisigResult))
             let recoveryMain = {
                 provider: mainrecord.provider,           
                 identifier: mainrecord.identifier,            

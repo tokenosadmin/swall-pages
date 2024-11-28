@@ -48,7 +48,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     }
 
     return { props: { owner: owner, channel: channel, 
-        profile: profile, role: role, memberTotal: memberTotal, licenseTotal: licenseTotal, license: license } };
+        profile: profile, memberTotal: memberTotal, licenseTotal: licenseTotal, license: license } };
 }
 
 
@@ -66,8 +66,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 //     return null;
 // }
 
-export default withZkLoginSessionRequired( ({session, owner, channel, profile, role, memberTotal, licenseTotal, license} 
-    : {session: any, owner: string, channel: any, profile: any, role: any, memberTotal: any, licenseTotal: any, license: any}) => {
+export default withZkLoginSessionRequired( ({session, owner, channel, memberTotal, licenseTotal, license} 
+    : {session: any, owner: string, channel: any, memberTotal: any, licenseTotal: any, license: any}) => {
         const { user, localSession } = session
         const [pubCopy, setPubCopy] = useState(false)
         const [loading, setLoading] = useState(true)
@@ -79,6 +79,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, profile, r
         const [multisigAddress, setMultisigAddress] = useState<string>('')
         const [nostr, setNostr] = useState<any>(null)
         const [myProfile, setMyProfile] = useState<any>(null)
+        const [role, setRole] = useState<any>(null)
         const router = useRouter();
         //console.log('in channel details ' + JSON.stringify(memberTotal) + ' ' + JSON.stringify(licenseTotal))
 
@@ -99,6 +100,13 @@ export default withZkLoginSessionRequired( ({session, owner, channel, profile, r
                     if (myProfile) {
                         setMyProfile(myProfile)
                     }
+                    let checkRoleRes = await checkRole(channel.event_id, multisigAddress)
+                    let role = {
+                        isCreator: checkRoleRes?.isCreator || false ,
+                        isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
+                        isMember: checkRoleRes?.isMember || false
+                    }
+                    setRole(role)
                 }
             }
             getData()
@@ -290,7 +298,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, profile, r
                         {/* </div> */}
                         <div className="flex justify-between items-center mt-2">
                             <div className="text-lg font-bold font-default text-purpple">{channel.channel_name}</div>
-                            {role.isMember ? (
+                            {role?.isMember ? (
                                 <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                                     <FaBookmark  className="w-4 h-4 text-white"/>
                                 </div>

@@ -13,7 +13,7 @@ import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_ADDRESS_OVERVIEW_P
     PROTOCOL_DESTINATION, SUI_MIST, WALLET_HOME_ROUTE } from "const";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import BuyLicenseCountdownDrawer from "components/buy-license-countdown-drawer";
 import { sui } from "lib/api/shinami";
@@ -24,14 +24,22 @@ import { Kind } from "nostr-tools";
 export default function ChannelActions ({role, channel, nostr, multisigAddress, session, license, owner, onLoadingChange } 
     : {role: any, channel: any, nostr: any, multisigAddress: any, session: any, license: any, owner: any, onLoadingChange: any }) {
     let { user, localSession } = session
-    let { isCreator, isLicenseHolder, isMember } = role
+    //let { isCreator, isLicenseHolder, isMember } = role
     const [raven] = useAtom(ravenAtom)
     const [buyConfirm, setBuyConfirm] = useState(false)
     const [inbalance, setInbalance] = useState(false)
     const [error, setError] = useState("")
     const [challenge, setChallenge] = useState("");
     const {mutateAsync: buyLicense, isPending: isBuying } = useLicenseBuyMutation(setError)
+    const [loading, setLoading] = useState(true)
     const router = useRouter()
+
+    useEffect(() => {
+        if (role) {
+            setLoading(false)
+            //console.log('in channel actions role', JSON.stringify(role))
+        }
+    }, [role])
 
 
     const handleBuyConfirm = async (suiPrice: number) => {
@@ -185,6 +193,10 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
         window.location.replace(`${API_HOST}${CHANNEL_MODULE_ROUTE}/${channel.event_id}/${owner}`)
     }
 
+    if (loading) {
+        return <div>Loading...</div>
+    }
+
     let actions = <div className="w-screen px-4 flex justify-around items-center my-2">
                     <div className="group flex flex-col items-center">
                         <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
@@ -193,8 +205,8 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                         <div onClick={onJoin} className="text-sky group-hover:text-sky text-xs font-normal font-default">Join</div>
                     </div>
                 </div>
-    if (isMember) {
-        if (isLicenseHolder) {
+    if (role?.isMember) {
+        if (role?.isLicenseHolder) {
             actions = <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
@@ -241,8 +253,8 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
         }
     }
 
-    if (isCreator) {
-        if (isLicenseHolder) {
+    if (role?.isCreator) {
+        if (role?.isLicenseHolder) {
             actions =  <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
