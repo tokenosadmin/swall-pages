@@ -153,6 +153,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
     const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [channelFeeMIST, setChannelFeeMIST] = useState(0)
     const {mutateAsync: createChannel, isPending: isCreating } = useChannelMutation(setErrorMessage)
+    const [createChannelLoading, setCreateChannelLoading] = useState(false)
 
 
     useEffect(() => {
@@ -330,7 +331,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
     }
 
     const handleConfirm = async (amount: number) => {
-        console.log('multisig address', multisigAddress)
+        //console.log('multisig address', multisigAddress)
         let balance = await sui.getBalance({owner: multisigAddress})
         console.log('required balance', amount)
         if (parseInt(balance.totalBalance) < amount) {
@@ -359,7 +360,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
         });
         let channelEvent = null
         if (verifyRes.ok) {
-            setConfirmOpen(false)
+            setCreateChannelLoading(true)
             const file = image[0].file;
             let uploaded = await fetch('/api/upload', {
                 method: 'POST',
@@ -500,9 +501,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
         } else {
             const { message } = await verifyRes.json();
             setError(message);
+            setCreateChannelLoading(false)
+            setConfirmOpen(false)
             alert(message)
         }
-        
     }
 
 
@@ -530,7 +532,14 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
     //       </Drawer.Root>
     //     );
     //   }
-    if (isCreating) {
+    // if (isCreating) {
+    //     return (
+    //         <div className="w-screen h-auto">
+    //             <div className="text-violet-950 text-base font-normal font-default leading-tigh mt-4">Creating channel...</div>
+    //         </div>
+    //     )
+    // }
+    if (createChannelLoading) {
         return (
             <div className="w-screen h-auto">
                 <div className="text-violet-950 text-base font-normal font-default leading-tigh mt-4">Creating channel...</div>

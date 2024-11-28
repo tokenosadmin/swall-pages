@@ -76,7 +76,7 @@ export default withZkLoginSessionRequired( ({ owner, channel }
 
 
     return (
-        <div className="w-screen h-auto">
+        <div className="w-screen h-auto pb-20">
             <div className="flex justify-between items-center px-2 py-2">
                 <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="text-sky w-5 h-5 ">
                     <ArrowLeftIcon/>

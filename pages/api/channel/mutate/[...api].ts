@@ -53,6 +53,7 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
     let coindata = await sui.getCoins({owner: multisigAddress})
 
     return await buildGaslessTransaction((txb) => {
+        console.log('in channel mutate buildGaslessTransaction ', body.multisigAddress)
         txb.setSender(body.multisigAddress)
 
         if (parseInt(body.coin_count) > 1) {

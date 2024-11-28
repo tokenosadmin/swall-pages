@@ -214,7 +214,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                 channel_digest: channel.digest,
                 current_address: user.wallet,
                 owner: multisigAddress,
-                event_id: licenseEvent.id || '',
+                event_id: licenseEvent.id,
                 channel_event_id: channel.event_id,
                 license_id: licenseSoldData.license_id,
                 channel_pool_id: licenseSoldData.channel_pool_id,
@@ -234,9 +234,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
 
             let licenseKV = {
                 multisigAddress: multisigAddress,
-                eventID: channel.event_id,
+                eventID: licenseSelected.event_id,
             }
-
+            console.log('in license kv', JSON.stringify(licenseKV))
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKV)
             console.log('in license kv', JSON.stringify(licenseKVRes))
             
@@ -253,13 +253,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
 
             let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE}`, channelReq)
             console.log(licenseChannelTotal)
+            window.location.replace(`${API_HOST}${WALLET_HOME_ROUTE}/${multisigAddress}?activeIndex=2`)
 
         } else {
             const { message } = await verifyRes.json();
             setError(message);
         }
         
-        window.location.replace(`${API_HOST}${WALLET_HOME_ROUTE}/${multisigAddress}?activeIndex=2`)
     }
 
     const handleLicenseSelect = (license: any) => {

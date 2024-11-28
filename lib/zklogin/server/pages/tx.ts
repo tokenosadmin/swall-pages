@@ -110,11 +110,11 @@ function execHandler<TAuth = unknown, TRes = unknown>(
       });
       if (response.length > 0) { 
         let multisigAddressRaw = response[0].multisig_address_raw
-        //console.log("multisigAddressRaw", multisigAddressRaw)
+        console.log("multisigAddressRaw", multisigAddressRaw)
         const multiSigPublicKey = new MultiSigPublicKey(base64ToUint8Array(multisigAddressRaw))
 
         const suiAddres = multiSigPublicKey.toSuiAddress();
-        //console.log("suiAddres", suiAddres)
+        console.log("suiAddres", suiAddres)
         const zkSignature2 = assembleZkLoginSignature(user, body.signature);
         multiSig = multiSigPublicKey.combinePartialSignatures([zkSignature2]);
       }

@@ -27,7 +27,6 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
     let { isCreator, isLicenseHolder, isMember } = role
     const [raven] = useAtom(ravenAtom)
     const [buyConfirm, setBuyConfirm] = useState(false)
-    const [sellConfirm, setSellConfirm] = useState(false)
     const [inbalance, setInbalance] = useState(false)
     const [error, setError] = useState("")
     const [challenge, setChallenge] = useState("");
@@ -62,6 +61,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
             },
         });
         if (verifyRes.ok) {
+            onLoadingChange(true)
             let tx = await buyLicense({
                 multisigAddress: multisigAddress,
                 protocol_destination: PROTOCOL_DESTINATION,
@@ -133,12 +133,14 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
             let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
             console.log(licenseChannelTotal)
 
+            window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)
+
         } else {
             const { message } = await verifyRes.json();
             setError(message);
+            onLoadingChange(false)
+            setBuyConfirm(false)
         }
-        
-        window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)
     }
 
     const onExit = async () => {
@@ -292,10 +294,6 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                         />
                     </div>
         }
-    }
-
-    if (isBuying) {
-        onLoadingChange(true)
     }
 
     return (

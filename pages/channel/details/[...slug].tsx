@@ -227,6 +227,14 @@ export default withZkLoginSessionRequired( ({session, owner, channel, profile, r
             console.log('in handle share click')
         }
 
+        if (loading) {
+            return (
+                <div className="w-screen h-auto">
+                    <div className="text-violet-950 text-base font-normal font-default leading-tigh mt-4">Loading...</div>
+                </div>
+            )
+        }
+
         return (
             <div className="w-screen h-auto">
                 <div className="grid grid-cols-3 p-2">

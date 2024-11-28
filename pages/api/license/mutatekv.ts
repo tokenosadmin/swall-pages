@@ -10,6 +10,7 @@ export default async function handler(
 ) {
 
   let result = null
+  console.log('in license kv', JSON.stringify(request.body))
   const license = await kvclient.get(`${request.body.multisigAddress}:${request.body.eventID}:${LICENSE_SUFFIX}`);
   if (license) {
     result = await kvclient.getdel(`${request.body.multisigAddress}:${request.body.eventID}:${LICENSE_SUFFIX}`);

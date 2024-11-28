@@ -16,9 +16,9 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             if (user.wallet) {  
                 const multisig = await getMultisigKV(user.wallet);
                 if(multisig) {
-                    router.push(`${CHANNEL_OVERVIEW_ROUTE}/${multisig}`);
+                    window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}/${multisig}`);
                 } else {
-                    router.push(`/redirect?redirectTo=${asPath}`);
+                    window.location.replace(`/redirect?redirectTo=${asPath}`);
                 }
             }
         }
