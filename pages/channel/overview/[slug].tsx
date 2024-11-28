@@ -16,7 +16,7 @@ import MyChatsReplyList from "components/my-chats-reply-list";
 import { fetchPost } from "client";
 import ChannelOverviewMemberList from "components/channel-overview-member-list";
 import ChannelOverviewLicenseList from "components/channel-overview-license-list";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE } from "const";
 import Link from "next/link";
 
 const responsive = {
@@ -62,6 +62,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
     const [licenses, setLicenses] = useState([])
     const [loading, setLoading] = useState(true);
     const [activeIndex, setActiveIndex] = useState(0);
+    const router = useRouter()
 
     useEffect(() => {
         const getData = async () => {
@@ -77,9 +78,12 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
         }
         getData();
         setLoading(false)
-      }, [multisigAddress]);
+    }, [multisigAddress]);
 
-    const router = useRouter()
+    if (loading) {
+        return <div>Loading</div>
+    }
+    
     return (
         <div>
             <div className="bg-white w-screen h-auto">
@@ -96,7 +100,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                     </div>
                 </div>
                 <div className="px-10 w-screen">
-                    <button onClick={() => router.push('/channel/explore')} className="bg-sky hover:bg-sky/50 py-2 w-full rounded-xl my-4 text-white text-base font-bold font-default">
+                    <button onClick={() => window.location.replace(`${CHANNEL_EXPLORE_API_ROUTE}`)} className="bg-sky hover:bg-sky/50 py-2 w-full rounded-xl my-4 text-white text-base font-bold font-default">
                         <div className="flex justify-center items-center gap-x-2">
                             Explore Channels
                             <LuTv className="w-5 h-5 text-white"/>
@@ -105,7 +109,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                 </div>
                 {items && items.length > 0 ? 
                 <div className='pb-8 relative px-2 w-screen h-80 bg-yellow'>
-                    <div onClick={() => router.push('/channel/mychannels')} className="flex justify-end items-center gap-x-1 py-2">
+                    <div onClick={() => window.location.replace(`${CHANNEL_MYCHANNELS_ROUTE}`)} className="flex justify-end items-center gap-x-1 py-2">
                         <Link href={CHANNEL_MYCHANNELS_ROUTE} className="text-sky hover:text-sky/50 text-base font-default">View All</Link>
                         <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
                     </div>
@@ -157,12 +161,12 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} :
                         <TabPanel key={tab.id}>
                             {tab.id == 0 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    {/* <ChannelOverviewMemberList multisigAddress={multisigAddress}/> */}
+                                    <ChannelOverviewMemberList multisigAddress={multisigAddress}/>
                                 </div>)
                             }
                             {tab.id == 1 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    {/* <ChannelOverviewLicenseList multisigAddress={multisigAddress}/> */}
+                                    <ChannelOverviewLicenseList multisigAddress={multisigAddress}/>
                                 </div>
                             )}
                         </TabPanel>
