@@ -59,7 +59,7 @@ const ChannelPostsList = ({ owner, multisigAddress, channel, profile}:
           .catch((err) => console.log(err));
     }
     getData();
-  }, [keys!.pub]);
+  }, [owner, channel.event_id]);
 
   if (loading) {
     return <div>Loading</div>

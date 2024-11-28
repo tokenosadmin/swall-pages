@@ -28,11 +28,11 @@ export default async function handler(
                 const tx = await prisma.members.upsert({
                 where: {
                   // Use your @@unique fields here as a composite identifier
-                  identifier: {
-                    multisig_address: multisig_address,
-                    channel_event_id: channel_event_id,
-                    status: 'ACTIVE'
-                  }
+                    identifier: {
+                        multisig_address: multisig_address,
+                        channel_event_id: channel_event_id,
+                        status: 'ACTIVE'
+                    }
                 },
                 update: {
                   // Fields to update if the account exists

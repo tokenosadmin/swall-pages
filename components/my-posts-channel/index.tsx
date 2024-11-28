@@ -14,17 +14,16 @@ const dummyPosts = [
   }
 ]
 
-const MyPostsChannel = ({profile, channel}: {profile: any, channel: any}) => {
+const MyPostsChannel = ({profile, channel, nostr}: {profile: any, channel: any, nostr: any}) => {
   const [posts,setPosts] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
-  const [keys] = useAtom(keysAtom)
   const router = useRouter()
   //console.log(JSON.stringify(channel))
   const fetchMoreData = () => {
     axios
-      .post('/api/post/get', { pubkey: keys!.pub, channel_event_id: channel.event_id,  currentPage: page, pageSize: 20 })
+      .post('/api/post/get', { pubkey: nostr.pub, channel_event_id: channel.event_id,  currentPage: page, pageSize: 20 })
       .then((res) => {
         //setItems(res.data)
         if (res.data.length === 0) {
@@ -43,7 +42,7 @@ const MyPostsChannel = ({profile, channel}: {profile: any, channel: any}) => {
   useEffect(() => {
     const getData = async () => {
       axios
-          .post('/api/post/get', { pubkey: keys!.pub, channel_event_id: channel.event_id, currentPage: 1, pageSize: 20 })
+          .post('/api/post/get', { pubkey: nostr.pub, channel_event_id: channel.event_id, currentPage: 1, pageSize: 20 })
           .then((res) => {
             console.log('in my channels ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
@@ -56,7 +55,7 @@ const MyPostsChannel = ({profile, channel}: {profile: any, channel: any}) => {
           .catch((err) => console.log(err));
     }
     getData();
-  }, [keys!.pub]);
+  }, [nostr, channel.event_id]);
 
   if (loading) {
     return <div>Loading</div>

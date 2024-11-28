@@ -7,12 +7,11 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { TbLicense } from "react-icons/tb";
 import { HiMiniUserGroup } from "react-icons/hi2";
-import { LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE } from "const";
+import { LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
 
 
 export default function ChannelCarouselGrid({multisigAddress, channel}: {multisigAddress: any, channel: any}) {
     const router = useRouter()
-    const [keys] = useAtom(keysAtom)
     const [memberTotal, setMemberTotal] = useState(0)
     const [licenseTotal, setLicenseTotal] = useState(0)
 
@@ -39,10 +38,10 @@ export default function ChannelCarouselGrid({multisigAddress, channel}: {multisi
 
         }
         getData()
-    }, [keys!.pub]);
+    }, [multisigAddress, channel.channel_event_id]);
 
     return (
-    <div onClick={() => router.push(`/channel/details/${channel.channel_event_id}/${channel.owner}`)} key={channel.id} className='w-auto h-auto mx-6 shadow-2xl rounded-2xl p-2 mb-4 bg-white'>
+    <div onClick={() => router.push(`${POST_CHANNEL_ROUTE}/${channel.channel_event_id}/${channel.owner}`)} key={channel.id} className='w-auto h-auto mx-6 shadow-2xl rounded-2xl p-2 mb-4 bg-white'>
         {/* <div className='bg-sky w-full h-40 rounded-2xl'></div> */}
         <img src={channel.banner} className="w-full h-40 rounded-xl"></img>
         <div className="flex justify-between items-center mt-2">

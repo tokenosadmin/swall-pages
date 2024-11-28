@@ -15,7 +15,7 @@ export default async function handler( req: NextApiRequest, res: NextApiResponse
     console.log('in faucet api ' + JSON.stringify(req.body.recipient))
     try {
         const response = await requestSuiFromFaucetV1({ host, recipient });
-        console.log('in faucet api ' + response);
+       // console.log('in faucet api ' + response);
         const balance = await sui.getBalance({ owner: recipient });
         //console.log('in faucet api ' + JSON.stringify(balance));
         return res.status(200).json({ balance, response });

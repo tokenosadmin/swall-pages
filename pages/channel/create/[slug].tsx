@@ -10,13 +10,13 @@ import ImageUploading from 'react-images-uploading'
 import { Drawer } from "vaul";
 import { CHANNEL_CONFIRM_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, 
     CHANNEL_OVERVIEW_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
-    LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, 
-     MEMBER_MUTATEDB_API_ROUTE, SUI_MIST, 
+    LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, SUI_MIST, 
     LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE,
     MEMBER_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE,
     LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE,
     PROTOCOL_DESTINATION,
-    LICENSE_BUY_MUTATEDB_API_ROUTE} from 'const';
+    LICENSE_BUY_MUTATEDB_API_ROUTE,
+    MEMBER_JOIN_API_ROUTE} from 'const';
 import { cropImage } from "utils/crop";
 import Cropper from "react-easy-crop";
 import {
@@ -462,7 +462,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             let licenseKVBody = {
                 license: licenseDbRes,
                 multisigAddress: multisigAddress,
-                eventID: licenseEvent.id,
+                channel_event_id: channelEvent.id,
             }
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKVBody)
             console.log('in license kv', JSON.stringify(licenseKVRes))
@@ -477,7 +477,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 created_at: new Date(),
                 updated_at: new Date()
             }
-            let memberDbRes = await fetchPost(`${API_HOST}${MEMBER_MUTATEDB_API_ROUTE}`, memberBody)
+            let memberDbRes = await fetchPost(`${API_HOST}${MEMBER_JOIN_API_ROUTE}`, memberBody)
 
             // total 
             let totalRes = {

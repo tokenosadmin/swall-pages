@@ -151,7 +151,7 @@ export default withZkLoginSessionRequired(
         return (
             <div className="w-screen h-auto relative">
                 <div className="grid grid-cols-3 p-2">
-                    <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)} className="text-sky text-sm font-bold font-default leading-snug">
+                    <div onClick={() => router.back()} className="text-sky text-sm font-bold font-default leading-snug">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
                     <div className="flex justify-center gap-x-2 items-center">

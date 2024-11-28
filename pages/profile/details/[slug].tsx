@@ -37,7 +37,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     : {session: any, multisigAddress: string, nostr: any, existingProfile: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [profile, setProfile] = useAtom(profileAtom);
-    const [keys] = useAtom(keysAtom);
     const [raven] = useAtom(ravenAtom);
     const [loading, setLoading] = useState(true)
     const [eyeOpen, setEyeOpen] = useState(false)
@@ -47,13 +46,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     const router = useRouter()
     //console.log('profile', JSON.stringify(profile))
     let pub = ''
-    if (keys && keys.pub) {
-        pub = nip19.npubEncode(keys!.pub)
+    if (nostr && nostr.pub) {
+        pub = nip19.npubEncode(nostr.pub)
     }
 
    
     const handlePrivCopyClick = () => {
-        navigator.clipboard.writeText(keys!.priv) // Write text to clipboard
+        navigator.clipboard.writeText(nostr.priv) // Write text to clipboard
           .then(() => {
             //console.log("Text copied to clipboard:", address);
             setPrivCopy(true);

@@ -128,16 +128,16 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                             Price auto-refresh {countdown} seconds
                         </div>
                         <div className="flex justify-between mt-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Channel Owner Profit Sharing ≈ ${ Math.round(price * toBeBoughtPrice * subjectFee / SUI_MIST * 100) / 100}</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">{toBeBoughtPrice * subjectFee / SUI_MIST} SUI</div>
+                            <div className="text-zinc-500 text-sm font-normal font-default">Channel Owner Profit Sharing ≈ ${ Math.round(price * toBeBoughtPrice * (subjectFee / 100) / SUI_MIST * 10000) / 10000}</div>
+                            <div className="text-violet-950 text-sm font-normal font-default">{ Math.round((toBeBoughtPrice * (subjectFee / 100) / SUI_MIST) * 10000) / 10000} SUI</div>
                         </div>
                         <div className="flex justify-between mt-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ $ { Math.round(price * toBeBoughtPrice/ SUI_MIST * (buyProtocolFee /100) * 100) / 100} </div>
-                            <div className="text-violet-950 text-sm font-normal font-default">{ Math.round(toBeBoughtPrice/ SUI_MIST * (buyProtocolFee /100) * 100) / 100} SUI</div>
+                            <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ $ { Math.round(price * toBeBoughtPrice/ SUI_MIST * (buyProtocolFee /100) * 10000) / 10000} </div>
+                            <div className="text-violet-950 text-sm font-normal font-default">{ Math.round(toBeBoughtPrice/ SUI_MIST * (buyProtocolFee /100) * 10000) / 10000} SUI</div>
                         </div>
                         <div className="flex justify-between mt-2 pb-2">
-                            <div className="text-zinc-500 text-sm font-bold font-default">Net Amount (USD) ≈ $ { Math.round((toBeBoughtPrice * price * (1 - buyProtocolFee - subjectFee) / SUI_MIST) * 10000) / 10000} </div>
-                            <div className="text-violet-950 text-sm font-normal font-default">{ Math.round((toBeBoughtPrice * (1 - buyProtocolFee - subjectFee) / SUI_MIST) * 10000) / 10000} SUI</div>
+                            <div className="text-zinc-500 text-sm font-bold font-default">Net Amount (USD) ≈ $ { Math.round((toBeBoughtPrice * price * (1 - buyProtocolFee / 100 - subjectFee / 100) / SUI_MIST) * 10000) / 10000} </div>
+                            <div className="text-violet-950 text-sm font-normal font-default">{ Math.round((toBeBoughtPrice * (1 - buyProtocolFee / 100 - subjectFee / 100) / SUI_MIST) * 10000) / 10000} SUI</div>
                         </div>
                     </div>
                     <div className="text-white text-lg font-bold mt-4">

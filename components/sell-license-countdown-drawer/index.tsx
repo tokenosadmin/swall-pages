@@ -28,8 +28,7 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
             })
             console.log(channelPool.data?.content?.fields?.last_price)
-            console.log(channelPool.data?.content?.fields?.param.fields.buy_protocol_fee)
-            console.log(channelPool.data?.content?.fields?.param.fields.buy_subject_fee)
+            console.log(channelPool.data?.content?.fields?.param.fields.sell_protocol_fee)
             setToBeSoldPrice(channelPool.data?.content?.fields?.last_price)
             setSellProtocolFee(channelPool.data?.content?.fields?.param.fields.sell_protocol_fee)
         }
@@ -125,24 +124,21 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                             Price auto-refresh {countdown} seconds
                         </div>
                         <div className="flex justify-between mt-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Channel Owner Profit Sharing ≈ ${ Math.round(price * toBeSoldPrice * subjectFee / SUI_MIST * 100) / 100}</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">{toBeSoldPrice * subjectFee / SUI_MIST} SUI</div>
+                            <div className="text-zinc-500 text-sm font-normal font-default">Channel Owner Profit Sharing ≈ ${ Math.round(price * toBeSoldPrice * (subjectFee / 100) / SUI_MIST * 10000) / 10000}</div>
+                            <div className="text-violet-950 text-sm font-normal font-default">{toBeSoldPrice * (subjectFee / 100) / SUI_MIST} SUI</div>
                         </div>
                         {/* <div className="flex justify-between">
                             <div className="text-sky text-xs font-normal font-default">≈ { Math.round(price * MINIMUM_SUBJECT_FEE * toBeSoldPrice * 100) / 100} - { Math.round(price * MAXIMUM_SUBJECT_FEE * toBeSoldPrice * 100) / 100} USD</div>
                             <div className="text-volet-950 text-sm font-normal font-default">{ Math.round(MINIMUM_SUBJECT_FEE * toBeSoldPrice * 100) / 100}  - { Math.round(MAXIMUM_SUBJECT_FEE * toBeSoldPrice * 100) / 100} SUI</div>
                         </div> */}
                         <div className="flex justify-between mt-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ $ { Math.round(price * toBeSoldPrice/ SUI_MIST * (sellProtocolFee /100) * 100) / 100} </div>
-                            <div className="text-violet-950 text-sm font-normal font-default">{ Math.round(toBeSoldPrice/ SUI_MIST * (sellProtocolFee /100) * 100) / 100} SUI</div>
+                            <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ $ { Math.round(price * toBeSoldPrice/ SUI_MIST * (sellProtocolFee /100) * 10000) / 10000} </div>
+                            <div className="text-violet-950 text-sm font-normal font-default">{ Math.round(toBeSoldPrice/ SUI_MIST * (sellProtocolFee /100) * 10000) / 10000} SUI</div>
                         </div>
-                        {/* <div className="flex justify-between">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Gas Fee ≈ { Math.round(price * GAS_FEE * 100) / 100} USD</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">{ GAS_FEE} SUI</div>
-                        </div> */}
+
                         <div className="flex justify-between mt-2 pb-2">
-                            <div className="text-zinc-500 text-sm font-bold font-default">Net Amount (USD) ≈ $ { Math.round((toBeSoldPrice * price * (1 - sellProtocolFee - subjectFee) / SUI_MIST) * 10000) / 10000} </div>
-                            <div className="text-violet-950 text-sm font-normal font-default">{ Math.round((toBeSoldPrice * (1 - sellProtocolFee - subjectFee) / SUI_MIST) * 10000) / 10000} SUI</div>
+                            <div className="text-zinc-500 text-sm font-bold font-default">Net Amount (USD) ≈ $ { Math.round((toBeSoldPrice * price * (1 - sellProtocolFee / 100 - subjectFee / 100) / SUI_MIST) * 10000) / 10000} </div>
+                            <div className="text-violet-950 text-sm font-normal font-default">{ Math.round((toBeSoldPrice * (1 - sellProtocolFee / 100 - subjectFee / 100) / SUI_MIST) * 10000) / 10000} SUI</div>
                         </div>
                         {/* <div className="flex justify-between mt-2 pb-2">
                             <div className="text-zinc-500 text-sm font-bold font-default">Total Deposit(SUI) </div>

@@ -55,6 +55,11 @@ export const LICENSE_STATUS = {
     INACTIVE: 'INACTIVE'
 }
 
+export const MEMBER_STATUS = {
+    ACTIVE: 'ACTIVE',
+    INACTIVE: 'INACTIVE'
+}
+
 export const LICENSE_TYPE = {
     BUY: 'BUY',
     SELL: 'SELL'
@@ -197,7 +202,8 @@ export const MEMBER_CREATE_API_ROUTE = '/api/member/create'
 export const MEMBER_RETRIEVE_KV_API_ROUTE = '/api/member/getkv'
 export const MEMBER_MUTATE_API_ROUTE = '/api/member/mutate'
 export const MEMBER_CREATE_KV_API_ROUTE = '/api/member/createkv'
-export const MEMBER_MUTATEDB_API_ROUTE = '/api/member/mutatedb'
+export const MEMBER_JOIN_API_ROUTE = '/api/member/join'
+export const MEMBER_EXIT_API_ROUTE = '/api/member/exit'
 export const MEMBER_MUTATEKV_API_ROUTE = '/api/member/mutatekv'
 export const MEMBER_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE = '/api/member/addressOverviewMinus'
 export const MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE = '/api/member/addressOverviewPlus'

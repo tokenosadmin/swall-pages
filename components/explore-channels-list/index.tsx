@@ -12,7 +12,6 @@ const ExploreChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
-  const [keys] = useAtom(keysAtom)
 
   const fetchMoreData = () => {
     axios
@@ -49,7 +48,7 @@ const ExploreChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
           .catch((err) => console.log(err));
     }
     getData();
-  }, [keys!.pub]);
+  }, [multisigAddress]);
 
   const handleLoading = (loading: boolean) => {
     setLoading(loading)

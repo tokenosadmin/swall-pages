@@ -8,9 +8,11 @@ import { MdOutlineGroupAdd } from "react-icons/md";
 import { MdOutlineGroupRemove } from "react-icons/md";
 import { fetchPost } from "client";
 import { get } from "@github/webauthn-json";
-import { CHANNEL_DETAILS_ROUTE, CHANNEL_MODULE_ROUTE, LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE, LICENSE_BUY_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
-    LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, MEMBER_MUTATEDB_API_ROUTE, POST_CHANNEL_ROUTE, 
-    PROTOCOL_DESTINATION, SUI_MIST, WALLET_HOME_ROUTE } from "const";
+import { CHANNEL_DETAILS_ROUTE, LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, 
+    LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE, LICENSE_BUY_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
+    LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, 
+    MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, POST_CHANNEL_ROUTE, 
+    PROTOCOL_DESTINATION, SUI_MIST, WALLET_HOME_ROUTE, MEMBER_STATUS,MEMBER_EXIT_API_ROUTE, MEMBER_JOIN_API_ROUTE} from "const";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { useEffect, useState } from "react";
@@ -135,7 +137,7 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
             let licenseKVBody = {
                 license: licenseDbRes,
                 multisigAddress: multisigAddress,
-                eventID: licenseEvent.id,
+                channel_event_id: channel.event_id,
             }
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKVBody)
             console.log('in license kv', JSON.stringify(licenseKVRes))
@@ -161,12 +163,12 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
     }
 
     const onExit = async () => {
-        let result = await fetchPost(MEMBER_MUTATEDB_API_ROUTE, {
+        let result = await fetchPost(MEMBER_EXIT_API_ROUTE, {
             pubkey: nostr.pub,
             current_address: user.wallet,
             multisig_address: multisigAddress,
             channel_event_id: channel.event_id,
-            status: 'INACTIVE',
+            status: MEMBER_STATUS.INACTIVE,
             created_at: new Date(),
             updated_at: new Date()
         })
@@ -182,12 +184,12 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
     }
 
     const onJoin = async () => {
-        let result = await fetchPost(MEMBER_MUTATEDB_API_ROUTE, {
+        let result = await fetchPost(MEMBER_JOIN_API_ROUTE, {
             pubkey: nostr.pub,
             current_address: user.wallet,
             multisig_address: multisigAddress,
             channel_event_id: channel.event_id,
-            status: 'ACTIVE',
+            status: MEMBER_STATUS.ACTIVE,
             created_at: new Date(),
             updated_at: new Date()
         })
@@ -217,13 +219,13 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
     if (role?.isMember) {
         if (role?.isLicenseHolder) {
             actions = <div className="w-screen px-4 flex justify-around items-center my-2">
-                            <div onClick={onExit}  className="group flex flex-col items-center">
+                            {/* <div onClick={onExit}  className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <MdOutlineGroupRemove className="h-6 w-6 text-white"/>
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
-                            </div>
-                            <div className="group flex flex-col items-center">
+                            </div> */}
+                            <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <IoChatboxOutline className="h-6 w-6 text-white"/>
                                 </div>

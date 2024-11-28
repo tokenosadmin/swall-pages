@@ -54,7 +54,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     const handleProfileUpdate = (data: Profile[]) => {
         console.log('in profile handleProfileUpdate', data);
 
-         const profile = data.find(x => x.creator === keys!.pub);
+         const profile = data.find(x => x.creator === nostr.pub);
          if (profile) {
             setProfile(profile);
             setAvatar(profile.avatar)

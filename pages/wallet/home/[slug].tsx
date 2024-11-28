@@ -17,6 +17,7 @@ import { sui } from "lib/api/shinami";
 import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE,
      LICENSE_MUTATEKV_API_ROUTE,
      LICENSE_SELL_MUTATEDB_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, 
+     PROTOCOL_DESTINATION, 
      SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
 import { fetchPost, getChannelKV, getLicenseByEventId } from "client";
 import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
@@ -188,7 +189,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
         if (verifyRes.ok) {
             let tx = await sellLicense({
                 multisigAddress: multisigAddress,
-                protocol_destination: '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b',
+                protocol_destination: PROTOCOL_DESTINATION,
                 channel_pool_id: channel.channel_pool_id,
                 keyPair: localSession.ephemeralKeyPair,
             })
@@ -234,7 +235,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
 
             let licenseKV = {
                 multisigAddress: multisigAddress,
-                eventID: licenseSelected.event_id,
+                channel_event_id: channel.event_id,
             }
             console.log('in license kv', JSON.stringify(licenseKV))
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKV)
