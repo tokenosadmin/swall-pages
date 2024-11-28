@@ -6,7 +6,7 @@ import ChannelChatMessageInput from "components/channel-chat-message-input";
 import * as Popover from '@radix-ui/react-popover';
 import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
-import { checkRole, getLicenseTotal, getMemberTotal, getProfileKV } from "client";
+import { checkRole, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
 import { getChannelKV } from "client";
 import { getMultisigKV } from "client/multisig";
 import { useEffect, useState } from "react";
@@ -22,27 +22,19 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let channel_id = slug[0]
     let owner = slug[1]
     console.log('in channel details ' + channel_id + ' ' + owner)
-    let nostr = await getNostrKV(owner)
 
     let channel = await getChannelKV(owner, channel_id)
-    let profile = await getProfileKV(owner, nostr.pub)
-    let checkRoleRes = await checkRole(channel_id, owner)
-    //console.log('in channel details ' + JSON.stringify(checkRoleRes))
-    let role = {
-        isCreator: checkRoleRes?.isCreator || false ,
-        isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
-        isMember: checkRoleRes?.isMember || false
-    }
-    let memberTotal = await getMemberTotal(owner, channel_id)
-    let licenseTotal = await getLicenseTotal(owner, channel_id)
+
+    let memberTotal = await getMemberTotalKV(channel_id)
+    let licenseTotal = await getLicenseTotalKV(channel_id)
 
     return { props: { owner: owner, channel: channel, 
-        profile: profile, role: role, memberTotal: memberTotal, licenseTotal: licenseTotal } };
+        memberTotal: memberTotal, licenseTotal: licenseTotal } };
 }
 
 
 export default withZkLoginSessionRequired(
-    ({session, channel, profile, role, memberTotal, licenseTotal }
+    ({session, channel, memberTotal, licenseTotal }
         : {session: any, nostr: any, channel: any, profile: any, role: any, memberTotal: any, licenseTotal: any}) => {
 
         const { user } = session
@@ -50,6 +42,7 @@ export default withZkLoginSessionRequired(
         const [myProfile, setMyProfile] = useState<any>(null)
         const [loading, setLoading] = useState<boolean>(true)
         const [nostr, setNostr] = useState<any>(null)
+        const [role, setRole] = useState<any>(null)
         
         useEffect(() => {
             const getData = async () => {
@@ -66,6 +59,14 @@ export default withZkLoginSessionRequired(
                     if (myProfile) {
                         setMyProfile(myProfile)
                     }
+                    let checkRoleRes = await checkRole(channel.event_id, multisigAddress)
+                    //console.log('in channel details ' + JSON.stringify(checkRoleRes))
+                    let role = {
+                        isCreator: checkRoleRes?.isCreator || false ,
+                        isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
+                        isMember: checkRoleRes?.isMember || false
+                    }
+                    setRole(role)
                 }
             }
             getData()

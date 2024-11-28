@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
-import { useAtom } from "jotai";
-import { keysAtom } from "atoms";
 import { BookmarkIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
 import { useRouter } from "next/router";
 

@@ -12,7 +12,9 @@ import { CHANNEL_DETAILS_ROUTE, LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE,
     LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE, LICENSE_BUY_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
     LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, 
     MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, POST_CHANNEL_ROUTE, 
-    PROTOCOL_DESTINATION, SUI_MIST, WALLET_HOME_ROUTE, MEMBER_STATUS,MEMBER_EXIT_API_ROUTE, MEMBER_JOIN_API_ROUTE} from "const";
+    PROTOCOL_DESTINATION, SUI_MIST, WALLET_HOME_ROUTE, MEMBER_STATUS,MEMBER_EXIT_API_ROUTE, MEMBER_JOIN_API_ROUTE,
+    MEMBER_MUTATEKV_API_ROUTE,
+    MEMBER_REMOVEKV_API_ROUTE} from "const";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { useEffect, useState } from "react";
@@ -174,11 +176,20 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
         })
         console.log('total', result)
 
+        let memberKVBody = {
+            multisigAddress: multisigAddress,
+            channel_event_id: channel.event_id,
+        }
+        let memberKVRes = await fetchPost(`${API_HOST}${MEMBER_REMOVEKV_API_ROUTE}`, memberKVBody)
+        console.log('in member kv', JSON.stringify(memberKVRes))
+
+
         // modify overview member total kv
         let memberResult = await fetchPost(MEMBER_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, {
             multisigAddress: multisigAddress
         })
         console.log('memberResult', memberResult)
+
         
         window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)
     }
@@ -194,6 +205,15 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
             updated_at: new Date()
         })
         console.log('total', result)
+
+        let memberKVBody = {
+            member: result,
+            multisigAddress: multisigAddress,
+            channel_event_id: channel.event_id,
+        }
+        let memberKVRes = await fetchPost(`${API_HOST}${MEMBER_MUTATEKV_API_ROUTE}`, memberKVBody)
+        console.log('in member kv', JSON.stringify(memberKVRes))
+
 
         // modify overview member total kv
         let memberResult = await fetchPost(MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, {

@@ -1,9 +1,6 @@
-import { keysAtom} from "atoms";
 import { DEFAULT_AVATAR, NOSTR_CREATE_KV_API_ROUTE, PROFILE_EDIT_ROUTE } from "const";
 import useTranslation from "hooks/use-translation";
-import { useAtom } from "jotai";
-// import { sdk } from "lib/sdk.client";
-// import { removeCKB, removeKeys, removeNostr, removeNostrCKB } from "local-storage";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getPublicKey, nip19 } from "nostr-tools";
@@ -12,7 +9,6 @@ import React, { useState } from "react";
 import { Drawer } from "vaul";
 import OtpInput from 'react-otp-input';
 import { GetServerSideProps } from "next";
-import { getNostrKV } from "client/nostr";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -33,9 +29,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
     const [t] = useTranslation();
     const [userKey, setUserKey] = useState('');
     const [isInvalid, setIsInvalid] = useState(false);
-    const [firstOptOpen, setFirstOptOpen] = useState(false);
-    const [secondOptOpen, setSecondOptOpen] = useState(false);
-    const [keys, setKeys] = useAtom(keysAtom);
     const [otp, setOtp] = useState('');
     const [doubleOtp, setDoubleOtp] = useState('');
     const [encryptedPrivateKey, setEncryptedPrivateKey] = useState<string | null>(null);

@@ -2,7 +2,9 @@
 import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
 import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, 
+    LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, 
     LICENSE_GET_BY_CHANNEL_API_ROUTE,LICENSE_GET_BY_EVENT_ID_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, 
+    MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, 
     MEMBER_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, 
     POST_GET_BY_EVENT_ID_API_ROUTE, 
     PROFILE_CREATE_API_KV_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, 
@@ -165,10 +167,10 @@ export const getRelaysKV = async () => {
     return data
 }
 
-export const getMemberTotal = async (multisigAddress: string, channel_event_id: string) => {
+export const getMemberTotal = async (channel_event_id: string) => {
     const result = await fetch(`${API_HOST}${MEMBER_CHANNEL_TOTAL_API_ROUTE}`, {
         method: "POST",
-        body: JSON.stringify({multisigAddress: multisigAddress, channel_event_id: channel_event_id}),
+        body: JSON.stringify({channel_event_id: channel_event_id}),
         headers: {
           "Content-Type": "application/json",
         },
@@ -178,10 +180,36 @@ export const getMemberTotal = async (multisigAddress: string, channel_event_id: 
     return data
 } 
 
-export const getLicenseTotal = async (multisigAddress: string, channel_event_id: string) => {
+export const getMemberTotalKV = async (channel_event_id: string) => {
+    const result = await fetch(`${API_HOST}${MEMBER_CHANNEL_TOTAL_KV_API_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({channel_event_id: channel_event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+   // console.log('member total', data);
+    return data
+} 
+
+export const getLicenseTotal = async (channel_event_id: string) => {
     const result = await fetch(`${API_HOST}${LICENSE_CAHNNEL_TOTAL_API_ROUTE}`, {
         method: "POST",
-        body: JSON.stringify({multisigAddress: multisigAddress, channel_event_id: channel_event_id}),
+        body: JSON.stringify({channel_event_id: channel_event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+   // console.log('license total', data);
+    return data
+} 
+
+export const getLicenseTotalKV = async (channel_event_id: string) => {
+    const result = await fetch(`${API_HOST}${LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({channel_event_id: channel_event_id}),
         headers: {
           "Content-Type": "application/json",
         },

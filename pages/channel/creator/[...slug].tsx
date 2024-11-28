@@ -1,5 +1,5 @@
 import React,{ Fragment, useEffect, useState } from "react";
-import { checkRole, fetchPost, getChannelByEventId, getChannelKV, getContactByAddressIdentifier, getLicenseByChannel, getLicenseTotal, getMemberByAddressIdentifier, getMemberTotal, getProfileKV } from "client";
+import { checkRole, fetchPost, getChannelByEventId, getChannelKV, getContactByAddressIdentifier, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberByAddressIdentifier, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
 import { getNostrKV } from "client/nostr";
 import Image from "next/image";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
@@ -47,8 +47,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let channel = await getChannelKV(owner, channel_id)
     let creator = await getProfileKV(owner, nostr.pub)
 
-    let memberTotal = await getMemberTotal(owner, channel_id)
-    let licenseTotal = await getLicenseTotal(owner, channel_id)
+    let memberTotal = await getMemberTotalKV(channel_id)
+    let licenseTotal = await getLicenseTotalKV(channel_id)
  //   let member = await getMemberByAddressIdentifier(owner, channel_id)
    // let contact = await getContactByAddressIdentifier(owner, channel.owner)
     // if (member) {

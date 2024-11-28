@@ -5,7 +5,6 @@ import { useMemo } from "react";
 
 const useLiveReplies = (postId?: string) => {
     const [replies] = useAtom(replyAtom)
-    const [keys] = useAtom(keysAtom);
 
     const clean = useMemo(() => replies.sort((a, b) => a.created - b.created), [replies])
 

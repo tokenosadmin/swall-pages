@@ -1,7 +1,7 @@
 import { getNostrKV } from "client/nostr";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { CircularProgress } from '@mui/material';
-import { keysAtom, profileAtom, ravenAtom } from 'atoms';
+import { profileAtom, ravenAtom } from 'atoms';
 import { useAtom } from 'jotai';
 import { RavenEvents } from 'raven/raven';
 import React, { useEffect, useState } from 'react';

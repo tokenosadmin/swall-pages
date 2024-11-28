@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
-import { useAtom } from "jotai";
-import { keysAtom } from "atoms";
-import { BookmarkIcon } from "@heroicons/react/24/outline";
 import { useRouter } from "next/router";
 import MyChannelsListItem from "components/my-channels-list-item";
 import { CHANNEL_MYCHANNELS_API_ROUTE } from "const";
@@ -13,7 +10,6 @@ const MyChannelsList = ( {multisigAddress} : {multisigAddress: string}) => {
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
-  const [keys] = useAtom(keysAtom)
   const router = useRouter()
 
   const fetchMoreData = () => {

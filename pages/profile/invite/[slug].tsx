@@ -32,7 +32,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     : {session: any, multisigAddress: string, nostr: any, existingProfile: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [profile, setProfile] = useAtom(profileAtom);
-    const [keys] = useAtom(keysAtom);
     const [raven] = useAtom(ravenAtom);
     const [loading, setLoading] = useState(true)
     const [avatar, setAvatar] = useState('')

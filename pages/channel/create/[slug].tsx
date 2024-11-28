@@ -1,5 +1,5 @@
 import { ArrowLeftCircleIcon, ArrowLeftIcon, ArrowUpTrayIcon, ClipboardDocumentIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
-import { keysAtom, ravenAtom } from "atoms";
+import { ravenAtom } from "atoms";
 import useTranslation from "hooks/use-translation";
 import Joi from "joi";
 import { useAtom } from "jotai";
@@ -16,7 +16,8 @@ import { CHANNEL_CONFIRM_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API
     LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE,
     PROTOCOL_DESTINATION,
     LICENSE_BUY_MUTATEDB_API_ROUTE,
-    MEMBER_JOIN_API_ROUTE} from 'const';
+    MEMBER_JOIN_API_ROUTE,
+    MEMBER_MUTATEKV_API_ROUTE} from 'const';
 import { cropImage } from "utils/crop";
 import Cropper from "react-easy-crop";
 import {
@@ -478,6 +479,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 updated_at: new Date()
             }
             let memberDbRes = await fetchPost(`${API_HOST}${MEMBER_JOIN_API_ROUTE}`, memberBody)
+            let memberKVBody = {
+                member: memberDbRes,
+                multisigAddress: multisigAddress,
+                channel_event_id: channelEvent.id,
+            }
+            let memberKVRes = await fetchPost(`${API_HOST}${MEMBER_MUTATEKV_API_ROUTE}`, memberKVBody)
+            console.log('in member kv', JSON.stringify(memberKVRes))
 
             // total 
             let totalRes = {

@@ -1,5 +1,5 @@
 import React,{ Fragment, useEffect, useState } from "react";
-import { checkRole, getChannelKV, getLicenseByChannel, getLicenseTotal, getMemberTotal, getProfileKV } from "client";
+import { checkRole, getChannelKV, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
 import { getNostrKV } from "client/nostr";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { ArrowLeftIcon, EllipsisVerticalIcon, MagnifyingGlassIcon} from "@heroicons/react/24/outline";
@@ -33,8 +33,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let license = null
     let channel = await getChannelKV(owner, channel_id)
     let profile = await getProfileKV(owner, nostr.pub)
-    let memberTotal = await getMemberTotal(owner, channel_id)
-    let licenseTotal = await getLicenseTotal(owner, channel_id)
+    let memberTotal = await getMemberTotalKV(channel_id)
+    let licenseTotal = await getLicenseTotalKV(channel_id)
     let licenseByChannel = await getLicenseByChannel(owner, channel_id)
    // console.log('in channel details ' + JSON.stringify(licenseByChannel))
     if (licenseByChannel && licenseByChannel.length > 0) {

@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { CHANNEL_CREATE_ROUTE } from "const";
 import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
-import { getMemberTotal, getLicenseTotal, getProfileKV, checkRole } from "client";
+import { getMemberTotal, getLicenseTotal, getProfileKV, checkRole, getLicenseTotalKV, getMemberTotalKV } from "client";
 import { getChannelKV } from "client";
 import { IoMdSend } from "react-icons/io";
 import { useAtom } from "jotai";
@@ -54,15 +54,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let channel = await getChannelKV(owner, channel_id)
     let profile = await getProfileKV(owner, nostr.pub)
 
-    let checkRoleRes = await checkRole(channel_id, owner)
-    let role = {
-        isCreator: checkRoleRes?.isCreator || false ,
-        isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
-        isMember: checkRoleRes?.isMember || false
-    }
-
-    let memberTotal = await getMemberTotal(owner, channel_id)
-    let licenseTotal = await getLicenseTotal(owner, channel_id)
+    let memberTotal = await getMemberTotalKV(channel_id)
+    let licenseTotal = await getLicenseTotalKV(channel_id)
     //console.log('in post channel details ' + JSON.stringify(profile))
 
 
@@ -83,6 +76,7 @@ export default withZkLoginSessionRequired(
         const [nostr, setNostr] = useState<any>(null)
         const [myProfile, setMyProfile] = useState<any>(null)
         const [loading, setLoading] = useState(true)
+        const [role, setRole] = useState<any>(null)
         const [raven] = useAtom(ravenAtom)
 
 
@@ -142,6 +136,13 @@ export default withZkLoginSessionRequired(
                     if (myProfile) {
                         setMyProfile(myProfile)
                     }
+                    let checkRoleRes = await checkRole(channel.event_id, multisigAddress)
+                    let role = {
+                        isCreator: checkRoleRes?.isCreator || false ,
+                        isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
+                        isMember: checkRoleRes?.isMember || false
+                    }
+                    setRole(role)
                 }
             }
             getData()

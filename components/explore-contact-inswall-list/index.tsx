@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
-import { useAtom } from "jotai";
-import { keysAtom } from "atoms";
 import { useRouter } from "next/router"
 import ExploreContactInswallItem from "components/explore-contact-inswall-item";
 import { PROFILE_GET_ALL_BY_PAGE_API_ROUTE } from "const";
@@ -12,7 +10,6 @@ const ExploreContactInswallList = ({multisigAddress}: {multisigAddress: string})
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
-  const [keys] = useAtom(keysAtom)
   const router = useRouter()
 
   const fetchMoreData = () => {

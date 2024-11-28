@@ -1,6 +1,5 @@
 import { BookmarkIcon } from "@heroicons/react/24/outline";
 import { FaBookmark, FaRegBookmark } from "react-icons/fa";
-import { keysAtom } from "atoms";
 import axios from "axios";
 import { useAtom } from "jotai";
 import { useRouter } from "next/router";
