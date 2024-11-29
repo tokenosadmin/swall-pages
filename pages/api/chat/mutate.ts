@@ -19,7 +19,7 @@ export default async function handler(
                 channel_event_id, 
                 current_address,
                 multisig_address,
-                content,
+                last_content,
                 status,    
                 created_at,    
                 updated_at 
@@ -39,7 +39,7 @@ export default async function handler(
                     channel_event_id,  
                     current_address,
                     multisig_address,
-                    content,
+                    last_content,
                     status,  
                     updated_at
                 },
@@ -48,7 +48,7 @@ export default async function handler(
                     pubkey,
                     current_address,
                     multisig_address,
-                    content,
+                    last_content,
                     event_id,   
                     channel_event_id,
                     status,    

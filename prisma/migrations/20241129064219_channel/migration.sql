@@ -165,7 +165,7 @@ CREATE TABLE "replies" (
     "event_id" TEXT NOT NULL,
     "channel_event_id" TEXT NOT NULL,
     "post_event_id" TEXT NOT NULL,
-    "content" TEXT NOT NULL,
+    "last_content" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'ACTIVE',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -181,7 +181,7 @@ CREATE TABLE "chats" (
     "multisig_address" TEXT NOT NULL,
     "event_id" TEXT NOT NULL,
     "channel_event_id" TEXT NOT NULL,
-    "content" TEXT NOT NULL,
+    "last_content" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'ACTIVE',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -197,7 +197,7 @@ CREATE TABLE "dms" (
     "from_current_address" TEXT NOT NULL,
     "from_multisig_address" TEXT NOT NULL,
     "to_multisig_address" TEXT NOT NULL,
-    "content" TEXT NOT NULL,
+    "last_content" TEXT NOT NULL,
     "event_id" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'ACTIVE',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -311,10 +311,19 @@ CREATE UNIQUE INDEX "posts_event_id_key" ON "posts"("event_id");
 CREATE UNIQUE INDEX "replies_event_id_key" ON "replies"("event_id");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "replies_post_event_id_status_multisig_address_key" ON "replies"("post_event_id", "status", "multisig_address");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "chats_event_id_key" ON "chats"("event_id");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "chats_channel_event_id_status_multisig_address_key" ON "chats"("channel_event_id", "status", "multisig_address");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "dms_event_id_key" ON "dms"("event_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "dms_from_multisig_address_to_multisig_address_status_key" ON "dms"("from_multisig_address", "to_multisig_address", "status");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "members_multisig_address_channel_event_id_status_key" ON "members"("multisig_address", "channel_event_id", "status");

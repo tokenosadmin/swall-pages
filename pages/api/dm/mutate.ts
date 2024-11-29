@@ -23,7 +23,7 @@ async function handler(
                 from_current_address,
                 from_multisig_address,
                 to_multisig_address,
-                content,
+                last_content,
                 event_id,
                 created_at,
                 updated_at
@@ -43,7 +43,7 @@ async function handler(
                   from_current_address,
                   from_multisig_address,
                   to_multisig_address,
-                  content,
+                  last_content,
                   event_id,
                   updated_at
                 },
@@ -54,7 +54,7 @@ async function handler(
                   from_current_address,
                   from_multisig_address,
                   to_multisig_address,
-                  content,
+                  last_content,
                   event_id,
                   updated_at,
                   created_at
