@@ -1,4 +1,5 @@
 
+import { MEMBER_STATUS } from "const";
 import prisma from "lib/prisma";
 import type { NextApiRequest, NextApiResponse } from 'next'
 
@@ -31,7 +32,7 @@ export default async function handler(
                     identifier: {
                         multisig_address: multisig_address,
                         channel_event_id: channel_event_id,
-                        status: 'ACTIVE'
+                        status: MEMBER_STATUS.ACTIVE
                     }
                 },
                 update: {

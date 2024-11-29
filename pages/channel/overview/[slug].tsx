@@ -16,7 +16,7 @@ import MyChatsReplyList from "components/my-chats-reply-list";
 import { fetchPost } from "client";
 import ChannelOverviewMemberList from "components/channel-overview-member-list";
 import ChannelOverviewLicenseList from "components/channel-overview-license-list";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
 import Link from "next/link";
 
 const responsive = {
@@ -35,11 +35,7 @@ const responsive = {
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
-    // let id = ''
-    // if ( context.query.id ) {
-    //   id = context.query.id as string
-    //   console.log('in redirect redirectTo ' + id)
-    // }
+
     
     let multisigAddress = slug
     let nostr = await getNostrKV(slug)
@@ -55,26 +51,31 @@ const tabs = [
     {id: 1, name: 'Licenses'},
 ]
 
-export default withZkLoginSessionRequired( ({ session, multisigAddress, nostr} : {session: any, multisigAddress: string, nostr: any}) => {
+export default withZkLoginSessionRequired( ({ session, multisigAddress } : {session: any, multisigAddress: string}) => {
     const {localSession, user} = session
     const [items, setItems] = useState([])
     const [members, setMembers] = useState([])
     const [licenses, setLicenses] = useState([])
     const [loading, setLoading] = useState(true);
     const [activeIndex, setActiveIndex] = useState(0);
+    const [isMember, setIsMember] = useState(false);
     const router = useRouter()
 
     useEffect(() => {
         const getData = async () => {
-          //console.log('in my transaction ' + currentPage)
-          //await fetchPost('/api/channel/mychannels', { pubkey: nostr.pub,  currentPage: 1, pageSize: 5 })
-            axios
-              .post(CHANNEL_MYCHANNELS_API_ROUTE, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 5 })
-              .then((res: any) =>{
-                //console.log(res.data.channels)
-                setItems(res.data)
-              })
-              .catch((err: any) => console.log(err))
+            try {
+                let memberRole = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: multisigAddress, owner: multisigAddress})
+                console.log('member role ' + JSON.stringify(memberRole))
+                if (memberRole) {
+                    setIsMember(true)
+                }
+                let items = await fetchPost(CHANNEL_MYCHANNELS_API_ROUTE, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 5 })
+                if (items) {
+                    setItems(items)
+                }
+            } catch(err) {
+                console.log(err)
+            }
         }
         getData();
         setLoading(false)

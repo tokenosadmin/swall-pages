@@ -7,12 +7,12 @@ import ImageUploading from 'react-images-uploading'
 import { PlusIcon, XCircleIcon, ArrowUpIcon } from "@heroicons/react/24/outline";
 import { MdOutlineChatBubbleOutline, MdSearch } from "react-icons/md";
 import { LuPlus, LuTv } from "react-icons/lu"
-import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, POST_CHANNEL_ROUTE, POST_MUTATE_API_ROUTE } from "const";
+import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, POST_CHANNEL_ROUTE, POST_MUTATE_API_ROUTE } from "const";
 import { useEffect, useState } from "react";
 import { CHANNEL_CREATE_ROUTE } from "const";
 import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
-import { getMemberTotal, getLicenseTotal, getProfileKV, checkRole, getLicenseTotalKV, getMemberTotalKV } from "client";
+import { getMemberTotal, getLicenseTotal, getProfileKV, checkRole, getLicenseTotalKV, getMemberTotalKV, fetchPost } from "client";
 import { getChannelKV } from "client";
 import { IoMdSend } from "react-icons/io";
 import { useAtom } from "jotai";
@@ -76,7 +76,10 @@ export default withZkLoginSessionRequired(
         const [nostr, setNostr] = useState<any>(null)
         const [myProfile, setMyProfile] = useState<any>(null)
         const [loading, setLoading] = useState(true)
-        const [role, setRole] = useState<any>(null)
+        const [isCreator, setIsCreator] = useState(false)
+        const [isLicenseHolder, setIsLicenseHolder] = useState(false)
+        const [isMember, setIsMember] = useState(false)
+
         const [raven] = useAtom(ravenAtom)
 
 
@@ -136,13 +139,19 @@ export default withZkLoginSessionRequired(
                     if (myProfile) {
                         setMyProfile(myProfile)
                     }
-                    let checkRoleRes = await checkRole(channel.event_id, multisigAddress)
-                    let role = {
-                        isCreator: checkRoleRes?.isCreator || false ,
-                        isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
-                        isMember: checkRoleRes?.isMember || false
+
+                    let isCreator = await fetchPost(CHECK_CREATOR_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                    if (isCreator) {
+                        setIsCreator(true)
                     }
-                    setRole(role)
+                    let isLicenseHolder = await fetchPost(CHECK_LICENSE_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                    if (isLicenseHolder) {
+                        setIsLicenseHolder(true)
+                    }
+                    let isMember = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                    if (isMember) {
+                        setIsMember(true)
+                    }
                 }
             }
             getData()
@@ -200,14 +209,17 @@ export default withZkLoginSessionRequired(
                 </div>
                 <ChannelPostsList owner={owner} multisigAddress={multisigAddress} channel={channel} profile={profile}/>
                 {/* <MyPostsChannel channel={channel} profile={profile}/> */}
-                <div className="w-full fixed bottom-0 px-2 bg-white flex justify-center">
+                {!isCreator && !isMember && !isLicenseHolder && <div className="text-purpple text-base font-normal font-default px-8 text-center">Join Channel</div>}
+                {!isCreator && isMember && isLicenseHolder && <div className="text-purpple text-base font-normal font-default px-8 text-center">Sell License</div>}
+                {!isCreator && isMember && !isLicenseHolder && <div className="text-purpple text-base font-normal font-default px-8 text-center">Buy License</div>}
+                {isCreator && <div className="w-full fixed bottom-0 px-2 bg-white flex justify-center">
                     <div className="flex w-full items-center justify-center">
                         <Dialog.Root open={dialogOpen} onOpenChange={dialogOpen => setDialogOpen(!dialogOpen)}>
                             <Dialog.Trigger>
                                 {!dialogOpen && <ImageUploadingButton
                                     value={image}
                                     onChange={(newImage: any) => {
-                                        console.log('upload on change')
+                                        //console.log('upload on change')
                                         setDialogOpen(true);
                                         setImage(newImage);
                                     }}
@@ -253,7 +265,7 @@ export default withZkLoginSessionRequired(
                             </Dialog.Portal>
                         </Dialog.Root>
                     </div>
-                </div>
+                </div>}
             </div>
         )
     }

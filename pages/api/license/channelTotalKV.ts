@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import kvclient from 'lib/vercelkv';
-import { MEMBER_SUFFIX } from 'const';
+import { LICENSE_SUFFIX, MEMBER_SUFFIX } from 'const';
  
 
 export default async function handler (
@@ -8,8 +8,8 @@ export default async function handler (
   response: NextApiResponse,
 ) {
 
-    const keys = await kvclient.keys(`*:${request.body.channel_event_id}:${MEMBER_SUFFIX}:total`);
+    const keys = await kvclient.keys(`*:${request.body.channel_event_id}:${LICENSE_SUFFIX}`);
     let total = keys.length
  
-  return response.status(200).json({total, keys});
+  return response.status(200).json(total);
 }

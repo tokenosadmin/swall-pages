@@ -183,6 +183,7 @@ export const CHANNEL_OVERVIEW_ROUTE = '/channel/overview'
 export const CHANNEL_EXPLORE_ROUTE = '/channel/explore'
 export const CHANNEL_CREATOR_BIO_ROUTE = '/channel/creator'
 export const CHANNEL_GALLERY_API_ROUTE = '/api/channel/total'
+export const CHECK_CREATOR_ROLE_API_ROUTE = '/api/channel/role'
 export const CHANNEL_GET_BY_ADDRESS_API_ROUTE = '/api/channel/getByAddress'
 export const CHANNEL_MYCHANNELS_ROUTE = '/channel/mychannels'
 export const CHANNEL_CREATE_API_ROUTE = '/api/channel/create'
@@ -199,6 +200,7 @@ export const CHANNEL_SUFFIX = 'channel'
 
 // member
 export const MEMBER_CREATE_API_ROUTE = '/api/member/create'
+export const CHECK_MEMBER_ROLE_API_ROUTE = '/api/member/role'
 export const MEMBER_RETRIEVE_KV_API_ROUTE = '/api/member/getkv'
 export const MEMBER_MUTATE_API_ROUTE = '/api/member/mutate'
 export const MEMBER_CREATE_KV_API_ROUTE = '/api/member/createkv'
@@ -218,6 +220,7 @@ export const MEMBER_SUFFIX = 'member'
 
 // license
 export const LICENSE_CREATE_API_ROUTE = '/api/license/create'
+export const CHECK_LICENSE_ROLE_API_ROUTE = '/api/license/role'
 export const LICENSE_BUY_API_ROUTE = '/api/license/buy'
 export const LICENSE_SELL_API_ROUTE = '/api/license/sell'
 export const LICENSE_SELL_MUTATEDB_API_ROUTE = '/api/license/sell/mutatedb'

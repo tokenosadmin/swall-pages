@@ -25,8 +25,8 @@ import { useLicenseBuyMutation } from "lib/hooks/api";
 import { Kind } from "nostr-tools";
 
 
-export default function ChannelActions ({role, channel, nostr, multisigAddress, session, license, owner, onLoadingChange } 
-    : {role: any, channel: any, nostr: any, multisigAddress: any, session: any, license: any, owner: any, onLoadingChange: any }) {
+export default function ChannelActions ({isCreator, isLicenseHolder, isMember, channel, nostr, multisigAddress, session, license, owner, onLoadingChange } 
+    : {isCreator: boolean, isLicenseHolder: boolean, isMember: boolean, channel: any, nostr: any, multisigAddress: any, session: any, license: any, owner: any, onLoadingChange: any }) {
     let { user, localSession } = session
     //let { isCreator, isLicenseHolder, isMember } = role
     const [raven] = useAtom(ravenAtom)
@@ -38,12 +38,12 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
     const [loading, setLoading] = useState(true)
     const router = useRouter()
 
-    useEffect(() => {
-        if (role) {
-            setLoading(false)
-            //console.log('in channel actions role', JSON.stringify(role))
-        }
-    }, [role])
+    // useEffect(() => {
+    //     if (role) {
+    //         setLoading(false)
+    //         //console.log('in channel actions role', JSON.stringify(role))
+    //     }
+    // }, [isCreator, isLicenseHolder, isMember])
 
 
     const handleBuyConfirm = async (suiPrice: number) => {
@@ -236,8 +236,8 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
                         <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Join</div>
                     </div>
                 </div>
-    if (role?.isMember) {
-        if (role?.isLicenseHolder) {
+    if (isMember) {
+        if (isLicenseHolder) {
             actions = <div className="w-screen px-4 flex justify-around items-center my-2">
                             {/* <div onClick={onExit}  className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
@@ -284,8 +284,8 @@ export default function ChannelActions ({role, channel, nostr, multisigAddress, 
         }
     }
 
-    if (role?.isCreator) {
-        if (role?.isLicenseHolder) {
+    if (isCreator) {
+        if (isLicenseHolder) {
             actions =  <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">

@@ -1,7 +1,7 @@
 //import * as recover from './recover'
 import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
-import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, 
+import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, 
     LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, 
     LICENSE_GET_BY_CHANNEL_API_ROUTE,LICENSE_GET_BY_EVENT_ID_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, 
     MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, 
@@ -144,6 +144,51 @@ export const checkRole = async (channel_event_id: string, owner: string) => {
     // console.log('in check role ' + channel_event_id)
     // console.log('in check role ' + owner)
     const result = await fetch(`${API_HOST}${CHANNEL_ROLE_CHECK}`, {
+        method: "POST",
+        body: JSON.stringify({channel_event_id: channel_event_id, owner: owner}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    //console.log('mutate relays kv', data);
+    return data
+}
+
+export const checkCreatorRole = async (channel_event_id: string, owner: string) => {
+    // console.log('in check role ' + channel_event_id)
+    // console.log('in check role ' + owner)
+    const result = await fetch(`${API_HOST}${CHECK_CREATOR_ROLE_API_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({channel_event_id: channel_event_id, owner: owner}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    //console.log('mutate relays kv', data);
+    return data
+}
+
+export const checkMemberRole = async (channel_event_id: string, owner: string) => {
+    // console.log('in check role ' + channel_event_id)
+    // console.log('in check role ' + owner)
+    const result = await fetch(`${API_HOST}${CHECK_MEMBER_ROLE_API_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({channel_event_id: channel_event_id, owner: owner}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    //console.log('mutate relays kv', data);
+    return data
+}
+
+export const checkLicenseRole = async (channel_event_id: string, owner: string) => {
+    // console.log('in check role ' + channel_event_id)
+    // console.log('in check role ' + owner)
+    const result = await fetch(`${API_HOST}${CHECK_LICENSE_ROLE_API_ROUTE}`, {
         method: "POST",
         body: JSON.stringify({channel_event_id: channel_event_id, owner: owner}),
         headers: {

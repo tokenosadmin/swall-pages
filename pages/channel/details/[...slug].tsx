@@ -1,5 +1,5 @@
 import React,{ Fragment, useEffect, useState } from "react";
-import { checkRole, getChannelKV, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
+import { checkRole, fetchPost, getChannelKV, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
 import { getNostrKV } from "client/nostr";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { ArrowLeftIcon, EllipsisVerticalIcon, MagnifyingGlassIcon} from "@heroicons/react/24/outline";
@@ -20,19 +20,16 @@ import { IoChatboxOutline } from "react-icons/io5";
 import { SlUserFollow } from "react-icons/sl";
 import ChannelActions from "components/channel-actions";
 import ChannelPriceHistoryList from "components/channel-price-history-list";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_OVERVIEW_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
 import { getMultisigKV } from "client/multisig";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
     let channel_id = slug[0]
     let owner = slug[1]
-    //console.log('in channel details ' + channel_id + ' ' + owner)
-    let nostr = await getNostrKV(owner)
 
     let license = null
     let channel = await getChannelKV(owner, channel_id)
-    let profile = await getProfileKV(owner, nostr.pub)
     let memberTotal = await getMemberTotalKV(channel_id)
     let licenseTotal = await getLicenseTotalKV(channel_id)
     let licenseByChannel = await getLicenseByChannel(owner, channel_id)
@@ -41,24 +38,10 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         license= licenseByChannel[0]
     }
 
-    return { props: { owner: owner, channel: channel, 
-        profile: profile, memberTotal: memberTotal, licenseTotal: licenseTotal, license: license } };
+    return { props: { owner: owner, channel: channel, memberTotal: memberTotal, 
+        licenseTotal: licenseTotal, license: license } };
 }
 
-
-// const CustomTooltip = ({ active, payload, label }: any) => {
-//     if (active && payload && payload.length) {
-//         return (
-//             // <div className="custom-tooltip">
-//                 <p className="text-purpple border-2 border-purpple px-2 py-1 rounded-2xl">{`${label} : ${payload[0].value}`}</p>
-//                // <p className="intro">{getIntroOfPage(label)}</p>
-//                // <p className="desc">Anything you want can be displayed here.</p>
-//             //</div>
-//         );
-//     }
-  
-//     return null;
-// }
 
 export default withZkLoginSessionRequired( ({session, owner, channel, memberTotal, licenseTotal, license} 
     : {session: any, owner: string, channel: any, memberTotal: any, licenseTotal: any, license: any}) => {
@@ -73,7 +56,9 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
         const [multisigAddress, setMultisigAddress] = useState<string>('')
         const [nostr, setNostr] = useState<any>(null)
         const [myProfile, setMyProfile] = useState<any>(null)
-        const [role, setRole] = useState<any>(null)
+        const [isCreator, setIsCreator] = useState(false)
+        const [isLicenseHolder, setIsLicenseHolder] = useState(false)
+        const [isMember, setIsMember] = useState(false)
         const router = useRouter();
         //console.log('in channel details ' + JSON.stringify(memberTotal) + ' ' + JSON.stringify(licenseTotal))
 
@@ -81,44 +66,40 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
 
         useEffect(() => {
             const getData = async () => {
-                if (user.wallet) {
-                    let multisigAddress = await getMultisigKV(user.wallet)
-                    if (multisigAddress) {
-                        setMultisigAddress(multisigAddress)
+                try {
+                    if (user.wallet) {
+                        let multisigAddress = await getMultisigKV(user.wallet)
+                        if (multisigAddress) {
+                            setMultisigAddress(multisigAddress)
+                        }
+                        let nostr = await getNostrKV(multisigAddress)
+                        if (nostr) {
+                            setNostr(nostr)
+                        }
+                        let myProfile = await getProfileKV(multisigAddress, nostr.pub)
+                        if (myProfile) {
+                            setMyProfile(myProfile)
+                        }
+                        let isCreator = await fetchPost(CHECK_CREATOR_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        if (isCreator) {
+                            setIsCreator(true)
+                        }
+                        let isLicenseHolder = await fetchPost(CHECK_LICENSE_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        if (isLicenseHolder) {
+                            setIsLicenseHolder(true)
+                        }
+                        let isMember = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        if (isMember) {
+                            setIsMember(true)
+                        }
                     }
-                    let nostr = await getNostrKV(multisigAddress)
-                    if (nostr) {
-                        setNostr(nostr)
-                    }
-                    let myProfile = await getProfileKV(multisigAddress, nostr.pub)
-                    if (myProfile) {
-                        setMyProfile(myProfile)
-                    }
-                    let checkRoleRes = await checkRole(channel.event_id, multisigAddress)
-                    let role = {
-                        isCreator: checkRoleRes?.isCreator || false ,
-                        isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
-                        isMember: checkRoleRes?.isMember || false
-                    }
-                    setRole(role)
+                } catch(err) {
+                    console.log(err)
                 }
             }
             getData()
             setLoading(false)
         }, [user.wallet])
-    
-        const handlePubCopyClick = () => {
-            navigator.clipboard.writeText(pub) // Write text to clipboard
-              .then(() => {
-                //console.log("Text copied to clipboard:", address);
-                setPubCopy(true);
-              })
-              .catch(err => {
-                console.error("Failed to copy text: ", err);
-                setPubCopy(false)
-                // alert("Failed to copy text. Please try again.");
-              });
-        };
     
         // const handleUnfollow = async () => {
         //     console.log(JSON.stringify(contact))
@@ -292,7 +273,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
                         {/* </div> */}
                         <div className="flex justify-between items-center mt-2">
                             <div className="text-lg font-bold font-default text-purpple">{channel.channel_name}</div>
-                            {role?.isMember ? (
+                            {isMember ? (
                                 <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                                     <FaBookmark  className="w-4 h-4 text-white"/>
                                 </div>
@@ -317,7 +298,8 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
                                 <div className="text-violet-950 text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
                             </div>
                         </div>
-                        <ChannelActions role={role} channel={channel} nostr={nostr} multisigAddress={multisigAddress} session={session} license={license} owner={owner} onLoadingChange={setLoading}/>
+                        <ChannelActions isCreator={isCreator} isLicenseHolder={isLicenseHolder} isMember={isMember} channel={channel} nostr={nostr} 
+                        multisigAddress={multisigAddress} session={session} license={license} owner={owner} onLoadingChange={setLoading}/>
                         {/* <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">

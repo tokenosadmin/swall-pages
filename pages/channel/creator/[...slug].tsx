@@ -114,7 +114,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                     if (myProfile) {
                         setFollowerProfile(myProfile)
                     }
-                    let contact = await getContactByAddressIdentifier(owner, channel.owner)
+                    let contact = await getContactByAddressIdentifier(follower_address, owner)
                     if (contact) {
                         setFollowing(true)
                     }

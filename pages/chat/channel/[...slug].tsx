@@ -6,7 +6,7 @@ import ChannelChatMessageInput from "components/channel-chat-message-input";
 import * as Popover from '@radix-ui/react-popover';
 import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
-import { checkRole, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
+import { checkRole, fetchPost, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
 import { getChannelKV } from "client";
 import { getMultisigKV } from "client/multisig";
 import { useEffect, useState } from "react";
@@ -14,7 +14,7 @@ import { HiMiniUserGroup } from "react-icons/hi2";
 import { TbLicense } from "react-icons/tb";
 import { FaBookmark } from "react-icons/fa";
 import { FaRegBookmark } from "react-icons/fa";
-import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE } from "const";
+import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE } from "const";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -42,31 +42,50 @@ export default withZkLoginSessionRequired(
         const [myProfile, setMyProfile] = useState<any>(null)
         const [loading, setLoading] = useState<boolean>(true)
         const [nostr, setNostr] = useState<any>(null)
-        const [role, setRole] = useState<any>(null)
+        const [isCreator, setIsCreator] = useState<boolean>(false)
+        const [isLicenseHolder, setIsLicenseHolder] = useState<boolean>(false)
+        const [isMember, setIsMember] = useState<boolean>(false)
         
         useEffect(() => {
             const getData = async () => {
-                if (user.wallet) {
-                    let multisigAddress = await getMultisigKV(user.wallet)
-                    if (multisigAddress) {
-                        setMultisigAddress(multisigAddress)
+                try {   
+                    if (user.wallet) {
+                        let multisigAddress = await getMultisigKV(user.wallet)
+                        if (multisigAddress) {
+                            setMultisigAddress(multisigAddress)
+                        }
+                        let nostr = await getNostrKV(multisigAddress)
+                        if (nostr) {
+                            setNostr(nostr)
+                        }
+                        let myProfile = await getProfileKV(multisigAddress, nostr.pub)
+                        if (myProfile) {
+                            setMyProfile(myProfile)
+                        }
+                        // let checkRoleRes = await checkRole(channel.event_id, multisigAddress)
+                        // //console.log('in channel details ' + JSON.stringify(checkRoleRes))
+                        // let role = {
+                        //     isCreator: checkRoleRes?.isCreator || false ,
+                        //     isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
+                        //     isMember: checkRoleRes?.isMember || false
+                        // }
+                        // setRole(role)
+
+                        let isCreator = await fetchPost(CHECK_CREATOR_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        if (isCreator) {
+                            setIsCreator(true)
+                        }
+                        let isLicenseHolder = await fetchPost(CHECK_LICENSE_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        if (isLicenseHolder) {
+                            setIsLicenseHolder(true)
+                        }
+                        let isMember = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        if (isMember) {
+                            setIsMember(true)
+                        }
                     }
-                    let nostr = await getNostrKV(multisigAddress)
-                    if (nostr) {
-                        setNostr(nostr)
-                    }
-                    let myProfile = await getProfileKV(multisigAddress, nostr.pub)
-                    if (myProfile) {
-                        setMyProfile(myProfile)
-                    }
-                    let checkRoleRes = await checkRole(channel.event_id, multisigAddress)
-                    //console.log('in channel details ' + JSON.stringify(checkRoleRes))
-                    let role = {
-                        isCreator: checkRoleRes?.isCreator || false ,
-                        isLicenseHolder: checkRoleRes?.isLicenseHolder || false,
-                        isMember: checkRoleRes?.isMember || false
-                    }
-                    setRole(role)
+                } catch (error) {
+                    console.log('error in getData ' + error)
                 }
             }
             getData()
@@ -121,7 +140,7 @@ export default withZkLoginSessionRequired(
                         </div>
                         <div className="text-violet-950 text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
                     </div>
-                    {role.isMember ? (
+                    {isMember ? (
                         <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                             <FaBookmark  className="w-4 h-4 text-white"/>
                         </div>
@@ -132,9 +151,15 @@ export default withZkLoginSessionRequired(
                     ) }
                 </div>
                 <ChannelChatMessagesList myProfile={myProfile} channel={channel}/>
-                <div className="w-screen fixed bottom-0 px-2 bg-white">
+                {!isCreator && !isMember && !isLicenseHolder && <div className="text-purpple text-base font-normal font-default px-8 text-center">Join Channel</div>}
+                {!isCreator && isMember && !isLicenseHolder && <div className="text-purpple text-base font-normal font-default px-8 text-center">Buy License</div>}
+                {!isCreator && isMember && isLicenseHolder && 
+                    <div className="w-screen fixed bottom-0 px-2 bg-white">
+                        <ChannelChatMessageInput channel={channel} currentAddress={user.wallet} multisigAddress={multisigAddress} nostr={nostr}/>
+                    </div>}
+                {isCreator && <div className="w-screen fixed bottom-0 px-2 bg-white">
                     <ChannelChatMessageInput channel={channel} currentAddress={user.wallet} multisigAddress={multisigAddress} nostr={nostr}/>
-                </div>
+                </div>}
             </div>
         )
     }

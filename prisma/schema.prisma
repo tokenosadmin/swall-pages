@@ -158,11 +158,13 @@ model replies {
 	event_id          String  @unique
   channel_event_id  String 
   post_event_id     String 
-	content           String
+	last_content      String
   status            String   @default("ACTIVE")
 	created_at        DateTime  @default(now())
   updated_at        DateTime  @updatedAt
+  @@unique([post_event_id, status, multisig_address], name: "address_post_status")
 }
+
 
 model chats {
 	id                String  @id @default(cuid())
@@ -171,10 +173,11 @@ model chats {
 	multisig_address  String
 	event_id          String  @unique
   channel_event_id  String 
-	content           String
+	last_content      String
   status            String   @default("ACTIVE")
 	created_at        DateTime  @default(now())
   updated_at        DateTime  @updatedAt
+  @@unique([channel_event_id, status, multisig_address], name: "address_channel_status")
 }
 
 model dms {
@@ -184,11 +187,12 @@ model dms {
   from_current_address   String
 	from_multisig_address  String
   to_multisig_address    String
-  content                String
+  last_content           String
   event_id               String   @unique
   status                 String   @default("ACTIVE")
 	created_at             DateTime  @default(now())
   updated_at             DateTime  @updatedAt
+  @@unique([from_multisig_address, to_multisig_address, status], name: "address_from_to_status")
 }
 
 model members {
