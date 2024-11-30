@@ -107,6 +107,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                         setFollowerAddress(multisigAddress)
                     }
                     let nostr = await getNostrKV(multisigAddress)
+                    //console.log('nostr', nostr)
                     if (nostr) {
                         setNostr(nostr)
                     }
@@ -136,28 +137,6 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                 // alert("Failed to copy text. Please try again.");
               });
         };
-    
-        // const handleUnfollow = async () => {
-        //     console.log(JSON.stringify(contact))
-        //     let event = await raven?.deleteEvents([contact!.event_id]);
-        //     let members = await fetch('/api/contact/upsert', {
-        //         method: 'POST',
-        //         headers: {
-        //             'Content-Type': 'application/json',
-        //             },
-        //         body: JSON.stringify({
-        //             pubkey:  profile.pubkey,
-        //             follower_pubkey: nostr.pubkey,
-        //             event_id: contact!.event_id,
-        //             new_event_id: event?.id,
-        //             status: 'INACTIVE',
-        //             created_at: contact!.created_at,
-        //             updated_at: new Date()
-        //         }),
-        //     })
-        //     let m = await members.json()
-        //     setFollowing(false)
-        // }
 
         const handleUnFollowClick = async () => {
             console.log('in handle unfollow click')
@@ -167,16 +146,21 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
             })
 
             console.log(following_list)
-            let tags = following_list.filter((item: any) => item !== creator.pubkey)
-
+            let tagsObject = following_list.filter((item: any) => item !== creator.pubkey)
+            let tags = []
+            for (let i = 0; i < tagsObject.length; i++) {
+                let tag = ['p', tagsObject[i].following_pubkey, 'wss://balancer.swall.xyz', creator.full_name]
+                tags.push(tag)
+            }
             // create follow event
             let event = await raven?.follow(tags)
+            console.log(event)
 
             // insert into contact table
             let contact = {
                 following_multisig_address: following_address,
                 following_pubkey: creator.pubkey,
-                follower_pubkey: nostr.pubkey,
+                follower_pubkey: nostr.pub,
                 follower_multisig_address: follower_address,
                 follower_current_address: user.wallet,
                 event_id: event?.id,
@@ -185,69 +169,8 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
             }
             let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
             console.log(contactRes)
+            setFollowing(false)
         }
-
-        // const handleUnFollowClick = async () => {
-        //     console.log('in handle unfollow click')
-        //     // get follower list
-        //     let following_list = await fetchPost(`${CONTACT_GET_FOLLOWING_LIST_API_ROUTE}`, {
-        //         multisigAddress: following_address
-        //     })
-
-        //     console.log(following_list)
-        //     let tags = following_list.filter((item: any) => item !== following_profile.pubkey)
-
-        //     // create follow event
-        //     let event = await raven?.follow(tags)
-
-        //     // insert into contact table
-        //     let contact = {
-        //         following_multisig_address: following_address,
-        //         following_pubkey: following_profile.pubkey,
-        //         follower_pubkey: follower_profile.pubkey,
-        //         follower_multisig_address: follower_address,
-        //         follower_current_address: user.wallet,
-        //         event_id: event?.id,
-        //         status: 'INACTIVE',
-        //         updated_at: new Date()  
-        //     }
-        //     let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
-        //     console.log(contactRes)
-        // }
-
-        // const handleFollowClick = async () => {
-        //     console.log('in handle follow click')
-        //     let tags = []
-        //     // get follower list
-        //     let following_list = await fetchPost(`${CONTACT_GET_FOLLOWING_LIST_API_ROUTE}`, {
-        //         multisigAddress: follower_address
-        //     })
-
-        //     console.log(following_list)
-        //     for (let i = 0; i < following_list.length; i++) {
-        //         let following_pubkey = following_list[i]
-        //         let tag = ['p', following_pubkey, 'wss://balancer.swall.xyz', following_profile.full_name]
-        //         tags.push(tag)
-        //     }
-
-        //     // create follow event
-        //     let event = await raven?.follow(tags)
-
-        //     // insert into contact table
-        //     let contact = {
-        //         following_multisig_address: following_address,
-        //         following_pubkey: following_profile.pubkey,
-        //         follower_pubkey: follower_profile.pubkey,
-        //         follower_multisig_address: follower_address,
-        //         follower_current_address: user.wallet,
-        //         event_id: event?.id,
-        //         status: 'ACTIVE',
-        //         created_at: new Date(),
-        //         updated_at: new Date()  
-        //     }
-        //     let contactRes = await fetchPost(`${CONTACT_FOLLOW_API_ROUTE}`, contact)
-        //     console.log(contactRes)
-        // }
 
         const handleFollowClick = async () => {
             let tags = []
@@ -283,27 +206,6 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
             setFollowing(true)
         }
     
-        // const handleFollow = async () => {
-        //     let event = await raven?.follow([['p', nostr.pubkey, 'wss://balancer.swall.xyz', profile.full_name]]);
-        //     // console.log(JSON.stringify(event!.id))
-        //     let members = await fetch('/api/contact/upsert', {
-        //         method: 'POST',
-        //         headers: {
-        //             'Content-Type': 'application/json',
-        //         },
-        //         body: JSON.stringify({
-        //             pubkey:  profile.pubkey,
-        //             follower_pubkey: nostr.pubkey,
-        //             event_id: event!.id,
-        //             status: 'ACTIVE',
-        //             created_at: new Date(),
-        //             updated_at: new Date()
-        //         }),
-        //     })
-        //     let m = await members.json()
-        //     setFollowing(true)
-        // }
-
         const handleShareClick = () => {
             console.log('in handle share click')
         }

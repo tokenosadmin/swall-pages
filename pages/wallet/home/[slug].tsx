@@ -16,6 +16,7 @@ import axios from "axios";
 import { sui } from "lib/api/shinami";
 import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE,
      LICENSE_MUTATEKV_API_ROUTE,
+     LICENSE_REMOVEKV_API_ROUTE,
      LICENSE_SELL_MUTATEDB_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, 
      PROTOCOL_DESTINATION, 
      SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
@@ -238,7 +239,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                 channel_event_id: channel.event_id,
             }
             console.log('in license kv', JSON.stringify(licenseKV))
-            let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKV)
+            let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_REMOVEKV_API_ROUTE}`, licenseKV)
             console.log('in license kv', JSON.stringify(licenseKVRes))
             
             let totalRes = {

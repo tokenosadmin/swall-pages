@@ -31,26 +31,27 @@ export default function ChannelPostsListItem ({post, profile, owner}: {post: any
             </div>
             <EllipsisHorizontalIcon className="w-6 h-6"/>
         </div>
-        <div onClick={() => router.push(`${POST_DETAILS_ROUTE}/${post.event_id}/${owner}`)} className="mt-2">
+        <div className="mt-2">
             <div className="text-zinc-500 text-base font-normal font-default leading-tight w-full break-words">{caption}</div>
             <div className="flex justify-center mt-2">
                 {/* <div className=" bg-yellow"></div> */}
                 <img src={image!} className="w-52 h-64" />
             </div>
             <div className="flex gap-x-2 mt-2 justify-center pb-4">
-                <div className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1">
-                    <div className="text-sky w-4 h-4"><IoChatboxSharp /></div>
-                    <span className="text-sky text-sm font-bold">Chat</span>
-                    <div className="bg-sky text-sm text-white font-bold rounded-full px-1">99+</div>
+                <div onClick={() => router.push(`${POST_DETAILS_ROUTE}/${post.event_id}/${owner}`)} 
+                className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">
+                    <div className="text-sky w-4 h-4 group-hover:text-sky/60"><IoChatboxSharp /></div>
+                    <span className="text-sky text-sm font-bold group-hover:text-sky/60">Chat</span>
+                    <div className="bg-sky text-sm text-white font-bold rounded-full px-1 group-hover:bg-sky/60">99+</div>
                 </div>
-                <div className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1">
-                    <div className="text-sky w-4 h-4"><FaGift /></div>
-                    <span className="text-sky text-sm font-bold">Tip</span>
-                    <div className="bg-sky text-sm text-white font-bold rounded-full px-1">99+</div>
+                <div className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">
+                    <div className="text-sky w-4 h-4 group-hover:text-sky/60"><FaGift /></div>
+                    <span className="text-sky text-sm font-bold group-hover:text-sky/60">Tip</span>
+                    <div className="bg-sky text-sm text-white font-bold rounded-full px-1 group-hover:bg-sky/60">99+</div>
                 </div>
-                <div className="px-4 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1">
-                    <div className="text-sky w-4 h-4"><FaFlag /></div>
-                    <span className="text-sky text-sm font-bold">Block</span>
+                <div className="px-4 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">
+                    <div className="text-sky w-4 h-4 group-hover:text-sky/60"><FaFlag /></div>
+                    <span className="text-sky text-sm font-bold group-hover:text-sky/60">Block</span>
                 </div>
             </div>
         </div>

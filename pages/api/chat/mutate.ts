@@ -30,7 +30,11 @@ export default async function handler(
               const tx = await prisma.chats.upsert({
                 where: {
                   // Use your @@unique fields here as a composite identifier
-                  event_id: event_id
+                  address_channel_status: {
+                    channel_event_id: channel_event_id,
+                    status: status,
+                    multisig_address: multisig_address
+                  }
                 },
                 update: {
                   // Fields to update if the account exists
@@ -59,7 +63,7 @@ export default async function handler(
               res.status(200).json(tx);
             } catch (error) {
               console.error("Failed to upsert chats:", error);
-              res.status(500).json({ error: "Failed to upsert transaction" });
+              res.status(500).json({ error: "Failed to upsert chats" });
             }
         } else {
             // Handle any other HTTP methods

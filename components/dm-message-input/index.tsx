@@ -7,7 +7,7 @@ import { IoMdSend } from "react-icons/io";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { fetchPost } from "client";
-import { DM_MUTATE_API_ROUTE } from "const";
+import { CHAT_STATUS, DM_MUTATE_API_ROUTE } from "const";
 
 
 const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
@@ -61,10 +61,11 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
             from_current_address: currentAddress,
             from_multisig_address: fromAddress,
             to_multisig_address: toAddress,
-            content: content,
+            last_content: content,
             event_id : event.id,
             created_at : new Date(),
-            updated_at: new Date()
+            updated_at: new Date(),
+            status: CHAT_STATUS.ACTIVE
         }
         let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
         console.log('dm res ' + JSON.stringify(dmRes))

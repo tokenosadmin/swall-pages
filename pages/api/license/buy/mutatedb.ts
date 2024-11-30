@@ -79,7 +79,7 @@ async function handler(
                   res.status(200).json(tx);
                 } catch (error) {
                   console.error("Failed to sell license:", error);
-                  res.status(500).json({ error: "Failed to sell license" });
+                  res.status(500).json({ error: "Failed to buy license" });
                 }
             } else {
                 // Handle any other HTTP methods

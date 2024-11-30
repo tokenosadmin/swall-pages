@@ -5,7 +5,6 @@ import Carousel from 'react-multi-carousel';
 import "react-multi-carousel/lib/styles.css";
 import { ArrowLeftIcon, MagnifyingGlassIcon, PlusCircleIcon, BookmarkIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import ChannelCarouselGrid from 'components/channel-carousel-grid';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { LuPlus, LuTv } from "react-icons/lu";
 import BottomNav from 'components/nav/BottomNav';
 import { useRouter } from "next/router";
@@ -58,17 +57,16 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress } : {sess
     const [licenses, setLicenses] = useState([])
     const [loading, setLoading] = useState(true);
     const [activeIndex, setActiveIndex] = useState(0);
-    const [isMember, setIsMember] = useState(false);
     const router = useRouter()
 
     useEffect(() => {
         const getData = async () => {
             try {
-                let memberRole = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: multisigAddress, owner: multisigAddress})
-                console.log('member role ' + JSON.stringify(memberRole))
-                if (memberRole) {
-                    setIsMember(true)
-                }
+                // let memberRole = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: multisigAddress, owner: multisigAddress})
+                // console.log('member role ' + JSON.stringify(memberRole))
+                // if (memberRole) {
+                //     setIsMember(true)
+                // }
                 let items = await fetchPost(CHANNEL_MYCHANNELS_API_ROUTE, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 5 })
                 if (items) {
                     setItems(items)
@@ -109,7 +107,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress } : {sess
                     </button>
                 </div>
                 {items && items.length > 0 ? 
-                <div className='pb-8 relative px-2 w-screen h-80 bg-yellow'>
+                <div className='pb-8 relative px-2 w-screen h-80 bg-yellow '>
                     <div onClick={() => window.location.replace(`${CHANNEL_MYCHANNELS_ROUTE}`)} className="flex justify-end items-center gap-x-1 py-2">
                         <Link href={CHANNEL_MYCHANNELS_ROUTE} className="text-sky hover:text-sky/50 text-base font-default">View All</Link>
                         <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
@@ -118,7 +116,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress } : {sess
                         showDots={true} swipeable
                         itemClass="">
                         {items && items.length > 0 && items.map((i: any) => (
-                            <ChannelCarouselGrid key={i.event_id} multisigAddress={multisigAddress} channel={i}/>
+                            <ChannelCarouselGrid key={i.id} multisigAddress={multisigAddress} channel={i}/>
                         ))}
                     </Carousel>
                 </div>

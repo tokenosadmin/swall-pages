@@ -30,18 +30,23 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
     console.log("Preparing create buy tx for zkLogin wallet", multisigAddress);
 
     let coindata = await sui.getCoins({owner: multisigAddress})
+    // console.log('in buy license api ', JSON.stringify(coindata))
+    // console.log('in buy license api ', JSON.stringify(coindata.data))
 
     return await buildGaslessTransaction((txb) => {
         txb.setSender(body.multisigAddress)
 
         if (parseInt(body.coin_count) > 1) {
             let len = coindata.data.length;
-            let i = 1;
-            let base = coindata.data[0].coinObjectId;
-            while (i < len) {
-                let tobeMerged = coindata.data[i].coinObjectId;
-                txb.mergeCoins(txb.object(base), [txb.object(tobeMerged)]);
-                i = i + 1;   
+           // console.log('in buy license api ', JSON.stringify(coindata.data))
+            if (len > 1) {
+                let i = 1;
+                let base = coindata.data[0].coinObjectId;
+                while (i < len) {
+                    let tobeMerged = coindata.data[i].coinObjectId;
+                    txb.mergeCoins(txb.object(base), [txb.object(tobeMerged)]);
+                    i = i + 1;   
+                }
             }
         }
         //console.log("txb.setSender", req.body.multisigAddress);

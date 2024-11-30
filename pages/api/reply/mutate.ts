@@ -31,7 +31,11 @@ export default async function handler(
               const tx = await prisma.replies.upsert({
                 where: {
                   // Use your @@unique fields here as a composite identifier
-                  event_id: event_id
+                  address_post_status: {
+                    post_event_id: post_event_id,
+                    status: status,
+                    multisig_address: multisig_address
+                  }
                 },
                 update: {
                   // Fields to update if the account exists

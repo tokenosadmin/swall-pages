@@ -15,7 +15,7 @@ export default function DmMessageMyItem({message, fromCurrentProfile} : {message
         // Check if message.content is already a JSON object or needs parsing
         let isValidJSON = false;
         try {
-            //console.log(message.content);
+            //console.log(message);
             JSON.parse(message.content);
             isValidJSON = true;
         } catch (e) {

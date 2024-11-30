@@ -3,27 +3,8 @@ import { directMessagesAtom } from "atoms";
 import DmMessageMyItem from "components/dm-message-my-item";
 import DmMessageOtherItem from "components/dm-message-other-item";
 import useLiveDirectMessages from "hooks/use-live-direct-messages";
-import { useAtom } from "jotai";
 import { useEffect, useState } from "react";
-import { FaFlag, FaGift } from "react-icons/fa";
-import { Profile } from "types";
 
-const communityMessages = [
-    {
-        id: 1,
-        message: 'Why would doom take his xxx    xxxxxxxx    xxxxxxx   xxxxxxx   xxxx',
-        caption: null,
-        attach: null,
-        me: true
-    },
-    {
-        id: 2,
-        message: 'Why would doom take his xxx    xxxxxxxx    xxxxxxx   xxxxxxx   xxxx',
-        caption: null,
-        attach: null,
-        me: false
-    }
-]
 
 const DMMessagesList = ( {toAddress, fromAddress, toProfile, nostr, fromProfile} 
     : {toAddress: string, fromAddress: string, toProfile: any, nostr: any, fromProfile: any} ) => {

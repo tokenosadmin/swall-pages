@@ -14,7 +14,8 @@ import { HiMiniUserGroup } from "react-icons/hi2";
 import { TbLicense } from "react-icons/tb";
 import { FaBookmark } from "react-icons/fa";
 import { FaRegBookmark } from "react-icons/fa";
-import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE } from "const";
+import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
+import { truncate } from "utils/truncate";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -95,17 +96,17 @@ export default withZkLoginSessionRequired(
         return (
             <div className="w-screen h-auto">
                 <div className="flex justify-between items-center px-2 py-2">
-                    <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}`)} className="text-sky text-sm font-bold font-default leading-snug">
+                    <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="text-sky text-sm font-bold font-default leading-snug">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
                     <div className="text-sky text-lg font-bold font-default leading-snug flex items-center gap-x-2">
-                        <div>{channel.channel_name}</div>
+                        <div>{truncate(channel.channel_name, 15)}</div>
                     </div>
                     <div className="text-sky flex gap-x-2">
-                        <MagnifyingGlassIcon className="w-6 h-6"/>
+                        <MagnifyingGlassIcon className="w-6 h-6 hover:text-sky/60"/>
                         <Popover.Root>
                             <Popover.Trigger asChild>
-                                <EllipsisVerticalIcon className="w-6 h-6"/>
+                                <EllipsisVerticalIcon className="w-6 h-6 hover:text-sky/60"/>
                             </Popover.Trigger>
                             <Popover.Portal>
                                 <Popover.Content className="bg-sky rounded-md focus:outline-none" side='left' align='start' alignOffset={30}>
@@ -151,8 +152,6 @@ export default withZkLoginSessionRequired(
                     ) }
                 </div>
                 <ChannelChatMessagesList myProfile={myProfile} channel={channel}/>
-                {!isCreator && !isMember && !isLicenseHolder && <div className="text-purpple text-base font-normal font-default px-8 text-center">Join Channel</div>}
-                {!isCreator && isMember && !isLicenseHolder && <div className="text-purpple text-base font-normal font-default px-8 text-center">Buy License</div>}
                 {!isCreator && isMember && isLicenseHolder && 
                     <div className="w-screen fixed bottom-0 px-2 bg-white">
                         <ChannelChatMessageInput channel={channel} currentAddress={user.wallet} multisigAddress={multisigAddress} nostr={nostr}/>

@@ -140,9 +140,9 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                             <div className="text-violet-950 text-sm font-normal font-default">{ Math.round((toBeBoughtPrice * (1 - buyProtocolFee / 100 - subjectFee / 100) / SUI_MIST) * 10000) / 10000} SUI</div>
                         </div>
                     </div>
-                    <div className="text-white text-lg font-bold mt-4">
+                    {/* <div className="text-white text-lg font-bold mt-4">
                         Time remaining: {countdown} seconds
-                    </div>
+                    </div> */}
                     {inbalance && <div>
                         <div className="text-red-600">Insufficient balance</div>
                         </div>}

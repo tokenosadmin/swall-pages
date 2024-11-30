@@ -2,12 +2,13 @@ import { ArrowLeftIcon, PlusCircleIcon, EllipsisVerticalIcon, MagnifyingGlassIco
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import * as Popover from '@radix-ui/react-popover';
 import { useRouter } from "next/router";
+import { IoChatboxEllipsesOutline } from "react-icons/io5";
 import * as Dialog from '@radix-ui/react-dialog';
 import ImageUploading from 'react-images-uploading'
 import { PlusIcon, XCircleIcon, ArrowUpIcon } from "@heroicons/react/24/outline";
 import { MdOutlineChatBubbleOutline, MdSearch } from "react-icons/md";
 import { LuPlus, LuTv } from "react-icons/lu"
-import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, POST_CHANNEL_ROUTE, POST_MUTATE_API_ROUTE } from "const";
+import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHAT_CHANNEL_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, POST_CHANNEL_ROUTE, POST_MUTATE_API_ROUTE } from "const";
 import { useEffect, useState } from "react";
 import { CHANNEL_CREATE_ROUTE } from "const";
 import { GetServerSideProps } from "next";
@@ -22,7 +23,7 @@ import { HiMiniUserGroup } from "react-icons/hi2";
 import { TbLicense } from "react-icons/tb";
 import axios from "axios";
 import { FaBookmark } from "react-icons/fa";
-import { truncateMiddle } from "utils/truncate";
+import { truncate, truncateMiddle } from "utils/truncate";
 import { getMultisigKV } from "client/multisig";
 
 const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
@@ -161,19 +162,18 @@ export default withZkLoginSessionRequired(
         return (
             <div className="w-screen h-auto relative">
                 <div className="grid grid-cols-3 p-2">
-                    <div onClick={() => router.back()} className="text-sky text-sm font-bold font-default leading-snug">
+                    <div onClick={() => {window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)}} className="text-sky text-sm font-bold font-default leading-snug">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
                     <div className="flex justify-center gap-x-2 items-center">
-                        <div className="text-sky text-lg font-bold font-default leading-snug">{truncateMiddle(channel?.channel_name, 15, '...')}</div>
-                        
+                        <div className="text-sky text-lg font-bold font-default leading-snug">{truncate(channel?.channel_name, 15)}</div>
                     </div>
                     <div className="flex justify-end gap-x-2">
-                        <MdOutlineChatBubbleOutline className="w-6 h-6 text-sky"/>
-                        <LuPlus  onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="w-6 h-6 text-sky"/>
+                        <IoChatboxEllipsesOutline onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="w-6 h-6 text-sky hover:text-sky/60"/>
+                        <LuPlus onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="w-6 h-6 text-sky hover:text-sky/60"/>
                         <Popover.Root>
                             <Popover.Trigger asChild>
-                                <EllipsisVerticalIcon className="w-6 h-6 text-sky"/>
+                                <EllipsisVerticalIcon className="w-6 h-6 text-sky hover:text-sky/60"/>
                             </Popover.Trigger>
                             <Popover.Portal>
                                 <Popover.Content className="bg-sky rounded-md focus:outline-none" side='left' align='start' alignOffset={30}>
@@ -208,10 +208,6 @@ export default withZkLoginSessionRequired(
                     </div>
                 </div>
                 <ChannelPostsList owner={owner} multisigAddress={multisigAddress} channel={channel} profile={profile}/>
-                {/* <MyPostsChannel channel={channel} profile={profile}/> */}
-                {!isCreator && !isMember && !isLicenseHolder && <div className="text-purpple text-base font-normal font-default px-8 text-center">Join Channel</div>}
-                {!isCreator && isMember && isLicenseHolder && <div className="text-purpple text-base font-normal font-default px-8 text-center">Sell License</div>}
-                {!isCreator && isMember && !isLicenseHolder && <div className="text-purpple text-base font-normal font-default px-8 text-center">Buy License</div>}
                 {isCreator && <div className="w-full fixed bottom-0 px-2 bg-white flex justify-center">
                     <div className="flex w-full items-center justify-center">
                         <Dialog.Root open={dialogOpen} onOpenChange={dialogOpen => setDialogOpen(!dialogOpen)}>

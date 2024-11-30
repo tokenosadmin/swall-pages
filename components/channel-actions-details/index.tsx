@@ -17,7 +17,7 @@ import { CHANNEL_DETAILS_ROUTE, LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE,
     MEMBER_REMOVEKV_API_ROUTE} from "const";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import BuyLicenseCountdownDrawer from "components/buy-license-countdown-drawer";
 import { sui } from "lib/api/shinami";
@@ -45,6 +45,26 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
     //     }
     // }, [isCreator, isLicenseHolder, isMember])
 
+    // useEffect(() => {
+    //     const getPrice = async () => {
+    //         if (multisigAddress) {
+    //             console.log('in get price ', multisigAddress)
+    //             let balance = await sui.getBalance({owner: multisigAddress})
+    //             console.log('in balance', balance.totalBalance)
+    //             let channelPool: any = await sui.getObject({
+    //                 id: channel.channel_pool_id,
+    //                 options: {
+    //                     showContent: true
+    //                 }
+    //             })
+    //             let price = channelPool.data?.content?.fields?.price
+    //             console.log('required balance', price)
+    //             console.log(parseInt(balance.totalBalance) < price)
+    //         }
+    //     }
+    //     getPrice()
+    // }, [multisigAddress])
+
 
     const handleBuyConfirm = async (suiPrice: number) => {
         setInbalance(false)
@@ -56,8 +76,10 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 showContent: true
             }
         })
-        //console.log(channelPool.data?.content?.fields?.last_price)
-        let price = channelPool.data?.content?.fields?.last_price
+        console.log(channelPool.data?.content?.fields?.price)
+        let price = channelPool.data?.content?.fields?.price
+        console.log('in balance', balance.totalBalance)
+        console.log('required balance', price)
         // TODO get license price
         if (parseInt(balance.totalBalance) < price) {
             console.log('in balance', balance.totalBalance)
@@ -90,14 +112,6 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 coin_count: balance.coinObjectCount.toString(),
                 keyPair: localSession.ephemeralKeyPair
             })
-            // console.log('tx', tx.success)
-            // console.log('error', error)
-            // if (tx.success === false) {
-            //    // setError(error)
-            //     setBuyConfirm(false)
-            //     return
-            // }
-
             let license = {
                 channel_event_id: channel.event_id,
                 owner: multisigAddress,
@@ -224,27 +238,27 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
         window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)
     }
 
-    if (loading) {
-        return <div>Loading...</div>
+    const handleBuyLicense = () => {
+        setInbalance(false)
+        setBuyConfirm(true)
     }
 
-    let actions = <div className="w-screen px-4 flex justify-around items-center my-2">
+    const handleCancelBuy = () => {
+        setInbalance(false)
+        setBuyConfirm(false)
+    }
+
+    return (
+        <>
+            {!isCreator && !isMember && !isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
                     <div onClick={onJoin} className="group flex flex-col items-center">
                         <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                             <MdOutlineGroupAdd className="h-6 w-6 text-white"/>
                         </div>
                         <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Join</div>
                     </div>
-                </div>
-    if (isMember) {
-        if (isLicenseHolder) {
-            actions = <div className="w-screen px-4 flex justify-around items-center my-2">
-                            {/* <div onClick={onExit}  className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                    <MdOutlineGroupRemove className="h-6 w-6 text-white"/>
-                                </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
-                            </div> */}
+                </div>}
+            {!isCreator && isMember && isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <IoChatboxOutline className="h-6 w-6 text-white"/>
@@ -257,16 +271,15 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Sell License</div>
                             </div>
-                        </div>
-        } else {
-            actions = <div className="w-screen px-4 flex justify-around items-center my-2">
+                        </div>}
+            {!isCreator && isMember && !isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div onClick={onExit} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <MdOutlineGroupRemove className="h-6 w-6 text-white"/>
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
                             </div>
-                            <div onClick={() => setBuyConfirm(true)}  className="group flex flex-col items-center">
+                            <div onClick={handleBuyLicense}  className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <LuBookPlus className="h-6 w-6 text-white"/>
                                 </div>
@@ -276,17 +289,40 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                                 isOpen={buyConfirm}
                                 channel={channel}
                                 inbalance={inbalance}
-                                onClose={() => setBuyConfirm(false)}
+                                onClose={handleCancelBuy}
                                 onConfirm={handleBuyConfirm}
                                 initialCountdown={10} // Set initial countdown time
                              />
+                        </div>}
+            {isCreator && isMember && !isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
+                        <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
+                            <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                                <IoIosSend className="h-6 w-6 text-white"/>
+                            </div>
+                            <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Post</div>
                         </div>
-        }
-    }
-
-    if (isCreator) {
-        if (isLicenseHolder) {
-            actions =  <div className="w-screen px-4 flex justify-around items-center my-2">
+                        <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
+                            <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                                <IoChatboxOutline className="h-6 w-6 text-white"/>
+                            </div>
+                            <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
+                        </div>
+                        <div onClick={handleBuyLicense} className="group flex flex-col items-center">
+                            <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                                <LuBookPlus className="h-6 w-6 text-white"/>
+                            </div>
+                            <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Buy License</div>
+                        </div>
+                        <BuyLicenseCountdownDrawer
+                            isOpen={buyConfirm}
+                            channel={channel}
+                            inbalance={inbalance}
+                            onClose={handleCancelBuy}
+                            onConfirm={handleBuyConfirm}
+                            initialCountdown={10} // Set initial countdown time
+                        />
+                    </div>}
+                {isCreator && isMember && isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <IoIosSend className="h-6 w-6 text-white"/>
@@ -306,42 +342,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Sell License</div>
                             </div>
-                        </div>
-        } else {
-            actions = <div className="w-screen px-4 flex justify-around items-center my-2">
-                        <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
-                            <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                <IoIosSend className="h-6 w-6 text-white"/>
-                            </div>
-                            <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Post</div>
-                        </div>
-                        <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
-                            <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                <IoChatboxOutline className="h-6 w-6 text-white"/>
-                            </div>
-                            <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
-                        </div>
-                        <div onClick={() => setBuyConfirm(true)} className="group flex flex-col items-center">
-                            <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                <LuBookPlus className="h-6 w-6 text-white"/>
-                            </div>
-                            <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Buy License</div>
-                        </div>
-                        <BuyLicenseCountdownDrawer
-                            isOpen={buyConfirm}
-                            channel={channel}
-                            inbalance={inbalance}
-                            onClose={() => setBuyConfirm(false)}
-                            onConfirm={handleBuyConfirm}
-                            initialCountdown={10} // Set initial countdown time
-                        />
-                    </div>
-        }
-    }
-
-    return (
-        <>
-            {actions}
+                        </div>}
             {error && (<div className="text-red-500 text-sm font-bold font-default text-center">{error}</div>)}
         </>
     )

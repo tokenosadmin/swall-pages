@@ -34,14 +34,14 @@ export default function MyChatsDMItem( {chat, multisigAddress}: {chat: any, mult
         let isValidJSON = false;
         try {
             //console.log(message.content);
-            JSON.parse(chat.content);
+            JSON.parse(chat.last_content);
             isValidJSON = true;
         } catch (e) {
             isValidJSON = false;
         }
         if (isValidJSON) {
             //const parsedMessage = JSON.parse(message.content);
-            const parsedMessage = JSON.parse(chat.content);
+            const parsedMessage = JSON.parse(chat.last_content);
             //console.log(parsedMessage);
             if (parsedMessage.caption) {
                 setMessageCaption(parsedMessage.caption)

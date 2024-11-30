@@ -75,6 +75,11 @@ export const REPLY_STATUS = {
     INACTIVE: 'INACTIVE'
 }
 
+export const CHAT_STATUS = {
+    ACTIVE: 'ACTIVE',
+    INACTIVE: 'INACTIVE'
+}
+
 export const PROTOCOL_DESTINATION = '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'
 
 export const EXPLORED_CHANNELS = [
@@ -227,6 +232,7 @@ export const LICENSE_SELL_MUTATEDB_API_ROUTE = '/api/license/sell/mutatedb'
 export const LICENSE_BUY_MUTATEDB_API_ROUTE = '/api/license/buy/mutatedb'
 export const LICENSE_MUTATEFALSE_API_ROUTE = '/api/license/mutatefalse'
 export const LICENSE_MUTATEKV_API_ROUTE = '/api/license/mutatekv'
+export const LICENSE_REMOVEKV_API_ROUTE = '/api/license/removekv'
 export const LICENSE_CREATE_KV_API_ROUTE = '/api/license/createkv'
 export const LICENSE_CREATE_BUY_KV_API_ROUTE = '/api/license/createbuykv'
 export const LICENSE_REMOVE_BUY_KV_API_ROUTE = '/api/license/removebuykv'

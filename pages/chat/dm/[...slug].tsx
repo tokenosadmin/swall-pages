@@ -9,7 +9,7 @@ import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
 import { useEffect, useState } from "react";
 import { getMultisigKV } from "client/multisig";
-import { CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_MY_ROUTE } from "const";
+import { CHAT_MY_ROUTE, CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_MY_ROUTE } from "const";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
@@ -75,7 +75,7 @@ export default withZkLoginSessionRequired(
         return (
             <div className="w-screen h-auto">
                 <div className="flex justify-between items-center px-2 py-2">
-                    <div onClick={() => window.location.replace(`${CONTACT_MY_ROUTE}`)} className="text-sky text-sm font-bold font-default leading-snug">
+                    <div onClick={() => window.location.replace(`${CHAT_MY_ROUTE}`)} className="text-sky text-sm font-bold font-default leading-snug">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
                     <div className="text-sky text-lg font-bold font-default leading-snug flex items-center gap-x-2">

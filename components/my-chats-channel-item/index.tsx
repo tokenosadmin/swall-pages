@@ -4,28 +4,28 @@ import { useEffect, useState } from "react"
 import { truncate } from "utils/truncate"
 import { LuChevronRight } from "react-icons/lu";
 import { getProfileKV } from "client"
-import { CHAT_CHANNEL_ROUTE } from "const";
+import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHAT_CHANNEL_ROUTE } from "const";
 
 
 
 
 export default function MyChatsChannelItem( {chat}: {chat: any} ) {
 
-    const [profile, setProfile] = useState<any>(null)
     const [messageContent, setMessageContent] = useState(null)
     const [messageCaption, setMessageCaption] = useState(null)
+    const [channel, setChannel] = useState<any>(null)
     const [wrongFormat, setWrongFormat] = useState(false)
 
     useEffect(() => {
-        const getProfile = async () => {
-            //console.log(chat)
-            let profile = await getProfileKV(chat.multisig_address, chat.pubkey)
-            if (profile) {
-                setProfile(profile)
-                //console.log(profile)
-            }
+        const getData = async () => {
+            axios.post(CHANNEL_GET_BY_EVENT_ID_API_ROUTE, {
+                event_id: chat.channel_event_id
+            }).then((res) => {
+                //console.log(res)
+                setChannel(res.data)
+            })
         }
-        getProfile()
+        getData()
     }, [chat])
 
     useEffect(() => {
@@ -40,7 +40,7 @@ export default function MyChatsChannelItem( {chat}: {chat: any} ) {
         }
         if (isValidJSON) {
             //const parsedMessage = JSON.parse(message.content);
-            const parsedMessage = JSON.parse(chat.content);
+            const parsedMessage = JSON.parse(chat.last_content);
             //console.log(parsedMessage);
             if (parsedMessage.caption) {
                 setMessageCaption(parsedMessage.caption)
@@ -56,14 +56,14 @@ export default function MyChatsChannelItem( {chat}: {chat: any} ) {
     return (
         <div onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${chat.channel_event_id}/${chat.multisig_address}`)} className="flex justify-between items-center border-b border-zinc-200 py-2">
             <div className="flex items-center w-full gap-x-2">
-                { profile?.avatar ? (
-                    <img src={profile?.avatar} alt="avatar" className="w-14 h-14 rounded-xl" />
+                { channel?.banner ? (
+                    <img src={channel?.banner} alt="avatar" className="w-14 h-14 rounded-xl" />
                 ) : (
                     <div className="w-14 h-14 rounded-xl bg-zinc-200"></div>
                 )}
                 <div className="flex flex-col">
                     <div className="text-zinc-500 text-xs font-normal font-default">12:00 01/08/2024</div>
-                    <div className="text-violet-900 text-base font-bold font-default">{profile?.full_name}</div>
+                    <div className="text-violet-900 text-base font-bold font-default">{channel?.channel_name}</div>
                     <div className="text-sm font-normal font-default break-all">
                         { messageContent && <div>{truncate(messageContent, 40)}</div> }
                         { messageCaption && <div>{truncate(messageCaption, 40)}</div> }

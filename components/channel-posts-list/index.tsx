@@ -69,10 +69,10 @@ const ChannelPostsList = ({ owner, multisigAddress, channel, profile}:
         next={fetchMoreData}
         hasMore={hasMore}
         loader={loading && <div>Loading</div>}
-        endMessage={
-            <p style={{ textAlign: 'center' }}>
-            <b>no more data</b>
-            </p>}
+        // endMessage={
+        //     <p style={{ textAlign: 'center' }}>
+        //     <b>no more data</b>
+        //     </p>}
     >
         <div
             role="list"

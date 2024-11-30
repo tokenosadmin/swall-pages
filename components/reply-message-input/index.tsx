@@ -58,25 +58,6 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
         }
         let event = await raven!.sendReply(channelTarget, content, [], post!.event_id)
         console.log('event id is ' + event.id)
-        // let replies = await fetch('/api/reply/upsert', {
-        //     method: 'POST',
-        //     headers: {
-        //         'Content-Type': 'application/json',
-        //         },
-        //     body: JSON.stringify({
-        //         pubkey: nostr!.pub,
-        //         multisig_address: multisigAddress,
-        //         current_address: user.wallet,
-        //         event_id: event.id,
-        //         channel_event_id: channel.event_id,
-        //         post_event_id: post.event_id,
-        //         content: content,
-        //         status: 'ACTIVE',
-        //         created_at: new Date(),
-        //         updated_at: new Date()
-        //     }),
-        // })
-        // let postr = await replies.json()
         let replayBody = {
             pubkey: nostr!.pub,
             multisig_address: multisigAddress,
@@ -84,7 +65,7 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
             event_id: event.id,
             channel_event_id: channel.event_id,
             post_event_id: post.event_id,
-            content: content,
+            last_content: content,
             status: REPLY_STATUS.ACTIVE,
             created_at: new Date(),
             updated_at: new Date()
@@ -119,7 +100,7 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
                 event_id: event.id,
                 channel_event_id: channel.event_id,
                 post_event_id: post.event_id,
-                content: content,
+                last_content: content,
                 status: REPLY_STATUS.ACTIVE,
                 created_at: new Date(),
                 updated_at: new Date()

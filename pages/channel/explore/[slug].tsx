@@ -84,7 +84,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
                     </div>
                 </div>
                 <div className="px-2 w-screen">
-                    <button onClick={() => router.push(CHANNEL_MYCHANNELS_ROUTE)} className="bg-sky py-2 w-full rounded-xl my-4 text-white text-base font-bold font-default">My Channels</button>
+                    <button onClick={() => router.push(CHANNEL_OVERVIEW_ROUTE)} className="bg-sky py-2 w-full rounded-xl my-4 text-white text-base font-bold font-default">My Channels</button>
                 </div>
             </div>
             <div className='pb-8 relative px-2 w-screen mt-2'>

@@ -26,7 +26,8 @@ async function handler(
                 last_content,
                 event_id,
                 created_at,
-                updated_at
+                updated_at,
+                status
             } = req.body;
            // console.log('in access save or update ' + JSON.stringify(req.body))
         
@@ -34,7 +35,11 @@ async function handler(
               const tx = await prisma.dms.upsert({
                 where: {
                   // Use your @@unique fields here as a composite identifier
-                  id: id
+                  address_from_to_status: {
+                    from_multisig_address: from_multisig_address,
+                    to_multisig_address: to_multisig_address,
+                    status: status
+                  }
                 },
                 update: {
                   // Fields to update if the account exists
@@ -45,7 +50,8 @@ async function handler(
                   to_multisig_address,
                   last_content,
                   event_id,
-                  updated_at
+                  updated_at,
+                  status
                 },
                 create: {
                   // Fields to create a new account if it doesn't exist
@@ -57,7 +63,8 @@ async function handler(
                   last_content,
                   event_id,
                   updated_at,
-                  created_at
+                  created_at,
+                  status
                 },
               });
               res.status(200).json(tx);
