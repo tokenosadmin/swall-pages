@@ -23,21 +23,21 @@ const tabs = [
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
 
-    let multisigAddress = slug
+    let myAddress = slug
 
-    let nostrRes = await getNostrKV(multisigAddress)
-    let profileRes = await getProfileKV(multisigAddress, nostrRes.pub)
-    let existingProfile = null
+   // let nostrRes = await getNostrKV(myAddress)
+    let profileRes = await getProfileKV(myAddress, '')
+    let myProfile = null
     if (profileRes) {
-        existingProfile = profileRes
+        myProfile = profileRes
     }
     
-    return { props: { multisigAddress, existingProfile } };
+    return { props: { myAddress, myProfile } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, existingProfile}
-    : {session: any, multisigAddress: string, existingProfile: any}  ) => {
+export default withZkLoginSessionRequired( ({session, myAddress, myProfile}
+    : {session: any, myAddress: string, myProfile: any}  ) => {
     
         const [raven] = useAtom(ravenAtom)
         const [profiles, setProfiles] = useState<any[]>([])
@@ -94,11 +94,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
                             <TabPanel key={tab.id}>
                                 {tab.id == 0 && 
                                     <div>
-                                        <ExploreContactInswallList multisigAddress={multisigAddress} />
+                                        <ExploreContactInswallList myAddress={myAddress} myProfile={myProfile} user={session.user}/>
                                     </div>
                                 }
                                 {tab.id == 1 && (
-                                    <ExploreContactOutswallList exploredProfiles={profiles} multisigAddress={multisigAddress} myProfile={existingProfile} />
+                                    <ExploreContactOutswallList exploredProfiles={profiles} myAddress={myAddress} myProfile={myProfile} />
                                 )}
                             </TabPanel>
                         ))}

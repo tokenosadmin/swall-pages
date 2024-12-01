@@ -19,7 +19,7 @@ import { HiMiniUserGroup } from "react-icons/hi2";
 import { IoChatboxOutline } from "react-icons/io5";
 import { SlUserFollow, SlUserUnfollow} from "react-icons/sl";
 import * as Toast from '@radix-ui/react-toast';
-import { CHANNEL_CREATE_ROUTE, CHANNEL_DETAILS_ROUTE, CHAT_DM_ROUTE, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_FOLLOWING_LIST_API_ROUTE, 
+import { CHANNEL_CREATE_ROUTE, CHANNEL_DETAILS_ROUTE, CHAT_DM_ROUTE, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_GET_FOLLOWING_LIST_API_ROUTE, 
     CONTACT_UNFOLLOW_API_ROUTE, DEFAULT_PICTURE, PROFILE_QR_ROUTE } from "const";
 import { truncateMiddle } from "utils/truncate";
 import MyPostsGallery from "components/posts-gallery";
@@ -129,15 +129,16 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
         const handleUnFollowClick = async () => {
             console.log('in handle unfollow click')
             // get follower list
-            let following_list = await fetchPost(`${CONTACT_GET_FOLLOWING_LIST_API_ROUTE}`, {
+            let followers_list = await fetchPost(`${CONTACT_GET_FOLLOWERS_LIST_API_ROUTE}`, {
                 multisigAddress: following_address
             })
 
-            console.log(following_list)
-            let tagsObject = following_list.filter((item: any) => item !== creator.pubkey)
+            console.log(followers_list)
+            let new_followers_list = followers_list.filter((item: any) => item.follower_pubkey !== follower_profile.pubkey)
+            console.log('new followers list', new_followers_list)
             let tags = []
-            for (let i = 0; i < tagsObject.length; i++) {
-                let tag = ['p', tagsObject[i].following_pubkey, 'wss://balancer.swall.xyz', creator.full_name]
+            for (let i = 0; i < new_followers_list.length; i++) {
+                let tag = ['p', new_followers_list[i].follower_pubkey, 'wss://balancer.swall.xyz', follower_profile.full_name]
                 tags.push(tag)
             }
             // create follow event
@@ -156,21 +157,22 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                 updated_at: new Date()  
             }
             let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
-            //console.log(contactRes)
+            console.log(contactRes)
             setFollowing(false)
         }
 
         const handleFollowClick = async () => {
             let tags = []
             // get follower list
-            let following_list = await fetchPost(`${CONTACT_GET_FOLLOWING_LIST_API_ROUTE}`, {
-                multisigAddress: follower_address
+            let followers_list = await fetchPost(`${CONTACT_GET_FOLLOWERS_LIST_API_ROUTE}`, {
+                multisigAddress: following_address
             })
-            console.log('following list', following_list)
-            for (let i = 0; i < following_list.length; i++) {
-                let following_pubkey = following_list[i]
-                console.log('following pubkey', following_pubkey)
-                let tag = ['p', following_pubkey.following_pubkey, 'wss://balancer.swall.xyz', creator.full_name]
+            //console.log('followers list', followers_list)
+            tags.push(['p', follower_profile.pubkey, 'wss://balancer.swall.xyz', follower_profile.full_name])
+            for (let i = 0; i < followers_list.length; i++) {
+                let follower_pubkey = followers_list[i]
+                console.log('following pubkey', follower_pubkey)
+                let tag = ['p', follower_pubkey.follower_pubkey, 'wss://balancer.swall.xyz', follower_profile.full_name]
                 tags.push(tag)
                 
             }
@@ -263,7 +265,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                 <div className="h-fit bg-white relative">
                     <div className="flex flex-col justify-center items-center gap-y-2">
                         <div className="w-20 h-20 rounded-full bg-gray-200 mt-4">
-                            {follower_profile ? <Image src={follower_profile.avatar} width={500} height={500}  className="rounded-full" alt="profile"/> 
+                            {follower_profile ? <Image src={creator.avatar} width={500} height={500}  className="rounded-full" alt="profile"/> 
                                 : 
                             <Image src={DEFAULT_PICTURE} width={500} height={500}  className="rounded-full" alt="profile"/>
                             }

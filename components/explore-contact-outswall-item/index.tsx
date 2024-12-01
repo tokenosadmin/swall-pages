@@ -12,8 +12,8 @@ import { truncate, truncateMiddle } from "utils/truncate"
 
 
 
-export default function ExploreContactItem( {user, multisigAddress, myProfile}
-    : {user: any, multisigAddress: string, myProfile: any} ) {
+export default function ExploreContactItem( {user, myAddress, myProfile}
+    : {user: any, myAddress: string, myProfile: any} ) {
 
     const [exploredProfile, setExploredProfile] = useState<any>(null)
     const [inviteSent, setInviteSent] = useState<boolean>(false)

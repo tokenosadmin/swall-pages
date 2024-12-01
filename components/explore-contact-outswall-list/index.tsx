@@ -6,7 +6,7 @@ import { useState } from "react";
 
 
 export default function ExploreContactOutswallList({exploredProfiles, 
-    multisigAddress, myProfile}: {exploredProfiles: any, multisigAddress: string, myProfile: any}) {
+    myAddress, myProfile}: {exploredProfiles: any, myAddress: string, myProfile: any}) {
 
 
     const [raven] = useAtom(ravenAtom)
@@ -36,7 +36,7 @@ export default function ExploreContactOutswallList({exploredProfiles,
     return (
         <div className="pb-20">
             {users && users.map(u => (
-                <ExploreContactOutswallItem key={u.id} user={u} multisigAddress={multisigAddress} myProfile={myProfile}/>
+                <ExploreContactOutswallItem key={u.id} user={u} myAddress={myAddress} myProfile={myProfile}/>
             ))}
         </div>
     )

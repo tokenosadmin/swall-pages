@@ -301,6 +301,7 @@ export const CONTACT_UNFOLLOW_API_ROUTE = '/api/contact/unfollow'
 export const CONTACT_MUTATE_API_ROUTE = '/api/contact/mutate'
 export const CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE = '/api/contact/getbyAddressIdentifier'
 export const CONTACT_GET_FOLLOWING_LIST_API_ROUTE = '/api/contact/getfollowinglist'
+export const CONTACT_GET_FOLLOWERS_LIST_API_ROUTE = '/api/contact/getFollowers'
 
 
 // chat

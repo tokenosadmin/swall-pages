@@ -5,7 +5,7 @@ import { useRouter } from "next/router"
 import ExploreContactInswallItem from "components/explore-contact-inswall-item";
 import { PROFILE_GET_ALL_BY_PAGE_API_ROUTE } from "const";
 
-const ExploreContactInswallList = ({multisigAddress}: {multisigAddress: string}) => {
+const ExploreContactInswallList = ({myAddress, myProfile, user}: {myAddress: string, myProfile: any, user: any}) => {
   const [profiles, setProfiles] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
@@ -47,7 +47,7 @@ const ExploreContactInswallList = ({multisigAddress}: {multisigAddress: string})
     }
     getData();
    
-  }, [multisigAddress]);
+  }, [myAddress]);
 
   if (loading) {
     return <div>Loading</div>
@@ -70,7 +70,7 @@ const ExploreContactInswallList = ({multisigAddress}: {multisigAddress: string})
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
         >
             {profiles && profiles.length > 0 ? profiles.map(p => (
-                <ExploreContactInswallItem key={p.id} exploredProfile={p} multisigAddress={multisigAddress}/>
+                <ExploreContactInswallItem key={p.id} exploredProfile={p} myAddress={myAddress} myProfile={myProfile} user={user}/>
             )) :<div className="text-center text-purpple mt-2">No Profiles yet....</div>}
       </div>
     </InfiniteScroll>

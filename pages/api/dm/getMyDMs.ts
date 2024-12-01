@@ -27,19 +27,26 @@ async function handler(
             //     ...item,
             //     rn: Number(item.rn) // Convert BigInt to Number
             // }));
-            const result = await prisma.dms.findMany({
-                where: {
-                    OR: [
-                        {to_multisig_address: multisigAddress},
-                        {from_multisig_address: multisigAddress}
-                    ]
-                },
-                orderBy: {
-                    created_at: 'desc'
-                },
-                take: pageSize,
-                skip: offset
-            })
+            // const result = await prisma.dms.findMany({
+            //     where: {
+            //         OR: [
+            //             {to_multisig_address: multisigAddress},
+            //             {from_multisig_address: multisigAddress}
+            //         ]
+            //     },
+            //     orderBy: {
+            //         created_at: 'desc'
+            //     },
+            //     take: pageSize,
+            //     skip: offset
+            // })
+
+            let result: any[] = await prisma.$queryRaw`
+            SELECT *
+            FROM dms 
+            where (from_multisig_address = ${multisigAddress} or to_multisig_address = ${multisigAddress})
+            order by created_at DESC
+            limit ${pageSize} offset ${offset};`
 
             res.status(200).json( result )
 

@@ -15,20 +15,22 @@ import { getNostrKV } from "client/nostr"
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
 
-    let multisigAddress = slug
-    let nostrRes = await getNostrKV(multisigAddress)
-    let profileRes = await getProfileKV(multisigAddress, nostrRes.pub)
-    let existingProfile = null
+    let myAddress = slug
+    let nostrRes = await getNostrKV(myAddress)
+    let profileRes = await getProfileKV(myAddress, nostrRes.pub)
+    let myProfile = null
     if (profileRes) {
-        existingProfile = profileRes
+        myProfile = profileRes
     }
     
-    return { props: { multisigAddress, existingProfile } };
+    return { props: { myAddress, myProfile } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, existingProfile}
-    : {session: any, multisigAddress: string, existingProfile: any }  ) => {
+export default withZkLoginSessionRequired( ({session, myAddress, myProfile}
+    : {session: any, myAddress: string, myProfile: any }  ) => {
+
+        const {user} = session
     
         const [search, setSearch] = useState<boolean>(false)
         const router = useRouter()
@@ -77,7 +79,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
                     </div>
                 </div>
                 <div>
-                    <MyContacts multisigAddress={multisigAddress} existingProfile={existingProfile}/>
+                    <MyContacts myAddress={myAddress} myProfile={myProfile} user={user}/>
                 </div>
                 <BottomNav index={0} user={null} />
             </div>

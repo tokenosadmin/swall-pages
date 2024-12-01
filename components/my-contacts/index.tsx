@@ -7,7 +7,7 @@ import { RiContactsFill } from "react-icons/ri";
 import MyContactGrid from "components/my-contact-grid";
 import { CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE } from "const";
 
-const MyContacts = ( { multisigAddress, existingProfile }: { multisigAddress: string, existingProfile: any } ) => {
+const MyContacts = ( { myAddress, myProfile, user }: { myAddress: string, myProfile: any, user: any } ) => {
   const [contacts, setContacts] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
@@ -16,7 +16,7 @@ const MyContacts = ( { multisigAddress, existingProfile }: { multisigAddress: st
 
   const fetchMoreData = () => {
     axios
-      .post(`${CONTACT_MYCONTACTS_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: page, pageSize: 20 })
+      .post(`${CONTACT_MYCONTACTS_API_ROUTE}`, { multisigAddress: myAddress,  currentPage: page, pageSize: 20 })
       .then((res) => {
         //setItems(res.data)
         if (res.data.length === 0) {
@@ -35,7 +35,7 @@ const MyContacts = ( { multisigAddress, existingProfile }: { multisigAddress: st
   useEffect(() => {
     const getData = async () => {
       axios
-          .post(`${CONTACT_MYCONTACTS_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
+          .post(`${CONTACT_MYCONTACTS_API_ROUTE}`, { multisigAddress: myAddress,  currentPage: 1, pageSize: 20 })
           .then((res) => {
             //console.log('in my contacts ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
@@ -48,7 +48,7 @@ const MyContacts = ( { multisigAddress, existingProfile }: { multisigAddress: st
           .catch((err) => console.log(err));
     }
     getData();
-  }, [multisigAddress]);
+  }, [myAddress]);
 
   if (loading) {
     return <div>Loading</div>
@@ -71,7 +71,7 @@ const MyContacts = ( { multisigAddress, existingProfile }: { multisigAddress: st
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
         >
             {contacts.length > 0 ? contacts.map(c => (
-                <MyContactGrid key={c.id} followingContact={c} multisigAddress={multisigAddress} existingProfile={existingProfile}/>
+                <MyContactGrid key={c.id} followingContact={c} myAddress={myAddress} myProfile={myProfile} user={user}/>
             )) 
             :
             <div className="w-screen h-screen flex justify-center items-center">

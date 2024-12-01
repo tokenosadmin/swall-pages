@@ -10,7 +10,6 @@ import { CHANNEL_EXPLORE_ROUTE, CHAT_GET_MY_DMs_API_ROUTE, CONTACT_EXPLORE_ROUTE
 import MyChatsDMItem from "components/my-chats-dm-item";
 
 
-const dummyChats = [{id: 1}, {id: 2}]
 
 const MyDMs = ( { multisigAddress, existingProfile }: { multisigAddress: string, existingProfile: any } ) => {
   const [dms, setDms] = useState<any[]>([]);
@@ -42,7 +41,7 @@ const MyDMs = ( { multisigAddress, existingProfile }: { multisigAddress: string,
       axios
           .post(`${CHAT_GET_MY_DMs_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
           .then((res) => {
-            //console.log('in my contacts ' + JSON.stringify(res.data))
+            console.log('in my dms ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
               setHasMore(false);
             }  else {
