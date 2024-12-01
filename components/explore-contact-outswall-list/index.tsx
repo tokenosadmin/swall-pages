@@ -10,14 +10,19 @@ export default function ExploreContactOutswallList({exploredProfiles,
 
 
     const [raven] = useAtom(ravenAtom)
-    const [profiles, setProfiles] = useState<any[]>([])
+    const [users, setUsers] = useState<any[]>([])
     const [loading, setLoading] = useState<boolean>(true)
 
     useEffect(() => {
         // console.log('in test fetchAllProfiles')
-        raven?.fetchAllProfiles().then(profiles => {
-            setProfiles(profiles)
-            //console.log('in test fetchAllProfiles ' + JSON.stringify(profiles))
+        // raven?.fetchAllProfiles().then(profiles => {
+        //     setProfiles(profiles)
+        //     //console.log('in test fetchAllProfiles ' + JSON.stringify(profiles))
+        // })
+        raven?.fetchTrendingProfiles().then(events => {
+            //setProfiles(profiles)
+            setUsers(events)
+            //console.log('in test fetchProfilesWithKind3 ' + JSON.stringify(events))
         })
         setTimeout(() => {
             setLoading(false)
@@ -29,9 +34,9 @@ export default function ExploreContactOutswallList({exploredProfiles,
     }
 
     return (
-        <div>
-            {profiles && profiles.map(p => (
-                <ExploreContactOutswallItem key={p.id} exploredProfile={p} multisigAddress={multisigAddress} myProfile={myProfile}/>
+        <div className="pb-20">
+            {users && users.map(u => (
+                <ExploreContactOutswallItem key={u.id} user={u} multisigAddress={multisigAddress} myProfile={myProfile}/>
             ))}
         </div>
     )

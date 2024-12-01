@@ -63,19 +63,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 }
 
 
-// const CustomTooltip = ({ active, payload, label }: any) => {
-//     if (active && payload && payload.length) {
-//         return (
-//             // <div className="custom-tooltip">
-//                 <p className="text-purpple border-2 border-purpple px-2 py-1 rounded-2xl">{`${label} : ${payload[0].value}`}</p>
-//                // <p className="intro">{getIntroOfPage(label)}</p>
-//                // <p className="desc">Anything you want can be displayed here.</p>
-//             //</div>
-//         );
-//     }
-  
-//     return null;
-// }
 
 export default withZkLoginSessionRequired( ({session, owner, channel, creator,
      memberTotal, licenseTotal} 
@@ -115,7 +102,8 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                     if (myProfile) {
                         setFollowerProfile(myProfile)
                     }
-                    let contact = await getContactByAddressIdentifier(follower_address, owner)
+                    let contact = await getContactByAddressIdentifier(multisigAddress, owner)
+                    //console.log('contact', contact)
                     if (contact) {
                         setFollowing(true)
                     }
@@ -168,7 +156,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                 updated_at: new Date()  
             }
             let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
-            console.log(contactRes)
+            //console.log(contactRes)
             setFollowing(false)
         }
 

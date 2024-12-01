@@ -17,8 +17,7 @@ import ExploreContactInswallList from "components/explore-contact-inswall-list"
 
 const tabs = [
     {id: 0, name: 'In Swall'},
-    {id: 1, name: 'Not In Swall'},
-    {id: 2, name: 'Others'}
+    {id: 1, name: 'Not In Swall'}
 ]
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -73,7 +72,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
                 </div>
                 <TabGroup defaultIndex={activeIndex}>
                     <div className="w-full px-2">
-                        <TabList className='grid grid-cols-3 bg-gray-200 mt-4 w-full rounded-lg'>
+                        <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>
                             {tabs.map((tab) => (
                             <Tab as={Fragment} key={tab.id}>
                                 {({ selected }) =>                         
@@ -100,11 +99,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
                                 }
                                 {tab.id == 1 && (
                                     <ExploreContactOutswallList exploredProfiles={profiles} multisigAddress={multisigAddress} myProfile={existingProfile} />
-                                )}
-                                {tab.id == 2 && (
-                                    <div className="flex flex-col h-auto px-2 overflow-auto">
-                                        
-                                    </div>
                                 )}
                             </TabPanel>
                         ))}

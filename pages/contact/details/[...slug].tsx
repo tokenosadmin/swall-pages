@@ -8,7 +8,7 @@ import { CHAT_DM_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_FOLLOW_API_ROUTE, CONTACT
 import { useAtom } from "jotai";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next"
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Image from "next/image";
 import { QrCodeIcon } from "@heroicons/react/24/outline";
 import router from "next/router";
@@ -17,17 +17,27 @@ import MyChannelsGallery from "components/channels-gallery";
 import { truncateMiddle } from "utils/truncate";
 import { SlUserFollow, SlUserUnfollow } from "react-icons/sl";
 import axios from "axios";
+import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
 import { ravenAtom } from "atoms";
 import { getNostrKV } from "client/nostr";
+import { nip19 } from "nostr-tools";
+import ContactChannelsList from "components/contact-channels-list";
+import ContactPostsList from "components/contact-posts-list";
+import { f } from "node_modules/@vercel/blob/dist/create-folder-Oa5wYhFM";
 
+const tabs = [
+    {id: 0, name: 'Posts'},
+    {id: 1, name: 'Channels'},
+]
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
-    let following_address = slug
-    let nostrRes = await getNostrKV(following_address)
+    let following_pubkey = slug[0]
+    let following_address = slug[1]
+    //let nostrRes = await getNostrKV(following_address)
     let following_profile = null
-    let profileRes = await getProfileKV(following_address, nostrRes.pub)
+    let profileRes = await getProfileKV(following_address, following_pubkey)
     if (profileRes) {
         following_profile = profileRes
     }
@@ -45,6 +55,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
         const [isLoading, setIsLoading] = useState<boolean>(true)
         const [isFollowing, setIsFollowing] = useState<boolean>(false)
         const [pubCopy, setPubCopy] = useState<boolean>(false)
+        const [activeIndex, setActiveIndex] = useState(0)
         const [raven] = useAtom(ravenAtom)
 
 
@@ -77,6 +88,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                     follower_multisig_address: multisig,
                     following_multisig_address: following_address
                 })
+                console.log('following', following)
                 if (following) {
                     setIsFollowing(true)
                 }
@@ -186,27 +198,20 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
         return (
             <div className="w-screen h-auto relative overflow-auto">
                 <div className="h-fit bg-white">
-                    <div className="grid grid-cols-3 px-2">
+                    <div className="grid grid-cols-3 px-2 pt-2">
                         <div className="col-span-1">
                             <div className="flex items-center">
-                                <ArrowLeftIcon onClick={() => router.replace(`${CONTACT_EXPLORE_ROUTE}`)} className="w-6 h-6 text-violet-950 pt-2"/>
+                                <ArrowLeftIcon onClick={() => router.replace(`${CONTACT_EXPLORE_ROUTE}`)} className="w-6 h-6 text-sky"/>
                             </div>
                         </div>
                         <div className="col-span-1">
                             <div className="flex justify-center items-center">
-                                <div className="text-center text-violet-950 text-lg font-bold font-default leading-snug pt-2 w-full relative">
+                                <div className="text-center text-sky text-lg font-bold font-default leading-snug w-full">
                                     Contact Details
                                 </div>
                             </div>
                         </div>
                         <div className="col-span-1">
-                            {/* <div className="flex items-center justify-end">
-                                <div className="flex gap-x-2 items-center">
-                                    <div onClick={() => setSearch(true)} className="text-sky text-sm font-bold font-default leading-snug">
-                                        <MagnifyingGlassIcon className="w-6 h-6"/>
-                                    </div>
-                                </div>
-                            </div> */}
                         </div>
                     </div>
                     <div className="flex flex-col justify-center items-center gap-y-2">
@@ -225,22 +230,20 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                         <div className="text-center text-violet-950 text-xs font-normal font-default">Joined Nostr {following_profile?.joined}</div>
                         <div className="flex justify-between w-full px-5">
                             <div className="flex items-center">
-                                <div className="w-3 h-3 text-purpple"><KeyIcon/></div>
                                 <div className="text-purpple text-xs font-bold font-default">
                                     Public key
                                 </div>
                             </div>
-                            <div className="flex justify-end items-center relative">
+                            <div className="flex justify-end items-center">
                                 <Toast.Provider swipeDirection="up">
                                     <div onClick={handlePubCopyClick} className="text-violet-950 w-5 h-5 flex items-center">
                                         <ClipboardDocumentIcon/>
                                     </div>
                                     <Toast.Root         
                                         open={pubCopy}
-                                        onOpenChange={setPubCopy} duration={3000} className='absolute bottom-10 right-10 flex gap-x-2 items-center shadow-lg bg-sky text-white rounded-xl'>
-                                        <Toast.Description className='font-bold px-2 py-1 w-32 text-center'>
-                                            <div>Public key</div>
-                                            <div>Copied!</div>
+                                        onOpenChange={setPubCopy} duration={3000} className='absolute top-0 left-0 flex gap-x-2 items-center shadow-lg bg-sky text-white w-full'>
+                                        <Toast.Description className='font-bold px-2 py-6 text-center w-full'>
+                                            <div>Address Copied</div>
                                         </Toast.Description>
                                     </Toast.Root>
                                     <Toast.Viewport />
@@ -249,7 +252,9 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                         </div>
                         <div className="w-full px-5">
                             <div className="bg-violet-950 h-auto rounded-2xl flex items-center py-2 justify-center">
-                                <span className="text-center text-white text-xs font-normal font-default leading-3 px-2">{truncateMiddle(following_profile.pubkey, 20, '......')}</span>
+                                <span className="text-center text-white text-xs font-normal font-default leading-3 px-2">
+                                    {following_profile.pubkey && truncateMiddle(nip19.npubEncode(following_profile.pubkey), 25, '....')}
+                                </span>
                             </div>
                         </div>
                         <div className="w-screen px-4 flex justify-center items-center my-2">
@@ -283,7 +288,43 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                     <div className="text-sky text-sm font-normal font-default h-24">
                         {following_profile?.bio}
                     </div>
-                    <div className="flex justify-between">
+                    <TabGroup defaultIndex={activeIndex}>
+                        <div className="w-full px-2">
+                            <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>
+                                {tabs.map((tab) => (
+                                <Tab as={Fragment} key={tab.id}>
+                                    {({ selected }) =>                         
+                                        <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
+                                            : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
+                                            onClick={() => {
+                                                setActiveIndex(tab.id)
+                                            }}
+                                        >
+                                        {tab.name}
+                                        </button>
+                                    }
+                                </Tab>
+                                ))}
+                            </TabList>
+                        </div>
+                        <TabPanels className='pt-2'>
+                            {tabs.map((tab) => (
+                                <TabPanel key={tab.id}>
+                                    {tab.id == 0 && 
+                                        <div>
+                                            <ContactPostsList multisigAddress={following_address} />
+                                        </div>
+                                    }
+                                    {tab.id == 1 && (
+                                        <div>
+                                            <ContactChannelsList multisigAddress={following_address} />
+                                        </div>
+                                    )}
+                                </TabPanel>
+                            ))}
+                        </TabPanels>
+                    </TabGroup>
+                    {/* <div className="flex justify-between">
                         <div className="text-purpple text-base font-bold font-default">My Posts</div>
                         <div onClick={() => router.push('/channel/mychannels')} className="flex group items-center">
                             <div className="text-sky text-sm font-default group-hover:text-blue-500">View All</div>
@@ -302,7 +343,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                             </div>
                         </div>
                     </div>
-                    <MyChannelsGallery multisigAddress={following_address}/>
+                    <MyChannelsGallery multisigAddress={following_address}/> */}
                 </div>
             </div>
         )

@@ -102,6 +102,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
 
     private readonly readRelays = Object.keys(relays).filter(r => relays[r].read);
     private readonly writeRelays = Object.keys(relays).filter(r => relays[r].write);
+    private readonly mainRelays = Object.keys(relays).find(r => relays[r].main);
 
     private eventQueue: Event [] = [];
     private eventQueueTimer: any;
@@ -234,6 +235,46 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         return parsedProfiles.slice(0, 200);
     }
 
+    public async fetchTrendingProfiles() {
+        try {
+            // Define the filter for event kind 3
+            const filters: Filter[] = [{
+                kinds: [3], // Kind 3 for follower events
+            }];
+    
+            // Fetch events with the specified filter
+            const events = await this.fetch(filters);
+    
+            // Map events to profiles with follower counts
+            const profilesWithFollowerCounts = events.map(event => {
+                const content = Raven.parseJson(event.content);
+                if (!content) return null;
+    
+                // Count the number of 'p' tags
+                const followerCount = event.tags.filter(tag => tag[0] === 'p').length;
+    
+                return {
+                    id: event.id,
+                    pubkey: event.pubkey,
+                    created_at: event.created_at,
+                    followerCount,
+                    // ...Raven.normalizeProfile(content),
+                };
+            }).filter(notEmpty);
+    
+            // Sort profiles by follower count in descending order
+            const sortedProfiles = profilesWithFollowerCounts.sort((a, b) => b.followerCount - a.followerCount);
+    
+            // Select the top 20 profiles
+            const top20Profiles = sortedProfiles.slice(0, 30);
+    
+            return top20Profiles;
+        } catch (error) {
+            console.error("Error fetching profiles with kind 3:", error);
+            return [];
+        }
+    }
+
 
     public fetchPrevMessages(channel: string, until: number) {
         return this.fetch([{
@@ -281,6 +322,21 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
             created: creation.created_at,
             ...Raven.normalizeMetadata(content)
         }
+    }
+
+    public async fetchDirectMessages(pub: string, author: string): Promise<Event[]> {
+        const filters: Filter[] = [{
+            kinds: [Kind.EncryptedDirectMessage],
+            '#p': [pub],
+            authors: [author]
+        }];
+
+        const events = await this.fetch(filters);
+        // events.forEach((ev) => {
+        //     this.pushToEventBuffer(ev);
+        // });
+
+        return events;
     }
 
     public async fetchProfile(pub: string): Promise<Profile | null> {
@@ -646,33 +702,56 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
                 const failedRelays: string[] = [];
                 console.log('in raven publish ' + JSON.stringify(event))
 
-                const pub = pool.publish(this.writeRelays, event);
+                // const pub = pool.publish(this.writeRelays, event);
 
-                const closePool = () => {
-                    if ([...okRelays, ...failedRelays].length === this.writeRelays.length) {
-                        pool.close(this.writeRelays);
-                    }
-                }
+                // const closePool = () => {
+                //     if ([...okRelays, ...failedRelays].length === this.writeRelays.length) {
+                //         pool.close(this.writeRelays);
+                //     }
+                // }
 
-                pub.on('ok', (r: string) => {
+                // pub.on('ok', (r: string) => {
 
+                //     okRelays.push(r);
+                //     if (!resolved) {
+                //         resolve(event);
+                //         resolved = true;
+                //     }
+                //     console.log('in raven publish ok ' + JSON.stringify(event))
+                //     closePool();
+                // });
+
+                // pub.on('failed', (r: string) => {
+                //     failedRelays.push(r);
+                //     if (failedRelays.length === this.writeRelays.length) {
+                //         reject("Event couldn't be published on any relay!");
+                //     }
+                //     console.log('in raven publish failed ' + JSON.stringify(event))
+                //     closePool();
+                // })
+                            // Publish to the specific relay first
+                const pubSpecific = pool.publish([this.mainRelays as string], event);
+                pubSpecific.on('ok', (r: string) => {
                     okRelays.push(r);
                     if (!resolved) {
                         resolve(event);
                         resolved = true;
                     }
-                    console.log('in raven publish ok ' + JSON.stringify(event))
-                    closePool();
+                    // Optionally publish to other relays
+                    if (this.writeRelays.length > 0) {
+                        const pubOthers = pool.publish(this.writeRelays, event);
+                        pubOthers.on('ok', (r: string) => okRelays.push(r));
+                        pubOthers.on('failed', (r: string) => failedRelays.push(r));
+                    }
                 });
 
-                pub.on('failed', (r: string) => {
+                pubSpecific.on('failed', (r: string) => {
                     failedRelays.push(r);
-                    if (failedRelays.length === this.writeRelays.length) {
-                        reject("Event couldn't be published on any relay!");
-                    }
-                    console.log('in raven publish failed ' + JSON.stringify(event))
-                    closePool();
-                })
+                    reject("Event couldn't be published on the specific relay!");
+                });
+
+
+
             }).catch(() => {
                 reject("Couldn't publish event!");
             }).finally(() => {

@@ -4,13 +4,13 @@ import {RelayDict, Platform} from './types/index';
 
 export const DEFAULT_RELAYS: any = {
     // IN_USE, DEFAULT, RECOMMEND, INVALID
-    'wss://relay1.nostrchat.io': {read: false, write: false, status: 'IN_USE'},
-    'wss://relay2.nostrchat.io': {read: false, write: false, status: 'IN_USE'},
-    'wss://relay.damus.io': {read: false, write: false, status: 'IN_USE'},
-    'wss://relay.snort.social': {read: false, write: false, status: 'IN_USE'},
-    'wss://nos.lol': {read: false, write: false, status: 'IN_USE'},
+    'wss://relay1.nostrchat.io': {read: true, write: true, status: 'IN_USE' , main: false},
+    'wss://relay2.nostrchat.io': {read: true, write: true, status: 'IN_USE' , main: false},
+    'wss://relay.damus.io': {read: true, write: true, status: 'IN_USE' , main: false},
+    'wss://relay.snort.social': {read: true, write: true, status: 'IN_USE' , main: false},
+    'wss://nos.lol': {read: false, write: true, status: 'IN_USE' , main: false},
     //'ws://68.183.185.57:8008': {read: true, write: true},
-    'wss://balancer.swall.xyz': {read: true, write: true, status: 'DEFAULT'},
+    'wss://balancer.swall.xyz': {read: true, write: true, status: 'DEFAULT' , main: true},
     // 'ws://localhost:8008': {read: true, write: true},
 };
 
@@ -291,6 +291,7 @@ export const WALLET_LICENSE_GET_PRICE_API_ROUTE = '/api/license/getprice'
 // contact
 export const CONTACT_MY_ROUTE = '/contact/my'
 export const CONTACT_EXPLORE_ROUTE = '/contact/explore'
+export const CONTACT_SWALL_DETAILS_ROUTE = '/contact/details'
 export const CONTACT_IN_SWALL_DETAILS_ROUTE = '/contact/indetails'
 export const CONTACT_OUT_SWALL_DETAILS_ROUTE = '/contact/outdetails'
 export const CONTACT_MY_DETAILS_ROUTE = '/contact/mydetails'
