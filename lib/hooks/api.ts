@@ -20,6 +20,7 @@ import {
   LicenseResponse,
   BuyLicenseRequest,
   SellLicenseRequest,
+  WithdrawRequest,
 } from "../shared/interfaces";
 import { CHANNEL_MUTATE_API_ROUTE, LICENSE_BUY_API_ROUTE, LICENSE_SELL_API_ROUTE } from "const";
 import { useState } from "react";
@@ -114,6 +115,26 @@ export function useAddMutation(): UseMutationResult<
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["api", "recent_txs"] });
     },
+  });
+}
+
+export function useWithdrawMutation(): UseMutationResult<
+  CommonResponse,
+  ApiError,
+  WithdrawRequest & WithKeyPair
+> {
+  return useMutation({
+    mutationFn: apiTxExecMutationFn({
+      baseUri: () => "/api/withdraw",
+      body: ({ keyPair, ...req }) => req,
+      resultSchema: CommonResponse,
+    }),
+    onSuccess: ({txDigest}) => {
+      console.log('success ' + txDigest)
+    },
+    onError: (error) => {
+      console.log('error ' + error)
+    }
   });
 }
 

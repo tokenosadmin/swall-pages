@@ -68,6 +68,7 @@ function sponsoredTxHandler<TAuth = unknown>(
       let tx;
       try {
         tx = await buildGaslessTx(req, user);
+        //console.log('tx in sponsoredTxHandler', JSON.stringify(tx))
       } catch (e) {
         if (!(e instanceof InvalidRequest)) throw e;
         return res.status(400).json({ error: e.message });
@@ -107,6 +108,7 @@ function execHandler<TAuth = unknown, TRes = unknown>(
           wallet: user.wallet,
         },
       });
+     // console.log('response', JSON.stringify(response))
       if (response.length > 0) { 
         let multisigAddressRaw = response[0].multisig_address_raw
         const multiSigPublicKey = new MultiSigPublicKey(base64ToUint8Array(multisigAddressRaw))
@@ -125,6 +127,8 @@ function execHandler<TAuth = unknown, TRes = unknown>(
        // signature: [multiSig!, body.gasSignature!],
         options: { ...txOptions, showEffects: true },
       });
+
+     // console.log('txRes', JSON.stringify(txRes))
 
       if (txRes.effects?.status.status !== "success") {
         console.error("Tx execution failed", txRes);
