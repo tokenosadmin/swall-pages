@@ -21,7 +21,7 @@ import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_AP
      PROTOCOL_DESTINATION, 
      SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
 import { fetchPost, getChannelKV, getLicenseByEventId } from "client";
-import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
+import { API_HOST, INTERVAL_OBJECT_ID, RPID, SUI_USD_PRICE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import BottomNav from "components/nav/BottomNav";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import WalletChannelList from "components/wallet-channel-list";
@@ -96,7 +96,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     const [faucetDone, setFaucetDone] = useState(false)
     const router = useRouter()
     const [balance, setBalance] = useState(0)
-    const [price, setPrice] = useState(0)
+    //const [price, setPrice] = useState(0)
     const [depositOpen, setDepositOpen] = useState(false)
     const [buyOpen, setBuyOpen] = useState(false)
     const [sellOpen, setSellOpen] = useState(false)
@@ -105,23 +105,32 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     const {mutateAsync: sellLicense, isPending: isSelling } = useLicenseSellMutation(setError)
     const [raven] = useAtom(ravenAtom)
     const [licenseSelected, setLicenseSelected] = useState<any>(null)
+    const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [channel, setChannel] = useState<any>(null)
     //console.log('channel ' + JSON.stringify(channel))
 
     useEffect(() => {
         const getPrice = async () => {
-            let API_HOST2 = 'https://api.binance.com'
-            axios
-                .get(`${API_HOST2}/api/v3/ticker/price?symbol=SUIUSDT`)
-                .then((res) => {
-                    if (res.data) {
-                        //let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
-                        //console.log(pr[0].price)
-                        setPrice(res.data.price)
-                    }
-                // setPrice(res.data)
-                })
-                .catch((err) => console.log(err))
+            // let API_HOST2 = 'https://api.binance.com'
+            // axios
+            //     .get(`${API_HOST2}/api/v3/ticker/price?symbol=SUIUSDT`)
+            //     .then((res) => {
+            //         if (res.data) {
+            //             //let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
+            //             //console.log(pr[0].price)
+            //             setPrice(res.data.price)
+            //         }
+            //     // setPrice(res.data)
+            //     })
+            //     .catch((err) => console.log(err))
+
+            let suiUsePriceData: any= await sui.getObject({
+                id: SUI_USD_PRICE_OBJECT_ID,
+                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+            })
+            console.log(suiUsePriceData.data?.content?.fields.price)
+            let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
+            setSuiUSDMIST(suiUSDMIST)
             
             let balance = await sui.getBalance({owner: multisigAddress})
             if (balance) {
@@ -297,7 +306,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             <div className="flex flex-col">
                 <div className="text-violet-950 text-base font-bold font-default leading-snug px-2">My Balance</div>
                 <div className="grid grid-cols-3">
-                    <div className="text-violet-950 text-base font-semibold font-default text-center mt-6"> ≈ ${(price * balance / SUI_MIST).toFixed(2)}</div>
+                    <div className="text-violet-950 text-base font-semibold font-default text-center mt-6"> ≈ ${((suiUSDMIST/ SUI_MIST) * balance / SUI_MIST).toFixed(2)}</div>
                     <div className="text-violet-950 text-3xl font-black font-default text-center mt-4">{(balance / SUI_MIST).toFixed(2)} SUI</div>
                     <Toast.Provider swipeDirection="up">
                         <div className="flex flex-col items-center">
@@ -414,7 +423,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                                         </div>
                                             <div className="text-sm font-normal font-default text-purpple">{t.network}</div>
                                         <div className="flex flex-col items-center">
-                                            <div className="text-sm font-bold font-defaul text-purpple">${(price * balance / SUI_MIST).toFixed(2)}</div>
+                                            <div className="text-sm font-bold font-defaul text-purpple">${((suiUSDMIST/ SUI_MIST) * balance / SUI_MIST).toFixed(2)}</div>
                                             <div className="text-sm font-normal font-defaul">{balance/SUI_MIST}</div>
                                             </div>
                                     </div>)
@@ -438,11 +447,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                                 )} 
                                 {licenseToBeSold ? (
                                     <div className="mt-4 pb-20">
-                                        <WalletLicenseSingle licenseSelected={licenseSelected} licenseToBeSold={licenseToBeSold} onLicenseChange={handleLicenseSelect} price={price}/>
+                                        <WalletLicenseSingle licenseSelected={licenseSelected} licenseToBeSold={licenseToBeSold} onLicenseChange={handleLicenseSelect} price={(suiUSDMIST/ SUI_MIST)}/>
                                     </div>
                                 ) : (
                                     <div className="mt-4 pb-20">
-                                        <WalletLicenseList multisigAddress={multisigAddress} licenseSelected={licenseSelected} onLicenseSelect={handleLicenseSelect} price={price}/>
+                                        <WalletLicenseList multisigAddress={multisigAddress} licenseSelected={licenseSelected} onLicenseSelect={handleLicenseSelect} price={(suiUSDMIST/ SUI_MIST)}/>
                                     </div>
                                 )}
                             </div>

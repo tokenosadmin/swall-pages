@@ -81,4 +81,6 @@ sui client new-env --alias <ALIAS> --rpc <RPC-SERVER-URL>
 # remove all keys in redis
 redis-cli FLUSHALL
 
+ssh-add id_ed25519 (metrustadmin)
+
 ```
