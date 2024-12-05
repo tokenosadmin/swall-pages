@@ -23,9 +23,10 @@ import {
     leftChannelListAtom,
     readMarkMapAtom, tempPrivAtom,
     communityMessagesAtom,
-    replyAtom
+    replyAtom,
+    relaysInUseAtom
 } from 'atoms';
-import Raven, {initRaven, RavenEvents} from 'raven/raven';
+import Raven, {RavenEvents} from 'raven/raven';
 import {
     Channel,
     ChannelUpdate,
@@ -69,12 +70,11 @@ const RavenProvider = (props: { children: React.ReactNode }) => {
     const [reactions, setReactions] = useAtom(reactionsAtom);
     const [, setDirectContacts] = useAtom(directContactsAtom);
     const [since, setSince] = useState<number>(0)
-    // const signer = useContext(SingerContext)
-   // const { signer, setSigner } = useContext(SingerContext)!;
+    const [relaysInUse] = useAtom(relaysInUseAtom)
+   // const [relaysRecommended] = useAtom(relaysRecommendedAtom)
 
-   // console.log('in raven provider ' + JSON.stringify(signer))
 
-    //const raven = useMemo(() => initRaven(keys), [keys]);
+    //const raven = useMemo(() => (keys), [keys]);
 
     const raven = useMemo(() => 
         //initRaven(keys), 
@@ -82,14 +82,11 @@ const RavenProvider = (props: { children: React.ReactNode }) => {
             window.raven.close();
             window.raven = undefined;
         }
-        if (keys) {
-            window.raven = new Raven(keys.priv, keys.pub);
+        if (keys && relaysInUse) {
+            window.raven = new Raven(keys.priv, keys.pub, relaysInUse);
         }
         return window.raven;
-    },
-
-    //return window.raven;
-    [keys]);
+    }, [keys, relaysInUse]);
 
     // Listen for events in an interval.
     useEffect(() => {
@@ -119,6 +116,16 @@ const RavenProvider = (props: { children: React.ReactNode }) => {
             document.removeEventListener('visibilitychange', visibilityChange);
         }
     }, [since, ravenStatus, raven, channels]);
+
+    // useEffect(() => {
+    //     // get relays from kv storge and set to atom
+    //     const getRelays = async () => {
+    //         const relays = await getRelaysKV()
+    //         console.log('relays', JSON.stringify(relays))
+    //         setRelays(relays)
+    //     }
+    //     getRelays() 
+    // }, [raven])
 
 
     // useEffect(() => {

@@ -1,7 +1,7 @@
 import { BellIcon, WalletIcon } from "@heroicons/react/24/outline";
 import * as Dialog from '@radix-ui/react-dialog';
 import BottomNav from "components/nav/BottomNav";
-import { SETTINGS_PRIVACY_ROUTE, WALLET_HOME_ROUTE } from "const";
+import { SETTINGS_PRIVACY_ROUTE, SETTINGS_RELAY_ROUTE, WALLET_HOME_ROUTE } from "const";
 import { removeJoyId, removeNostr } from "local-storage";
 import { useRouter } from "next/router";
 import { useState } from "react";
@@ -30,7 +30,7 @@ export default function Settings () {
                     <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Notifications</div>
                 </div>
-                <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
+                <div onClick={() => router.replace(`${SETTINGS_RELAY_ROUTE}`)} className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
                     <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Nework</div>
                 </div>

@@ -26,14 +26,20 @@ import {getRelays} from 'local-storage';
 import {MESSAGE_PER_PAGE} from 'const';
 import {notEmpty} from 'utils/misc';
 import {isSha256} from 'utils/crypto';
-import { getRelaysKV } from 'client';
 
 
 let relays: RelayDict;
 getRelays().then(r => {
     relays = r;
-    //console.log('relays', relays)
+    console.log('relays in raven', JSON.stringify(relays))
 });
+
+// getRelaysKV().then(r => {
+//     if (r) {
+//         relays = r;
+//         console.log('relays in raven', JSON.stringify(relays))
+//     }
+// });
 
 // getRelaysKV().then(r => {
 //    // console.log('getRelaysKV', r)
@@ -43,7 +49,7 @@ getRelays().then(r => {
 //         relayDict[key] = r[key]
 //     }
 //     relays = relayDict;
-//     //console.log('relays', relays)
+//     console.log('relays in raven', JSON.stringify(relays))
 // });
 
 
@@ -100,9 +106,9 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
     private readonly priv: PrivKey;
     private readonly pub: string;
 
-    private readonly readRelays = Object.keys(relays).filter(r => relays[r].read);
-    private readonly writeRelays = Object.keys(relays).filter(r => relays[r].write);
-    private readonly mainRelays = Object.keys(relays).find(r => relays[r].main);
+    private readRelays: string[] = [];
+    private writeRelays: string[] = [];
+    private mainRelays?: string;
 
     private eventQueue: Event [] = [];
     private eventQueueTimer: any;
@@ -116,23 +122,42 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
 
     //static SignerContextType = SingerContext;
 
-    constructor(priv: string, pub: string) {
+    constructor(priv: string, pub: string, relays: RelayDict) {
         super();
 
         this.priv = priv;
         this.pub = pub;
-        // Raven is all about relay/pool management through websockets using timers.
-        // Browsers (chrome) slows down timer tasks when the window goes to inactive.
-        // That is why we use a web worker to read data from relays.
+
+        // this.initializeRelays();
+        if (relays) {
+            this.readRelays = Object.keys(relays).filter(r => relays[r].read);
+            this.writeRelays = Object.keys(relays).filter(r => relays[r].write);
+            this.mainRelays = Object.keys(relays).find(r => relays[r].main);
+        }
+
         this.worker = new Worker(new URL('worker.ts', import.meta.url))
         this.bgRaven = Comlink.wrap<BgRaven>(this.worker);
-        this.bgRaven.setup(this.readRelays).then();
 
-
-        //console.log("Context value in componentDidMount:", Raven.signerContext);
-        //console.log("Context value in componentDidMount:", Raven.signerContext.Provider.name);
+        this.setupWorker();
 
         if (priv && pub) this.init().then();
+    }
+
+    private initializeRelays() {
+        if (relays) {
+            this.readRelays = Object.keys(relays).filter(r => relays[r].read);
+            this.writeRelays = Object.keys(relays).filter(r => relays[r].write);
+            this.mainRelays = Object.keys(relays).find(r => relays[r].main);
+        }
+        console.log('readRelays', this.readRelays)
+        console.log('writeRelays', this.writeRelays)
+        console.log('mainRelays', this.mainRelays)
+    }
+
+    private setupWorker() {
+        if (this.readRelays.length > 0) {
+            this.bgRaven.setup(this.readRelays).then();
+        }
     }
 
     private async init() {
@@ -1110,14 +1135,14 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
 
 export default Raven;
 
-export const initRaven = (keys: Keys | undefined): Raven | undefined => {
-    if (window.raven) {
-        window.raven.close();
-        window.raven = undefined;
-    }
-    if (keys) {
-        window.raven = new Raven(keys.priv, keys.pub);
-    }
+// export const initRaven = (keys: Keys | undefined): Raven | undefined => {
+//     if (window.raven) {
+//         window.raven.close();
+//         window.raven = undefined;
+//     }
+//     if (keys && relays) {
+//         window.raven = new Raven(keys.priv, keys.pub);
+//     }
 
-    return window.raven;
-};
+//     return window.raven;
+// };

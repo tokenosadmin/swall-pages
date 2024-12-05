@@ -16,7 +16,8 @@ import {
     ReadMarkMap,
     Keys,
     RavenState,
-    CommunityMessage
+    CommunityMessage,
+    RelayDict
 } from 'types';
 import Raven from 'raven/raven';
 
@@ -25,7 +26,8 @@ import Raven from 'raven/raven';
 
 export const keysAtom = atomWithStorage<Keys | undefined>('keys', undefined);
 export const multiSigAtom = atomWithStorage<string | undefined>('multisigAddress', undefined);
-
+export const relaysInUseAtom = atomWithStorage<RelayDict>('relays_in_use', {});
+export const relaysRecommendedAtom = atomWithStorage<RelayDict>('relays_recommended', {});
 export const tempPrivAtom = atom<string>('');
 export const ravenAtom = atom<Raven | undefined>(undefined);
 export const ravenStatusAtom = atom<RavenState>({ready: false, dmsDone: false, syncDone: false});

@@ -10,7 +10,9 @@ import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANN
     PROFILE_CREATE_API_KV_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, 
     RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, 
     RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, 
-    SETTINGS_RELAY_GET_KV_API_ROUTE, SETTINGS_RELAY_MUTATE_KV_API_ROUTE } from 'const';
+    SETTINGS_RELAY_GET_IN_USE_KV_API_ROUTE, 
+    SETTINGS_RELAY_GET_KV_API_ROUTE, SETTINGS_RELAY_GET_RECOMMEND_KV_API_ROUTE, SETTINGS_RELAY_MUTATE_IN_USE_KV_API_ROUTE, SETTINGS_RELAY_MUTATE_KV_API_ROUTE, 
+    SETTINGS_RELAY_MUTATE_RECOMMEND_KV_API_ROUTE} from 'const';
 import * as passkey from './passkey'
 import * as nostr from './nostr'
 
@@ -200,15 +202,55 @@ export const checkLicenseRole = async (channel_event_id: string, owner: string) 
     return data
 }
 
-export const getRelaysKV = async () => {
-    const result = await fetch(`${API_HOST}${SETTINGS_RELAY_GET_KV_API_ROUTE}`, {
+export const getInUseRelaysKV = async (myAddress: string) => {
+    const result = await fetch(`${API_HOST}${SETTINGS_RELAY_GET_IN_USE_KV_API_ROUTE}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        body: JSON.stringify({myAddress: myAddress}),
     });
     const data = await result.json();
-    console.log('mutate relays kv', data);
+    //console.log('mutate relays kv', data);
+    return data
+}
+
+export const getRecommendedRelaysKV = async (myAddress: string) => {
+    const result = await fetch(`${API_HOST}${SETTINGS_RELAY_GET_RECOMMEND_KV_API_ROUTE}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({myAddress: myAddress}),
+    });
+    const data = await result.json();
+    //console.log('mutate relays kv', data);
+    return data
+}
+
+export const mutateInUseRelaysKV = async (relays: any, myAddress: string) => {
+    const result = await fetch(`${API_HOST}${SETTINGS_RELAY_MUTATE_IN_USE_KV_API_ROUTE}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({relays: relays, myAddress: myAddress}),
+    });
+    const data = await result.json();
+    //console.log('mutate relays kv', data);
+    return data
+}
+
+export const mutateRecommendedRelaysKV = async (relays: any, myAddress: string) => {
+    const result = await fetch(`${API_HOST}${SETTINGS_RELAY_MUTATE_RECOMMEND_KV_API_ROUTE}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({relays: relays, myAddress: myAddress}),
+    });
+    const data = await result.json();
+    //console.log('mutate relays kv', data);
     return data
 }
 

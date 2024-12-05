@@ -183,9 +183,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
       
         // decode the text and return it
         return new TextDecoder().decode(cleartext);
-      }
+    }
 
-      const decrypt = async () => {
+    const decrypt = async () => {
         if (!existingKeys) {
             alert("Please import your Nostr account first.")
             return
@@ -197,20 +197,18 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
         const publicKey = existingKeys.pub
         console.log('publicKey', publicKey)
         //if (encryptedPrivateKey && iv && decryptOtp) {
-            const key = Buffer.from(
-                existingPin.padEnd(32, '0')
-              ).toString('base64');
-            try {
-                const decryptedPrivateKey = await decryptSymmetric(encryptedPrivateKey, iv, key);
-                setDecryptedPrivateKey(decryptedPrivateKey);
-                setNewPinOpen(true)
-            } catch (error) {
-                console.error("Decryption failed:", error);
-                alert("Decryption failed. Please try again.");
-            }
-            
-       // }
-      }
+        const key = Buffer.from(
+            existingPin.padEnd(32, '0')
+            ).toString('base64');
+        try {
+            const decryptedPrivateKey = await decryptSymmetric(encryptedPrivateKey, iv, key);
+            setDecryptedPrivateKey(decryptedPrivateKey);
+            setNewPinOpen(true)
+        } catch (error) {
+            console.error("Decryption failed:", error);
+            alert("Decryption failed. Please try again.");
+        }
+    }
     
     //   const decrypt2 = async () => {
     //     console.log('encryptedPrivateKey', encryptedPrivateKey)

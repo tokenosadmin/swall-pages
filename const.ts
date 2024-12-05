@@ -14,6 +14,10 @@ export const DEFAULT_RELAYS: any = {
     // 'ws://localhost:8008': {read: true, write: true},
 };
 
+export const DEFAULT_RECOMMENDED_RELAYS: any = {
+    'wss://relay.damus.io': {read: true, write: true, status: 'DEFAULT' , main: true},
+}
+
 export const DEFAULT_PICTURE = 'https://abs.twimg.com/sticky/default_profile_images/default_profile.png'
 
 
@@ -279,7 +283,12 @@ export const SETTINGS_RELAY_REMOVE_IN_USE_API_ROUTE = '/api/relay/inuse/removekv
 export const SETTINGS_IN_USE_RELAY_SUFFIX = 'inuse'
 export const SETTINGS_RECOMMEND_RELAY_SUFFIX = 'recommend'
 export const SETTINGS_RELAY_GET_KV_API_ROUTE = '/api/relay/getkv'
+export const SETTINGS_RELAY_GET_IN_USE_KV_API_ROUTE = '/api/relay/getInUseKV'
+export const SETTINGS_RELAY_GET_RECOMMEND_KV_API_ROUTE = '/api/relay/getRecommendKV'
 export const SETTINGS_RELAY_MUTATE_KV_API_ROUTE = '/api/relay/mutatekv'
+export const SETTINGS_RELAY_MUTATE_IN_USE_KV_API_ROUTE = '/api/relay/mutateInUseKV'
+export const SETTINGS_RELAY_MUTATE_RECOMMEND_KV_API_ROUTE = '/api/relay/mutateRecommendKV'
+
 export const SETTINGS_RELAY_SUFFIX = 'relay'
 
 // wallet
