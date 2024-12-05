@@ -29,28 +29,20 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : { session: 
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
 
     const [defaultRelays, setDefaultRelays] = useState<any[]>([])
-    const [recommendedRelays, setRecommendedRelays] = useState<any[]>([])
     const [inUseRelays, setInUseRelays] = useState<any[]>([])
-    const [invalidRelays, setInvalidRelays] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
     const [relaysInUse, setRelaysInUse] = useAtom(relaysInUseAtom)
     const [relaysRecommended, setRelaysRecommended] = useAtom(relaysRecommendedAtom)
     const [newRelay, setNewRelay] = useState('')
 
     useEffect(() => {
-       // let ravenRelays = Object.keys(relays).filter((relay: any) => relays[relay].status === 'DEFAULT' || relays[relay].status === 'IN_USE')
-       // console.log('ravenRelays', JSON.stringify(ravenRelays))
-        
-        // let relayDict = convertToRelayDict(relays)
-        // storeRelays(relayDict)
+
         let defaultRelays = Object.keys(relaysInUse).filter((relay: any) => relaysInUse[relay].status === 'DEFAULT')
         setDefaultRelays(defaultRelays)
-        let recommendedRelays: any[] = Object.keys(relaysRecommended).filter((relay: any) => relaysRecommended[relay].status === 'RECOMMEND')
-        setRecommendedRelays(recommendedRelays)
+        // let recommendedRelays: any[] = Object.keys(relaysRecommended).filter((relay: any) => relaysRecommended[relay].status === 'RECOMMEND')
+        // setRecommendedRelays(recommendedRelays)
         let inUseRelays: any[] = Object.keys(relaysInUse).filter((relay: any) => relaysInUse[relay].status === 'IN_USE')
         setInUseRelays(inUseRelays)
-        // let invalidRelays: any[] = Object.keys(relays).filter((relay: any) => relays[relay].status === 'INVALID')
-        // setInvalidRelays(invalidRelays)
         setLoading(false)
     }, [relaysInUse, relaysRecommended])
 
@@ -205,7 +197,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : { session: 
                     </div>
                 ))}
                 <div className="text-violet-950 text-base font-bold font-default mt-2">Recommended Relays</div>
-                {recommendedRelays.length > 0 && recommendedRelays.map((relay: any) => (
+                {relaysRecommended && Object.keys(relaysRecommended).map((relay: any) => (
                     <div key={relay} className="border-b border-violet-200 pb-2">
                         
                         <div className="flex justify-between items-center">

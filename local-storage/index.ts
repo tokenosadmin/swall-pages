@@ -109,7 +109,8 @@ export const storeKeys = async (keys: Keys): Promise<void> => setItem('keys', ke
 
 export const removeNostr = async (): Promise<void> => removeItem('nostr');
 export const removeJoyId = async (): Promise<void> => removeItem('ccc-joy-id-signer');
-export const getRelays = (): Promise<RelayDict> => getItem('relays').then(r => r);
+export const getInUseRelays = (): Promise<RelayDict> => getItem('relays_in_use').then(r => r);
+export const getRecommendedRelays = (): Promise<RelayDict> => getItem('relays_recommended').then(r => r);
 export const getRelaysNullable = (): Promise<RelayDict | null> => getItem('relays');
 export const storeRelays = async (relays: RelayDict) => setItem('relays', relays);
 export const removeRelays = async (): Promise<void> => removeItem('relays');

@@ -4,7 +4,7 @@ import { getMultisigKV } from "client/multisig";
 import { DEFAULT_RECOMMENDED_RELAYS, DEFAULT_RELAYS } from "const";
 import { useAtom } from "jotai";
 import { useZkLoginSession } from "lib/zklogin/client";
-import { getRelays } from "local-storage";
+import { getInUseRelays, getRecommendedRelays } from "local-storage";
 import { useEffect, useState } from "react";
 
 
@@ -18,23 +18,21 @@ const RelaysProvider = (props: { children: React.ReactNode }) => {
         const getData = async () => {
             if (user) {
                 const multisigAddress = await getMultisigKV(user.wallet);
+                // const inUseRelays = await getInUseRelays();
+                // const recommendedRelays = await getRecommendedRelays();
                 const relaysInUse = await getInUseRelaysKV(multisigAddress);
                 if (relaysInUse) {   
                     setRelaysInUse(relaysInUse);
-                    // let defaultRelays = Object.keys(relays).filter((relay: any) => relays[relay].status === 'DEFAULT')
-                    // setDefaultRelays(defaultRelays)
-                    // let recommendedRelays: any[] = Object.keys(relays).filter((relay: any) => relays[relay].status === 'RECOMMEND')
-                    // setRecommendedRelays(recommendedRelays)
-                    // let inUseRelays: any[] = Object.keys(relays).filter((relay: any) => relays[relay].status === 'IN_USE')
-                    // setInUseRelays(inUseRelays)
                 } else {
-                    await mutateInUseRelaysKV(DEFAULT_RELAYS, multisigAddress);
+                    const inUseRelays = await mutateInUseRelaysKV(DEFAULT_RELAYS, multisigAddress);
+                    setRelaysInUse(inUseRelays);
                 }
                 const relaysRecommended = await getRecommendedRelaysKV(multisigAddress);
                 if (relaysRecommended) {
                     setRelaysRecommended(relaysRecommended);
                 } else {
-                    await mutateRecommendedRelaysKV(DEFAULT_RECOMMENDED_RELAYS, multisigAddress);
+                    const recommendedRelays = await mutateRecommendedRelaysKV(DEFAULT_RECOMMENDED_RELAYS, multisigAddress);
+                    setRelaysRecommended(recommendedRelays);
                 }
             }
         }

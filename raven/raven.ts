@@ -22,36 +22,17 @@ import {
 import chunk from 'lodash.chunk';
 import uniq from 'lodash.uniq';
 import {BgRaven} from 'raven/worker';
-import {getRelays} from 'local-storage';
+import {getInUseRelays, getRecommendedRelays} from 'local-storage';
 import {MESSAGE_PER_PAGE} from 'const';
 import {notEmpty} from 'utils/misc';
 import {isSha256} from 'utils/crypto';
 
 
 let relays: RelayDict;
-getRelays().then(r => {
+getInUseRelays().then(r => {
     relays = r;
     console.log('relays in raven', JSON.stringify(relays))
 });
-
-// getRelaysKV().then(r => {
-//     if (r) {
-//         relays = r;
-//         console.log('relays in raven', JSON.stringify(relays))
-//     }
-// });
-
-// getRelaysKV().then(r => {
-//    // console.log('getRelaysKV', r)
-//     let relayDict: RelayDict = {}
-//     for (const key of Object.keys(relays)) {
-//         //console.log(key, relays[key]);
-//         relayDict[key] = r[key]
-//     }
-//     relays = relayDict;
-//     console.log('relays in raven', JSON.stringify(relays))
-// });
-
 
 enum NewKinds {
     MuteList = 10000,

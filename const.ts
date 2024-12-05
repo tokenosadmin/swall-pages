@@ -15,7 +15,10 @@ export const DEFAULT_RELAYS: any = {
 };
 
 export const DEFAULT_RECOMMENDED_RELAYS: any = {
-    'wss://relay.damus.io': {read: true, write: true, status: 'DEFAULT' , main: true},
+    'wss://relay.primal.net': {read: true, write: true, status: 'IN_USE' , main: false},
+    'wss://purplepag.es': {read: true, write: true, status: 'IN_USE' , main: false},
+    'wss://relayable.org': {read: true, write: true, status: 'IN_USE' , main: false},
+    'wss://e.nos.lol': {read: true, write: true, status: 'IN_USE' , main: false},
 }
 
 export const DEFAULT_PICTURE = 'https://abs.twimg.com/sticky/default_profile_images/default_profile.png'

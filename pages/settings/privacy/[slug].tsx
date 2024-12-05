@@ -14,6 +14,9 @@ import { nip19, nip21 } from "nostr-tools"
 import { customAlphabet } from 'nanoid'
 import moment from "moment"
 import { generateChallenge } from "lib/passkey"
+import RegeneratePasskeyDrawer from "components/regenerate-passkey-drawer"
+import { decryptSymmetric, encryptSymmetric } from "utils/crypto"
+import RegenerateRecoveryPinDrawer from "components/regenerate-recovery-pin-drawer"
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -43,8 +46,8 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, existingPasskey, existingNostr, existingMain} 
-    : {session: any, multisigAddress: string, existingPasskey: any, existingNostr: any, existingMain: any}) => {
+export default withZkLoginSessionRequired( ({session, multisigAddress, existingPasskey, existingNostr } 
+    : {session: any, multisigAddress: string, existingPasskey: any, existingNostr: any }) => {
     const { user } = session
     const [passkeyOpen, setPasskeyOpen] = useState(false)
     const [recoveryOpen, setRecoveryOpen] = useState(false)
@@ -58,6 +61,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
     const [challenge, setChallenge] = useState('');
     const [decryptedPrivateKey, setDecryptedPrivateKey] = useState('');
     const [newPinOpen, setNewPinOpen] = useState(false);
+    const [passkeyPinOpen, setPasskeyPinOpen] = useState(false);
+    const [passkeyCreating, setPasskeyCreating] = useState(false);
+
+
     useEffect(() => {
         const checkAvailability = async () => {
           const available =
@@ -88,25 +95,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
         setExistingKeys(existingNostr)
     }, [existingNostr])
 
-    const changePasskey = () => {
-        let username = window.sessionStorage.getItem('passkey')
-        if (!username) {
-            const today = moment().format('YYYYMMDD')
-            const nanoid = customAlphabet(
-                '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
-                10
-            )
-            let username = 'Swall-' + today + nanoid()
-            window.sessionStorage.setItem('passkey', username)
-            setNewPasskeyName(username)
-        }
-        let newPasskey = window.sessionStorage.getItem('passkey')
-        if (newPasskey) {
-            setNewPasskeyName(newPasskey)
-        }
-    }
-
     const createPasskey = async () => {
+        setPasskeyCreating(true)
         const credential = await create({
             publicKey: {
                 challenge: challenge as string,
@@ -137,9 +127,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
         await createPasskeyKV(passkey, multisigAddress);
         window.sessionStorage.removeItem('passkey')
         window.location.reload()
-        setPasskeyOpen(false)
-       // await fetchPasskeys();
-       // setLoading(!loading);
     }
 
     const createNostr = async () => {
@@ -158,79 +145,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
         }
         await createNostrKV(multisigAddress, {priv: encryptedResults.encryptedPrivateKey, pub: existingKeys.pub, iv: encryptedResults.iv})
         window.location.reload()
-        // setRecoveryOpen(false)
-        // setNewPinOpen(false)
-        // setExistingPin('')
-        // setOtp('')
-        // setDoubleOtp('')
     }
 
-    const decryptSymmetric = async (ciphertext: string, iv: string, key: string) => {
-        // prepare the secret key
-        const secretKey = await crypto.subtle.importKey(
-            'raw',
-            Buffer.from(key, 'base64'), 
-            {
-            name: 'AES-GCM',
-            length: 256
-        }, true, ['encrypt', 'decrypt']);
-      
-        // decrypt the encrypted text "ciphertext" with the secret key and IV
-        const cleartext = await crypto.subtle.decrypt({
-            name: 'AES-GCM',
-            iv: Buffer.from(iv, 'base64'),
-        }, secretKey, Buffer.from(ciphertext, 'base64'));
-      
-        // decode the text and return it
-        return new TextDecoder().decode(cleartext);
-    }
 
-    const decrypt = async () => {
-        if (!existingKeys) {
-            alert("Please import your Nostr account first.")
-            return
-        }
-        const encryptedPrivateKey = existingKeys.priv
-        console.log('encryptedPrivateKey', encryptedPrivateKey)
-        const iv = existingKeys.iv
-        console.log('iv', iv)
-        const publicKey = existingKeys.pub
-        console.log('publicKey', publicKey)
-        //if (encryptedPrivateKey && iv && decryptOtp) {
-        const key = Buffer.from(
-            existingPin.padEnd(32, '0')
-            ).toString('base64');
-        try {
-            const decryptedPrivateKey = await decryptSymmetric(encryptedPrivateKey, iv, key);
-            setDecryptedPrivateKey(decryptedPrivateKey);
-            setNewPinOpen(true)
-        } catch (error) {
-            console.error("Decryption failed:", error);
-            alert("Decryption failed. Please try again.");
-        }
-    }
-    
-    //   const decrypt2 = async () => {
-    //     console.log('encryptedPrivateKey', encryptedPrivateKey)
-    //     console.log('iv', iv)
-    //     console.log('otp', otp)
-    //     if (Number(decryptOtp) !== Number(otp)) {
-    //         alert("Recovery PIN not correct");
-    //         return;
-    //     }
-    //     if (encryptedPrivateKey && iv && otp && decryptOtp) {
-    //         const key = Buffer.from(
-    //             decryptOtp.padEnd(32, '0')
-    //           ).toString('base64');
-    //         try {
-    //             const decryptedPrivateKey = await decryptSymmetric(encryptedPrivateKey, iv, key);
-    //             setDecryptedPrivateKey(decryptedPrivateKey);
-    //         } catch (error) {
-    //             console.error("Decryption failed:", error);
-    //             alert("Decryption failed. Please try again.");
-    //         }
-    //     }
-    //   }
     const encypt = async () => {
         if (Number(doubleOtp) !== Number(otp)) {
             alert("Double OTP does not match");
@@ -253,45 +170,77 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
                 return {encryptedPrivateKey: ciphertext, iv: iv}
             } catch (error) {
                 console.error("Encryption failed:", error);
-                alert("Encryption failed. Please try again.");
+                //alert("Encryption failed. Please try again.");
             }
         } else {
             alert("Please generate a private key and enter a 6-digit recovery PIN first.");
         }
     }
     
-    const encryptSymmetric = async (plaintext: string, key: string) => {
-        // create a random 96-bit initialization vector (IV)
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-      
-        // encode the text you want to encrypt
-        const encodedPlaintext = new TextEncoder().encode(plaintext);
-      
-        // prepare the secret key for encryption
-        const secretKey = await crypto.subtle.importKey('raw', Buffer.from(key, 'base64'), {
-            name: 'AES-GCM',
-            length: 256
-        }, true, ['encrypt', 'decrypt']);
-      
-        // encrypt the text with the secret key
-        const ciphertext = await crypto.subtle.encrypt({
-            name: 'AES-GCM',
-            iv
-        }, secretKey, encodedPlaintext);
-        
-        // return the encrypted text "ciphertext" and the IV
-        // encoded in base64
-        return ({
-            ciphertext: Buffer.from(ciphertext).toString('base64'),
-            iv: Buffer.from(iv).toString('base64')
-        });
+
+    const handlePasskeyCancel = (open: boolean) => {
+        setPasskeyOpen(open)
+    }
+
+    const handlePasskeyPinOpen = (open: boolean) => {
+        setPasskeyPinOpen(open)
+    }
+
+    const handlePasskeyOpen = () => {
+        setPasskeyOpen(true)
+        setPasskeyPinOpen(true)
+        setExistingPin('')
+        setDecryptedPrivateKey('')
+    }
+
+    const handleRecoveryOpen = () => {
+        setRecoveryOpen(true)
+        setNewPinOpen(false)
+        setExistingPin('')
+        setDecryptedPrivateKey('')
+        setDoubleOtp('')
+        setOtp('')
+    }
+
+    const onExistingPinChange = (pin: string) => {
+        setExistingPin(pin)
+    }
+
+    const onNewPasskeyNameChange = (name: string) => {
+        setNewPasskeyName(name)
+    }
+
+    const handleRecoveryCancel = (open: boolean) => {
+        setRecoveryOpen(open)
+    }
+
+    const handleNewPinOpenChange = (open: boolean) => {
+        setNewPinOpen(open)
+    }
+
+    const onOtpChange = (otp: string) => {
+        setOtp(otp)
+    }
+
+    const onDoubleOtpChange = (doubleOtp: string) => {
+        setDoubleOtp(doubleOtp)
+    }
+
+    const onDecryptedPrivateKeyChange = (key: string) => {
+        setDecryptedPrivateKey(key)
+    }
+
+    if (passkeyCreating) {
+        return <div className="w-screen h-screen flex justify-center items-center">
+            <div className="text-sky text-lg font-bold font-default">Creating passkey...</div>
+        </div>
     }
 
     return (
     <div className="w-screen">
         <div className='flex justify-between items-center px-2 mt-2'>
                 <div onClick={() => window.location.href = SETTINGS_ROUTE} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
-                <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Import Nostr Account</div>
+                <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Privacy & Security</div>
                 <img src={`${DEFAULT_AVATAR}`} className='h-8 w-8 rounded-full'/>
         </div>
         <div className="px-2 mt-2">
@@ -304,184 +253,84 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
         </div>
         <div className="px-2 mt-2">
             <div className="text-violet-950 text-lg font-bold font-default mt-2">Device Passkey</div>
-            <Drawer.Root open={passkeyOpen} onOpenChange={setPasskeyOpen} defaultOpen={false} dismissible={false}>
-                <Drawer.Trigger className="w-full">
-                    <div className="grid grid-cols-3 bg-gray-200 p-2 w-full">
-                        <div className="flex flex-col gap-2 col-span-2 justify-center items-start">
-                            <div className="text-violet-950 text-sm font-bold font-default">Passkey Name</div>
-                            <div className="text-violet-950 text-sm font-normal font-default break-words">{passkeyName}</div>
-                        </div>
-                        <div className="col-span-1 flex flex-col items-center    justify-center">
-                            <div onClick={changePasskey} className="h-9 w-9 rounded-full bg-sky flex justify-center items-center">
-                                <LockClosedIcon className="w-5 h-5 text-white"/>
-                            </div>
-                            <div className="text-center text-sky text-xs font-normal font-default"> Regenerate </div>
-                            <div className="text-center text-sky text-xs font-normal font-default">  passkey </div>
-                        </div>
+            <div className="grid grid-cols-3 bg-gray-200 p-2 w-full">
+                <div className="flex flex-col gap-2 col-span-2 justify-center items-start">
+                    <div className="text-violet-950 text-sm font-bold font-default">Passkey Name</div>
+                    <div className="text-violet-950 text-sm font-normal font-default break-words">{passkeyName}</div>
+                </div>
+                <div onClick={handlePasskeyOpen} className="col-span-1 flex flex-col items-center    justify-center">
+                    <div className="h-9 w-9 rounded-full bg-sky flex justify-center items-center">
+                        <LockClosedIcon className="w-5 h-5 text-white"/>
                     </div>
-                </Drawer.Trigger>
-                <Drawer.Portal>
-                    <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
-                    <Drawer.Title className="text-white">Passkey</Drawer.Title>
-                    <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
-                        <div className="text-white text-xl font-bold font-default p-5">Replace Existing Passkey</div>
-                        <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">We will replace your current passkey with a new one.</div>
-                        <div className="px-5 mt-2">
-                            <div className="border border-white rounded-xl p-2">
-                                <div className="text-white text-sm font-bold font-default">New Passkey Name</div>
-                            <div className="text-white text-sm font-normal font-default">{newPasskeyName}</div>
-                        </div>
-                        </div>
-                        <div className="text-white text-sm font-normal font-default px-5 mt-2">Please confirm to begin the process and complete the update.</div>
-                        <div className="flex justify-around mt-20">
-                            <button onClick={createPasskey} className="bg-sky py-3 rounded-xl">
-                                <span className="font-bold text-white px-10">Confirm</span>
-                            </button>
-                            <button onClick={() => setPasskeyOpen(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
-                                <span className="font-bold text-violet-950 px-10">Cancel</span>
-                            </button>
-                        </div>
-                    </Drawer.Content>
-                </Drawer.Portal>
-            </Drawer.Root>
+                    <div className="text-center text-sky text-xs font-normal font-default"> Regenerate </div>
+                    <div className="text-center text-sky text-xs font-normal font-default">  passkey </div>
+                </div>
+            </div>
+            <RegeneratePasskeyDrawer 
+                passkeyOpen={passkeyOpen} 
+                passkeyPinOpen={passkeyPinOpen} 
+                onPasskeyPinOpen={handlePasskeyPinOpen} 
+                newPasskeyName={newPasskeyName}
+                onNewPasskeyNameChange={(name) => onNewPasskeyNameChange(name)}
+                onCancel={handlePasskeyCancel} 
+                existingPin={existingPin}
+                onExistingPinChange={(pin) => onExistingPinChange(pin)}
+                existingKeys={existingKeys} 
+                createPasskey={createPasskey}/>
         </div>
         <div className="px-2 mt-2">
             <div className="text-violet-950 text-lg font-bold font-default">Nostr Account</div>
-            <Drawer.Root open={recoveryOpen} onOpenChange={setRecoveryOpen} defaultOpen={false} dismissible={false}>
-                <Drawer.Trigger className="w-full">
-                    <div className="grid grid-cols-3 bg-gray-200 p-2 w-full">
-                        <div className="flex flex-col gap-2 col-span-2 justify-center items-start">
-                            <div className="text-violet-950 text-sm font-bold font-default">Public Key</div>
-                            <div className="text-violet-950 text-sm font-normal font-default break-words">{existingKeys && nip19.npubEncode(existingKeys.pub)}</div>
-                            <div className="text-violet-950 text-sm font-bold font-default">Private Key</div>
-                            <div className="text-violet-950 text-sm font-normal font-default break-words mt-2">xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
-                            <div className="text-violet-950 text-sm font-bold font-default mt-2">KeyGuard PIN</div>
-                            <div className="flex justify-center items-center gap-x-2 mt-2">
-                                <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                                    *
-                                </div>
-                                <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                                    *
-                                </div>
-                                <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                                    *
-                                </div>
-                                <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                                    *
-                                </div>
-                                <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                                *
-                                </div>
-                                <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                                *
-                                </div>
-                            </div>
+            <div className="grid grid-cols-3 bg-gray-200 p-2 w-full">
+                <div className="flex flex-col gap-2 col-span-2 justify-center items-start">
+                    <div className="text-violet-950 text-sm font-bold font-default">Public Key</div>
+                    <div className="text-violet-950 text-sm font-normal font-default break-all">{existingKeys && nip19.npubEncode(existingKeys.pub)}</div>
+                    <div className="text-violet-950 text-sm font-bold font-default">Private Key</div>
+                    <div className="text-violet-950 text-sm font-normal font-default break-all mt-2">xxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+                    <div className="text-violet-950 text-sm font-bold font-default mt-2">KeyGuard PIN</div>
+                    <div className="flex justify-center items-center gap-x-2 mt-2">
+                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                            *
                         </div>
-                        <div className="col-span-1 flex flex-col items-center justify-center">
-                            <div onClick={() => setRecoveryOpen(true)} className="h-9 w-9 rounded-full bg-sky flex justify-center items-center">
-                                <LockClosedIcon className="w-5 h-5 text-white"/>
-                            </div>
-                            <div className="text-center text-sky text-xs font-normal font-default">Regenerate </div>
-                            <div className="text-center text-sky text-xs font-normal font-default">PIN</div>
+                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                            *
+                        </div>
+                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                            *
+                        </div>
+                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                            *
+                        </div>
+                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                        *
+                        </div>
+                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
+                        *
                         </div>
                     </div>
-                </Drawer.Trigger>
-                <Drawer.Portal>
-                    <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
-                    <Drawer.Title className="text-white">Recovery PIN</Drawer.Title>
-                    <Drawer.Content className="bg-purpple rounded-t-[10px] h-[90%] fixed bottom-0 left-0 right-0">
-                        {!newPinOpen &&  
-                        <div>
-                            <div className="text-white text-xl font-bold font-default p-5">Your Existing PIN</div>
-                            <div className="flex justify-center mt-4">
-                                <OtpInput
-                                inputStyle={{
-                                    width: '3rem',
-                                    height: '3rem',
-                                    fontSize: '1.5rem',
-                                    borderRadius: '0.5rem',
-                                    border: '1px solid #ccc',
-                                    backgroundColor: '#fff',
-                                    color: '#000',
-                                }}
-                                value={existingPin}
-                                onChange={setExistingPin}
-                                shouldAutoFocus={true}
-                                isInputNum={true}
-                                isInputSecure={true}
-                                numInputs={6}
-                                    separator={<span className="mx-1"></span>}
-                                />
-                            </div>
-                            <div className="flex justify-around mt-20">
-                                <button onClick={decrypt} className="bg-sky py-3 rounded-xl">
-                                    <span className="font-bold text-white px-10">Confirm</span>
-                                </button>
-                                <button onClick={() => setRecoveryOpen(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
-                                    <span className="font-bold text-violet-950 px-10">Cancel</span>
-                                </button>
-                            </div>
-                        {decryptedPrivateKey && <div className="text-white text-xl font-bold font-default p-5">{decryptedPrivateKey}</div>}
-                        </div>}
-                        {newPinOpen && 
-                        <div>
-                            <div className="text-white text-xl font-bold font-default p-5">Create Your 6-Digit Pin</div>
-                            <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">This PIN will be required to safeguard your private key and keep your interactions secure.</div>
-                            <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Enter your new PIN to continue.</div>
-                            <div className="flex justify-center mt-4">
-                            <OtpInput
-                                inputStyle={{
-                                    width: '3rem',
-                                    height: '3rem',
-                                    fontSize: '1.5rem',
-                                    borderRadius: '0.5rem',
-                                    border: '1px solid #ccc',
-                                    backgroundColor: '#fff',
-                                    color: '#000',
-                                }}
-                                value={otp}
-                                onChange={setOtp}
-                                shouldAutoFocus={true}
-                                isInputNum={true}
-                                isInputSecure={true}
-                                numInputs={6}
-                                separator={<span className="mx-1"></span>}
-                                />
-                            </div>
-                            <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Confirm your PIN</div>
-                            <div className="flex justify-center mt-4">
-                            <OtpInput
-                                inputStyle={{
-                                    width: '3rem',
-                                    height: '3rem',
-                                    fontSize: '1.5rem',
-                                    borderRadius: '0.5rem',
-                                    border: '1px solid #ccc',
-                                    backgroundColor: '#fff',
-                                    color: '#000',
-                                }}
-                                value={doubleOtp}
-                                shouldAutoFocus={false}
-                                isInputNum={true}
-                                isInputSecure={true}
-                                onChange={setDoubleOtp}
-                                numInputs={6}
-                                separator={<span className="mx-1"></span>}
-                                />
-                            </div>
-                            <div className="flex justify-around mt-20">
-                                <button onClick={createNostr} className="bg-sky py-3 rounded-xl">
-                                <span className="font-bold text-white px-10">Confirm</span>
-                            </button>
-                            <button onClick={() => setRecoveryOpen(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
-                                <span className="font-bold text-violet-950 px-10">Cancel</span>
-                                </button>
-                            </div>
-                        </div>}
-
-                    </Drawer.Content>
-                </Drawer.Portal>
-            </Drawer.Root>
+                </div>
+                <div onClick={handleRecoveryOpen} className="col-span-1 flex flex-col items-center justify-center">
+                    <div className="h-9 w-9 rounded-full bg-sky flex justify-center items-center">
+                        <LockClosedIcon className="w-5 h-5 text-white"/>
+                    </div>
+                    <div className="text-center text-sky text-xs font-normal font-default">Regenerate </div>
+                    <div className="text-center text-sky text-xs font-normal font-default">PIN</div>
+                </div>
+            </div>
+            <RegenerateRecoveryPinDrawer 
+                recoveryOpen={recoveryOpen} 
+                onCancel={handleRecoveryCancel}
+                newPinOpen={newPinOpen}
+                onNewPinOpenChange={handleNewPinOpenChange}
+                otp={otp}
+                onOtpChange={(otp) => onOtpChange(otp)}
+                doubleOtp={doubleOtp}
+                onDoubleOtpChange={(doubleOtp) => onDoubleOtpChange(doubleOtp)}
+                existingKeys={existingKeys} 
+                existingPin={existingPin} 
+                onExistingPinChange={(pin) => onExistingPinChange(pin)} 
+                decryptedPrivateKey={decryptedPrivateKey}
+                onDecryptedPrivateKeyChange={(key) => onDecryptedPrivateKeyChange(key)} 
+                createNostr={createNostr}/>
         </div>
     </div>)
 })
