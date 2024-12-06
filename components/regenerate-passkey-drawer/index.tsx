@@ -13,8 +13,6 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, passkeyPinOpen, onPasskeyPinOpen,
         onCancel: (open: boolean) => void, existingPin: string, onExistingPinChange: (pin: string) => void, 
         existingKeys: any, createPasskey: () => void}) => {
 
-   // const [pinOpen, setPinOpen] = useState(true);
-    //const [existingPin, setExistingPin] = useState('');
     const [decryptedPrivateKey, setDecryptedPrivateKey] = useState('');
     //const [newPasskeyName, setNewPasskeyName] = useState('');
 
@@ -71,21 +69,6 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, passkeyPinOpen, onPasskeyPinOpen,
 
     return (
         <Drawer.Root open={passkeyOpen} defaultOpen={false} dismissible={false}>
-            {/* <Drawer.Trigger className="w-full">
-                <div className="grid grid-cols-3 bg-gray-200 p-2 w-full">
-                    <div className="flex flex-col gap-2 col-span-2 justify-center items-start">
-                        <div className="text-violet-950 text-sm font-bold font-default">Passkey Name</div>
-                        <div className="text-violet-950 text-sm font-normal font-default break-words">{passkeyName}</div>
-                    </div>
-                    <div className="col-span-1 flex flex-col items-center    justify-center">
-                        <div onClick={changePasskey} className="h-9 w-9 rounded-full bg-sky flex justify-center items-center">
-                            <LockClosedIcon className="w-5 h-5 text-white"/>
-                        </div>
-                        <div className="text-center text-sky text-xs font-normal font-default"> Regenerate </div>
-                        <div className="text-center text-sky text-xs font-normal font-default">  passkey </div>
-                    </div>
-                </div>
-            </Drawer.Trigger> */}
             <Drawer.Portal>
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Passkey</Drawer.Title>

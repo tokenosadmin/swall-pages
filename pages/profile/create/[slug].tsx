@@ -1,4 +1,4 @@
-import { DEFAULT_AVATAR, NOSTR_IMPORT_ROUTE, PROFILE_CREATE_API_ROUTE, PROFILE_DETAILS_ROUTE } from "const"
+import { COUNTRIES, DEFAULT_AVATAR, NOSTR_IMPORT_ROUTE, PROFILE_CREATE_API_ROUTE, PROFILE_DETAILS_ROUTE } from "const"
 import ImageUploading from 'react-images-uploading'
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { ArrowLeftIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
@@ -12,6 +12,9 @@ import { useAtom } from "jotai";
 import { ravenAtom } from "atoms";
 import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
+import Box from '@mui/material/Box';
+import TextField from '@mui/material/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
 import { useRouter } from "next/router";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -69,10 +72,27 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     const [errorMessage, setErrorMessage] = useState('');
     const [loading, setLoading] = useState(false);
     const router = useRouter();
+    const [country, setCountry] = useState<any>(null);
+    const [inputValue, setInputValue] = useState('');
     const [t,] = useTranslation();
 
     const redirect = router.query.redirectTo as string
     const asPath = router.asPath;
+
+    const handleSelectChange = (event: any, newValue: any) => {
+        if (newValue) {
+            setCountry(newValue);
+            console.log('in handleSelectChange ' + (newValue.code))
+        } else {
+            setCountry(null)
+            console.log('in handleSelectChange no value')
+        }
+    }
+
+    const handleInputChange = (event: any, newInputValue: string) => {
+        console.log('in handleInputChange ' + newInputValue)
+        setInputValue(newInputValue)
+    }
 
     useEffect(() => {
         //console.log('in edit existingProfile', JSON.stringify(existingProfile))
@@ -165,10 +185,18 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 avatar: Joi.string().required().messages({
                     'any.required': 'avatar is required'
                 }),
+                bio: Joi.string().required().messages({
+                    'any.required': 'bio is required',
+                    'string.empty': 'About Me cannot be empty'
+                }),
+                country: Joi.object().required().messages({
+                    'any.required': 'country is required',
+                    'object.base': 'Country or Region cannot be empty'
+                })
             }).messages({
                 'string.uriCustomScheme': t('Website must be a valid uri with a scheme matching the https pattern')
             });
-            const metadata = {fullName, userName, email, avatar}
+            const metadata = {fullName, userName, email, avatar, country, bio}
             const validation = scheme.validate(metadata);
     
             if (validation.error) {
@@ -198,7 +226,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 avatar: avatar,
             }
             let result = await fetchPost(PROFILE_CREATE_API_ROUTE, profile)
-            //console.log('in profile create result ' + JSON.stringify(result))
+            console.log('in profile create result ' + JSON.stringify(result))
             await createProfileKV(multisigAddress, nostr.pub, profile)
             if (redirect && redirect.length > 0 && redirect !== asPath) { 
                 router.push(`${redirect}`);
@@ -323,15 +351,68 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                     </input>
                 </div>
                 <div className="flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                    <div className='flex gap-x-2'>
+                    <div className='flex gap-x-1'>
                         <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                            <div className="text-zinc-500 text-xs font-normal font-default">About Me</div>
+                            <div className="text-zinc-500 text-xs font-normal font-default">Country or Region</div>
                         </div>
+                        <div className='text-red-600'>*</div>
                     </div>
                     <textarea rows={5} value={bio} onChange={handleBioChange} 
                     className="w-full p-2 bg-gray-200 text-base font-normal font-default
                     items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Share a few words about yourself'>
                     </textarea>
+                </div>
+                <div>
+                    <div className='flex gap-x-1'>
+                        <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
+                            <div className="text-zinc-500 text-xs font-normal font-default">Country or Region</div>
+                        </div>
+                        <div className='text-red-600'>*</div>
+                    </div>
+                    <Autocomplete
+                        id="country-select"
+                        sx={{ width: 300, borderRadius: 2, padding: 1, backgroundColor: 'rgb(229 231 235 / var(--tw-bg-opacity))' }}
+                        value={country}
+                        onChange={handleSelectChange}
+                        inputValue={inputValue}
+                        onInputChange={handleInputChange}
+                        options={COUNTRIES}
+                        autoHighlight
+                        getOptionLabel={(option) => option.label}
+                        renderOption={(props, option) => {
+                            const { key, ...optionProps } = props;
+                            return (
+                            <Box
+                                key={key}
+                                component="li"
+                                sx={{ '& > img': { mr: 2, flexShrink: 0 } }}
+                                {...optionProps}
+                            >
+                                <img
+                                loading="lazy"
+                                width="20"
+                                srcSet={`https://flagcdn.com/w40/${option.code.toLowerCase()}.png 2x`}
+                                src={`https://flagcdn.com/w20/${option.code.toLowerCase()}.png`}
+                                alt=""
+                                />
+                                {option.label} ({option.code}) +{option.phone}
+                            </Box>
+                            );
+                        }}
+                        renderInput={(params) => (
+                            <TextField
+                            {...params}
+                            // label="Choose a country"
+                            slotProps={{
+                                htmlInput: {
+                                ...params.inputProps,
+                                autoComplete: 'new-password', // disable autocomplete and autofill
+                                },
+                            }}
+                            variant="standard"
+                            />
+                        )}
+                    />
                 </div>
                 <div className='text-red-600'>
                     {errorMessage}

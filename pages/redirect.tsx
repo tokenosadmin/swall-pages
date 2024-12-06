@@ -22,7 +22,7 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
 
     useEffect(() => {
         const checkOnboarding = async () => {
-            if (user.wallet) {
+            if (user && user.wallet) {
                 //console.log('in redirect checkOnboarding', JSON.stringify(session))
                 const multisig = await getMultisigKV(user.wallet);
                 //console.log('in redirect checkOnboarding', JSON.stringify(multisig))

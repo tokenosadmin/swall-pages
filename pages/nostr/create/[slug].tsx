@@ -12,6 +12,7 @@ import * as Separator  from "@radix-ui/react-separator";
 import Image from 'next/image'
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { Drawer } from "vaul";
+import CreateRecoveryPinDrawer from "components/create-recovery-pin-drawer";
 
 
 
@@ -41,20 +42,13 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
 export default withZkLoginSessionRequired( ({session, multisigAddress, existingNostr, newNostr, existingMain} 
     : {session: any, multisigAddress: string, existingNostr: any, newNostr: string, existingMain: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
-    const [privateKey, setPrivateKey] = useState<string | null>(null);
-    const [publicKey, setPublicKey] = useState<string | null>(null);
-    const [recovery, setRecovery] = useState<boolean>(false);
-    const [decrypt, setDecrypt] = useState<boolean>(false);
+    const [privateKey, setPrivateKey] = useState<string>('');
+    const [publicKey, setPublicKey] = useState<string>('');
     const [otp, setOtp] = useState('');
     const [doubleOtp, setDoubleOtp] = useState('');
-    const [decryptOtp, setDecryptOtp] = useState('');
     const [optOpen, setOptOpen] = useState(false);
-    const [secondOptOpen, setSecondOptOpen] = useState(false);
-    const [firstOpt, setFirstOpt] = useState('');
-    const [secondOpt, setSecondOpt] = useState('');
     const [encryptedPrivateKey, setEncryptedPrivateKey] = useState<string | null>(null);
     const [iv, setIv] = useState<string | null>(null);
-    const [decryptedPrivateKey, setDecryptedPrivateKey] = useState<string | null>(null);
     const [main, setMain] = useState<any>(null);
     const router = useRouter();
     const redirect = router.query.redirectTo
@@ -114,6 +108,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
             return;
         }
         await createNostrKV(multisigAddress, {priv: encryptedPrivateKey, pub: publicKey, iv: iv})
+        if (window !== undefined) {
+            window.localStorage.setItem('keys', JSON.stringify({priv: privateKey, pub: publicKey}));
+        }
+        
         if (redirect && redirect.length > 0 && redirect !== asPath) {
             window.location.replace(`${CONFIRM_ROUTE}/?redirectTo=${redirect}`)
         } else {
@@ -191,6 +189,26 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
             iv: Buffer.from(iv).toString('base64')
         });
     }
+
+    const handleOptOpenChange = (open: boolean) => {
+        setOptOpen(open)
+    }
+
+    const handleOtpChange = (opt: string) => {
+        setOtp(opt)
+    }
+
+    const handleDoubleOtpChange = (doubleOtp: string) => {
+        setDoubleOtp(doubleOtp)
+    }
+
+    const handleEncryptedPrivateKey = (encryptedPrivateKey: string) => {
+        setEncryptedPrivateKey(encryptedPrivateKey)
+    }
+
+    const handleIv = (iv: string) => {
+        setIv(iv)
+    }
     
     return (
     <div className="w-screen h-screen bg-gradient-to-b bg-yellow flex flex-col items-center justify-center px-10 pt-6">
@@ -244,10 +262,26 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                     <div className="w-8 h-8 rounded-xl border-2 border-violet-950 flex justify-center items-center">
                         {doubleOtp.length > 5 ? doubleOtp[5] : '-'}
                     </div>
+                    <div className="flex justify-around">
+                        <div onClick={() => setOptOpen(true)} className="h-8 w-8 rounded-full bg-sky flex justify-center items-center">
+                            <LockClosedIcon className="w-5 h-5 text-white"/>
+                        </div>
+                    </div>
+                    <CreateRecoveryPinDrawer 
+                            optOpen={optOpen} 
+                            onOptOpenChange={handleOptOpenChange} 
+                            multisigAddress={multisigAddress} 
+                            privateKey={privateKey}
+                            publicKey={publicKey} 
+                            onOtpChange={handleOtpChange}
+                            onDoubleOtpChange={handleDoubleOtpChange}
+                            onEncryptedPrivateKey={handleEncryptedPrivateKey}
+                            onIv={handleIv}
+                        />
                     {/* <div className="w-9 h-9  rounded-full bg-sky flex justify-center items-center">
                         <LockClosedIcon className="w-6 h-6 text-white"/>
                     </div> */}
-                    <Drawer.Root open={optOpen} onOpenChange={setOptOpen} defaultOpen={false}>
+                    {/* <Drawer.Root open={optOpen} onOpenChange={setOptOpen} defaultOpen={false}>
                         <Drawer.Trigger>
                             <div className="flex justify-around">
                                 <div onClick={() => setOptOpen(true)} className="h-8 w-8 rounded-full bg-sky flex justify-center items-center">
@@ -312,7 +346,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                                 </div>
                             </Drawer.Content>
                         </Drawer.Portal>
-                    </Drawer.Root>
+                    </Drawer.Root> */}
                 </div>
             </div>
             <div className="mt-4">

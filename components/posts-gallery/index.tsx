@@ -5,7 +5,7 @@ import { useAtom } from "jotai"
 import { useEffect, useState } from "react"
 
 
-export default function MyPostsGallery({multisigAddress}: {multisigAddress: string}) {
+export default function MyPostsGallery({myAddress}: {myAddress: string}) {
     const [posts, setPosts] = useState<any[]>([])
     const [keys] = useAtom(keysAtom)
     const [total, setTotal] = useState(0)
@@ -14,7 +14,7 @@ export default function MyPostsGallery({multisigAddress}: {multisigAddress: stri
     useEffect(() => {
         const getData = async () => {
         axios
-            .post(POST_GALLERY_API_ROUTE, { multisig_address: multisigAddress})
+            .post(POST_GALLERY_API_ROUTE, { multisig_address: myAddress})
             .then((res) => {
                 //console.log(res.data)
                 setPosts(res.data.posts)

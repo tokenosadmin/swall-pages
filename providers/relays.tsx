@@ -16,7 +16,7 @@ const RelaysProvider = (props: { children: React.ReactNode }) => {
 
     useEffect(() => {
         const getData = async () => {
-            if (user) {
+            if (user && user.wallet) {
                 const multisigAddress = await getMultisigKV(user.wallet);
                 // const inUseRelays = await getInUseRelays();
                 // const recommendedRelays = await getRecommendedRelays();

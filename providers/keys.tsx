@@ -21,25 +21,20 @@ const KeysProvider = (props: { children: React.ReactNode }) => {
     useEffect(() => {
        // getKeys().then(setKeys);
         const getData = async () => {
-            if (user) {
+            if (user && user.wallet) {
+                //console.log('in getData user', JSON.stringify(user))
                 let keys = await getKeys();
                 const multisigAddress = await getMultisigKV(user.wallet);
-                // if (!multisigAddress) {
-                //     if (redirect) {
-                //         window.location.replace(`${RECOVER_ADDRESS}?redirectTo=${redirect}`);
-                //     } else {
-                //         window.location.replace(RECOVER_ADDRESS);
-                //     }
-                // }
                 const nostr = await getNostrKV(multisigAddress);
+               // console.log('nostr', JSON.stringify(nostr))
                 setExistingKeys(nostr);
-                console.log('keys', JSON.stringify(keys))
+                //console.log('keys', JSON.stringify(keys))
                 if (keys) {
                     if (keys.pub === nostr.pub) {
                         setKeys(keys);
-                    } else {
-                        console.log('keys.pub', keys.pub)
-                        console.log('nostr.pub', nostr.pub)
+                     } else {
+                        //console.log('keys.pub', keys.pub)
+                        //console.log('nostr.pub', nostr.pub)
                         setOpenPinModal(true);
                     }
                 } else {

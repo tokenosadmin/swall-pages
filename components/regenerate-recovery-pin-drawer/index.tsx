@@ -39,44 +39,6 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onCancel, newPinOpen, onNewP
 
     return (
         <Drawer.Root open={recoveryOpen} defaultOpen={false} dismissible={false}>
-        {/* <Drawer.Trigger className="w-full">
-            <div className="grid grid-cols-3 bg-gray-200 p-2 w-full">
-                <div className="flex flex-col gap-2 col-span-2 justify-center items-start">
-                    <div className="text-violet-950 text-sm font-bold font-default">Public Key</div>
-                    <div className="text-violet-950 text-sm font-normal font-default break-words">{existingKeys && nip19.npubEncode(existingKeys.pub)}</div>
-                    <div className="text-violet-950 text-sm font-bold font-default">Private Key</div>
-                    <div className="text-violet-950 text-sm font-normal font-default break-words mt-2">xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
-                    <div className="text-violet-950 text-sm font-bold font-default mt-2">KeyGuard PIN</div>
-                    <div className="flex justify-center items-center gap-x-2 mt-2">
-                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                            *
-                        </div>
-                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                            *
-                        </div>
-                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                            *
-                        </div>
-                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                            *
-                        </div>
-                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                        *
-                        </div>
-                        <div className="w-9 h-9 bg-white rounded-xl border-2 border-violet-950 flex justify-center items-center">
-                        *
-                        </div>
-                    </div>
-                </div>
-                <div className="col-span-1 flex flex-col items-center justify-center">
-                    <div onClick={() => setRecoveryOpen(true)} className="h-9 w-9 rounded-full bg-sky flex justify-center items-center">
-                        <LockClosedIcon className="w-5 h-5 text-white"/>
-                    </div>
-                    <div className="text-center text-sky text-xs font-normal font-default">Regenerate </div>
-                    <div className="text-center text-sky text-xs font-normal font-default">PIN</div>
-                </div>
-            </div>
-        </Drawer.Trigger> */}
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Title className="text-white">Recovery PIN</Drawer.Title>
@@ -86,21 +48,21 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onCancel, newPinOpen, onNewP
                     <div className="text-white text-xl font-bold font-default p-5">Your Existing PIN</div>
                     <div className="flex justify-center mt-4">
                         <OtpInput
-                        inputStyle={{
-                            width: '3rem',
-                            height: '3rem',
-                            fontSize: '1.5rem',
-                            borderRadius: '0.5rem',
-                            border: '1px solid #ccc',
-                            backgroundColor: '#fff',
-                            color: '#000',
-                        }}
-                        value={existingPin}
-                        onChange={(pin) => onExistingPinChange(pin)}
-                        shouldAutoFocus={true}
-                        isInputNum={true}
-                        isInputSecure={true}
-                        numInputs={6}
+                            inputStyle={{
+                                width: '3rem',
+                                height: '3rem',
+                                fontSize: '1.5rem',
+                                borderRadius: '0.5rem',
+                                border: '1px solid #ccc',
+                                backgroundColor: '#fff',
+                                color: '#000',
+                            }}
+                            value={existingPin}
+                            onChange={(pin) => onExistingPinChange(pin)}
+                            shouldAutoFocus={true}
+                            isInputNum={true}
+                            isInputSecure={true}
+                            numInputs={6}
                             separator={<span className="mx-1"></span>}
                         />
                     </div>

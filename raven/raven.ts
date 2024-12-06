@@ -31,7 +31,7 @@ import {isSha256} from 'utils/crypto';
 let relays: RelayDict;
 getInUseRelays().then(r => {
     relays = r;
-    console.log('relays in raven', JSON.stringify(relays))
+   // console.log('relays in raven', JSON.stringify(relays))
 });
 
 enum NewKinds {

@@ -12,7 +12,7 @@ const RecoveryPinDrawer = ({recoveryOpen, onConfirm, onCancel, existingPin, setE
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Title className="text-white">Recovery PIN</Drawer.Title>
-            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[90%] fixed bottom-0 left-0 right-0"> 
+            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0"> 
                 <div>
                     <div className="text-white text-xl font-bold font-default p-5">Your Existing PIN</div>
                     <div className="flex justify-center mt-4">
