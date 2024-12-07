@@ -100,15 +100,14 @@ CREATE TABLE "profiles" (
     "event_id" TEXT NOT NULL,
     "current_address" TEXT NOT NULL,
     "multisig_address" TEXT NOT NULL,
-    "code" TEXT NOT NULL,
-    "parent_code" TEXT,
+    "country_code" TEXT NOT NULL,
     "full_name" TEXT,
     "user_name" TEXT,
     "email" TEXT,
     "website" TEXT,
     "bio" TEXT,
     "avatar" TEXT,
-    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
+    "status" TEXT NOT NULL,
     "joined" TIMESTAMP(3) NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -294,9 +293,6 @@ CREATE UNIQUE INDEX "profiles_current_address_key" ON "profiles"("current_addres
 
 -- CreateIndex
 CREATE UNIQUE INDEX "profiles_multisig_address_key" ON "profiles"("multisig_address");
-
--- CreateIndex
-CREATE UNIQUE INDEX "profiles_code_key" ON "profiles"("code");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "channels_digest_key" ON "channels"("digest");

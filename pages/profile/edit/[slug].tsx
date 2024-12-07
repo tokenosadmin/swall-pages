@@ -30,7 +30,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     
     let multisigAddress = slug
     let nostr = await getNostrKV(slug)
-    let existingProfile = await getProfileKV(multisigAddress, nostr.pub)
+    let existingProfile = await getProfileKV(multisigAddress)
 
     return { props: { multisigAddress, nostr: nostr, existingProfile: existingProfile } };
 }
@@ -184,15 +184,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             setErrorMessage(validation.error.details[0].message);
             return;
         }
-        let code = generateUniqueKey(7)
         let event = await raven?.updateProfile(metadata);
         let profile = {
             pubkey: nostr.pub,
             event_id: event!.id,
             current_address: user.wallet,
             multisig_address: multisigAddress,
-            code: code,
-            parent_code: '',
+            country_code: country.code,
             full_name: fullName,
             user_name: userName,
             email: email,
@@ -207,7 +205,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
         //console.log('in profile edit ' + JSON.stringify(profile))
         let profileRes = await fetchPost(PROFILE_CREATE_API_ROUTE, profile)
        // console.log('in profile edit profileRes ' + JSON.stringify(profileRes))
-        await createProfileKV(multisigAddress, nostr.pub, profileRes)
+        await createProfileKV(multisigAddress, profileRes)
         window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)
     }
 

@@ -2,14 +2,19 @@ import { Drawer } from "vaul"
 import { OtpInput } from 'reactjs-otp-input';
 
 import { LockClosedIcon } from "@heroicons/react/24/outline"
-import { decryptSymmetric } from "utils/crypto";
+import { decryptSymmetric, encryptSymmetric } from "utils/crypto";
+import { useState } from "react";
+import { createNostrKV } from "client/nostr";
 
-const RegenerateRecoveryPinDrawer = ({recoveryOpen, onCancel, newPinOpen, onNewPinOpenChange, otp, onOtpChange, 
-    doubleOtp, onDoubleOtpChange,existingKeys, existingPin, onExistingPinChange, decryptedPrivateKey, onDecryptedPrivateKeyChange, createNostr} 
-    : {recoveryOpen: boolean, onCancel: (open: boolean) => void, newPinOpen: boolean, onNewPinOpenChange: (open: boolean) => void, 
-        otp: string, onOtpChange: (otp: string) => void, doubleOtp: string, onDoubleOtpChange: (otp: string) => void,
-        existingKeys: any, existingPin: string, onExistingPinChange: (pin: string) => void, decryptedPrivateKey: string, onDecryptedPrivateKeyChange: (key: string) => void, createNostr: () => void}) => {
+const RegenerateRecoveryPinDrawer = ({recoveryOpen, onRecoveryOpenChange, existingKeys, myAddress} 
+    : {recoveryOpen: boolean, onRecoveryOpenChange: (open: boolean) => void,
+        existingKeys: any, myAddress: string}) => {
 
+    const [existingPin, setExistingPin] = useState('')
+    const [otp, setOtp] = useState('')
+    const [doubleOtp, setDoubleOtp] = useState('')
+    const [newPinOpen, setNewPinOpen] = useState(false)
+    const [decryptedPrivateKey, setDecryptedPrivateKey] = useState('')
     
     const decrypt = async () => {
         if (!existingKeys) {
@@ -28,13 +33,73 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onCancel, newPinOpen, onNewP
             ).toString('base64');
         try {
             const decryptedPrivateKey = await decryptSymmetric(encryptedPrivateKey, iv, key);
-            onDecryptedPrivateKeyChange(decryptedPrivateKey);
-            //console.log('decryptedPrivateKey', decryptedPrivateKey)
-            onNewPinOpenChange(true)
+            setDecryptedPrivateKey(decryptedPrivateKey);
+            setNewPinOpen(true)
         } catch (error) {
             console.error("Decryption failed:", error);
             alert("Decryption failed. Please try again.");
         }
+    }
+
+    const createNostr = async () => {
+        if (!otp || otp.length !== 6) {
+            alert("Please enter a 6-digit recovery PIN.");
+            return;
+        }
+        if (!doubleOtp || doubleOtp.length !== 6) {
+            alert("Please re-enter your 6-digit recovery PIN.");
+            return;
+        }
+        const encryptedResults = await encypt()
+        if (!encryptedResults) {
+            alert("Encryption failed. Please try again.")
+            return
+        }
+        await createNostrKV(myAddress, {priv: encryptedResults.encryptedPrivateKey, pub: existingKeys.pub, iv: encryptedResults.iv})
+        setOtp('')
+        setDoubleOtp('')
+        setExistingPin('')
+        setDecryptedPrivateKey('')
+        onRecoveryOpenChange(false)
+        window.location.reload()
+    }
+
+    const encypt = async () => {
+        if (Number(doubleOtp) !== Number(otp)) {
+            alert("Double OTP does not match");
+            return;
+        }
+        if (decryptedPrivateKey && existingPin) {
+            if (doubleOtp.length !== 6) {
+                alert("Please enter a 6-digit recovery PIN.");
+                return;
+            }
+            // const key = Buffer.from(
+            //     otp.padEnd(32, '0')
+            //   ).toString('base64');
+            const key =  new TextEncoder().encode(doubleOtp.padEnd(32, '0'))
+            const keyString = Buffer.from(key).toString('base64');
+            try {
+                const {ciphertext, iv} = await encryptSymmetric(decryptedPrivateKey, keyString);
+                // setEncryptedPrivateKey(ciphertext);
+                // setIv(iv);
+                return {encryptedPrivateKey: ciphertext, iv: iv}
+            } catch (error) {
+                console.error("Encryption failed:", error);
+                //alert("Encryption failed. Please try again.");
+            }
+        } else {
+            alert("Please generate a private key and enter a 6-digit recovery PIN first.");
+        }
+    }
+
+    const handleCancel = () => {
+        // TODO clear certain state
+        setOtp('')
+        setDoubleOtp('')
+        setExistingPin('')
+        setDecryptedPrivateKey('')
+        onRecoveryOpenChange(false)
     }
 
     return (
@@ -58,7 +123,7 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onCancel, newPinOpen, onNewP
                                 color: '#000',
                             }}
                             value={existingPin}
-                            onChange={(pin) => onExistingPinChange(pin)}
+                            onChange={(pin) => setExistingPin(pin)}
                             shouldAutoFocus={true}
                             isInputNum={true}
                             isInputSecure={true}
@@ -70,11 +135,11 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onCancel, newPinOpen, onNewP
                         <button onClick={decrypt} className="bg-sky py-3 rounded-xl">
                             <span className="font-bold text-white px-10">Confirm</span>
                         </button>
-                        <button onClick={() => onCancel(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
+                        <button onClick={handleCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
                             <span className="font-bold text-violet-950 px-10">Cancel</span>
                         </button>
                     </div>
-                {decryptedPrivateKey && <div className="text-white text-xl font-bold font-default p-5">{decryptedPrivateKey}</div>}
+                {/* {decryptedPrivateKey && <div className="text-white text-xl font-bold font-default p-5">{decryptedPrivateKey}</div>} */}
                 </div>}
                 {newPinOpen && 
                 <div>
@@ -93,7 +158,7 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onCancel, newPinOpen, onNewP
                             color: '#000',
                         }}
                         value={otp}
-                        onChange={(otp) => onOtpChange(otp)}
+                        onChange={(otp) => setOtp(otp)}
                         shouldAutoFocus={true}
                         isInputNum={true}
                         isInputSecure={true}
@@ -117,7 +182,7 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onCancel, newPinOpen, onNewP
                         shouldAutoFocus={false}
                         isInputNum={true}
                         isInputSecure={true}
-                        onChange={(otp) => onDoubleOtpChange(otp)}
+                        onChange={(otp) => setDoubleOtp(otp)}
                         numInputs={6}
                         separator={<span className="mx-1"></span>}
                         />
@@ -126,7 +191,7 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onCancel, newPinOpen, onNewP
                         <button onClick={createNostr} className="bg-sky py-3 rounded-xl">
                         <span className="font-bold text-white px-10">Confirm</span>
                     </button>
-                    <button onClick={() => onCancel(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
+                    <button onClick={handleCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
                         <span className="font-bold text-violet-950 px-10">Cancel</span>
                         </button>
                     </div>

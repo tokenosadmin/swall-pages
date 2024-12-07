@@ -76,7 +76,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
                         if (nostr) {
                             setNostr(nostr)
                         }
-                        let myProfile = await getProfileKV(multisigAddress, nostr.pub)
+                        let myProfile = await getProfileKV(multisigAddress)
                         if (myProfile) {
                             setMyProfile(myProfile)
                         }

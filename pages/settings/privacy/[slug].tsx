@@ -26,28 +26,28 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
         newNostr = context.query.newNostr as string
         console.log('in nostrNew ' + newNostr)
     }
-    let multisigAddress = slug
-    let nostrRes = await getNostrKV(multisigAddress)
+    let myAddress = slug
+    let nostrRes = await getNostrKV(myAddress)
     let existingNostr = null
     if (nostrRes) {
         existingNostr = nostrRes
     }
-    let mainRes = await getMainKV(multisigAddress)
+    let mainRes = await getMainKV(myAddress)
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes
     }
-    let passkeyRes = await getPasskeyKV(multisigAddress)
+    let passkeyRes = await getPasskeyKV(myAddress)
     let existingPasskey = null
     if (passkeyRes) {
         existingPasskey = passkeyRes
     }
-    return { props: { multisigAddress, existingNostr, newNostr, existingMain, existingPasskey } };
+    return { props: { myAddress, existingNostr, newNostr, existingMain, existingPasskey } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, existingPasskey, existingNostr } 
-    : {session: any, multisigAddress: string, existingPasskey: any, existingNostr: any }) => {
+export default withZkLoginSessionRequired( ({session, myAddress, existingPasskey, existingNostr } 
+    : {session: any, myAddress: string, existingPasskey: any, existingNostr: any }) => {
     const { user } = session
     const [passkeyOpen, setPasskeyOpen] = useState(false)
     const [recoveryOpen, setRecoveryOpen] = useState(false)
@@ -95,87 +95,87 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
         setExistingKeys(existingNostr)
     }, [existingNostr])
 
-    const createPasskey = async () => {
-        setPasskeyCreating(true)
-        const credential = await create({
-            publicKey: {
-                challenge: challenge as string,
-                rp: {
-                    name: "next-webauthn",
-                    id: RPID
-                },
-                user: { 
-                    id: window.crypto.randomUUID(),
-                    name: newPasskeyName,
-                    displayName: newPasskeyName,
-                },
-                pubKeyCredParams: [{ alg: -7, type: "public-key" }],
-                timeout: 60000,
-                attestation: "direct",
-                authenticatorSelection: {
-                    residentKey: "required",
-                    userVerification: "required",
-                },
-            },
-        });
-        let result = await createPasskeyRecord(newPasskeyName, newPasskeyName, credential, challenge as string, multisigAddress, user.wallet);
-       // console.log('passkey', JSON.stringify(result));
-        let passkey = {
-            id: result?.userId,
-            username: newPasskeyName,
-        }
-        await createPasskeyKV(passkey, multisigAddress);
-        window.sessionStorage.removeItem('passkey')
-        window.location.reload()
-    }
+    // const createPasskey = async () => {
+    //     setPasskeyCreating(true)
+    //     const credential = await create({
+    //         publicKey: {
+    //             challenge: challenge as string,
+    //             rp: {
+    //                 name: "next-webauthn",
+    //                 id: RPID
+    //             },
+    //             user: { 
+    //                 id: window.crypto.randomUUID(),
+    //                 name: newPasskeyName,
+    //                 displayName: newPasskeyName,
+    //             },
+    //             pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+    //             timeout: 60000,
+    //             attestation: "direct",
+    //             authenticatorSelection: {
+    //                 residentKey: "required",
+    //                 userVerification: "required",
+    //             },
+    //         },
+    //     });
+    //     let result = await createPasskeyRecord(newPasskeyName, newPasskeyName, credential, challenge as string, myAddress, user.wallet);
+    //    // console.log('passkey', JSON.stringify(result));
+    //     let passkey = {
+    //         id: result?.userId,
+    //         username: newPasskeyName,
+    //     }
+    //     await createPasskeyKV(passkey, myAddress);
+    //     window.sessionStorage.removeItem('passkey')
+    //     window.location.reload()
+    // }
 
-    const createNostr = async () => {
-        if (!otp || otp.length !== 6) {
-            alert("Please enter a 6-digit recovery PIN.");
-            return;
-        }
-        if (!doubleOtp || doubleOtp.length !== 6) {
-            alert("Please re-enter your 6-digit recovery PIN.");
-            return;
-        }
-        const encryptedResults = await encypt()
-        if (!encryptedResults) {
-            alert("Encryption failed. Please try again.")
-            return
-        }
-        await createNostrKV(multisigAddress, {priv: encryptedResults.encryptedPrivateKey, pub: existingKeys.pub, iv: encryptedResults.iv})
-        window.location.reload()
-    }
+    // const createNostr = async () => {
+    //     if (!otp || otp.length !== 6) {
+    //         alert("Please enter a 6-digit recovery PIN.");
+    //         return;
+    //     }
+    //     if (!doubleOtp || doubleOtp.length !== 6) {
+    //         alert("Please re-enter your 6-digit recovery PIN.");
+    //         return;
+    //     }
+    //     const encryptedResults = await encypt()
+    //     if (!encryptedResults) {
+    //         alert("Encryption failed. Please try again.")
+    //         return
+    //     }
+    //     await createNostrKV(multisigAddress, {priv: encryptedResults.encryptedPrivateKey, pub: existingKeys.pub, iv: encryptedResults.iv})
+    //     window.location.reload()
+    // }
 
 
-    const encypt = async () => {
-        if (Number(doubleOtp) !== Number(otp)) {
-            alert("Double OTP does not match");
-            return;
-        }
-        if (decryptedPrivateKey && existingPin) {
-            if (doubleOtp.length !== 6) {
-                alert("Please enter a 6-digit recovery PIN.");
-                return;
-            }
-            // const key = Buffer.from(
-            //     otp.padEnd(32, '0')
-            //   ).toString('base64');
-            const key =  new TextEncoder().encode(doubleOtp.padEnd(32, '0'))
-            const keyString = Buffer.from(key).toString('base64');
-            try {
-                const {ciphertext, iv} = await encryptSymmetric(decryptedPrivateKey, keyString);
-                // setEncryptedPrivateKey(ciphertext);
-                // setIv(iv);
-                return {encryptedPrivateKey: ciphertext, iv: iv}
-            } catch (error) {
-                console.error("Encryption failed:", error);
-                //alert("Encryption failed. Please try again.");
-            }
-        } else {
-            alert("Please generate a private key and enter a 6-digit recovery PIN first.");
-        }
-    }
+    // const encypt = async () => {
+    //     if (Number(doubleOtp) !== Number(otp)) {
+    //         alert("Double OTP does not match");
+    //         return;
+    //     }
+    //     if (decryptedPrivateKey && existingPin) {
+    //         if (doubleOtp.length !== 6) {
+    //             alert("Please enter a 6-digit recovery PIN.");
+    //             return;
+    //         }
+    //         // const key = Buffer.from(
+    //         //     otp.padEnd(32, '0')
+    //         //   ).toString('base64');
+    //         const key =  new TextEncoder().encode(doubleOtp.padEnd(32, '0'))
+    //         const keyString = Buffer.from(key).toString('base64');
+    //         try {
+    //             const {ciphertext, iv} = await encryptSymmetric(decryptedPrivateKey, keyString);
+    //             // setEncryptedPrivateKey(ciphertext);
+    //             // setIv(iv);
+    //             return {encryptedPrivateKey: ciphertext, iv: iv}
+    //         } catch (error) {
+    //             console.error("Encryption failed:", error);
+    //             //alert("Encryption failed. Please try again.");
+    //         }
+    //     } else {
+    //         alert("Please generate a private key and enter a 6-digit recovery PIN first.");
+    //     }
+    // }
     
 
     const handlePasskeyCancel = (open: boolean) => {
@@ -186,11 +186,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
         setPasskeyPinOpen(open)
     }
 
-    const handlePasskeyOpen = () => {
-        setPasskeyOpen(true)
-        setPasskeyPinOpen(true)
-        setExistingPin('')
-        setDecryptedPrivateKey('')
+    const handlePasskeyOpen = (open: boolean) => {
+        setPasskeyOpen(open)
+        // setPasskeyPinOpen(true)
+        // setExistingPin('')
+        // setDecryptedPrivateKey('')
     }
 
     const handleRecoveryOpen = () => {
@@ -210,24 +210,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
         setNewPasskeyName(name)
     }
 
-    const handleRecoveryCancel = (open: boolean) => {
-        setRecoveryOpen(open)
-    }
-
-    const handleNewPinOpenChange = (open: boolean) => {
-        setNewPinOpen(open)
-    }
-
-    const onOtpChange = (otp: string) => {
-        setOtp(otp)
-    }
-
-    const onDoubleOtpChange = (doubleOtp: string) => {
-        setDoubleOtp(doubleOtp)
-    }
-
-    const onDecryptedPrivateKeyChange = (key: string) => {
-        setDecryptedPrivateKey(key)
+    const handlePasskeyCreating = (creating: boolean) => {
+        setPasskeyCreating(creating)
     }
 
     if (passkeyCreating) {
@@ -258,7 +242,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
                     <div className="text-violet-950 text-sm font-bold font-default">Passkey Name</div>
                     <div className="text-violet-950 text-sm font-normal font-default break-words">{passkeyName}</div>
                 </div>
-                <div onClick={handlePasskeyOpen} className="col-span-1 flex flex-col items-center    justify-center">
+                <div onClick={() => handlePasskeyOpen(true)} className="col-span-1 flex flex-col items-center    justify-center">
                     <div className="h-9 w-9 rounded-full bg-sky flex justify-center items-center">
                         <LockClosedIcon className="w-5 h-5 text-white"/>
                     </div>
@@ -267,16 +251,16 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
                 </div>
             </div>
             <RegeneratePasskeyDrawer 
-                passkeyOpen={passkeyOpen} 
-                passkeyPinOpen={passkeyPinOpen} 
-                onPasskeyPinOpen={handlePasskeyPinOpen} 
+                passkeyOpen={passkeyOpen}
+                onPasskeyOpenChange={() => handlePasskeyOpen(false)} 
                 newPasskeyName={newPasskeyName}
                 onNewPasskeyNameChange={(name) => onNewPasskeyNameChange(name)}
-                onCancel={handlePasskeyCancel} 
-                existingPin={existingPin}
-                onExistingPinChange={(pin) => onExistingPinChange(pin)}
-                existingKeys={existingKeys} 
-                createPasskey={createPasskey}/>
+                existingKeys={existingKeys}
+                onPasskeyCreating={handlePasskeyCreating} 
+                myAddress={myAddress}
+                challenge={challenge}
+                user={user}
+            />
         </div>
         <div className="px-2 mt-2">
             <div className="text-violet-950 text-lg font-bold font-default">Nostr Account</div>
@@ -318,19 +302,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingP
             </div>
             <RegenerateRecoveryPinDrawer 
                 recoveryOpen={recoveryOpen} 
-                onCancel={handleRecoveryCancel}
-                newPinOpen={newPinOpen}
-                onNewPinOpenChange={handleNewPinOpenChange}
-                otp={otp}
-                onOtpChange={(otp) => onOtpChange(otp)}
-                doubleOtp={doubleOtp}
-                onDoubleOtpChange={(doubleOtp) => onDoubleOtpChange(doubleOtp)}
+                onRecoveryOpenChange={handleRecoveryOpen}
                 existingKeys={existingKeys} 
-                existingPin={existingPin} 
-                onExistingPinChange={(pin) => onExistingPinChange(pin)} 
-                decryptedPrivateKey={decryptedPrivateKey}
-                onDecryptedPrivateKeyChange={(key) => onDecryptedPrivateKeyChange(key)} 
-                createNostr={createNostr}/>
+                myAddress={myAddress}
+            />
         </div>
     </div>)
 })

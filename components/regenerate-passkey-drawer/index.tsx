@@ -5,17 +5,62 @@ import { OtpInput } from 'reactjs-otp-input';
 import moment from "moment"
 import { customAlphabet } from 'nanoid'
 import { decryptSymmetric } from "utils/crypto";
+import { createPasskeyKV, createPasskeyRecord } from "client/passkey";
+import { supported, create } from "@github/webauthn-json";
+import { RPID } from "lib/api/move";
 
-const RegeneratePasskeyDrawer = ({passkeyOpen, passkeyPinOpen, onPasskeyPinOpen, newPasskeyName, onNewPasskeyNameChange,
-    onCancel, existingPin, onExistingPinChange, existingKeys, createPasskey} 
-    : {passkeyOpen: boolean, passkeyPinOpen: boolean, onPasskeyPinOpen: (open: boolean) => void, 
-        newPasskeyName: string, onNewPasskeyNameChange: (name: string) => void,
-        onCancel: (open: boolean) => void, existingPin: string, onExistingPinChange: (pin: string) => void, 
-        existingKeys: any, createPasskey: () => void}) => {
+const RegeneratePasskeyDrawer = ({passkeyOpen, onPasskeyOpenChange, newPasskeyName, onNewPasskeyNameChange,
+    existingKeys, onPasskeyCreating, myAddress, challenge, user} 
+    : {passkeyOpen: boolean, onPasskeyOpenChange: (open: boolean) => void, newPasskeyName: string,
+        onNewPasskeyNameChange: (name: string) => void, existingKeys: any, 
+        onPasskeyCreating: (isCreating: boolean) => void, myAddress: string, challenge: string, user: any}) => {
 
     const [decryptedPrivateKey, setDecryptedPrivateKey] = useState('');
-    //const [newPasskeyName, setNewPasskeyName] = useState('');
+    const [passkeyPinOpen, setPasskeyPinOpen] = useState(true)
+    const [existingPin, setExistingPin] = useState('')
 
+    const handleCancel = () => {
+        setExistingPin('')
+        setPasskeyPinOpen(true)
+        onPasskeyOpenChange(false)
+    }
+
+    const createPasskey = async () => {
+        onPasskeyCreating(true)
+        const credential = await create({
+            publicKey: {
+                challenge: challenge as string,
+                rp: {
+                    name: "next-webauthn",
+                    id: RPID
+                },
+                user: { 
+                    id: window.crypto.randomUUID(),
+                    name: newPasskeyName,
+                    displayName: newPasskeyName,
+                },
+                pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+                timeout: 60000,
+                attestation: "direct",
+                authenticatorSelection: {
+                    residentKey: "required",
+                    userVerification: "required",
+                },
+            },
+        });
+        let result = await createPasskeyRecord(newPasskeyName, newPasskeyName, credential, challenge as string, myAddress, user.wallet);
+       // console.log('passkey', JSON.stringify(result));
+        let passkey = {
+            id: result?.userId,
+            username: newPasskeyName,
+        }
+        await createPasskeyKV(passkey, myAddress);
+        window.sessionStorage.removeItem('passkey')
+        // onNewPasskeyNameChange('')
+        // setExistingPin('')
+        // setPasskeyPinOpen(true)
+        window.location.reload()
+    }
 
     const decrypt = async () => {
         if (!existingKeys) {
@@ -36,7 +81,8 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, passkeyPinOpen, onPasskeyPinOpen,
             const decryptedPrivateKey = await decryptSymmetric(encryptedPrivateKey, iv, key);
             setDecryptedPrivateKey(decryptedPrivateKey);
             //console.log('decryptedPrivateKey', decryptedPrivateKey)
-            onPasskeyPinOpen(false)
+            setPasskeyPinOpen(false)
+            setExistingPin('')
         } catch (error) {
             console.error("Decryption failed:", error);
             alert("Decryption failed. Please try again.");
@@ -44,7 +90,6 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, passkeyPinOpen, onPasskeyPinOpen,
     }
 
     const changePasskey = () => {
-        onNewPasskeyNameChange('')
         let username = window.sessionStorage.getItem('passkey')
         if (!username) {
             const today = moment().format('YYYYMMDD')
@@ -88,7 +133,7 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, passkeyPinOpen, onPasskeyPinOpen,
                                 <button onClick={createPasskey} className="bg-sky py-3 rounded-xl">
                                     <span className="font-bold text-white px-10">Confirm</span>
                                 </button>
-                                <button onClick={() => onCancel(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
+                                <button onClick={handleCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
                                     <span className="font-bold text-violet-950 px-10">Cancel</span>
                                 </button>
                             </div>
@@ -109,7 +154,7 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, passkeyPinOpen, onPasskeyPinOpen,
                                     color: '#000',
                                 }}
                                 value={existingPin}
-                                onChange={(existingPin) => onExistingPinChange(existingPin)}
+                                onChange={(existingPin) => setExistingPin(existingPin)}
                                 shouldAutoFocus={true}
                                 isInputNum={true}
                                 isInputSecure={true}
@@ -121,7 +166,7 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, passkeyPinOpen, onPasskeyPinOpen,
                                 <button onClick={handleConfirm} className="bg-sky py-3 rounded-xl">
                                     <span className="font-bold text-white px-10">Confirm</span>
                                 </button>
-                                <button onClick={() => onCancel(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
+                                <button onClick={handleCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
                                     <span className="font-bold text-violet-950 px-10">Cancel</span>
                                 </button>
                             </div>

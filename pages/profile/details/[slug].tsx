@@ -24,7 +24,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
     let myAddress = slug
     let nostr = await getNostrKV(myAddress)
-    let existingProfile = await getProfileKV(myAddress, nostr.pub)
+    let existingProfile = await getProfileKV(myAddress)
 
     return { props: { myAddress, existingProfile: existingProfile } };
 }
@@ -70,6 +70,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
 
     useEffect(() => {
         if (existingProfile) {
+            console.log(existingProfile)
             setProfile(existingProfile)
             setPub(nip19.npubEncode(existingProfile.pubkey))
         }
@@ -91,7 +92,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                 </div>
             </div>
             <div className="flex flex-col justify-center items-center gap-y-2">
-                <div className="w-20 h-20 rounded-full bg-gray-200 mt-4">
+                <div className="w-20 h-20 rounded-full bg-gray-200 mt-4 overflow-hidden">
                     {existingProfile ? <Image src={existingProfile.avatar} width={500} height={500}  className="rounded-full" alt="profile"/> 
                         : 
                     <Image src='https://abs.twimg.com/sticky/default_profile_images/default_profile.png' width={500} height={500}  className="rounded-full" alt="profile"/>
@@ -100,10 +101,10 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                 <div onClick={() => window.location.href='/profile/qr'} className="flex items-center">
                     <span className="w-7 h-7 text-yellow"><QrCodeIcon/></span>
                 </div>
-                <div className="text-center text-yellow text-xl font-bold font-default">{profile?.full_name}</div>
-                <div className="text-center text-yellow text-xs font-normal font-default">{profile?.status}</div>
-                <div className="text-center text-yellow text-xs font-normal font-default">{profile?.website}</div>
-                <div className="text-center text-yellow text-xs font-normal font-default">Joined Nostr {profile?.joined}</div>
+                <div className="text-center text-yellow text-xl font-bold font-default">{existingProfile?.full_name}</div>
+                <div className="text-center text-yellow text-xs font-normal font-default">{existingProfile?.status}</div>
+                <div className="text-center text-yellow text-xs font-normal font-default">{existingProfile?.website}</div>
+                <div className="text-center text-yellow text-xs font-normal font-default">Joined Nostr {existingProfile?.joined}</div>
                 <div className="w-screen px-4 flex justify-evenly items-center my-5">
                     <div onClick={() => window.location.replace(`${CONTACT_MY_ROUTE}`)} className="flex flex-col items-center">
                         <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">

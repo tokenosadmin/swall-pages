@@ -150,6 +150,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
 
     const handleBioChange = (e: any) => {
         resetError()
+        console.log(e.target.value)
         setBio(e.target.value)
     }
         
@@ -205,17 +206,16 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 setErrorMessage(validation.error.details[0].message);
                 return;
             }
-            //setProfile(null)
-            let code = generateUniqueKey(7)
+        try {
+            // let code = generateUniqueKey(7)
             let event = await raven?.updateProfile(metadata);
-            //console.log('in profile create event ' + JSON.stringify(nostr))
+            console.log('in profile create event ' + JSON.stringify(country))
             let profile = {
                 pubkey: nostr.pub,
                 event_id: event!.id,
                 current_address: user.wallet,
                 multisig_address: multisigAddress,
-                code: code,
-                parent_code: '',
+                country_code: country.code,
                 full_name: fullName,
                 user_name: userName,
                 email: email,
@@ -227,12 +227,15 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             }
             let result = await fetchPost(PROFILE_CREATE_API_ROUTE, profile)
             console.log('in profile create result ' + JSON.stringify(result))
-            await createProfileKV(multisigAddress, nostr.pub, profile)
+            await createProfileKV(multisigAddress, result)
             if (redirect && redirect.length > 0 && redirect !== asPath) { 
                 router.push(`${redirect}`);
             } else {
                 router.push(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`);
             }
+        } catch {
+            console.log(error)
+        }
     }
     
     if (loading) {
@@ -353,7 +356,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 <div className="flex-col justify-start items-start gap-0.5 inline-flex w-full">
                     <div className='flex gap-x-1'>
                         <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                            <div className="text-zinc-500 text-xs font-normal font-default">Country or Region</div>
+                            <div className="text-zinc-500 text-xs font-normal font-default">About Me</div>
                         </div>
                         <div className='text-red-600'>*</div>
                     </div>

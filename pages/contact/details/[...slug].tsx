@@ -37,7 +37,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let following_address = slug[1]
     //let nostrRes = await getNostrKV(following_address)
     let following_profile = null
-    let profileRes = await getProfileKV(following_address, following_pubkey)
+    let profileRes = await getProfileKV(following_address)
     if (profileRes) {
         following_profile = profileRes
     }
@@ -82,7 +82,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                 })
                 setFollowerAddress(multisig)
                 let nostrRes = await getNostrKV(multisig)
-                let profileRes = await getProfileKV(multisig, nostrRes.pub)
+                let profileRes = await getProfileKV(multisig)
                 setFollowerProfile(profileRes)
                 let following = await fetchPost(`${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
                     follower_multisig_address: multisig,

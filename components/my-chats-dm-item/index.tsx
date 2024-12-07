@@ -20,7 +20,7 @@ export default function MyChatsDMItem( {chat, multisigAddress}: {chat: any, mult
     useEffect(() => {
         const getProfile = async () => {
             //console.log(chat)
-            let profile = await getProfileKV(chat.to_multisig_address, chat.to_pubkey)
+            let profile = await getProfileKV(chat.to_multisig_address)
             if (profile) {
                 setProfile(profile)
                 //console.log(profile)

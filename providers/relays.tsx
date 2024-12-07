@@ -20,19 +20,21 @@ const RelaysProvider = (props: { children: React.ReactNode }) => {
                 const multisigAddress = await getMultisigKV(user.wallet);
                 // const inUseRelays = await getInUseRelays();
                 // const recommendedRelays = await getRecommendedRelays();
-                const relaysInUse = await getInUseRelaysKV(multisigAddress);
-                if (relaysInUse) {   
-                    setRelaysInUse(relaysInUse);
-                } else {
-                    const inUseRelays = await mutateInUseRelaysKV(DEFAULT_RELAYS, multisigAddress);
-                    setRelaysInUse(inUseRelays);
-                }
-                const relaysRecommended = await getRecommendedRelaysKV(multisigAddress);
-                if (relaysRecommended) {
-                    setRelaysRecommended(relaysRecommended);
-                } else {
-                    const recommendedRelays = await mutateRecommendedRelaysKV(DEFAULT_RECOMMENDED_RELAYS, multisigAddress);
-                    setRelaysRecommended(recommendedRelays);
+                if (multisigAddress) {
+                    const relaysInUse = await getInUseRelaysKV(multisigAddress);
+                    if (relaysInUse) {   
+                        setRelaysInUse(relaysInUse);
+                    } else {
+                        const inUseRelays = await mutateInUseRelaysKV(DEFAULT_RELAYS, multisigAddress);
+                        setRelaysInUse(inUseRelays);
+                    }
+                    const relaysRecommended = await getRecommendedRelaysKV(multisigAddress);
+                    if (relaysRecommended) {
+                        setRelaysRecommended(relaysRecommended);
+                    } else {
+                        const recommendedRelays = await mutateRecommendedRelaysKV(DEFAULT_RECOMMENDED_RELAYS, multisigAddress);
+                        setRelaysRecommended(recommendedRelays);
+                    }
                 }
             }
         }

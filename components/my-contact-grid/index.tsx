@@ -30,7 +30,7 @@ export default function MyContactGrid( { followingContact, myAddress, myProfile,
         const getData = async () => { 
             //console.log('following contact', followingContact)
             //console.log('existing profile', myProfile)
-            let profileRes = await getProfileKV(followingContact.following_multisig_address, followingContact.following_pubkey)
+            let profileRes = await getProfileKV(followingContact.following_multisig_address)
             if (profileRes) {
                 setFollowingProfile(profileRes)
             }

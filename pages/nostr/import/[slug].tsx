@@ -156,6 +156,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
         if (window !== undefined) {
             window.localStorage.setItem('keys', JSON.stringify({priv: privateKey, pub: publicKey}));
         }
+        window.location.reload()
     }
 
     
@@ -182,7 +183,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
     const handleDoubleOtpChange = (doubleOtp: string) => {
         setDoubleOtp(doubleOtp)
     }
-
 
     return (
         <div>

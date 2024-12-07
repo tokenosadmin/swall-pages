@@ -24,7 +24,7 @@ export default function MyChatsReplyItem( {chat}: {chat: any} ) {
     useEffect(() => {
         const getProfile = async () => {
             //console.log(chat)
-            let profile = await getProfileKV(chat.multisig_address, chat.pubkey)
+            let profile = await getProfileKV(chat.multisig_address)
             if (profile) {
                 setProfile(profile)
                // console.log(profile)

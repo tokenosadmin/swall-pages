@@ -50,7 +50,7 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
                         if (passkey) {
                             const nostr = await getNostrKV(multisig)
                             if (nostr) {
-                                const profile = await getProfileKV(multisig, nostr.pub)
+                                const profile = await getProfileKV(multisig)
                                 if (profile) {
                                     if (redirect && redirect.length > 0 && redirect !== asPath) { 
                                         window.location.replace(`${redirect}`);

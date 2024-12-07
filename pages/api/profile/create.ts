@@ -19,8 +19,7 @@ export default async function handler(
               event_id,
               current_address,
               multisig_address,
-              code,
-              parent_code,
+              country_code,
               full_name,
               user_name,
               email,
@@ -36,7 +35,7 @@ export default async function handler(
               const tx = await prisma.profiles.upsert({
                 where: {
                   // Use your @@unique fields here as a composite identifier
-                  pubkey: pubkey,
+                  multisig_address: multisig_address,
                 },
                 update: {
                   // Fields to update if the account exists
@@ -44,8 +43,7 @@ export default async function handler(
                   event_id,
                   current_address,
                   multisig_address,
-                  code,
-                  parent_code,
+                  country_code,
                   full_name,
                   user_name,
                   email,
@@ -54,7 +52,7 @@ export default async function handler(
                   avatar,
                   joined,
                   updated_at: new Date(),
-                  status: status
+                  status
                 },
                 create: {
                   // Fields to create a new account if it doesn't exist
@@ -62,12 +60,11 @@ export default async function handler(
                   event_id,
                   current_address,
                   multisig_address,
-                  code,
-                  parent_code,
+                  country_code,
                   full_name,
                   user_name,
                   email,
-                  status: status,
+                  status,
                   website,
                   bio,
                   avatar,
@@ -79,7 +76,7 @@ export default async function handler(
               res.status(200).json(tx);
             } catch (error) {
               console.error("Failed to upsert profile:", error);
-              res.status(500).json({ error: "Failed to upsert transaction" });
+              res.status(500).json({ error: "Failed to upsert profile" });
             }
         } else {
             // Handle any other HTTP methods

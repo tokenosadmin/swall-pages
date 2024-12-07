@@ -115,7 +115,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
         if (redirect && redirect.length > 0 && redirect !== asPath) {
             window.location.replace(`${CONFIRM_ROUTE}/?redirectTo=${redirect}`)
         } else {
-            window.location.replace(`${CONFIRM_ROUTE}/`)
+            window.location.replace(`${CONFIRM_ROUTE}`)
         }
         
     }
@@ -268,15 +268,15 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                         </div>
                     </div>
                     <CreateRecoveryPinDrawer 
-                            optOpen={optOpen} 
-                            onOptOpenChange={handleOptOpenChange} 
-                            multisigAddress={multisigAddress} 
-                            privateKey={privateKey}
-                            publicKey={publicKey} 
-                            onOtpChange={handleOtpChange}
-                            onDoubleOtpChange={handleDoubleOtpChange}
-                            onEncryptedPrivateKey={handleEncryptedPrivateKey}
-                            onIv={handleIv}
+                        optOpen={optOpen} 
+                        onOptOpenChange={handleOptOpenChange} 
+                        multisigAddress={multisigAddress} 
+                        privateKey={privateKey}
+                        publicKey={publicKey} 
+                        onOtpChange={handleOtpChange}
+                        onDoubleOtpChange={handleDoubleOtpChange}
+                        onEncryptedPrivateKey={handleEncryptedPrivateKey}
+                        onIv={handleIv}
                         />
                     {/* <div className="w-9 h-9  rounded-full bg-sky flex justify-center items-center">
                         <LockClosedIcon className="w-6 h-6 text-white"/>

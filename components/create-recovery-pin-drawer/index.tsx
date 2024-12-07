@@ -56,9 +56,9 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange, multisigAddress, pub
             const keyString = Buffer.from(key).toString('base64');
             try {
                 let {ciphertext, iv} = await encryptSymmetric(privateKey, keyString);
-                // setEncryptedPrivateKey(ciphertext);
-                // setIv(iv);
-                console.log('iv ', iv)
+                onEncryptedPrivateKey(ciphertext)
+                onIv(iv)
+               // console.log('iv ', iv)
                 encryptedPrivateKey = ciphertext
                 ivOutput = iv
             } catch (error) {

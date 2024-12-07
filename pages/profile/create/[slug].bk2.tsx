@@ -20,6 +20,7 @@ import { DEFAULT_AVATAR, PROFILE_CREATE_API_KV_ROUTE, PROFILE_CREATE_API_ROUTE, 
 import { generateUniqueKey } from "utils/crypto";
 import { createProfileKV, fetchPost, getMainKV, getProfileKV } from "client";
 import MyPostsGallery from "components/posts-gallery";
+import my from "pages/contact/my";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -37,31 +38,22 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
         console.log('in newProfile ' + newProfile)
     }
     
-    let multisigAddress = slug
+    let myAddress = slug
     let nostr = await getNostrKV(slug)
-    let existingProfile = await getProfileKV(multisigAddress, nostr.pub) || null
+    let existingProfile = await getProfileKV(myAddress) || null
 
     //console.log('in profile create existingProfile', existingProfile)
-    let mainRes = await getMainKV(multisigAddress)
+    let mainRes = await getMainKV(myAddress)
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes
     }
-    
-    // if (!nostr) {
-    //     return { 
-    //         redirect: {
-    //             destination: '/redirect?redirectTo=' + context.resolvedUrl,
-    //             permanent: false,
-    //         },
-    //     }
-    // }
-    return { props: { multisigAddress, nostr: nostr, newProfile: newProfile, 
+    return { props: { myAddress, nostr: nostr, newProfile: newProfile, 
         existingProfile: existingProfile, existingMain: existingMain } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, newProfile, existingProfile, existingMain} 
-    : {session: any, multisigAddress: string, nostr: any, newProfile: string, existingProfile: any, existingMain: any}) => {
+export default withZkLoginSessionRequired( ({session, myAddress, nostr, newProfile, existingProfile, existingMain} 
+    : {session: any, myAddress: string, nostr: any, newProfile: string, existingProfile: any, existingMain: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [profile, setProfile] = useAtom(profileAtom);
     const [recoveryMethods, setRecoveryMethods] = useState<any[]>([]);
@@ -107,7 +99,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
         const createProfile = async () => {
             setLoading(true)
             //const storedMain = window.sessionStorage.getItem(MAIN_SUFFIX);
-            const redirectURL = window.location.origin + PROFILE_CREATE_ROUTE + '/' + multisigAddress
+            const redirectURL = window.location.origin + PROFILE_CREATE_ROUTE + '/' + myAddress
             // let mainRes = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
             console.log('existingMain', existingMain)
             if (existingMain) {
@@ -127,7 +119,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                     let profile = {
                             pubkey: keys.pub || nostr.pub,
                             event_id: event?.id,
-                            multisig_address: multisigAddress,
+                            multisig_address: myAddress,
                             current_address: user.wallet || '',
                             code: code,
                             parent_code: '',
@@ -151,13 +143,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                     // })
                     // let result = await reponse.json()
                     await fetchPost(PROFILE_CREATE_API_ROUTE, JSON.stringify(profile))
-                    await createProfileKV(multisigAddress, nostr.pub, profile)
+                    await createProfileKV(myAddress, profile)
                 } catch(err) {
                     console.log(err)
                 }
                 //router.push(redirectURL, undefined, { shallow: true })
             }
-            let profileRes = await getProfileKV(multisigAddress, nostr.pub)
+            let profileRes = await getProfileKV(myAddress)
             //console.log('profileRes', profileRes)
             if (profileRes) {
                 setProfile(profileRes)
@@ -224,9 +216,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
             let event = await raven?.updateProfile({full_name: profile?.full_name, email: profile?.email, website: ''});
             //console.log('current address', user.wallet)
             let newProfile = {
-                pubkey: multisigAddress,
+                pubkey: nostr.pub,
                 event_id: event?.id,
-                multisig_address: multisigAddress,
+                multisig_address: myAddress,
                 current_address: user.wallet || '',
                 code: code,
                 parent_code: '',
@@ -249,7 +241,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                 body: JSON.stringify(newProfile),
             })
             let result = await reponse.json()
-            await createProfileKV(multisigAddress, nostr.pub, newProfile)
+            await createProfileKV(myAddress, newProfile)
             //window.location.href = '/profile/details'
             //router.push('/profile/details')
         } catch(err) {
@@ -433,7 +425,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ne
                     </div>
                 </div>
             </div>
-            <MyPostsGallery multisigAddress={multisigAddress}/>
+            <MyPostsGallery myAddress={myAddress}/>
         </div>
         <BottomNav index={3} user={user}/>
     </div>

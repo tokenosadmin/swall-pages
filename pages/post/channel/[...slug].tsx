@@ -53,7 +53,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 
     let license = null
     let channel = await getChannelKV(owner, channel_id)
-    let profile = await getProfileKV(owner, nostr.pub)
+    let profile = await getProfileKV(owner)
 
     let memberTotal = await getMemberTotalKV(channel_id)
     let licenseTotal = await getLicenseTotalKV(channel_id)
@@ -136,7 +136,7 @@ export default withZkLoginSessionRequired(
                     if (nostr) {
                         setNostr(nostr)
                     }
-                    let myProfile = await getProfileKV(multisigAddress, nostr.pub)
+                    let myProfile = await getProfileKV(multisigAddress)
                     if (myProfile) {
                         setMyProfile(myProfile)
                     }

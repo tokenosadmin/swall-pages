@@ -17,7 +17,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let toPubkey = slug[0]
     let toAddress = slug[1]
 
-    let toProfileRes = await getProfileKV(toAddress, toPubkey)
+    let toProfileRes = await getProfileKV(toAddress)
     
 
     //let toProfileRes = await getProfileKV(toAddress, nostrRes.pub)
@@ -61,7 +61,7 @@ export default withZkLoginSessionRequired(
                     if (nostr) {
                         setNostr(nostr)
                     }
-                    let fromProfile = await getProfileKV(fromAddress, nostr.pub)
+                    let fromProfile = await getProfileKV(fromAddress)
                     if (fromProfile) {
                         setFromProfile(fromProfile)
                     }

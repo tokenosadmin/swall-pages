@@ -33,7 +33,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let post = await getPostByEventId(post_id)
    // console.log('in post details ' + JSON.stringify(post))
     let channel = await getChannelKV(owner, post.channel_event_id)
-    let profile = await getProfileKV(owner, nostr.pub)
+    let profile = await getProfileKV(owner)
     //console.log('in post channel details ' + JSON.stringify(profile))
 
     return { props: { owner: owner, channel: channel , 
@@ -71,7 +71,7 @@ export default withZkLoginSessionRequired(
                     if (nostr) {
                         setNostr(nostr)
                     }
-                    let myProfile = await getProfileKV(multisigAddress, nostr.pub)
+                    let myProfile = await getProfileKV(multisigAddress)
                     if (myProfile) {
                         setMyProfile(myProfile)
                     }

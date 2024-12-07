@@ -33,6 +33,12 @@ const nextConfig = {
                 port: '',
                 pathname: '/**',
             },
+            {
+                protocol: 'https',
+                hostname: 'gnjx74jylvco0rku.public.blob.vercel-storage.com',
+                port: '',
+                pathname: '/**',
+            },
         ],
     },
     eslint: {

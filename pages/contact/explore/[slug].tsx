@@ -26,7 +26,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let myAddress = slug
 
    // let nostrRes = await getNostrKV(myAddress)
-    let profileRes = await getProfileKV(myAddress, '')
+    let profileRes = await getProfileKV(myAddress)
     let myProfile = null
     if (profileRes) {
         myProfile = profileRes

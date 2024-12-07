@@ -101,18 +101,17 @@ model profiles {
   event_id          String  @unique
   current_address   String  @unique
   multisig_address  String  @unique
-  code              String  @unique 
-  parent_code       String?
-  full_name       String?
-  user_name       String?
-  email           String?
-  website         String?
-  bio             String?
-  avatar          String?
-  status          String   @default("ACTIVE")
-  joined          DateTime
-  created_at      DateTime  @default(now())
-  updated_at      DateTime  @updatedAt
+  country_code      String  
+  full_name         String?
+  user_name         String?
+  email             String?
+  website           String?
+  bio               String?
+  avatar            String?
+  status            String
+  joined            DateTime
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
 }
 
 model channels {

@@ -45,18 +45,10 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     // console.log('in creator bio ' + multisigAddress)
     let nostr = await getNostrKV(owner)
     let channel = await getChannelKV(owner, channel_id)
-    let creator = await getProfileKV(owner, nostr.pub)
+    let creator = await getProfileKV(owner)
 
     let memberTotal = await getMemberTotalKV(channel_id)
     let licenseTotal = await getLicenseTotalKV(channel_id)
- //   let member = await getMemberByAddressIdentifier(owner, channel_id)
-   // let contact = await getContactByAddressIdentifier(owner, channel.owner)
-    // if (member) {
-    //     isMember = true
-    // }
-    // if (contact) {
-    //     isFollowing = true
-    // }
 
     return { props: { owner: owner, channel: channel, 
         creator: creator, memberTotal: memberTotal, licenseTotal: licenseTotal, } };
@@ -98,7 +90,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                     if (nostr) {
                         setNostr(nostr)
                     }
-                    let myProfile = await getProfileKV(multisigAddress, nostr.pub)
+                    let myProfile = await getProfileKV(multisigAddress)
                     if (myProfile) {
                         setFollowerProfile(myProfile)
                     }
