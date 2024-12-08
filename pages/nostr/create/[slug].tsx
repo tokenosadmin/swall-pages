@@ -13,6 +13,8 @@ import Image from 'next/image'
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import { Drawer } from "vaul";
 import CreateRecoveryPinDrawer from "components/create-recovery-pin-drawer";
+import { encryptSymmetric } from "utils/crypto";
+import { LoadingDots } from "components/icons";
 
 
 
@@ -50,6 +52,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
     const [encryptedPrivateKey, setEncryptedPrivateKey] = useState<string | null>(null);
     const [iv, setIv] = useState<string | null>(null);
     const [main, setMain] = useState<any>(null);
+    const [isCreating, setIsCreating] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const router = useRouter();
     const redirect = router.query.redirectTo
     const asPath = router.asPath
@@ -96,17 +100,18 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
 
     const createNostr = async () => {
         if (!encryptedPrivateKey || !publicKey || !iv) {
-            alert("Please encrypt your private key first.");
+            setError("Please set your KeyGuard PIN first.");
             return;
         }
         if (!otp || otp.length !== 6) {
-            alert("Please enter a 6-digit recovery PIN.");
+            setError("Please enter a 6-digit KeyGuard PIN.");
             return;
         }
         if (!doubleOtp || doubleOtp.length !== 6) {
-            alert("Please re-enter your 6-digit recovery PIN.");
+            setError("Please re-enter your 6-digit KeyGuard PIN.");
             return;
         }
+        setIsCreating(true)
         await createNostrKV(multisigAddress, {priv: encryptedPrivateKey, pub: publicKey, iv: iv})
         if (window !== undefined) {
             window.localStorage.setItem('keys', JSON.stringify({priv: privateKey, pub: publicKey}));
@@ -117,7 +122,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
         } else {
             window.location.replace(`${CONFIRM_ROUTE}`)
         }
-        
     }
 
     
@@ -133,62 +137,62 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
     //       console.log('data', JSON.stringify(data))
     // }
 
-    const encypt = async () => {
-        if (Number(doubleOtp) !== Number(otp)) {
-            alert("Double OTP does not match");
-            return;
-        }
-        if (privateKey && otp) {
-            if (otp.length !== 6) {
-                alert("Please enter a 6-digit recovery PIN.");
-                return;
-            }
-            // const key = Buffer.from(
-            //     otp.padEnd(32, '0')
-            //   ).toString('base64');
-            const key =  new TextEncoder().encode(otp.padEnd(32, '0'))
-            const keyString = Buffer.from(key).toString('base64');
-            try {
-                const {ciphertext, iv} = await encryptSymmetric(privateKey, keyString);
-                setEncryptedPrivateKey(ciphertext);
-                setIv(iv);
-            } catch (error) {
-                console.error("Encryption failed:", error);
-                alert("Encryption failed. Please try again.");
-            }
-        } else {
-            alert("Please generate a private key and enter a 6-digit recovery PIN first.");
-        }
-        setOptOpen(false);
-        //setOtp('');
-    }
+    // const encypt = async () => {
+    //     if (Number(doubleOtp) !== Number(otp)) {
+    //         alert("Double OTP does not match");
+    //         return;
+    //     }
+    //     if (privateKey && otp) {
+    //         if (otp.length !== 6) {
+    //             alert("Please enter a 6-digit recovery PIN.");
+    //             return;
+    //         }
+    //         // const key = Buffer.from(
+    //         //     otp.padEnd(32, '0')
+    //         //   ).toString('base64');
+    //         const key =  new TextEncoder().encode(otp.padEnd(32, '0'))
+    //         const keyString = Buffer.from(key).toString('base64');
+    //         try {
+    //             const {ciphertext, iv} = await encryptSymmetric(privateKey, keyString);
+    //             setEncryptedPrivateKey(ciphertext);
+    //             setIv(iv);
+    //         } catch (error) {
+    //             console.error("Encryption failed:", error);
+    //             alert("Encryption failed. Please try again.");
+    //         }
+    //     } else {
+    //         alert("Please generate a private key and enter a 6-digit recovery PIN first.");
+    //     }
+    //     setOptOpen(false);
+    //     //setOtp('');
+    // }
     
-    const encryptSymmetric = async (plaintext: string, key: string) => {
-        // create a random 96-bit initialization vector (IV)
-        const iv = crypto.getRandomValues(new Uint8Array(12));
+    // const encryptSymmetric = async (plaintext: string, key: string) => {
+    //     // create a random 96-bit initialization vector (IV)
+    //     const iv = crypto.getRandomValues(new Uint8Array(12));
       
-        // encode the text you want to encrypt
-        const encodedPlaintext = new TextEncoder().encode(plaintext);
+    //     // encode the text you want to encrypt
+    //     const encodedPlaintext = new TextEncoder().encode(plaintext);
       
-        // prepare the secret key for encryption
-        const secretKey = await crypto.subtle.importKey('raw', Buffer.from(key, 'base64'), {
-            name: 'AES-GCM',
-            length: 256
-        }, true, ['encrypt', 'decrypt']);
+    //     // prepare the secret key for encryption
+    //     const secretKey = await crypto.subtle.importKey('raw', Buffer.from(key, 'base64'), {
+    //         name: 'AES-GCM',
+    //         length: 256
+    //     }, true, ['encrypt', 'decrypt']);
       
-        // encrypt the text with the secret key
-        const ciphertext = await crypto.subtle.encrypt({
-            name: 'AES-GCM',
-            iv
-        }, secretKey, encodedPlaintext);
+    //     // encrypt the text with the secret key
+    //     const ciphertext = await crypto.subtle.encrypt({
+    //         name: 'AES-GCM',
+    //         iv
+    //     }, secretKey, encodedPlaintext);
         
-        // return the encrypted text "ciphertext" and the IV
-        // encoded in base64
-        return ({
-            ciphertext: Buffer.from(ciphertext).toString('base64'),
-            iv: Buffer.from(iv).toString('base64')
-        });
-    }
+    //     // return the encrypted text "ciphertext" and the IV
+    //     // encoded in base64
+    //     return ({
+    //         ciphertext: Buffer.from(ciphertext).toString('base64'),
+    //         iv: Buffer.from(iv).toString('base64')
+    //     });
+    // }
 
     const handleOptOpenChange = (open: boolean) => {
         setOptOpen(open)
@@ -208,6 +212,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
 
     const handleIv = (iv: string) => {
         setIv(iv)
+    }
+
+    const handleErrorChange = (error: string | null) => {
+        setError(error)
     }
     
     return (
@@ -277,78 +285,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                         onDoubleOtpChange={handleDoubleOtpChange}
                         onEncryptedPrivateKey={handleEncryptedPrivateKey}
                         onIv={handleIv}
-                        />
-                    {/* <div className="w-9 h-9  rounded-full bg-sky flex justify-center items-center">
-                        <LockClosedIcon className="w-6 h-6 text-white"/>
-                    </div> */}
-                    {/* <Drawer.Root open={optOpen} onOpenChange={setOptOpen} defaultOpen={false}>
-                        <Drawer.Trigger>
-                            <div className="flex justify-around">
-                                <div onClick={() => setOptOpen(true)} className="h-8 w-8 rounded-full bg-sky flex justify-center items-center">
-                                    <LockClosedIcon className="w-5 h-5 text-white"/>
-                                </div>
-                            </div>
-                        </Drawer.Trigger>
-                        <Drawer.Portal>
-                            <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
-                            <Drawer.Title className="text-white">Recovery PIN</Drawer.Title>
-                            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
-                                <div className="text-white text-xl font-bold font-default p-5">Create Your 6-Digit Pin</div>
-                                <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">This PIN will be required to safeguard your private key and keep your interactions secure.</div>
-                                <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Enter your new PIN to continue.</div>
-                                <div className="flex justify-center mt-4">
-                                    <OtpInput
-                                        inputStyle={{
-                                            width: '3rem',
-                                            height: '3rem',
-                                            fontSize: '1.5rem',
-                                            borderRadius: '0.5rem',
-                                            border: '1px solid #ccc',
-                                            backgroundColor: '#fff',
-                                            color: '#000',
-                                        }}
-                                        inputType='number'
-                                        value={otp}
-                                        onChange={setOtp}
-                                        numInputs={6}
-                                        renderSeparator={<span className="mx-1"></span>}
-                                        renderInput={(props) => <input {...props}/>}
-                                    />
-                                </div>
-                                <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Confirm your PIN</div>
-                                <div className="flex justify-center mt-4">
-                                    <OtpInput
-                                        inputStyle={{
-                                            width: '3rem',
-                                            height: '3rem',
-                                            fontSize: '1.5rem',
-                                            borderRadius: '0.5rem',
-                                            border: '1px solid #ccc',
-                                            backgroundColor: '#fff',
-                                            color: '#000',
-                                        }}
-                                        inputType='number'
-                                        value={doubleOtp}
-                                        onChange={setDoubleOtp}
-                                        numInputs={6}
-                                        renderSeparator={<span className="mx-1"></span>}
-                                        renderInput={(props) => <input {...props}/>}
-                                    />
-                                </div>
-
-                                <div className="flex justify-around mt-20">
-                                    <button onClick={encypt} className="bg-sky py-3 rounded-xl">
-                                        <span className="font-bold text-white px-10">Confirm</span>
-                                    </button>
-                                    <button onClick={() => setOptOpen(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
-                                        <span className="font-bold text-violet-950 px-10">Cancel</span>
-                                    </button>
-                                </div>
-                            </Drawer.Content>
-                        </Drawer.Portal>
-                    </Drawer.Root> */}
+                        onErrorChange={handleErrorChange}
+                    />
                 </div>
             </div>
+            {error && (
+                <div className="text-red-500 text-center text-sm font-normal font-default mt-2">{error}</div>
+            )}
             <div className="mt-4">
                 <div className="text-center text-violet-950 text-lg font-bold font-default">Setup Progress</div>
                 <div className="flex justify-between mt-2 px-2">
@@ -374,9 +317,15 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                 </div>
             </div>
             <div className="w-full px-5 my-4">
-                <button onClick={createNostr} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                    <span className="text-white text-base text-center font-bold font-default">Proceed</span>
-                </button>
+                {isCreating ? (
+                    <button className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                        <span className="text-white text-base text-center font-bold font-default"> <LoadingDots /> </span>
+                    </button>
+                ) : (
+                    <button onClick={createNostr} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                        <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                    </button>
+                )}
             </div>
 
         </div>

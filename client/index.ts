@@ -73,9 +73,9 @@ export const getPreProfileKV = async (current_address: string) => {
         },
         body: JSON.stringify({ current_address: current_address }),
     });
-    //console.log('in getMainKV response ' + JSON.stringify(response))
+    //console.log('in getPreProfile response ' + JSON.stringify(response))
     const result = await response.json();
-    // console.log('nostr ' +  current_address + ' ' +  JSON.stringify(result))
+    //console.log('in getPreProfileKV ' +  current_address + ' ' +  JSON.stringify(result))
     return result
 }
 

@@ -16,6 +16,7 @@ import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
 import { useRouter } from "next/router";
+import { LoadingDots } from "components/icons";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in profile create  ' + JSON.stringify(context.resolvedUrl))
@@ -55,6 +56,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     const router = useRouter();
     const [country, setCountry] = useState<any>(null);
     const [inputValue, setInputValue] = useState('');
+    const [isCreating, setIsCreating] = useState(false);
     const [t,] = useTranslation();
 
     const redirect = router.query.redirectTo as string
@@ -189,6 +191,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 setErrorMessage(validation.error.details[0].message);
                 return;
             }
+            setIsCreating(true)
             let event = await raven?.updateProfile(metadata);
             console.log('in profile create event ' + JSON.stringify(country))
             let profile = {
@@ -404,13 +407,19 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 <div className='text-red-600'>
                     {errorMessage}
                 </div>
-                <div className='flex justify-between w-full mb-5'>
-                    <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
-                        <div className="Label text-center text-white text-base font-bold font-default">Create</div>
-                    </button>
-                    <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)} className="w-40 h-12 px-4 py-2.5 hover:border-pupple/80 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
+                <div className='flex justify-center w-full mb-5'>
+                    {isCreating ? (
+                        <button className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
+                            <div className="Label text-center text-white text-base font-bold font-default"><LoadingDots /></div>
+                        </button>
+                    ) : (
+                        <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
+                            <div className="Label text-center text-white text-base font-bold font-default">Create</div>
+                        </button>
+                    )}
+                    {/* <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)} className="w-40 h-12 px-4 py-2.5 hover:border-pupple/80 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
                         <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
-                    </div>
+                    </div> */}
                 </div>
             </div>
         </div>

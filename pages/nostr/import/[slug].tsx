@@ -37,6 +37,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
     const [privateKey, setPrivateKey] = useState<string>('');
     const [optOpen, setOptOpen] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     const handleEncryptedPrivateKey = (encryptedPrivateKey: string) => {
         setEncryptedPrivateKey(encryptedPrivateKey)
@@ -44,6 +45,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
 
     const handleIv = (iv: string) => {
         setIv(iv)
+    }
+
+    const handleErrorChange = (error: string | null) => {
+        setError(error)
     }
 
     const handleUserKeyChange = (e: any) => {
@@ -259,9 +264,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
                             onDoubleOtpChange={handleDoubleOtpChange}
                             onEncryptedPrivateKey={handleEncryptedPrivateKey}
                             onIv={handleIv}
+                            onErrorChange={handleErrorChange}
                         />
                     </div>
                 </div>
+                {error && <div className="text-red-600 text-sm font-default font-light">{error}</div>}
                 <div className="w-full px-5 my-4">
                     <div onClick={createNostr} className="bg-sky py-2.5 rounded-lg flex justify-center">
                         <span className="text-white text-base text-center font-bold font-default">Continue</span>

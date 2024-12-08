@@ -19,6 +19,9 @@ import * as Separator from "@radix-ui/react-separator";
 import { CheckCircleIcon, EllipsisHorizontalCircleIcon, MinusCircleIcon, PlusCircleIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import { fetchPost, getEmail1KV, getEmail2KV, getAddressMainKV, getExistingEmail1KV, getExistingMainKV, getExistingEmail2KV } from "client";
 import { Drawer } from "vaul";
+import DeleteEmail1Drawer from "components/delete-email1-drawer";
+import Loading from "components/loading";
+import { LoadingDots } from "components/icons";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
@@ -84,6 +87,7 @@ export default withZkLoginSessionRequired( (
     const [mainError, setMainError] = useState<any>(null);
     const [email1Error, setEmail1Error] = useState<any>(null);
     const [email2Error, setEmail2Error] = useState<any>(null);
+    const [isCreating, setIsCreating] = useState<boolean>(false);
     const email1new: boolean = router.query[NEW_EMAIL1_IDENTIFIER] ? true : false
     const email2new: boolean = router.query[NEW_EMAIL2_IDENTIFIER] ? true : false
     const mainChange: boolean = router.query[MAIN_CHANGE_IDENTIFIER] ? true : false
@@ -94,6 +98,7 @@ export default withZkLoginSessionRequired( (
     useEffect(() => {
         const addMain = async () => {
             if (user.wallet) {
+                console.log('in addMain ' +JSON.stringify(addressMainExists))
                 let redirectURL = ''
                 if (redirect && redirect.length > 0 && redirect !== asPath) {
                     redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
@@ -328,6 +333,7 @@ export default withZkLoginSessionRequired( (
     }, [email2new, user.wallet])
 
     const toMultisigAddress = async () => {
+        setIsCreating(true)
         if (!main) {
             setMainError('Main not added')
             return
@@ -496,16 +502,16 @@ export default withZkLoginSessionRequired( (
         }
     }
 
-    const handleDeleteEmail1 = async () => {
-        const storedEmail1: any = window.sessionStorage.getItem('email1');
-        if (storedEmail1) {
-            window.sessionStorage.removeItem('email1');
-            let result = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {})
-            console.log('result', JSON.stringify(result))
-            setEmail1(null)
-        }
-        setEmail1Delete(false)
-    }
+    // const handleDeleteEmail1 = async () => {
+    //     const storedEmail1: any = window.sessionStorage.getItem('email1');
+    //     if (storedEmail1) {
+    //         window.sessionStorage.removeItem('email1');
+    //         let result = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {})
+    //         console.log('result', JSON.stringify(result))
+    //         setEmail1(null)
+    //     }
+    //     setEmail1Delete(false)
+    // }
 
     const handleDeleteEmail2 = async () => {
         const storedEmail2: any = window.sessionStorage.getItem('email2');
@@ -575,7 +581,18 @@ export default withZkLoginSessionRequired( (
             </div>
             <div className="w-full px-5 flex flex-col gap-y-4 mt-4">
                 {email1 ? 
-                    <Drawer.Root dismissible={false} open={email1Delete}>
+                <>
+                    <div className="flex justify-between items-center w-full">
+                        <div onClick={() => setEmail1Delete(true)} className="flex justify-between items-center w-full">
+                            <div className="text-violet-950 text-base font-normal font-default">{email1.email}</div>
+                            <div className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
+                                <MinusCircleIcon className="w-6 h-6 text-white"/>
+                            </div> 
+                        </div>
+                    </div>
+                    <DeleteEmail1Drawer email1DeleteOpen={email1Delete} 
+                    onEmail1DeleteOpenChange={setEmail1Delete} onEmail1Change={setEmail1}/>
+                    {/* <Drawer.Root dismissible={false} open={email1Delete}>
                         <Drawer.Trigger className="w-full">
                         <div className="flex justify-between items-center w-full">
                             <div onClick={() => setEmail1Delete(true)} className="flex justify-between items-center w-full">
@@ -603,7 +620,8 @@ export default withZkLoginSessionRequired( (
                                 </div>
                             </Drawer.Content>
                         </Drawer.Portal>
-                    </Drawer.Root>
+                    </Drawer.Root> */}
+                </>
                     : 
                     <div className="flex justify-between items-center w-full">
                         <div className="text-violet-950 text-base font-normal font-default">Recovery Email <span className="text-red-500">*</span></div>
@@ -685,9 +703,6 @@ export default withZkLoginSessionRequired( (
             {used && (
                 <p className="mt-5 text-red-500">Account {user.oidProvider} {user.email} Used By Address: {used}</p>
             )}
-            {/* {msAddress && (
-                <p className="mt-5 text-violet-950">Multi-signature address: {msAddress}</p>
-            )} */}
             {mainError && (
                 <p className="mt-5 text-red-500">{mainError}</p>
             )}
@@ -698,9 +713,19 @@ export default withZkLoginSessionRequired( (
                 <p className="mt-5 text-red-500">{email2Error}</p>
             )}
             { email1 && email2 && main ? (<div className="w-full px-5 my-4">
-                <button onClick={toMultisigAddress} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                    <span className="text-white text-base text-center font-bold font-default">Proceed</span>
-                </button>
+                {/* <button onClick={toMultisigAddress} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                    {isCreating ? (<span className="text-white text-base text-center font-bold font-default"> <LoadingDots /></span>) 
+                    : (<span className="text-white text-base text-center font-bold font-default">Proceed</span>)}
+                    
+                </button> */}
+                {isCreating ? (
+                    <button className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                        <span className="text-white text-base text-center font-bold font-default"> <LoadingDots /> </span>
+                    </button>) : (
+                        <button onClick={toMultisigAddress} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                        <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                    </button>
+                    )}
             </div>) : (
                 <div className="w-full px-5 my-4">
                     <button className="bg-sky/50 py-2.5 rounded-lg flex justify-center w-full">

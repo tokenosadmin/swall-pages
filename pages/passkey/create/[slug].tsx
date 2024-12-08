@@ -14,6 +14,7 @@ import { fetchPost, getPreProfileKV } from "client";
 import moment from "moment";
 import { getNostrKV } from "client/nostr";
 import { createPasskeyKV, createPasskeyRecord, getPasskeyKV } from "client/passkey";
+import { LoadingDots } from "components/icons";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
@@ -25,6 +26,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let multisigAddress = slug
     let existingPasskey = await getPasskeyKV(multisigAddress)
     let mainRes = await getPreProfileKV(multisigAddress)
+    //console.log('in getServerSideProps mainRes ' + JSON.stringify(mainRes))
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes
@@ -46,7 +48,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
     const [username, setUsername] = useState<any>(null);
     const redirect = router.query.redirectTo
     const asPath = router.asPath
-    const [loading, setLoading] = useState(false);
+    const [isCreating, setIsCreating] = useState<boolean>(false);
 
     //let username: any = null
 
@@ -56,9 +58,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
         const addPasskey = async () => {
             let redirectURL = ''
             if (redirect && redirect.length > 0 && redirect !== asPath) {
-                redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
+                redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${multisigAddress}?redirectTo=${redirect}`
             } else {
-                redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${user.wallet}`
+                redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${multisigAddress}`
             }
                 //let getPasskey = await fetchPost(PASSKEY_RETRIEVE_KV_API_ROUTE, {multisigAddress: multisigAddress})
             console.log('passkeyNew', !existingPasskey, passkeyNew)
@@ -89,6 +91,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
             let username = window.sessionStorage.getItem('passkey')
             setUsername(username)
             console.log('username', username)
+            router.replace(redirectURL, undefined, { shallow: true })
             //window.location.replace(redirectURL)
         }
         addPasskey()
@@ -114,18 +117,18 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
             createChallenge();
     }, [])
 
-    const fetchPasskeys = async () => {
-        const response = await fetch(`${PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE}`, {
-          method: 'POST',
-          body: JSON.stringify({ multisigAddress }),
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
-        const data = await response.json();
-        console.log('passkeys', data);
-        setPasskeys(data);
-    };
+    // const fetchPasskeys = async () => {
+    //     const response = await fetch(`${PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE}`, {
+    //       method: 'POST',
+    //       body: JSON.stringify({ multisigAddress }),
+    //       headers: {
+    //         'Content-Type': 'application/json',
+    //       },
+    //     });
+    //     const data = await response.json();
+    //     console.log('passkeys', data);
+    //     setPasskeys(data);
+    // };
 
     // useEffect(() => {
     //     const fetchPasskeys = async () => {
@@ -172,6 +175,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
 
 
     const createPasskey = async () => {
+        setIsCreating(true)
         const displayname = username
         const credential = await create({
             publicKey: {
@@ -203,8 +207,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
         await createPasskeyKV(passkey, multisigAddress);
         window.sessionStorage.removeItem('passkey')
         window.location.replace(`${NOSTR_CREATE_ROUTE}`)
-       // await fetchPasskeys();
-       // setLoading(!loading);
+
     }
 
     // if(loading) {
@@ -215,7 +218,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
     <div className="w-screen h-screen bg-gradient-to-b bg-yellow flex flex-col items-center justify-center px-10 pt-6">
         <div className="w-full h-auto bg-white rounded-xl">
             <div className="flex flex-col items-center justify-center">
-                {/* {JSON.parse(main)} */}
+                {/* {JSON.stringify(existingMain)} */}
                 <div className="w-20 h-20 rounded-full bg-gray-200 mt-4">
                     {main ? <img src={main.picture}  className="rounded-full"/> 
                     : 
@@ -267,9 +270,14 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
                 </div>
             </div>
             <div className="w-full px-5 my-4">
-                <button onClick={createPasskey} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                    <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                {isCreating ? (
+                    <button className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                    <span className="text-white text-base text-center font-bold font-default"> <LoadingDots /></span>
                 </button>
+                ) 
+                : (<button onClick={createPasskey} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                    <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                </button>)}
             </div>
 
         </div>

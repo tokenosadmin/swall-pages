@@ -19,19 +19,21 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
         //     router.push(`/recover/add/${user.wallet}`);
         // }
         const checkMultisig = async () => {
-            const multisig = await getMultisigKV(user.wallet);
-            console.log('multisig', JSON.stringify(multisig))
-            if(multisig) {
-                if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                    window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?redirectTo=${redirect}&newPasskey=true`);
+            if (user && user.wallet) {
+                const multisig = await getMultisigKV(user.wallet);
+                console.log('multisig', multisig)
+                if(multisig) {
+                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                        window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?redirectTo=${redirect}&newPasskey=true`);
+                    } else {
+                        window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?newPasskey=true`);
+                    }
                 } else {
-                    window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?newPasskey=true`);
-                }
-            } else {
-                if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                    window.location.replace(`/redirect?redirectTo=${redirect}`);
-                } else {
-                    window.location.replace(`/redirect`);
+                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                        window.location.replace(`/redirect?redirectTo=${redirect}`);
+                    } else {
+                        window.location.replace(`/redirect`);
+                    }
                 }
             }
         }

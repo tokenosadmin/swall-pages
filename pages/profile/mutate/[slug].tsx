@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { generateUniqueKey } from 'utils/crypto';
 import { CircularProgress } from '@mui/material';
 import Joi from 'joi';
-import { createProfileKV, fetchPost, getMainKV, getProfileKV } from "client";
+import { createProfileKV, fetchPost, getPreProfileKV, getProfileKV } from "client";
 import useTranslation  from "hooks/use-translation";
 import { useAtom } from "jotai";
 import { ravenAtom } from "atoms";
@@ -33,20 +33,11 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let existingProfile = await getProfileKV(multisigAddress) || null
 
     //console.log('in profile create existingProfile', existingProfile)
-    let mainRes = await getMainKV(multisigAddress)
+    let mainRes = await getPreProfileKV(multisigAddress)
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes
     }
-    
-    // if (!nostr) {
-    //     return { 
-    //         redirect: {
-    //             destination: '/redirect?redirectTo=' + context.resolvedUrl,
-    //             permanent: false,
-    //         },
-    //     }
-    // }
     return { props: { multisigAddress, nostr: nostr, newProfile: newProfile, 
         existingProfile: existingProfile, existingMain: existingMain } };
 }

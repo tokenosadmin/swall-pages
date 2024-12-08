@@ -1,29 +1,30 @@
 import { Drawer } from "vaul";
 import { OtpInput } from 'reactjs-otp-input';
 import { useEffect, useState } from "react";
-import { LockClosedIcon } from "@heroicons/react/24/outline";
 import { encryptSymmetric } from "utils/crypto";
-import { NOSTR_CREATE_KV_API_ROUTE } from "const";
 
 
 const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange, multisigAddress, publicKey,
-    privateKey, onOtpChange, onDoubleOtpChange, onEncryptedPrivateKey, onIv}: 
+    privateKey, onOtpChange, onDoubleOtpChange, onEncryptedPrivateKey, onIv, onErrorChange}: 
     {optOpen: boolean, onOptOpenChange: (open: boolean) => void, multisigAddress: string, 
         publicKey: string, privateKey: string, onOtpChange: (otp: string) => void, 
         onDoubleOtpChange: (doubleOtp: string) => void, onEncryptedPrivateKey: (encryptedPrivateKey: string) => void, 
-        onIv: (iv: string) => void }) => {
+        onIv: (iv: string) => void, onErrorChange: (error: string | null) => void }) => {
     
     const [otp, setOtp] = useState('');
     const [doubleOtp, setDoubleOtp] = useState('');
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         setOtp('')
         setDoubleOtp('')
+        setError(null)
     }, [])
 
     const handleOtpOpenChange = (open: boolean) => {
         setOtp('')
         setDoubleOtp('')
+        setError(null)
         onOptOpenChange(open)
     }
 
@@ -39,19 +40,16 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange, multisigAddress, pub
 
     const encypt = async () => {
         if (Number(doubleOtp) !== Number(otp)) {
-            alert("Double OTP does not match");
+            setError("Double OTP does not match");
             return;
         }
         let encryptedPrivateKey = ''
         let ivOutput = ''
         if (privateKey && otp) {
             if (otp.length !== 6) {
-                alert("Please enter a 6-digit recovery PIN.");
+                setError("Please enter a 6-digit recovery PIN.");
                 return;
             }
-            // const key = Buffer.from(
-            //     otp.padEnd(32, '0')
-            //   ).toString('base64');
             const key =  new TextEncoder().encode(otp.padEnd(32, '0'))
             const keyString = Buffer.from(key).toString('base64');
             try {
@@ -63,18 +61,19 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange, multisigAddress, pub
                 ivOutput = iv
             } catch (error) {
                 console.error("Encryption failed:", error);
-                alert("Encryption failed. Please try again.");
+                setError("Encryption failed. Please try again.");
                 return;
             }
         } else {
-            alert("Please generate a private key and enter a 6-digit recovery PIN first.");
+            setError("Please generate a private key and enter a 6-digit recovery PIN first.");
         }
-        //await createNostr(encryptedPrivateKey, publicKey, ivOutput);
         onOptOpenChange(false)
         onOtpChange(otp)
         onDoubleOtpChange(doubleOtp)
         setOtp('')
         setDoubleOtp('')
+        setError(null)
+        onErrorChange(null)
     }
 
     // const createNostr = async (encryptedPrivateKey: string, publicKey: string, iv: string) => {
@@ -113,13 +112,6 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange, multisigAddress, pub
     
     return (
         <Drawer.Root open={optOpen} defaultOpen={false}>
-        {/* <Drawer.Trigger>
-            <div className="flex justify-around">
-                <div onClick={() => onOptOpenChange(true)} className="h-8 w-8 rounded-full bg-sky flex justify-center items-center">
-                    <LockClosedIcon className="w-5 h-5 text-white"/>
-                </div>
-            </div>
-        </Drawer.Trigger> */}
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Title className="text-white">Recovery PIN</Drawer.Title>
@@ -128,23 +120,6 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange, multisigAddress, pub
                 <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">This PIN will be required to safeguard your private key and keep your interactions secure.</div>
                 <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Enter your new PIN to continue.</div>
                 <div className="flex justify-center mt-4">
-                    {/* <OtpInput
-                        inputStyle={{
-                            width: '3rem',
-                            height: '3rem',
-                            fontSize: '1.5rem',
-                            borderRadius: '0.5rem',
-                            border: '1px solid #ccc',
-                            backgroundColor: '#fff',
-                            color: '#000',
-                        }}
-                        inputType='number'
-                        value={otp}
-                        onChange={setOtp}
-                        numInputs={6}
-                        renderSeparator={<span className="mx-1"></span>}
-                        renderInput={(props) => <input {...props}/>}
-                    /> */}
                     <OtpInput
                         inputStyle={{
                             width: '3rem',
@@ -166,23 +141,6 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange, multisigAddress, pub
                 </div>
                 <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Confirm your PIN</div>
                 <div className="flex justify-center mt-4">
-                    {/* <OtpInput
-                        inputStyle={{
-                            width: '3rem',
-                            height: '3rem',
-                            fontSize: '1.5rem',
-                            borderRadius: '0.5rem',
-                            border: '1px solid #ccc',
-                            backgroundColor: '#fff',
-                            color: '#000',
-                        }}
-                        inputType='number'
-                        value={doubleOtp}
-                        onChange={setDoubleOtp}
-                        numInputs={6}
-                        renderSeparator={<span className="mx-1"></span>}
-                        renderInput={(props) => <input {...props}/>}
-                    /> */}
                     <OtpInput
                         inputStyle={{
                             width: '3rem',
@@ -202,7 +160,9 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange, multisigAddress, pub
                         separator={<span className="mx-1"></span>}
                     /> 
                 </div>
-
+                {error && (
+                    <div className="text-red-500 text-center text-sm font-normal font-default mt-2">{error}</div>
+                )}
                 <div className="flex justify-around mt-20">
                     <button onClick={encypt} className="bg-sky py-3 rounded-xl">
                         <span className="font-bold text-white px-10">Confirm</span>
