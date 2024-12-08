@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import ExploreContactOutswallItem from "components/explore-contact-outswall-item";
 import { useAtom } from "jotai";
 import { useState } from "react";
+import Loading from "components/loading";
 
 
 export default function ExploreContactOutswallList({exploredProfiles, 
@@ -30,7 +31,7 @@ export default function ExploreContactOutswallList({exploredProfiles,
      }, [raven])
 
     if (loading) {
-        return <div>Loading</div>
+        return <Loading text="Loading profiles..." />
     }
 
     return (

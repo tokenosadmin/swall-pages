@@ -8,6 +8,7 @@ import { GrChannel } from "react-icons/gr";
 import { CHANNEL_EXPLORE_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE, REPLY_GET_MY_REPLIES_API_ROUTE } from "const";
 import MyChatsDMItem from "components/my-chats-dm-item";
 import MyChatsReplyItem from "components/my-chats-reply-item";
+import Loading from "components/loading";
 
 
 const dummyChats = [{id: 1}, {id: 2}]
@@ -56,7 +57,7 @@ const MyChatsReplyList = ( { multisigAddress, existingProfile }: { multisigAddre
   }, [multisigAddress]);
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading chats..." />
   }
 
 
@@ -65,7 +66,7 @@ const MyChatsReplyList = ( { multisigAddress, existingProfile }: { multisigAddre
         dataLength={replies.length}
         next={fetchMoreData}
         hasMore={hasMore}
-        loader={loading && <div>Loading</div>}
+        loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
             {replies.length > 0 && <b>no more data</b>}

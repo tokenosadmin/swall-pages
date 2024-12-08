@@ -84,9 +84,7 @@ export default function MyContactGrid( { followingContact, myAddress, myProfile,
     }
 
     if (loading) {
-        return <div className="w-full h-20 flex justify-center items-center">
-            <Loading />
-        </div>
+        return <Loading text="Loading profile..." />
     }
 
     return (

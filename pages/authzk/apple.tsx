@@ -1,12 +1,13 @@
+import Loading from "components/loading";
 import { withAppleCallback } from "lib/zklogin/client";
 
 export default withAppleCallback(({ status }) => {
   switch (status) {
     case "loggingIn":
-      return <p>Chugging along...</p>;
+      return <Loading text="Logging in..." />;
     case "error":
-      return <p>Something went wrong</p>;
+      return <Loading text="Something went wrong" />;
     default:
-      return <p>Apple callback</p>;
+      return <Loading text="Apple callback" />;
   }
 });

@@ -4,6 +4,7 @@ import axios from "axios";
 import { useRouter } from "next/router";
 import MyChannelsListItem from "components/my-channels-list-item";
 import { CHANNEL_MYCHANNELS_API_ROUTE } from "const";
+import Loading from "components/loading";
 
 const MyChannelsList = ( {multisigAddress} : {multisigAddress: string}) => {
   const [channels, setChannels] = useState<any[]>([]);
@@ -49,7 +50,7 @@ const MyChannelsList = ( {multisigAddress} : {multisigAddress: string}) => {
   }, [multisigAddress]);
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading channels..." />
   }
 
 
@@ -58,7 +59,7 @@ const MyChannelsList = ( {multisigAddress} : {multisigAddress: string}) => {
         dataLength={channels.length}
         next={fetchMoreData}
         hasMore={hasMore}
-        loader={loading && <div>Loading</div>}
+        loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
             <b>no more data</b>

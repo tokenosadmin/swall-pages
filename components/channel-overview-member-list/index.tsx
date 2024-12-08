@@ -3,6 +3,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
 import { useRouter } from "next/router";
 import ChannelOverViewMemberItem from "components/channel-overview-member-item";
+import Loading from "components/loading";
 
 const ChannelOverviewMemberList = ({multisigAddress}: {multisigAddress: string}) => {
   const [keys, setKeys] = useState<any[]>([]);
@@ -50,36 +51,11 @@ const ChannelOverviewMemberList = ({multisigAddress}: {multisigAddress: string})
   }, [multisigAddress]);
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading member list..." />
   }
 
 
   return (
-    // <InfiniteScroll
-    //     dataLength={channels.length}
-    //     next={fetchMoreData}
-    //     hasMore={hasMore}
-    //     loader={loading && <div>Loading</div>}
-    //     endMessage={
-    //         <p style={{ textAlign: 'center' }}>
-    //         <b>no more data</b>
-    //         </p>}
-    // >
-    //     <div
-    //         role="list"
-    //         className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
-    //     >
-            
-    //         {/* {channels && channels.length > 0 ? channels.map(c => (
-    //             <ChannelListGrid channel={c}/>
-    //         ))  */}
-    //         {JSON.stringify(channels)}
-    //         :
-    //         <div className='font-normal font-default px-14 py-4 flex justify-center items-center'>
-    //             There is no data available at the moment. Please check back later. 
-    //         </div>
-    //   </div>
-    // </InfiniteScroll>
     <div>
         {keys && keys.length > 0 ? 
         (<div className="flex justify-center">

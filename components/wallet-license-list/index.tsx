@@ -7,6 +7,7 @@ import { API_HOST } from "lib/api/move";
 import { getChannelKV } from "client";
 import { sui } from "lib/api/shinami";
 import WalletLicenseItem from "components/wallet-license-item";
+import Loading from "components/loading";
 
 
 // const defaultLicenses = [
@@ -65,7 +66,7 @@ export default function WalletLicenseList({ multisigAddress, licenseSelected, on
     }, [multisigAddress]);
   
     if (loading) {
-      return <div>Loading</div>
+      return <Loading text="Loading licenses..." />
     }
 
     const handleLicenseChange = (value: string) => {
@@ -81,7 +82,7 @@ export default function WalletLicenseList({ multisigAddress, licenseSelected, on
                 dataLength={licenses.length}
                 next={fetchMoreData}
                 hasMore={hasMore}
-                loader={loading && <div>Loading</div>}
+                loader={loading && <Loading text="Loading"/>}
                 endMessage={
                     <p style={{ textAlign: 'center' }}>
                         <b>no more data</b>

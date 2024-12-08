@@ -8,6 +8,7 @@ import { checkAuthRecoveryExists } from '../utils';
 import { useZkLoginSession } from 'lib/zklogin/client';
 import router from 'next/router';
 import { API_HOST } from 'lib/api/move';
+import Loading from 'components/loading';
 
 const MultisigAddressProvider = (props: { children: React.ReactNode }) => {
     const {user} = useZkLoginSession();
@@ -33,7 +34,8 @@ const MultisigAddressProvider = (props: { children: React.ReactNode }) => {
        setLoading(false);
     }, [user?.identifier]);
 
-    if (loading) return <div>Load MultiAddress...</div>;
+    if (loading) 
+        return <Loading text="Loading address..." />;
 
     //if (multisigAddress === undefined) return null; // Wait until we've checked for the multisig address
 

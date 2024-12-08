@@ -14,6 +14,7 @@ import {
   useZkLoginLocalSession,
   useZkLoginSession,
 } from "../hooks/session";
+import ZkLoginSessionLoading from "components/loading-zklogin-session";
 
 /**
  * Root React component to provide zkLogin session state.
@@ -61,8 +62,9 @@ export function ZkLoginSessionProvider({ children }: PropsWithChildren) {
  */
 export function withZkLoginSessionRequired<P extends object, T = unknown>(
   Component: FunctionComponent<P & { session: ZkLoginSessionActive<T> }>,
-  Loading: FunctionComponent<P> = () => <p>Loading zkLogin session...</p>,
-  Redirecting: FunctionComponent<P> = () => <p>Redirecting to login page...</p>,
+  //Loading: FunctionComponent<P> = () => <p>Loading zklogin session...</p>,
+  Loading: FunctionComponent<P> = () => <ZkLoginSessionLoading text="Loading zkLogin session..." />,
+  Redirecting: FunctionComponent<P> = () => <ZkLoginSessionLoading text="Redirecting to login page..." />,
 ): FunctionComponent<P> {
   const WrappedComponent: FunctionComponent<P> = (props) => {
     const session = useZkLoginSession<T>();

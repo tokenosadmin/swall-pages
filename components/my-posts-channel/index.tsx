@@ -3,6 +3,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
 import { BookmarkIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
 import { useRouter } from "next/router";
+import Loading from "components/loading";
 
 
 const dummyPosts = [
@@ -56,7 +57,7 @@ const MyPostsChannel = ({profile, channel, nostr}: {profile: any, channel: any, 
   }, [nostr, channel.event_id]);
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading posts..." />
   }
 
 
@@ -65,7 +66,7 @@ const MyPostsChannel = ({profile, channel, nostr}: {profile: any, channel: any, 
         dataLength={posts.length}
         next={fetchMoreData}
         hasMore={hasMore}
-        loader={loading && <div>Loading</div>}
+        loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
             <b>no more data</b>

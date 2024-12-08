@@ -1,4 +1,5 @@
 import { getMultisigKV } from "client/multisig";
+import Loading from "components/loading";
 import { AUTH_IDENTIFIER, MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER, RECOVERY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
@@ -50,7 +51,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     
     return (
         <div>
-            <h1>Loading Multisig Address</h1>
+            <Loading text="Loading address..."/>
         </div>
     )
 })

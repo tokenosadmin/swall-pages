@@ -22,6 +22,7 @@ import ChannelActions from "components/channel-actions-details";
 import ChannelPriceHistoryList from "components/channel-price-history-list";
 import { CHANNEL_CREATE_ROUTE, CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
 import { getMultisigKV } from "client/multisig";
+import Loading from "components/loading";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -108,9 +109,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
 
         if (loading) {
             return (
-                <div className="w-screen h-auto">
-                    <div className="text-violet-950 text-base font-normal font-default leading-tigh mt-4">Loading...</div>
-                </div>
+                <Loading text="Loading channel..." />
             )
         }
 

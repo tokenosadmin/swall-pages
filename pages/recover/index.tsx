@@ -1,4 +1,5 @@
 import { getMultisigKV } from "client/multisig";
+import Loading from "components/loading";
 import { RECOVERY_CREATE_KV_ROUTE, RECOVERY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
@@ -52,7 +53,7 @@ export default withZkLoginSessionRequired( ({session } : {session: any }) => {
     
     return (
         <div>
-            <h1>Loading Multisig Address</h1>
+            <Loading text="Loading address..."/>
         </div>
     )
 })

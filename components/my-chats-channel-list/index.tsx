@@ -9,6 +9,7 @@ import MyContactGrid from "components/my-contact-grid";
 import { CHANNEL_EXPLORE_ROUTE, CHAT_GET_MY_CHATS_API_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE } from "const";
 import MyChatsDMItem from "components/my-chats-dm-item";
 import MyChatsChannelItem from "components/my-chats-channel-item";
+import Loading from "components/loading";
 
 
 const MyChannelChats = ( { multisigAddress, myProfile }: 
@@ -56,7 +57,7 @@ const MyChannelChats = ( { multisigAddress, myProfile }:
   }, [multisigAddress]);
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading chats..." />
   }
 
 
@@ -65,7 +66,7 @@ const MyChannelChats = ( { multisigAddress, myProfile }:
         dataLength={chats.length}
         next={fetchMoreData}
         hasMore={hasMore}
-        loader={loading && <div>Loading</div>}
+        loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
             {chats.length > 0 && <b>no more data</b>}
@@ -75,7 +76,7 @@ const MyChannelChats = ( { multisigAddress, myProfile }:
             role="list"
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white py-2"
         >
-            {chats.length > 0 ? chats.map(c => (
+            {chats.length > 0 ? chats.map(c => ( 
                 <MyChatsChannelItem key={c.id} chat={c}/>
             )) 
             :

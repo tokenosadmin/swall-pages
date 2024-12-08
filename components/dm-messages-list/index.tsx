@@ -2,6 +2,7 @@ import { CircularProgress } from "@mui/material";
 import { directMessagesAtom } from "atoms";
 import DmMessageMyItem from "components/dm-message-my-item";
 import DmMessageOtherItem from "components/dm-message-other-item";
+import Loading from "components/loading";
 import useLiveDirectMessages from "hooks/use-live-direct-messages";
 import { useEffect, useState } from "react";
 
@@ -15,24 +16,24 @@ const DMMessagesList = ( {toAddress, fromAddress, toProfile, nostr, fromProfile}
    const [fromCurrentProfile, setFromCurrentProfile] = useState<any>(null)
    const [loading, setLoading] = useState<boolean>(true)
 
-   useEffect(() => {
-    if (toProfile) {
-        setToCurrentProfile(toProfile)
-    }
-    if (fromProfile) {
-        setFromCurrentProfile(fromProfile)
-    }
-   }, [toProfile, fromProfile])
+    useEffect(() => {
+        if (toProfile) {
+            setToCurrentProfile(toProfile)
+        }
+        if (fromProfile) {
+            setFromCurrentProfile(fromProfile)
+        }
+    }, [toProfile, fromProfile])
 
-   useEffect(() => {
-    if (toCurrentProfile && fromCurrentProfile) {
-        setLoading(false)
-    }
-   }, [toCurrentProfile, fromCurrentProfile])
+    useEffect(() => {
+        if (toCurrentProfile && fromCurrentProfile) {
+            setLoading(false)
+        }
+    }, [toCurrentProfile, fromCurrentProfile])
 
-   if (loading) {
-    return <div className="flex justify-center items-center h-screen"><CircularProgress /></div>
-   }
+    if (loading) {
+        return <Loading text="Loading messages..." />
+    }
 
     return (
         <div className="pb-20">

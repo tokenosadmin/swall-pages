@@ -4,6 +4,7 @@ import axios from "axios";
 import { CHANNEL_GET_BY_ADDRESS_API_ROUTE, POST_GET_BY_ADDRESS_API_ROUTE } from "const";
 import ContactPostsListItem from "components/contact-posts-item";
 import ContactChannelsListItem from "components/contact-channels-item";
+import Loading from "components/loading";
 
 const ContactChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
   const [channels, setChannels] = useState<any[]>([]);
@@ -53,7 +54,7 @@ const ContactChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
   }
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading channels..." />
   }
 
 
@@ -62,7 +63,7 @@ const ContactChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
         dataLength={channels.length}
         next={fetchMoreData}
         hasMore={hasMore}
-        loader={loading && <div>Loading</div>}
+        loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
             <b>no more data</b>

@@ -5,6 +5,7 @@ import { useRouter } from "next/router";
 import ChannelOverViewMemberItem from "components/channel-overview-member-item";
 import ChannelOverviewLicenseItem from "components/channel-overview-license-item";
 import ChannelPriceHistoryItem from "components/channel-price-history-item";
+import Loading from "components/loading";
 
 const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
   const [keys, setKeys] = useState<any[]>([]);
@@ -53,7 +54,7 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
   }, [channel]);
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading price history..." />
   }
 
 
@@ -62,7 +63,7 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
     //     dataLength={channels.length}
     //     next={fetchMoreData}
     //     hasMore={hasMore}
-    //     loader={loading && <div>Loading</div>}
+    //     loader={loading && <Loading text="Loading"/>}
     //     endMessage={
     //         <p style={{ textAlign: 'center' }}>
     //         <b>no more data</b>

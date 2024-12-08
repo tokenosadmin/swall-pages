@@ -1,5 +1,6 @@
 import { getMultisigKV } from "client/multisig";
-import { CHANNEL_CREATE_ROUTE } from "const";
+import Loading from "components/loading";
+import { CHANNEL_CREATE_ROUTE, RECOVERY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
@@ -18,7 +19,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
                 if(multisig) {
                     window.location.replace(`${CHANNEL_CREATE_ROUTE}/${multisig}`);
                 } else {
-                    window.location.replace(`/redirect?redirectTo=${asPath}`);
+                    window.location.replace(`${RECOVERY_CREATE_ROUTE}?redirectTo=${asPath}`);
                 }
             }
         }
@@ -26,8 +27,6 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     }, [user]);
     
     return (
-        <div>
-            <h1>Loading Channel</h1>
-        </div>
+        <Loading text="Loading..." />
     )
 })

@@ -7,6 +7,7 @@ import { kv } from '@vercel/kv';
 import { Router, useRouter } from "next/router";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
+import Loading from "components/loading";
 
 export default function Test() {
 
@@ -175,5 +176,6 @@ export default function Test() {
             <button onClick={handleSell}>Sell</button>
         </div>
         {result && <div>{JSON.stringify(result)}</div>} */}
+        {/* <Loading text="Loading..." /> */}
     </div>
 }   

@@ -6,6 +6,7 @@ import { getMultisigKV } from "client/multisig";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { fetchPost } from "client";
 import { sui } from "lib/api/shinami";
+import Loading from "components/loading";
 
 
 export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
@@ -51,7 +52,7 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
 
 
     if (loading) {
-        return <div>Loading</div>
+        return <Loading text="Syncing..." />
     }
 
 

@@ -10,9 +10,6 @@ export default async function handler(
   request: NextApiRequest,
   response: NextApiResponse,
 ) {
-    //console.log('in recover email1 createkv', JSON.stringify(request.body))
-    const data = await kvclient.set(`${request.body.current_address}:${CONFIRM_SUFFIX}`, 
-        request.body.newrecord);
-    //console.log('in recover email1 createkv', JSON.stringify(data))
+    const data = await kvclient.set(`${request.body.current_address}:${CONFIRM_SUFFIX}`, new Date().toISOString());
     return response.status(200).json({ data });
 }

@@ -17,16 +17,18 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
         //     router.push(`/recover/add/${user.wallet}`);
         // }
         const checkMultisig = async () => {
-            const multisig = await getMultisigKV(user.wallet);
-            console.log('multisig', JSON.stringify(multisig))
-            if(multisig) {
-                if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                    router.push(`${CONFIRM_ROUTE}/${multisig}?redirectTo=${redirect}`);
+            if (user && user.wallet) {
+                const multisig = await getMultisigKV(user.wallet);
+                //console.log('multisig', JSON.stringify(multisig))
+                if(multisig) {
+                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                        router.push(`${CONFIRM_ROUTE}/${multisig}?redirectTo=${redirect}`);
+                    } else {
+                        router.push(`${CONFIRM_ROUTE}/${multisig}`);
+                    }
                 } else {
-                    router.push(`${CONFIRM_ROUTE}/${multisig}`);
+                    router.push(`/recover/add/${user.wallet}`);
                 }
-            } else {
-                router.push(`/recover/add/${user.wallet}`);
             }
         }
         checkMultisig();

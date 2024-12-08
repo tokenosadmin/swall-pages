@@ -5,6 +5,7 @@ import { BookmarkIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outlin
 import { useRouter } from "next/router";
 import ChannelPostsListItem from "components/channel-posts-list-item";
 import { POST_GET_BY_ADDRESS_AND_CHANNEL_API_ROUTE } from "const";
+import Loading from "components/loading";
 
 
 const dummyPosts = [
@@ -59,7 +60,7 @@ const ChannelPostsList = ({ owner, multisigAddress, channel, profile}:
   }, [owner, channel.event_id]);
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading posts..." />
   }
 
 
@@ -68,7 +69,7 @@ const ChannelPostsList = ({ owner, multisigAddress, channel, profile}:
         dataLength={posts.length}
         next={fetchMoreData}
         hasMore={hasMore}
-        loader={loading && <div>Loading</div>}
+        loader={loading && <Loading text="Loading"/>}
         // endMessage={
         //     <p style={{ textAlign: 'center' }}>
         //     <b>no more data</b>

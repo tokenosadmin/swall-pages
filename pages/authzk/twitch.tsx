@@ -1,12 +1,13 @@
+import Loading from "components/loading";
 import { withTwitchCallback } from "lib/zklogin/client";
 
 export default withTwitchCallback(({ status }) => {
   switch (status) {
     case "loggingIn":
-      return <p>Chugging along...</p>;
+      return <Loading text="Logging in..." />;
     case "error":
-      return <p>Something went wrong</p>;
+      return <Loading text="Something went wrong" />;
     default:
-      return <p>Twitch callback</p>;
+      return <Loading text="Twitch callback" />;
   }
 });

@@ -8,6 +8,7 @@ import { GrChannel } from "react-icons/gr";
 import MyContactGrid from "components/my-contact-grid";
 import { CHANNEL_EXPLORE_ROUTE, CHAT_GET_MY_DMs_API_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE } from "const";
 import MyChatsDMItem from "components/my-chats-dm-item";
+import Loading from "components/loading";
 
 
 
@@ -55,7 +56,7 @@ const MyDMs = ( { multisigAddress, existingProfile }: { multisigAddress: string,
   }, [multisigAddress]);
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading chats..." />
   }
 
 
@@ -64,7 +65,7 @@ const MyDMs = ( { multisigAddress, existingProfile }: { multisigAddress: string,
         dataLength={dms.length}
         next={fetchMoreData}
         hasMore={hasMore}
-        loader={loading && <div>Loading</div>}
+        loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
             {dms.length > 0 && <b>no more data</b>}

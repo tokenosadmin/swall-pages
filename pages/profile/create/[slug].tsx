@@ -17,6 +17,7 @@ import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
 import { useRouter } from "next/router";
 import { LoadingDots } from "components/icons";
+import Loading from "components/loading";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in profile create  ' + JSON.stringify(context.resolvedUrl))
@@ -226,7 +227,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     }
     
     if (loading) {
-        return <div className="flex justify-center items-center"><CircularProgress/></div>
+        return <Loading text="Loading profile..." />
     }
         
     return (

@@ -8,6 +8,7 @@ import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import Image from 'next/image'
 import * as Checkbox from "@radix-ui/react-checkbox";
+import { LoadingDots } from "components/icons";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
@@ -31,6 +32,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingM
     const [checked, setChecked] = useState(true);
     const router = useRouter();
     const [error, setError] = useState<string | null>(null);
+    const [isCreating, setIsCreating] = useState(false);
     const redirect = router.query.redirectTo
     const asPath = router.asPath
 
@@ -58,7 +60,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingM
             setError('Please agree to the terms and conditions')
             return
         }
+        setIsCreating(true)
         const data = await fetchPost(CONFIRM_CREATE_KV_API_ROUTE, {current_address: multisigAddress})
+        console.log('data in confirm', data)
         if (redirect && redirect.length > 0 && redirect !== asPath) {
             window.location.replace(`${PROFILE_CREATE_ROUTE}?redirectTo=${redirect}`)
         } else {
@@ -146,9 +150,16 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingM
             </div>
             {error && <div className="text-center text-red-500 text-sm font-normal font-default mt-2 px-2">{error}</div>}
             <div className="w-full px-5 my-4">
-                <button onClick={handleProceed} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                    <span className="text-white text-base text-center font-bold font-default">Proceed</span>
-                </button>
+                {isCreating ? (
+                    <button className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                        <span className="text-white text-base text-center font-bold font-default"><LoadingDots /></span>
+                    </button>
+                ) : (
+                    <button onClick={handleProceed} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                        <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                    </button>
+                )}
+                
             </div>
         </div>
     </div>

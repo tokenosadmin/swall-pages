@@ -1,4 +1,5 @@
 import axios from "axios";
+import Loading from "components/loading";
 import WalletChannelItem from "components/wallet-channel-item";
 import { CHANNEL_GET_BY_ADDRESS_API_ROUTE, LICENSE_SUFFIX, MEMBER_SUFFIX, TOTAL_KV_API_ROUTE } from "const";
 import { useEffect, useState } from "react";
@@ -73,7 +74,7 @@ export default function WalletChannelList({ multisigAddress }: {multisigAddress:
     }, [multisigAddress]);
   
     if (loading) {
-      return <div>Loading</div>
+      return <Loading text="Loading channels..." />
     }
   
   
@@ -82,7 +83,7 @@ export default function WalletChannelList({ multisigAddress }: {multisigAddress:
           dataLength={channels.length}
           next={fetchMoreData}
           hasMore={hasMore}
-          loader={loading && <div>Loading</div>}
+          loader={loading && <Loading text="Loading"/>}
           endMessage={
               <p style={{ textAlign: 'center' }}>
               <b>no more data</b>

@@ -12,15 +12,11 @@ import { useAtom } from "jotai";
 import { ravenAtom } from "atoms";
 import { getNostrKV } from "client/nostr";
 import { GetServerSideProps } from "next";
+import Loading from "components/loading";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in profile create  ' + JSON.stringify(context.resolvedUrl))
     const { slug } = context.params as { slug: string };
-    // let redirectTo = ''
-    // if ( context.query.redirectTo ) {
-    //   redirectTo = context.query.redirectTo as string
-    //   console.log('in redirect redirectTo ' + redirectTo)
-    // }
 
     let newProfile = ''
     if ( context.query.newProfile ) {
@@ -190,7 +186,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
         }
     
         if (loading) {
-            return <div className="flex justify-center items-center"><CircularProgress/></div>
+            return <Loading text="Loading profile..." />
         }
         
     return (

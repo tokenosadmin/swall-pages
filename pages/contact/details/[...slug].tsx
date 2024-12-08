@@ -24,6 +24,7 @@ import { nip19 } from "nostr-tools";
 import ContactChannelsList from "components/contact-channels-list";
 import ContactPostsList from "components/contact-posts-list";
 import { f } from "node_modules/@vercel/blob/dist/create-folder-Oa5wYhFM";
+import Loading from "components/loading";
 
 const tabs = [
     {id: 0, name: 'Posts'},
@@ -192,7 +193,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
 
 
         if (isLoading) {
-            return <div>Loading...</div>
+            return <Loading text="Loading contact..." />
         }
 
         return (

@@ -1,12 +1,13 @@
+import Loading from "components/loading";
 import { withGoogleCallback } from "lib/zklogin/client";
 
 export default withGoogleCallback(({ status }) => {
   switch (status) {
     case "loggingIn":
-      return <p>Chugging along...</p>;
+      return <Loading text="Logging in..." />;
     case "error":
-      return <p>Something went wrong</p>;
+      return <Loading text="Something went wrong" />;
     default:
-      return <p>Google callback</p>;
+      return <Loading text="Google callback" />;
   }
 });

@@ -8,6 +8,7 @@ import React, { FunctionComponent, useEffect, useState } from "react";
 import { AUTH_API_BASE } from "../../env";
 import { useNewZkLoginSession } from "../hooks/login";
 import { ZkLoginLocalSession } from "../hooks/session";
+import ZkLoginSessionLoading from "components/loading-zklogin-session";
 
 /**
  * React HOC for implementing the login page.
@@ -25,7 +26,7 @@ import { ZkLoginLocalSession } from "../hooks/session";
 export function withNewZkLoginSession<P extends object>(
   getMaxEpoch: () => Promise<number> | number,
   Component: FunctionComponent<P & { session: ZkLoginLocalSession }>,
-  Loading: FunctionComponent<P> = () => <p>Preparing zkLogin session...</p>,
+  Loading: FunctionComponent<P> = () => <ZkLoginSessionLoading text="Preparing zkLogin session..." />,
 ) {
   const WrappedComponent: FunctionComponent<P> = (props) => {
     const { mutateAsync: newSession } = useNewZkLoginSession();

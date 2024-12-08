@@ -14,6 +14,7 @@ import ExploreContactItem from "components/explore-contact-outswall-item"
 import { getNostrKV } from "client/nostr"
 import ExploreContactOutswallList from "components/explore-contact-outswall-list"
 import ExploreContactInswallList from "components/explore-contact-inswall-list"
+import Loading from "components/loading"
 
 const tabs = [
     {id: 0, name: 'In Swall'},
@@ -56,7 +57,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile}
         }, [raven])
 
         if (loading) {
-            return <div>Loading...</div>
+            return <Loading text="Loading profiles..." />
         }
     
         return (

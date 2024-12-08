@@ -6,6 +6,7 @@ import { keysAtom } from "atoms";
 import { BookmarkIcon } from "@heroicons/react/24/outline";
 import ExploreChannelsListItem from "components/explore-channel-list-item";
 import { CHANNEL_EXPLORE_API_ROUTE } from "const";
+import Loading from "components/loading";
 
 const ExploreChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
   const [channels, setChannels] = useState<any[]>([]);
@@ -50,12 +51,12 @@ const ExploreChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
     getData();
   }, [multisigAddress]);
 
-  const handleLoading = (loading: boolean) => {
-    setLoading(loading)
-  }
+  // const handleLoading = (loading: boolean) => {
+  //   setLoading(loading)
+  // }
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading channels..." />
   }
 
 
@@ -64,7 +65,7 @@ const ExploreChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
       dataLength={channels.length}
       next={fetchMoreData}
       hasMore={hasMore}
-      loader={loading && <div>Loading</div>}
+      loader={loading && <Loading text="Loading"/>}
       endMessage={
         <p style={{ textAlign: 'center' }}>
           <b>no more data</b>

@@ -1,6 +1,7 @@
 import { ArrowLeftIcon, MinusCircleIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
 import { relaysInUseAtom, relaysRecommendedAtom } from "atoms";
 import { getInUseRelaysKV, getRecommendedRelaysKV, mutateInUseRelaysKV, mutateRecommendedRelaysKV } from "client";
+import Loading from "components/loading";
 import { DEFAULT_RELAYS } from "const";
 import { useAtom } from "jotai";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
@@ -57,7 +58,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : { session: 
     }
 
     if (loading) {
-        return <div>Loading...</div>
+        return <Loading text="Loading relays..." />
     }
 
     const handleRemoveInUseRelay = async (relay: string) => {

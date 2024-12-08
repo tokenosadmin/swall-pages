@@ -4,6 +4,7 @@ import axios from "axios";
 import { useRouter } from "next/router"
 import ExploreContactInswallItem from "components/explore-contact-inswall-item";
 import { PROFILE_GET_ALL_BY_PAGE_API_ROUTE } from "const";
+import Loading from "components/loading";
 
 const ExploreContactInswallList = ({myAddress, myProfile, user}: {myAddress: string, myProfile: any, user: any}) => {
   const [profiles, setProfiles] = useState<any[]>([]);
@@ -50,7 +51,7 @@ const ExploreContactInswallList = ({myAddress, myProfile, user}: {myAddress: str
   }, [myAddress]);
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading profiles..." />
   }
 
 
@@ -59,7 +60,7 @@ const ExploreContactInswallList = ({myAddress, myProfile, user}: {myAddress: str
         dataLength={profiles.length}
         next={fetchMoreData}
         hasMore={hasMore}
-        loader={loading && <div>Loading</div>}
+        loader={loading && <Loading text="Loading..." />}
         endMessage={
             <p style={{ textAlign: 'center' }}>
             <b>no more data</b>

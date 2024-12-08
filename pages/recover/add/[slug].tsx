@@ -548,9 +548,7 @@ export default withZkLoginSessionRequired( (
         }
     }
 
-    //if (loading) return <p>Loading...</p>;
-
-    if (isLoading) return <p>Loading zkLogin session...</p>;
+    if (isLoading) return <Loading text="Loading zkLogin session..." />;
 
     return (
     <div className="w-screen h-screen bg-gradient-to-b bg-yellow flex flex-col items-center justify-center px-10 pt-6">

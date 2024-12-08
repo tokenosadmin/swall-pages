@@ -17,6 +17,7 @@ import ChannelOverviewMemberList from "components/channel-overview-member-list";
 import ChannelOverviewLicenseList from "components/channel-overview-license-list";
 import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
 import Link from "next/link";
+import Loading from "components/loading";
 
 const responsive = {
     mobile: {
@@ -80,7 +81,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress } : {sess
     }, [multisigAddress]);
 
     if (loading) {
-        return <div>Loading</div>
+        return <Loading text="Loading channels..." />
     }
     
     return (

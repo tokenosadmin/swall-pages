@@ -3,6 +3,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
 import { POST_GET_BY_ADDRESS_API_ROUTE } from "const";
 import ContactPostsListItem from "components/contact-posts-item";
+import Loading from "components/loading";
 
 const ContactPostsList = ({multisigAddress}: {multisigAddress: string}) => {
   const [posts, setPosts] = useState<any[]>([]);
@@ -52,7 +53,7 @@ const ContactPostsList = ({multisigAddress}: {multisigAddress: string}) => {
   }
 
   if (loading) {
-    return <div>Loading</div>
+    return <Loading text="Loading posts..." />
   }
 
 
@@ -61,7 +62,7 @@ const ContactPostsList = ({multisigAddress}: {multisigAddress: string}) => {
         dataLength={posts.length}
         next={fetchMoreData}
         hasMore={hasMore}
-        loader={loading && <div>Loading</div>}
+        loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
             <b>no more data</b>
