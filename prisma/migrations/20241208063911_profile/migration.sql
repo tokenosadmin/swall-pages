@@ -107,7 +107,7 @@ CREATE TABLE "profiles" (
     "website" TEXT,
     "bio" TEXT,
     "avatar" TEXT,
-    "status" TEXT NOT NULL,
+    "status" TEXT,
     "joined" TIMESTAMP(3) NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,

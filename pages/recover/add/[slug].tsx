@@ -11,59 +11,65 @@ import { AUTH_IDENTIFIER, EMAIL1_SUFFIX, EMAIL2_SUFFIX, MAIN_CHANGE_IDENTIFIER, 
     RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, 
     RECOVERY_EMAIL2_MUTATE_API_ROUTE, 
     RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, 
-    RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_MUTATE_API_ROUTE, RECOVERY_MAIN_REMOVE_KV_API_ROUTE, } from "const";
+    RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_MUTATE_API_ROUTE, RECOVERY_MAIN_REMOVE_KV_API_ROUTE,
+    RECOVERY_PRE_PROFILE_CREATE_KV_API_ROUTE, } from "const";
 import { GetServerSideProps } from "next";
-import { API_HOST } from "lib/api/move";
 import { getMultisigKV } from "client/multisig";
 import * as Separator from "@radix-ui/react-separator";
 import { CheckCircleIcon, EllipsisHorizontalCircleIcon, MinusCircleIcon, PlusCircleIcon, XCircleIcon } from "@heroicons/react/24/outline";
-import { fetchPost, getEmail1KV, getEmail2KV, getMainKV } from "client";
+import { fetchPost, getEmail1KV, getEmail2KV, getAddressMainKV, getExistingEmail1KV, getExistingMainKV, getExistingEmail2KV } from "client";
 import { Drawer } from "vaul";
-import { getRecoveryKV } from "client/recover";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    //console.log('in recover add slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
-    // let redirectTo = ''
-    // if ( context.query.redirectTo ) {
-    //   redirectTo = context.query.redirectTo as string
-    //   console.log('in redirect redirectTo ' + redirectTo)
-    // }
-    //let metadata = null
     let wallet = slug
-    let existingMultisig = null
+    let addressMultisigExists = null
     const multisigResponse = await getMultisigKV(slug)
     if (multisigResponse) {
-        existingMultisig = multisigResponse
+        addressMultisigExists = multisigResponse
     }
-    let existingMain = null
-    const mainChcekResponse  = await getMainKV(slug)
+    let addressMainExists = null
+    const mainChcekResponse  = await getAddressMainKV(slug)
     if (mainChcekResponse) {
-        existingMain = mainChcekResponse
+        addressMainExists = mainChcekResponse
     }
-    let existingEmail1 = null
+    let addressEmail1Exists = null
     const email1CheckResponse = await getEmail1KV(slug)
     if (email1CheckResponse) {
-        existingEmail1 = email1CheckResponse
+        addressEmail1Exists = email1CheckResponse
     }
-    let existingEmail2 = null
+    let addressEmail2Exists = null
     const email2CheckResponse = await getEmail2KV(slug)
     if (email2CheckResponse) {
-        existingEmail2 = email2CheckResponse
+        addressEmail2Exists = email2CheckResponse
     }
-    let existingRecovery = null
-    const existingRecoveryResponse = await getRecoveryKV(slug)
-    if (existingRecoveryResponse) {
-        existingRecovery = existingRecoveryResponse
+    let existingMain = null
+    const mainRes = await getExistingMainKV(slug)
+    if (mainRes) {
+        existingMain = mainRes
     }
 
-    return { props: { existingMultisig: existingMultisig, existingMain: existingMain, 
-        existingEmail1: existingEmail1, existingEmail2: existingEmail2, existingRecovery: existingRecovery } };
+    let existingEmail1 = null
+    const email1Res = await getExistingEmail1KV(slug)
+    if (email1Res) {
+        existingEmail1 = email1Res
+    }
+    let existingEmail2 = null
+    const email2Res = await getExistingEmail2KV(slug)
+    if (email2Res) {
+        existingEmail2 = email2Res
+    }
+
+    return { props: { addressMultisigExists: addressMultisigExists, addressMainExists: addressMainExists, 
+        addressEmail1Exists: addressEmail1Exists, addressEmail2Exists: addressEmail2Exists,
+        existingMain: existingMain, existingEmail1: existingEmail1, existingEmail2: existingEmail2 }};
 }
 
 export default withZkLoginSessionRequired( (
-    {session, existingMultisig, existingMain, existingEmail1, existingEmail2, existingRecovery} 
-    : {session: any, existingMultisig: any, existingMain: any, existingEmail1: any, existingEmail2: any, existingRecovery: any }) => {
+    {session, addressMultisigExists, addressMainExists, addressEmail1Exists, addressEmail2Exists,
+        existingMain, existingEmail1, existingEmail2} 
+    : {session: any, addressMultisigExists: any, addressMainExists: any, addressEmail1Exists: any, addressEmail2Exists: any,
+        existingMain: any, existingEmail1: any, existingEmail2: any }) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [identifiers, setIdentifiers] = useState<any[]>([]);
     const [msAddress, setMsAddress] = useState<string>('');
@@ -90,29 +96,26 @@ export default withZkLoginSessionRequired( (
             if (user.wallet) {
                 let redirectURL = ''
                 if (redirect && redirect.length > 0 && redirect !== asPath) {
-                redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
+                    redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
                 } else {
-                        redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
-                    }
-                    if (existingMain) {
-                        setMain(existingMain)
+                    redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
                 }
-                if (mainnew && !existingMain) {
-                    if (existingMultisig) {
-                        setUsed(existingMultisig);
+                //console.log('addressMainExists', addressMainExists)
+                if (addressMainExists) {
+                    setMain(addressMainExists)
+                }
+                //console.log('mainnew', mainnew)
+               // console.log('existingMain', JSON.stringify(existingMain))
+                if (mainnew && existingMain.length === 0) {
+                    if (addressMultisigExists) {
+                        setUsed(addressMultisigExists);
                         // remove URL newIdentifier param
                         window.location.replace(redirectURL)
                         return
                     }
-                    if (existingEmail1) {
+                    if (addressEmail1Exists || addressEmail2Exists) {
                         setDuplicate(true);
                         //console.log('email1Check', email1Check)
-                        router.push(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    if (existingEmail2) {
-                        setDuplicate(true);
-                        //console.log('email2Check', email2Check)
                         router.push(redirectURL, undefined, { shallow: true })
                         return
                     }
@@ -150,7 +153,7 @@ export default withZkLoginSessionRequired( (
             }
         }
         addMain()
-    }, [user, mainnew])
+    }, [user.wallet, mainnew])
 
     useEffect(() => {
         const changeMain = async () => {
@@ -161,22 +164,16 @@ export default withZkLoginSessionRequired( (
                 } else {
                     redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
                 }
-                if (mainChange && !existingMain) {
-                    if (existingMultisig) {
-                        setUsed(existingMultisig);
+                if (mainChange && !addressMainExists) {
+                    if (addressMultisigExists) {
+                        setUsed(addressMultisigExists);
                         //console.log('multisigCheck', JSON.stringify(existingMultisig))
                         router.push(redirectURL, undefined, { shallow: true })
                         return
                     }
-                    if (existingEmail1) {
+                    if (addressEmail1Exists || addressEmail2Exists) {
                         setDuplicate(true);
                         //console.log('email1Check', email1Check)
-                        router.push(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    if (existingEmail2) {
-                        setDuplicate(true);
-                        //console.log('email2Check', email2Check)
                         router.push(redirectURL, undefined, { shallow: true })
                         return
                     }
@@ -214,7 +211,7 @@ export default withZkLoginSessionRequired( (
 
         }
         changeMain()
-    }, [mainChange])
+    }, [mainChange, user.wallet])
 
 
     useEffect(() => {
@@ -226,23 +223,21 @@ export default withZkLoginSessionRequired( (
                 } else {
                     redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
                 }
-                if (email1new && !existingEmail1) {
-                    if (existingMultisig) {
-                        setUsed(existingMultisig);
+                //console.log('email1new', email1new)
+                //console.log('existingEmail1', existingEmail1)
+                if (email1new && existingEmail1.length === 0) {
+                    if (addressMultisigExists) {
+                        setUsed(addressMultisigExists);
                         // remove URL newIdentifier param
                         //console.log('multisigCheck', JSON.stringify(existingMultisig))
                         router.replace(redirectURL, undefined, { shallow: true })
                         return
                     }
-                    if (existingMain) {
+                    //console.log('addressMainExists', addressMainExists)
+                    //console.log('addressEmail2Exists', addressEmail2Exists)
+                    if (addressMainExists || addressEmail2Exists) {
                         setDuplicate(true);
                         //console.log('mainCheck', mainCheck)
-                        router.replace(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    if (existingEmail2) {
-                        setDuplicate(true);
-                        //console.log('email2Check', email2Check)
                         router.replace(redirectURL, undefined, { shallow: true })
                         return
                     }
@@ -275,7 +270,7 @@ export default withZkLoginSessionRequired( (
             }
         }
         addEmail1()
-    }, [email1new])
+    }, [email1new, user.wallet])
 
     useEffect(() => {
         const addEmail2 = async () => {
@@ -286,23 +281,19 @@ export default withZkLoginSessionRequired( (
                 } else {
                     redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
                 }
-                if (email2new && !existingEmail2) {
-                    if (existingMultisig) {
-                        setUsed(existingMultisig);
+                //console.log('email2new', email2new)
+                //console.log('existingEmail2', existingEmail2)
+                if (email2new && existingEmail2.length === 0) {
+                    if (addressMultisigExists) {
+                        setUsed(addressMultisigExists);
                         // remove URL newIdentifier param
                         //console.log('multisigCheck', JSON.stringify(existingMultisig))
                         router.push(redirectURL, undefined, { shallow: true })
                         return
                     }
-                    if (existingEmail1) {
+                    if (addressEmail1Exists || addressMainExists) {
                         setDuplicate(true);
                         //console.log('email1Check', email1Check)
-                        router.push(redirectURL, undefined, { shallow: true })
-                        return
-                    }
-                    if (existingMain) {
-                        setDuplicate(true);
-                        //console.log('mainCheck', mainCheck)
                         router.push(redirectURL, undefined, { shallow: true })
                         return
                     }
@@ -334,7 +325,7 @@ export default withZkLoginSessionRequired( (
             }
         }
         addEmail2()
-    }, [email2new])
+    }, [email2new, user.wallet])
 
     const toMultisigAddress = async () => {
         if (!main) {
@@ -448,7 +439,7 @@ export default withZkLoginSessionRequired( (
            const removedmain = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
            const removedemail1 = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {})
            const removedemail2 = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {})
-           await fetchPost(RECOVERY_MAIN_CREATE_KV_API_ROUTE, {current_address: msAddress, newrecord: mainrecord})
+           await fetchPost(RECOVERY_PRE_PROFILE_CREATE_KV_API_ROUTE, {current_address: msAddress, newrecord: mainrecord})
             // console.log('removedmain', JSON.stringify(removedmain))
             // console.log('removedemail1', JSON.stringify(removedemail1))
             // console.log('removedemail2', JSON.stringify(removedemail2))

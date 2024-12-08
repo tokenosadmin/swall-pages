@@ -5,12 +5,12 @@ import { useRouter } from "next/router";
 import { API_HOST, RPID } from "lib/api/move";
 import { useZkLoginSession, withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
-import { MAIN_SUFFIX, MULTISIG_RETRIEVE_KV_ROUTE, NOSTR_CREATE_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_CREATE_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
+import { MAIN_SUFFIX, MULTISIG_RETRIEVE_KV_ROUTE, NOSTR_CREATE_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_CREATE_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, RECOVERY_PRE_PROFILE_RETRIEVE_KV_API_ROUTE } from "const";
 import { generateChallenge } from "lib/passkey";
 import { customAlphabet } from 'nanoid'
 import * as Separator from "@radix-ui/react-separator";
 import { CheckCircleIcon, EllipsisHorizontalCircleIcon,  XCircleIcon} from "@heroicons/react/24/outline";
-import { fetchPost } from "client";
+import { fetchPost, getPreProfileKV } from "client";
 import moment from "moment";
 import { getNostrKV } from "client/nostr";
 import { createPasskeyKV, createPasskeyRecord, getPasskeyKV } from "client/passkey";
@@ -24,13 +24,17 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     }
     let multisigAddress = slug
     let existingPasskey = await getPasskeyKV(multisigAddress)
-    //console.log('in passkey create slug ' + JSON.stringify(slug))
-    return { props: { multisigAddress, newPasskey, existingPasskey } };
+    let mainRes = await getPreProfileKV(multisigAddress)
+    let existingMain = null
+    if (mainRes) {
+        existingMain = mainRes
+    }
+    return { props: { multisigAddress, newPasskey, existingPasskey, existingMain } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, newPasskey, existingPasskey} : 
-  {session: any, multisigAddress: string, redirectTo: string, newPasskey: string, existingPasskey: any}) => {
+export default withZkLoginSessionRequired( ({session, multisigAddress, newPasskey, existingPasskey, existingMain} : 
+  {session: any, multisigAddress: string, redirectTo: string, newPasskey: string, existingPasskey: any, existingMain: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const router = useRouter();
     const [passkeys, setPasskeys] = useState<any[]>([]);
@@ -73,12 +77,15 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
                 window.sessionStorage.setItem('passkey', username)
                 router.replace(redirectURL, undefined, { shallow: true })
             }
-            let getMain = await fetchPost(RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
-            console.log('getResult', getMain)
-            if (getMain) {
-                //let mainJSON = JSON.parse(getMain)
-                setMain(getMain)
+            if (existingMain) {
+                setMain(existingMain)
             }
+            // let getMain = await fetchPost(RECOVERY_PRE_PROFILE_RETRIEVE_KV_API_ROUTE, {current_address: multisigAddress})
+            // console.log('getResult', getMain)
+            // if (getMain) {
+            //     //let mainJSON = JSON.parse(getMain)
+            //     setMain(getMain)
+            // }
             let username = window.sessionStorage.getItem('passkey')
             setUsername(username)
             console.log('username', username)

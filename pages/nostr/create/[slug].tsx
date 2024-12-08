@@ -6,7 +6,7 @@ import { generatePrivateKey, getPublicKey, nip19 } from "nostr-tools";
 import OtpInput from 'react-otp-input';
 import { useEffect, useState } from "react";
 import { createNostrKV, getNostrKV } from "client/nostr";
-import { getMainKV } from "client";
+import { getPreProfileKV } from "client";
 import { EllipsisHorizontalCircleIcon, LockClosedIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import * as Separator  from "@radix-ui/react-separator";
 import Image from 'next/image'
@@ -30,7 +30,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     if (nostrRes) {
         existingNostr = nostrRes
     }
-    let mainRes = await getMainKV(multisigAddress)
+    let mainRes = await getPreProfileKV(multisigAddress)
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes

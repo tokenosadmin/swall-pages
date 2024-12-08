@@ -204,6 +204,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
         }
         //console.log('in profile edit ' + JSON.stringify(profile))
         let profileRes = await fetchPost(PROFILE_CREATE_API_ROUTE, profile)
+        if (profileRes.error) {
+            setError(profileRes.error)
+            setErrorMessage(profileRes.error)
+            return
+        }
        // console.log('in profile edit profileRes ' + JSON.stringify(profileRes))
         await createProfileKV(multisigAddress, profileRes)
         window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)

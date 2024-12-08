@@ -15,34 +15,34 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     const auth = router.query[AUTH_IDENTIFIER];
     
     useEffect(() => {
-        // TODO: check if multisig exists based on user.wallet
         const checkMultisig = async () => {
-            //const multisig = await getMultisigKV(user.wallet);
-           // console.log('multisig', JSON.stringify(multisig))
-        if (email1) {
-            if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${NEW_EMAIL1_IDENTIFIER}=true`);
-            } else {
-                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${NEW_EMAIL1_IDENTIFIER}=true`);
-            }
-        } else if (email2) {
-            if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${NEW_EMAIL2_IDENTIFIER}=true`);
-            } else {
-                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${NEW_EMAIL2_IDENTIFIER}=true`);
-            }
-        } else if (mainChange) {
-            if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${MAIN_CHANGE_IDENTIFIER}=true`);
-            } else {
-                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${MAIN_CHANGE_IDENTIFIER}=true`);
-            }
-        } else {
-            if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${AUTH_IDENTIFIER}=true`);
-            } else {
-                router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${AUTH_IDENTIFIER}=true`);
-            }
+            if (user && user.wallet) {
+                if (email1) {
+                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                        router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${NEW_EMAIL1_IDENTIFIER}=true`);
+                    } else {
+                        router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${NEW_EMAIL1_IDENTIFIER}=true`);
+                    }
+                } else if (email2) {
+                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                        router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${NEW_EMAIL2_IDENTIFIER}=true`);
+                    } else {
+                        router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${NEW_EMAIL2_IDENTIFIER}=true`);
+                    }
+                } else if (mainChange) {
+                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                        router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${MAIN_CHANGE_IDENTIFIER}=true`);
+                    } else {
+                        router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${MAIN_CHANGE_IDENTIFIER}=true`);
+                    }
+                } else {
+                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                        router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}&${AUTH_IDENTIFIER}=true`);
+                    } else {
+                        router.push(`${RECOVERY_CREATE_ROUTE}/${user.wallet}?${AUTH_IDENTIFIER}=true`);
+                    }
+                }
+
             }
         }
         checkMultisig();

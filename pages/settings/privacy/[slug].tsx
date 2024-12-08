@@ -7,7 +7,6 @@ import { OtpInput } from 'reactjs-otp-input';
 import { GetServerSideProps } from "next"
 import { RPID } from "lib/api/move";
 import { createNostrKV, getNostrKV } from "client/nostr"
-import { getMainKV } from "client"
 import { createPasskeyKV, createPasskeyRecord, getPasskeyKV } from "client/passkey"
 import { supported, create } from "@github/webauthn-json";
 import { nip19, nip21 } from "nostr-tools"
@@ -32,17 +31,12 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     if (nostrRes) {
         existingNostr = nostrRes
     }
-    let mainRes = await getMainKV(myAddress)
-    let existingMain = null
-    if (mainRes) {
-        existingMain = mainRes
-    }
     let passkeyRes = await getPasskeyKV(myAddress)
     let existingPasskey = null
     if (passkeyRes) {
         existingPasskey = passkeyRes
     }
-    return { props: { myAddress, existingNostr, newNostr, existingMain, existingPasskey } };
+    return { props: { myAddress, existingNostr, newNostr, existingPasskey } };
 }
 
 

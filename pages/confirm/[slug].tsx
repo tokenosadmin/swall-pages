@@ -1,7 +1,7 @@
 import { CheckCircleIcon, CheckIcon } from "@heroicons/react/24/outline";
 import * as Separator from "@radix-ui/react-separator"
-import { fetchPost, getMainKV } from "client";
-import { CONFIRM_ROUTE, PROFILE_CREATE_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
+import { fetchPost, getPreProfileKV } from "client";
+import { CONFIRM_CREATE_KV_API_ROUTE, CONFIRM_ROUTE, PROFILE_CREATE_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
@@ -14,7 +14,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
 
     let multisigAddress = slug
 
-    let mainRes = await getMainKV(multisigAddress)
+    let mainRes = await getPreProfileKV(multisigAddress)
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes
@@ -58,6 +58,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingM
             setError('Please agree to the terms and conditions')
             return
         }
+        const data = await fetchPost(CONFIRM_CREATE_KV_API_ROUTE, {current_address: multisigAddress})
         if (redirect && redirect.length > 0 && redirect !== asPath) {
             window.location.replace(`${PROFILE_CREATE_ROUTE}?redirectTo=${redirect}`)
         } else {

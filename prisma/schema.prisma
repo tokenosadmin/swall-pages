@@ -108,7 +108,7 @@ model profiles {
   website           String?
   bio               String?
   avatar            String?
-  status            String
+  status            String?
   joined            DateTime
   created_at        DateTime  @default(now())
   updated_at        DateTime  @updatedAt

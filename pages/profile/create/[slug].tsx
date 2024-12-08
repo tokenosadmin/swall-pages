@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { generateUniqueKey } from 'utils/crypto';
 import { CircularProgress } from '@mui/material';
 import Joi from 'joi';
-import { createProfileKV, fetchPost, getMainKV, getProfileKV } from "client";
+import { createProfileKV, fetchPost, getPreProfileKV, getProfileKV } from "client";
 import useTranslation  from "hooks/use-translation";
 import { useAtom } from "jotai";
 import { ravenAtom } from "atoms";
@@ -20,36 +20,17 @@ import { useRouter } from "next/router";
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in profile create  ' + JSON.stringify(context.resolvedUrl))
     const { slug } = context.params as { slug: string };
-    // let redirectTo = ''
-    // if ( context.query.redirectTo ) {
-    //   redirectTo = context.query.redirectTo as string
-    //   console.log('in redirect redirectTo ' + redirectTo)
-    // }
 
-    // let newProfile = ''
-    // if ( context.query.newProfile ) {
-    //     newProfile = context.query.newProfile as string
-    //     console.log('in newProfile ' + newProfile)
-    // }
-    
     let multisigAddress = slug
     //let existingProfile = await getProfileKV(multisigAddress) || null
     let nostr = await getNostrKV(slug)
     //console.log('in profile create existingProfile', existingProfile)
-    let mainRes = await getMainKV(multisigAddress)
+    let mainRes = await getPreProfileKV(multisigAddress)
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes
     }
     
-    // if (!nostr) {
-    //     return { 
-    //         redirect: {
-    //             destination: '/redirect?redirectTo=' + context.resolvedUrl,
-    //             permanent: false,
-    //         },
-    //     }
-    // }
     return { props: { multisigAddress, nostr: nostr, existingMain: existingMain } };
 }
 
@@ -97,6 +78,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     useEffect(() => {
         //console.log('in edit existingProfile', JSON.stringify(existingProfile))
         if (existingMain) {
+            console.log('in profile create existingMain ' + JSON.stringify(existingMain))
             setFullName(existingMain.name)
             //setUserName(existingMain.email)
             if (existingMain.email) {
@@ -107,9 +89,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 }
             }
             setEmail(existingMain.email)
-            setWebsite(existingMain.website)
-            setStatus(existingMain.status)
-            setBio(existingMain.bio)
+//            setWebsite(existingMain.website)
+//            setStatus(existingMain.status)
+            // setBio(existingMain.bio)
             setAvatar(existingMain.picture)
         }
         // TODO check keys exist and nostr pubkey and localstorage pubkey match
@@ -144,7 +126,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
 
     const handleStatusChange = (e: any) => {
         resetError()
-        //console.log(e.target.value)
+        console.log('in profile create handleStatusChange ' + e.target.value)
         setStatus(e.target.value)
     }
 
@@ -172,6 +154,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     };
     
     const onSubmit = async () => {
+        console.log('in profile create onSubmit ' + bio)
             resetError()
             const scheme = Joi.object({
                 fullName: Joi.string().required().messages({
@@ -187,7 +170,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                     'any.required': 'avatar is required'
                 }),
                 bio: Joi.string().required().messages({
-                    'any.required': 'bio is required',
+                    'any.required': 'About Me is required',
                     'string.empty': 'About Me cannot be empty'
                 }),
                 country: Joi.object().required().messages({
@@ -206,8 +189,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 setErrorMessage(validation.error.details[0].message);
                 return;
             }
-        try {
-            // let code = generateUniqueKey(7)
             let event = await raven?.updateProfile(metadata);
             console.log('in profile create event ' + JSON.stringify(country))
             let profile = {
@@ -226,16 +207,19 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 avatar: avatar,
             }
             let result = await fetchPost(PROFILE_CREATE_API_ROUTE, profile)
-            console.log('in profile create result ' + JSON.stringify(result))
+            // console.log('in profile create result ' + JSON.stringify(result))
+            // console.log('in profile create result ' + JSON.stringify(result.error))
+            if (result.error) {
+                setError(result.error)
+                setErrorMessage(result.error)
+                return
+            }
             await createProfileKV(multisigAddress, result)
             if (redirect && redirect.length > 0 && redirect !== asPath) { 
                 router.push(`${redirect}`);
             } else {
                 router.push(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`);
             }
-        } catch {
-            console.log(error)
-        }
     }
     
     if (loading) {
