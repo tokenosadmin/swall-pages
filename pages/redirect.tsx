@@ -2,6 +2,7 @@ import { getProfileKV } from "client";
 import { getMultisigKV } from "client/multisig";
 import { getNostrKV } from "client/nostr";
 import { getPasskeyKV } from "client/passkey";
+import Loading from "components/loading";
 import { AUTH_IDENTIFIER, CHANNEL_CREATE_ROUTE, CHANNEL_OVERVIEW_ROUTE, MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER, NEW_NOSTR_IDENTIFIER, NEW_PASSKEY_IDENTIFIER, NOSTR_CREATE_API_ROUTE, PASSKEY_CREATE_ROUTE, PROFILE_CREATE_ROUTE, RECOVERY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
@@ -96,7 +97,7 @@ export default withZkLoginSessionRequired( ({ session } : { session: any }) => {
     
     return (
         <div>
-            <h1>Redirecting...</h1>
+            <Loading text="Redirecting..." />
         </div>
     )
 })

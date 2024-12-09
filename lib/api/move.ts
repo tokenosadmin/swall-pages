@@ -43,6 +43,11 @@ if (!process.env.NEXT_PUBLIC_API_HOST) {
   console.warn("Warning: API_HOST is not set");
 }
 
+export const SHARE_HOST = process.env.NEXT_PUBLIC_SHARE_HOST || '';
+if (!process.env.NEXT_PUBLIC_SHARE_HOST) {
+  console.warn("Warning: SHARE_HOST is not set");
+}
+
 export const SUI_USD_PRICE_OBJECT_ID = process.env.NEXT_PUBLIC_SUI_USD_PRICE_OBJECT_ID || '';
 if (!process.env.NEXT_PUBLIC_SUI_USD_PRICE_OBJECT_ID) {
   console.warn("Warning: SUI_USD_PRICE_OBJECT_ID is not set");

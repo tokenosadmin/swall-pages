@@ -16,7 +16,6 @@ import BottomNav from "components/nav/BottomNav";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
 import { TbLicense } from "react-icons/tb";
 import { HiMiniUserGroup } from "react-icons/hi2";
-import { IoChatboxOutline } from "react-icons/io5";
 import { SlUserFollow, SlUserUnfollow} from "react-icons/sl";
 import * as Toast from '@radix-ui/react-toast';
 import { CHANNEL_CREATE_ROUTE, CHANNEL_DETAILS_ROUTE, CHAT_DM_ROUTE, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_GET_FOLLOWING_LIST_API_ROUTE, 

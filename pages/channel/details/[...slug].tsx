@@ -1,5 +1,5 @@
 import React,{ Fragment, useEffect, useState } from "react";
-import { checkRole, fetchPost, getChannelKV, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
+import { checkRole, checkShareKeyExistsKV, createShareKV, fetchPost, getChannelKV, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV, getShareKV } from "client";
 import { getNostrKV } from "client/nostr";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { ArrowLeftIcon, EllipsisVerticalIcon, MagnifyingGlassIcon} from "@heroicons/react/24/outline";
@@ -11,18 +11,16 @@ import { GetServerSideProps } from "next"
 import { useRouter } from "next/router";
 import { useAtom } from "jotai";
 import { ravenAtom } from "atoms";
-import BottomNav from "components/nav/BottomNav";
-import { IoIosSend } from "react-icons/io";
 import { TbLicense } from "react-icons/tb";
-import { LuBookMinus } from "react-icons/lu";
 import { HiMiniUserGroup } from "react-icons/hi2";
-import { IoChatboxOutline } from "react-icons/io5";
-import { SlUserFollow } from "react-icons/sl";
 import ChannelActions from "components/channel-actions-details";
 import ChannelPriceHistoryList from "components/channel-price-history-list";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
 import { getMultisigKV } from "client/multisig";
 import Loading from "components/loading";
+import ShareDrawer from "components/share-drawer";
+import { customAlphabet } from 'nanoid'
+import { API_HOST, SHARE_HOST } from "lib/api/move";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -47,31 +45,31 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 export default withZkLoginSessionRequired( ({session, owner, channel, memberTotal, licenseTotal, license} 
     : {session: any, owner: string, channel: any, memberTotal: any, licenseTotal: any, license: any}) => {
         const { user, localSession } = session
-        const [pubCopy, setPubCopy] = useState(false)
+        const [shareOpen, setShareOpen] = useState(false)
         const [loading, setLoading] = useState(true)
         const [open, setOpen] = useState(false)
         const [licensePrices, setLicensePrices] = useState<any[]>([])
         const [raven] = useAtom(ravenAtom);
         const [following, setFollowing] = useState(false)
         const [contact, setContact] = useState<any>(null)
-        const [multisigAddress, setMultisigAddress] = useState<string>('')
+        const [myAddress, setMyAddress] = useState<string>('')
         const [nostr, setNostr] = useState<any>(null)
         const [myProfile, setMyProfile] = useState<any>(null)
         const [isCreator, setIsCreator] = useState(false)
         const [isLicenseHolder, setIsLicenseHolder] = useState(false)
         const [isMember, setIsMember] = useState(false)
+        const [link, setLink] = useState<string>('')
         const router = useRouter();
-        //console.log('in channel details ' + JSON.stringify(memberTotal) + ' ' + JSON.stringify(licenseTotal))
-
-        let pub = ''
 
         useEffect(() => {
             const getData = async () => {
+                console.log('in getData ' + JSON.stringify(user))
+                console.log('in getData ' + JSON.stringify(nostr))
                 try {
                     if (user.wallet) {
                         let multisigAddress = await getMultisigKV(user.wallet)
                         if (multisigAddress) {
-                            setMultisigAddress(multisigAddress)
+                            setMyAddress(multisigAddress)
                         }
                         let nostr = await getNostrKV(multisigAddress)
                         if (nostr) {
@@ -103,8 +101,31 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
         }, [user.wallet])
     
 
-        const handleShareClick = () => {
-            console.log('in handle share click')
+        const handleShareClick = async () => {
+           // console.log('in handle share click')
+            let keyExists = await checkShareKeyExistsKV(myAddress, channel.event_id)
+            if (keyExists && keyExists.length > 0) {
+                let key = keyExists[0]
+                console.log('key', key)
+                if (key) {
+                    let code = key.split(':')[2]
+                    let sharedLink = `${SHARE_HOST}/${code}`
+                    setLink(sharedLink)
+                    setShareOpen(true)
+                }
+            } else {
+                const nanoid = customAlphabet(
+                    '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+                    6
+                )
+                let shareID = nanoid()
+                let sharedLink = `${SHARE_HOST}/${shareID}`
+                let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${myAddress}`
+                let result = await createShareKV(myAddress, channel.event_id, shareID, originalLink)
+                console.log('result', result)
+                setLink(sharedLink)
+                setShareOpen(true)
+            }
         }
 
         if (loading) {
@@ -130,6 +151,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
                             <div onClick={handleShareClick} className="flex">
                                 <IoShareSocialOutline  className="w-6 h-6 text-sky"/>  
                             </div>
+                            <ShareDrawer shareOpen={shareOpen} onShareOpenChange={setShareOpen} link={link}/>
                             <Popover.Root>
                             <Popover.Trigger asChild>
                                 <EllipsisVerticalIcon className="w-6 h-6 text-sky"/>
@@ -194,7 +216,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
                             </div>
                         </div>
                         <ChannelActions isCreator={isCreator} isLicenseHolder={isLicenseHolder} isMember={isMember} channel={channel} nostr={nostr} 
-                        multisigAddress={multisigAddress} session={session} license={license} owner={owner} onLoadingChange={setLoading}/>
+                        multisigAddress={myAddress} session={session} license={license} owner={owner} onLoadingChange={setLoading}/>
                         {/* <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">

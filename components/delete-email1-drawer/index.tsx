@@ -21,21 +21,10 @@ const DeleteEmail1Drawer = ({email1DeleteOpen, onEmail1DeleteOpenChange, onEmail
 
     return (
         <Drawer.Root dismissible={false} open={email1DeleteOpen}>
-        {/* <Drawer.Trigger className="w-full">
-        <div className="flex justify-between items-center w-full">
-            <div onClick={() => setEmail1Delete(true)} className="flex justify-between items-center w-full">
-                <div className="text-violet-950 text-base font-normal font-default">{email1.email}</div>
-                <div className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
-                    <MinusCircleIcon className="w-6 h-6 text-white"/>
-                </div> 
-            </div>
-        </div>
-        </Drawer.Trigger> */}
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
-            <Drawer.Title className="text-white">Payment</Drawer.Title>
             <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
-                <div className="text-white text-xl font-bold font-default p-5">Delete Recovery Email</div>
+                <Drawer.Title className="text-white text-xl font-bold font-default p-5">Delete Recovery Email</Drawer.Title>
                 <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to delete this recovery email?</div>
                 <div className="text-white text-sm font-normal font-default px-5 mt-2">Deleting this email will remove it from your security setup. To keep your multi-signature protection active, you’ll need to add a new recovery email after the deletion.</div>
                 <div className="flex justify-around mt-20">

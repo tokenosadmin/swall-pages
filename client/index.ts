@@ -16,7 +16,10 @@ import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANN
     RECOVERY_PRE_PROFILE_RETRIEVE_KV_API_ROUTE, 
     SETTINGS_RELAY_GET_IN_USE_KV_API_ROUTE, 
     SETTINGS_RELAY_GET_KV_API_ROUTE, SETTINGS_RELAY_GET_RECOMMEND_KV_API_ROUTE, SETTINGS_RELAY_MUTATE_IN_USE_KV_API_ROUTE, SETTINGS_RELAY_MUTATE_KV_API_ROUTE, 
-    SETTINGS_RELAY_MUTATE_RECOMMEND_KV_API_ROUTE} from 'const';
+    SETTINGS_RELAY_MUTATE_RECOMMEND_KV_API_ROUTE,
+    SHARE_CHECK_KEY_EXISTS_KV_API_ROUTE,
+    SHARE_CREATE_KV_API_ROUTE,
+    SHARE_GET_KV_API_ROUTE} from 'const';
 import * as passkey from './passkey'
 import * as nostr from './nostr'
 
@@ -365,7 +368,43 @@ export const getLicenseTotalKV = async (channel_event_id: string) => {
     const data = await result.json();
    // console.log('license total', data);
     return data
-} 
+}
+
+export const checkShareKeyExistsKV = async (myAddress: string, identifier: string) => {
+    const result = await fetch(`${API_HOST}${SHARE_CHECK_KEY_EXISTS_KV_API_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({myAddress: myAddress, identifier: identifier}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    return data
+}
+
+export const getShareKV = async (key: string,) => {
+    const result = await fetch(`${API_HOST}${SHARE_GET_KV_API_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({key: key}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    return data
+}
+
+export const createShareKV = async (myAddress: string, identifier: string, shareID: string, originalLink: string) => {
+    const result = await fetch(`${API_HOST}${SHARE_CREATE_KV_API_ROUTE}`, {
+        method: "POST",
+        body: JSON.stringify({myAddress: myAddress, identifier: identifier, shareID: shareID, originalLink: originalLink}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    return data
+}
 
 export const getLicenseByChannel = async (multisigAddress: string, channel_event_id: string) => {
     const result = await fetch(`${API_HOST}${LICENSE_GET_BY_CHANNEL_API_ROUTE}`, {

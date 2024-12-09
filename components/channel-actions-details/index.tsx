@@ -156,9 +156,9 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 channel_event_id: channel.event_id,
             }
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKVBody)
-            console.log('in license kv', JSON.stringify(licenseKVRes))
+            //console.log('in license kv', JSON.stringify(licenseKVRes))
             let licenseTotal = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
-            console.log(licenseTotal)
+           // console.log(licenseTotal)
             let channelReq = {
                 licenseSUIPrice: licenseCreatedData.price as number / SUI_MIST,
                 licenseUSDPrice: licenseCreatedData.price as number / SUI_MIST * suiPrice,

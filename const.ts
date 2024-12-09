@@ -340,6 +340,12 @@ export const CHAT_GET_MY_DMs_API_ROUTE = '/api/dm/getMyDMs'
 export const REPLY_MUTATE_API_ROUTE = '/api/reply/mutate'
 export const REPLY_GET_MY_REPLIES_API_ROUTE = '/api/reply/getMyReplies'
 
+// share
+export const SHARE_GET_KV_API_ROUTE = '/api/share/getkv'
+export const SHARE_CHECK_KEY_EXISTS_KV_API_ROUTE = '/api/share/checkKeyExists'
+export const SHARE_CREATE_KV_API_ROUTE = '/api/share/createkv'
+export const SHARE_SUFFIX = 'share'
+
 export interface CountryType {
     code: string;
     label: string;

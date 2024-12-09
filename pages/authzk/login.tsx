@@ -37,9 +37,9 @@ export default withNewZkLoginSession(
     const newEmail2 = router.query[NEW_EMAIL2_IDENTIFIER];
     const [welcomeMessage, setWelcomeMessage] = useState<string>('Checking device...');
     const { isMobile = false, userAgentString ,userAgent } = useUserAgent();
-    //const isMobile = true
-    //const userAgentString = ''
-    //const userAgent = ''
+    // const isMobile = true
+    // const userAgentString = ''
+    // const userAgent = ''
     let redirectTo = ''
 
 

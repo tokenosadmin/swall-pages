@@ -247,9 +247,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                 multisigAddress: multisigAddress,
                 channel_event_id: channel.event_id,
             }
-            console.log('in license kv', JSON.stringify(licenseKV))
+            //console.log('in license kv', JSON.stringify(licenseKV))
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_REMOVEKV_API_ROUTE}`, licenseKV)
-            console.log('in license kv', JSON.stringify(licenseKVRes))
+            //console.log('in license kv', JSON.stringify(licenseKVRes))
             
             let totalRes = {
                 multisigAddress: multisigAddress

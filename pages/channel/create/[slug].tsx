@@ -466,7 +466,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 channel_event_id: channelEvent.id,
             }
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKVBody)
-            console.log('in license kv', JSON.stringify(licenseKVRes))
+            //console.log('in license kv', JSON.stringify(licenseKVRes))
 
             // member
             let memberBody = {

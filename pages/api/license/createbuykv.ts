@@ -9,13 +9,7 @@ export default async function handler(
   response: NextApiResponse,
 ) {
 
+   const data = await kvclient.set(`${request.body.multisigAddress}:${request.body.channelEventID}:${CHANNEL_SUFFIX}:buy`, request.body.channel);
  
-  //const multisig = await kvclient.get(`${request.body.wallet}_multisig`);
-
-//  const data = await kvclient.set(`${request.body.multisigAddress}:${request.body.channelID}:${request.body.channelPoolID}:${CHANNEL_SUFFIX}`, request.body.channel);
-  const data = await kvclient.set(`${request.body.multisigAddress}:${request.body.channelEventID}:${CHANNEL_SUFFIX}:buy`, request.body.channel);
- 
-
- 
-  return response.status(200).json({ data });
+    return response.status(200).json({ data });
 }
