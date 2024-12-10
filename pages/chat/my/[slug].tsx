@@ -22,20 +22,19 @@ const tabs = [
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
 
-    let multisigAddress = slug
-    let nostrRes = await getNostrKV(multisigAddress)
-    let profileRes = await getProfileKV(multisigAddress)
+    let myAddress = slug
+    let profileRes = await getProfileKV(myAddress)
     let myProfile = null
     if (profileRes) {
         myProfile = profileRes
     }
     
-    return { props: { multisigAddress, myProfile } };
+    return { props: { myAddress, myProfile } };
 }
 
 export default withZkLoginSessionRequired(
-    ({session, multisigAddress, myProfile}: 
-        {session: any, multisigAddress: string, myProfile: any}) => {
+    ({session, myAddress, myProfile}: 
+        {session: any, myAddress: string, myProfile: any}) => {
         const [activeIndex, setActiveIndex] = useState(0);
         const [search, setSearch] = useState(false);
 
@@ -83,28 +82,17 @@ export default withZkLoginSessionRequired(
                         <TabPanel key={tab.id}>
                             {tab.id == 0 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    <MyDMs multisigAddress={multisigAddress} existingProfile={myProfile}/>
+                                    <MyDMs myAddress={myAddress} existingProfile={myProfile}/>
                                 </div>)
                             }
                             {tab.id == 1 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                     <MyChannelChats multisigAddress={multisigAddress} myProfile={myProfile}/> 
+                                     <MyChannelChats myAddress={myAddress} myProfile={myProfile}/> 
                                 </div>
                             )}
                             {tab.id == 2 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    <MyChatsReplyList multisigAddress={multisigAddress} existingProfile={myProfile}/>
-                                            {/* {licenses && licenses.map(t => (
-                                                <div className="w-44 h-auto shadow-lg">
-                                                    <div className="bg-yellow w-44 h-32">
-
-                                                    </div>
-                                                    <div className="text-base font-semibold font-default text-purpple">{t.name}</div>
-                                                    <div className="text-sm font-normal font-default text-purpple">{t.current_price} Current Price</div>
-                                                    <div className="text-sm font-normal font-default text-purppl">{t.bought_price} Bought Price</div>
-                                                </div>
-                                                )
-                                            )} */}
+                                    <MyChatsReplyList myAddress={myAddress} existingProfile={myProfile}/>
                                 </div>
                             )}
                         </TabPanel>

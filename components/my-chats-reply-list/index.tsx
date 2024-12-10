@@ -13,7 +13,7 @@ import Loading from "components/loading";
 
 const dummyChats = [{id: 1}, {id: 2}]
 
-const MyChatsReplyList = ( { multisigAddress, existingProfile }: { multisigAddress: string, existingProfile: any } ) => {
+const MyChatsReplyList = ( { myAddress, existingProfile }: { myAddress: string, existingProfile: any } ) => {
   const [replies, setReplies] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
@@ -22,7 +22,7 @@ const MyChatsReplyList = ( { multisigAddress, existingProfile }: { multisigAddre
 
   const fetchMoreData = () => {
     axios
-      .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: page, pageSize: 20 })
+      .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
       .then((res) => {
         //setItems(res.data)
         if (res.data.length === 0) {
@@ -41,7 +41,7 @@ const MyChatsReplyList = ( { multisigAddress, existingProfile }: { multisigAddre
   useEffect(() => {
     const getData = async () => {
       axios
-          .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
+          .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { myAddress: myAddress,  currentPage: 1, pageSize: 20 })
           .then((res) => {
             //console.log('in my contacts ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
@@ -54,7 +54,7 @@ const MyChatsReplyList = ( { multisigAddress, existingProfile }: { multisigAddre
           .catch((err) => console.log(err));
     }
     getData();
-  }, [multisigAddress]);
+  }, [myAddress]);
 
   if (loading) {
     return <Loading text="Loading chats..." />

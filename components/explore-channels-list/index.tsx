@@ -8,7 +8,7 @@ import ExploreChannelsListItem from "components/explore-channel-list-item";
 import { CHANNEL_EXPLORE_API_ROUTE } from "const";
 import Loading from "components/loading";
 
-const ExploreChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
+const ExploreChannelsList = ({myAddress}: {myAddress: string}) => {
   const [channels, setChannels] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
@@ -16,7 +16,7 @@ const ExploreChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
 
   const fetchMoreData = () => {
     axios
-      .post(CHANNEL_EXPLORE_API_ROUTE, { multisigAddress: multisigAddress,  currentPage: page, pageSize: 20 })
+      .post(CHANNEL_EXPLORE_API_ROUTE, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
       .then((res) => {
         //console.log('in my home following ' + JSON.stringify(res.data))
         //setItems(res.data)
@@ -37,7 +37,7 @@ const ExploreChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
     const getData = async () => {
       //console.log('in my transaction ' + currentPage)
       axios
-          .post(CHANNEL_EXPLORE_API_ROUTE, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20})
+          .post(CHANNEL_EXPLORE_API_ROUTE, { myAddress: myAddress,  currentPage: 1, pageSize: 20})
           .then((res) =>{
             if (res.data.length === 0) {
               setHasMore(false);
@@ -49,7 +49,7 @@ const ExploreChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
           .catch((err) => console.log(err));
     }
     getData();
-  }, [multisigAddress]);
+  }, [myAddress]);
 
   // const handleLoading = (loading: boolean) => {
   //   setLoading(loading)
@@ -76,7 +76,7 @@ const ExploreChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
         className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
       >
             {channels && channels.map(c => (
-                <ExploreChannelsListItem channel={c} multisigAddress={multisigAddress} />
+                <ExploreChannelsListItem channel={c} myAddress={myAddress} />
                 ))}
       </div>
     </InfiniteScroll>

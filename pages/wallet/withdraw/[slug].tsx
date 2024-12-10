@@ -16,6 +16,7 @@ import { sui } from "lib/api/shinami";
 import { useWithdrawMutation } from "lib/hooks/api";
 import WithdrawSecurityDrawer from "components/withdraw-security-drawer";
 import { SUI_USD_PRICE_OBJECT_ID } from "lib/api/move";
+import Loading from "components/loading";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -167,7 +168,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
     }
 
     if (isWithdrawPending) {
-        return <div>Loading...</div>
+        return <Loading text="Withdrawing..."/>
     }
 
     if (confirm) {

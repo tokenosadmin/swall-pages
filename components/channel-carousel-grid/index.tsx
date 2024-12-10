@@ -9,7 +9,7 @@ import { HiMiniUserGroup } from "react-icons/hi2";
 import { CHANNEL_ROLE_CHECK, LICENSE_CAHNNEL_TOTAL_API_ROUTE, LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
 
 
-export default function ChannelCarouselGrid({multisigAddress, channel}: {multisigAddress: any, channel: any}) {
+export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: any, channel: any}) {
     const router = useRouter()
     const [memberTotal, setMemberTotal] = useState(0)
     const [licenseTotal, setLicenseTotal] = useState(0)
@@ -37,7 +37,7 @@ export default function ChannelCarouselGrid({multisigAddress, channel}: {multisi
               .catch((err) => console.log(err))
 
             axios
-              .post(CHANNEL_ROLE_CHECK, { channel_event_id: channel.channel_event_id, owner: multisigAddress })
+              .post(CHANNEL_ROLE_CHECK, { channel_event_id: channel.channel_event_id, owner: myAddress })
               .then((res) => {
                 //console.log(res.data)
                 setRole(res.data)
@@ -46,7 +46,7 @@ export default function ChannelCarouselGrid({multisigAddress, channel}: {multisi
 
         }
         getData()
-    }, [multisigAddress, channel.channel_event_id]);
+    }, [myAddress, channel.channel_event_id]);
 
     useEffect(() => {
         if (role && role.isMember) {

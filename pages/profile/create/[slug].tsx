@@ -3,8 +3,6 @@ import ImageUploading from 'react-images-uploading'
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { ArrowLeftIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
 import { useEffect, useState } from "react";
-import { generateUniqueKey } from 'utils/crypto';
-import { CircularProgress } from '@mui/material';
 import Joi from 'joi';
 import { createProfileKV, fetchPost, getPreProfileKV, getProfileKV } from "client";
 import useTranslation  from "hooks/use-translation";
@@ -23,22 +21,22 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in profile create  ' + JSON.stringify(context.resolvedUrl))
     const { slug } = context.params as { slug: string };
 
-    let multisigAddress = slug
-    //let existingProfile = await getProfileKV(multisigAddress) || null
-    let nostr = await getNostrKV(slug)
+    let myAddress = slug
+    //let existingProfile = await getProfileKV(myAddress) || null
+    let nostr = await getNostrKV(myAddress)
     //console.log('in profile create existingProfile', existingProfile)
-    let mainRes = await getPreProfileKV(multisigAddress)
+    let mainRes = await getPreProfileKV(myAddress)
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes
     }
     
-    return { props: { multisigAddress, nostr: nostr, existingMain: existingMain } };
+    return { props: { myAddress, nostr: nostr, existingMain: existingMain } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, existingMain} 
-    : {session: any, multisigAddress: string, nostr: any, existingMain: any}) => {
+export default withZkLoginSessionRequired( ({session, myAddress, nostr, existingMain} 
+    : {session: any, myAddress: string, nostr: any, existingMain: any}) => {
     
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
 
@@ -199,7 +197,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 pubkey: nostr.pub,
                 event_id: event!.id,
                 current_address: user.wallet,
-                multisig_address: multisigAddress,
+                multisig_address: myAddress,
                 country_code: country.code,
                 full_name: fullName,
                 user_name: userName,
@@ -218,11 +216,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 setErrorMessage(result.error)
                 return
             }
-            await createProfileKV(multisigAddress, result)
+            await createProfileKV(myAddress, result)
             if (redirect && redirect.length > 0 && redirect !== asPath) { 
                 router.push(`${redirect}`);
             } else {
-                router.push(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`);
+                router.push(`${PROFILE_DETAILS_ROUTE}/${myAddress}`);
             }
     }
     

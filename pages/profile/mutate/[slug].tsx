@@ -1,4 +1,4 @@
-import { DEFAULT_AVATAR, NOSTR_IMPORT_ROUTE, PROFILE_CREATE_API_ROUTE } from "const"
+import { DEFAULT_AVATAR, NOSTR_IMPORT_ROUTE, PROFILE_CREATE_API_ROUTE, PROFILE_DETAILS_ROUTE } from "const"
 import ImageUploading from 'react-images-uploading'
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { ArrowLeftIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
@@ -24,23 +24,23 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
         console.log('in newProfile ' + newProfile)
     }
     
-    let multisigAddress = slug
-    let nostr = await getNostrKV(slug)
-    let existingProfile = await getProfileKV(multisigAddress) || null
+    let myAddress = slug
+    let nostr = await getNostrKV(myAddress)
+    let existingProfile = await getProfileKV(myAddress) || null
 
     //console.log('in profile create existingProfile', existingProfile)
-    let mainRes = await getPreProfileKV(multisigAddress)
+    let mainRes = await getPreProfileKV(myAddress)
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes
     }
-    return { props: { multisigAddress, nostr: nostr, newProfile: newProfile, 
+    return { props: { myAddress, nostr: nostr, newProfile: newProfile, 
         existingProfile: existingProfile, existingMain: existingMain } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, existingProfile} 
-    : {session: any, multisigAddress: string, nostr: any, existingProfile: any}) => {
+export default withZkLoginSessionRequired( ({session, myAddress, nostr, existingProfile} 
+    : {session: any, myAddress: string, nostr: any, existingProfile: any}) => {
 
     const [email, setEmail] = useState('')
     const [fullName, setFullName] = useState('')
@@ -177,12 +177,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                 updated_at: new Date()
             }
             await fetchPost(PROFILE_CREATE_API_ROUTE, JSON.stringify(profile))
-            await createProfileKV(multisigAddress, profile)
-            //console.log('in account ' + JSON.stringify(profile))
-            // Promise.all()
-           // window.location.href = '/profile/details'
-            //console.log('in account ' + JSON.stringify(profile))
-            //window.location.href = '/profile/details'
+            await createProfileKV(myAddress, profile)
         }
     
         if (loading) {
@@ -322,7 +317,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                     <div onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex">
                         <div className="Label text-center text-white text-base font-bold font-default">Edit</div>
                     </div>
-                    <div onClick={() => window.location.replace(`/profile/${multisigAddress}`)} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
+                    <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${myAddress}`)} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
                         <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
                     </div>
                 </div>

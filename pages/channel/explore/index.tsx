@@ -1,4 +1,6 @@
+import { checkMultisigExists } from "client";
 import { getMultisigKV } from "client/multisig";
+import Loading from "components/loading";
 import { CHANNEL_EXPLORE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
@@ -13,12 +15,14 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     useEffect(() => {
         // TODO: check if multisig exists based on user.wallet
         const checkMultisig = async () => {
-            const multisig = await getMultisigKV(user.wallet);
-            //console.log('multisig', JSON.stringify(multisig))
-            if(multisig) {
-                window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${multisig}`);
-            } else {
-                window.location.replace(`/redirect?redirectTo=${asPath}`);
+            // const multisig = await getMultisigKV(user.wallet);
+            // if(multisig) {
+            //     window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${multisig}`);
+            // } else {
+            //     window.location.replace(`/redirect?redirectTo=${asPath}`);
+            // }
+            if (user && user.wallet) {
+                await checkMultisigExists(user.wallet, CHANNEL_EXPLORE_ROUTE, asPath);
             }
         }
         checkMultisig();
@@ -26,7 +30,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     
     return (
         <div>
-            <h1>Loading Channel</h1>
+            <Loading text="Loading Explore Channels..." />
         </div>
     )
 })

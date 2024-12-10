@@ -15,12 +15,6 @@ import { RelayDict } from "types";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
-    //let recommendedRelays = await getRecommendedRelaysKV(slug)
-    // if (!relays) {
-    //     let res = await mutateRelaysKV(DEFAULT_RELAYS)
-    //     //console.log('mutate relays kv', res)
-    //     relays = await getRelaysKV()
-    // }
     let myAddress = slug
     return { props: { myAddress } }
 }

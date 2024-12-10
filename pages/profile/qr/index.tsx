@@ -1,3 +1,4 @@
+import { checkMultisigExists } from "client";
 import { getMultisigKV } from "client/multisig";
 import Loading from "components/loading";
 import { PROFILE_CREATE_ROUTE, PROFILE_QR_ROUTE, RECOVERY_CREATE_ROUTE } from "const";
@@ -15,12 +16,13 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
         const checkMultisig = async () => {
 
             if (user && user.wallet) {
-                const multisig = await getMultisigKV(user.wallet);
-                if(multisig) {
-                    router.push(`${PROFILE_QR_ROUTE}/${multisig}`);
-                } else {
-                    router.push(`${RECOVERY_CREATE_ROUTE}?redirectTo=${asPath}`);
-                }
+                // const multisig = await getMultisigKV(user.wallet);
+                // if(multisig) {
+                //     router.push(`${PROFILE_QR_ROUTE}/${multisig}`);
+                // } else {
+                //     router.push(`${RECOVERY_CREATE_ROUTE}?redirectTo=${asPath}`);
+                // }
+                await checkMultisigExists(user.wallet, PROFILE_QR_ROUTE, asPath);
             }
         }
         checkMultisig();

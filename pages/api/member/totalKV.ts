@@ -9,7 +9,7 @@ export default async function handler (
   response: NextApiResponse,
 ) {
     //console.log('in member totalKV')
-    const keys = await kvclient.keys(`*:${request.body.multisigAddress}:member:total`);
+    const keys = await kvclient.keys(`*:${request.body.myAddress}:member:total`);
     let total = keys.length
     
 

@@ -1,3 +1,4 @@
+import { checkMultisigExists } from "client";
 import { getMultisigKV } from "client/multisig";
 import { CHANNEL_CREATE_ROUTE, CHAT_MY_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
@@ -13,13 +14,14 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     useEffect(() => {
         // TODO: check if multisig exists based on user.wallet
         const checkMultisig = async () => {
-            if (user.wallet) {
-                const multisig = await getMultisigKV(user.wallet);
-                if(multisig) {
-                    router.push(`${CHAT_MY_ROUTE}/${multisig}`);
-                } else {
-                    router.push(`/redirect?redirectTo=${asPath}`);
-                }
+            if ( user && user.wallet) {
+                // const multisig = await getMultisigKV(user.wallet);
+                // if(multisig) {
+                //     router.push(`${CHAT_MY_ROUTE}/${multisig}`);
+                // } else {
+                //     router.push(`/redirect?redirectTo=${asPath}`);
+                // }
+                await checkMultisigExists(user.wallet, CHAT_MY_ROUTE, asPath)
             }
         }
         checkMultisig();

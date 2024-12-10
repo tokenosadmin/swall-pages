@@ -1,5 +1,5 @@
 import React,{ Fragment, useEffect, useState } from "react";
-import { checkRole, fetchPost, getChannelByEventId, getChannelKV, getContactByAddressIdentifier, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberByAddressIdentifier, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
+import { checkRole, checkShareKeyExistsKV, createShareKV, fetchPost, getChannelByEventId, getChannelKV, getContactByAddressIdentifier, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberByAddressIdentifier, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
 import { getNostrKV } from "client/nostr";
 import Image from "next/image";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
@@ -21,12 +21,16 @@ import * as Toast from '@radix-ui/react-toast';
 import { CHANNEL_CREATE_ROUTE, CHANNEL_DETAILS_ROUTE, CHAT_DM_ROUTE, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_GET_FOLLOWING_LIST_API_ROUTE, 
     CONTACT_UNFOLLOW_API_ROUTE, DEFAULT_PICTURE, PROFILE_QR_ROUTE } from "const";
 import { truncateMiddle } from "utils/truncate";
+import { customAlphabet } from 'nanoid'
 import MyPostsGallery from "components/posts-gallery";
 import MyChannelsGallery from "components/channels-gallery";
 import ContactPostsList from "components/contact-posts-list";
 import ContactChannelsList from "components/contact-channels-list";
 import { nip19 } from "nostr-tools";
 import { getMultisigKV } from "client/multisig";
+import { API_HOST } from "lib/api/move";
+import { SHARE_HOST } from "lib/api/move";
+import ShareDrawer from "components/share-drawer";
 
 const tabs = [
     {id: 0, name: 'Posts'},
@@ -62,16 +66,15 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
         const { user, localSession } = session
         const [pubCopy, setPubCopy] = useState(false)
         const [loading, setLoading] = useState(true)
-        const [open, setOpen] = useState(false)
-        const [licensePrices, setLicensePrices] = useState<any[]>([])
         const [raven] = useAtom(ravenAtom);
         const [following, setFollowing] = useState(false)
         const [follower_address, setFollowerAddress] = useState<string>('')
         const [follower_profile, setFollowerProfile] = useState<any>(null)
-        const [contact, setContact] = useState<any>(null)
         const [nostr, setNostr] = useState<any>(null)
         const router = useRouter();
         const [activeIndex, setActiveIndex] = useState(0)
+        const [link, setLink] = useState<string>('')
+        const [shareOpen, setShareOpen] = useState(false)
        // console.log('in channel details ' + JSON.stringify(memberTotal) + ' ' + JSON.stringify(licenseTotal))
 
         let pub = ''
@@ -167,11 +170,8 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                 tags.push(tag)
                 
             }
-            //console.log(tags)
-            // create follow event
             let event = await raven?.follow(tags)
 
-            // insert into contact table
             let contact = {
                 following_multisig_address: following_address,
                 following_pubkey: creator.pubkey,
@@ -187,9 +187,32 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
             setFollowing(true)
         }
     
-        const handleShareClick = () => {
-            console.log('in handle share click')
-        }
+        const handleShareClick = async () => {
+            // console.log('in handle share click')
+             let keyExists = await checkShareKeyExistsKV(follower_address, channel.event_id)
+             if (keyExists && keyExists.length > 0) {
+                 let key = keyExists[0]
+                 console.log('key', key)
+                 if (key) {
+                     let code = key.split(':')[2]
+                     let sharedLink = `${SHARE_HOST}/${code}`
+                     setLink(sharedLink)
+                     setShareOpen(true)
+                 }
+             } else {
+                 const nanoid = customAlphabet(
+                     '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+                     6
+                 )
+                 let shareID = nanoid()
+                 let sharedLink = `${SHARE_HOST}/${shareID}`
+                 let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${follower_address}`
+                 let result = await createShareKV(follower_address, channel.event_id, shareID, originalLink)
+                 console.log('result', result)
+                 setLink(sharedLink)
+                 setShareOpen(true)
+             }
+         }
 
         return (
             <div className="w-screen h-auto">
@@ -206,23 +229,24 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                             <div onClick={handleShareClick} className="flex">
                                 <IoShareSocialOutline  className="w-6 h-6 text-sky"/>  
                             </div>
+                            <ShareDrawer shareOpen={shareOpen} onShareOpenChange={setShareOpen} link={link}/>
                             <Popover.Root>
-                            <Popover.Trigger asChild>
-                                <EllipsisVerticalIcon className="w-6 h-6 text-sky"/>
-                            </Popover.Trigger>
-                            <Popover.Portal>
-                                <Popover.Content className="bg-sky rounded-md focus:outline-none" side='left' align='start' alignOffset={30}>
-                                    <div className="border-b border-white flex items-center px-2 py-1">
-                                        <MagnifyingGlassIcon className="w-4 h-4 text-white"/>
-                                        <div className="text-white font-default font-semibold text-base px-2 py-1">Search</div>
-                                    </div>
-                                    <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)} className="border-b border-white">
-                                        <div className="text-white font-default font-semibold text-base p-2">About Channel</div>
-                                    </div>
-                                    {/* <div className="text-white font-default font-semibold text-base px-2 py-1">Creator Bio</div> */}
-                                </Popover.Content>
-                            </Popover.Portal>
-                        </Popover.Root>  
+                                <Popover.Trigger asChild>
+                                    <EllipsisVerticalIcon className="w-6 h-6 text-sky"/>
+                                </Popover.Trigger>
+                                <Popover.Portal>
+                                    <Popover.Content className="bg-sky rounded-md focus:outline-none" side='left' align='start' alignOffset={30}>
+                                        <div className="border-b border-white flex items-center px-2 py-1">
+                                            <MagnifyingGlassIcon className="w-4 h-4 text-white"/>
+                                            <div className="text-white font-default font-semibold text-base px-2 py-1">Search</div>
+                                        </div>
+                                        <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)} className="border-b border-white">
+                                            <div className="text-white font-default font-semibold text-base p-2">About Channel</div>
+                                        </div>
+                                        {/* <div className="text-white font-default font-semibold text-base px-2 py-1">Creator Bio</div> */}
+                                    </Popover.Content>
+                                </Popover.Portal>
+                            </Popover.Root>  
                         </div>
                     </div>
                 </div>

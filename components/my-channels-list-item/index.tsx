@@ -1,6 +1,6 @@
 
 import axios from "axios";
-import { CHANNEL_DETAILS_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
+import { CHANNEL_DETAILS_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { FaBookmark } from "react-icons/fa";
@@ -8,7 +8,7 @@ import { HiMiniUserGroup } from "react-icons/hi2";
 import { TbLicense } from "react-icons/tb";
 
 
-export default function MyChannelsListItem({channel, multisigAddress}: {channel: any, multisigAddress: any}) {
+export default function MyChannelsListItem({channel, myAddress}: {channel: any, myAddress: any}) {
     const router = useRouter()
     const [memberTotal, setMemberTotal] = useState(0)
     const [licenseTotal, setLicenseTotal] = useState(0)
@@ -17,7 +17,7 @@ export default function MyChannelsListItem({channel, multisigAddress}: {channel:
         const getData = async () => {
             //console.log(JSON.stringify(channel))
             axios
-              .post(MEMBER_CHANNEL_TOTAL_API_ROUTE, { multisigAddress: multisigAddress, channel_event_id: channel.channel_event_id })
+              .post(MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.channel_event_id })
               .then((res) => {
                 //console.log(res.data)
                 setMemberTotal(res.data) 
@@ -25,7 +25,7 @@ export default function MyChannelsListItem({channel, multisigAddress}: {channel:
               .catch((err) => console.log(err))
 
             axios
-              .post(LICENSE_CAHNNEL_TOTAL_API_ROUTE, { multisigAddress: multisigAddress, channel_event_id: channel.channel_event_id })
+              .post(LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.channel_event_id })
               .then((res) => {
                 //console.log(res.data)
                 setLicenseTotal(res.data)
@@ -34,7 +34,7 @@ export default function MyChannelsListItem({channel, multisigAddress}: {channel:
 
         }
         getData()
-    }, [multisigAddress]);
+    }, [channel]);
 
     return (
         <div onClick={() => router.push(`${POST_CHANNEL_ROUTE}/${channel.channel_event_id}/${channel.owner}`)} key={channel.id} className="flex shadow-md mt-2 px-2 py-2 gap-x-2">

@@ -6,35 +6,35 @@ import { useRouter } from "next/router";
 import ChannelOverViewLicenseItem from "components/channel-overview-license-item";
 import Loading from "components/loading";
 
-const ChannelOverviewLicenseList = ({multisigAddress}: {multisigAddress: string}) => {
+const ChannelOverviewLicenseList = ({myAddress}: {myAddress: string}) => {
   const [keys, setKeys] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
   const router = useRouter()
 
-  const fetchMoreData = () => {
-    axios
-      .post('/api/license/totalKV', { multisigAddress,  currentPage: page, pageSize: 20 })
-      .then((res) => {
-        //setItems(res.data)
-        if (res.data.length === 0) {
-          setHasMore(false);
-        }  else {
-            setKeys((prevItems) => [...prevItems, ...res.data.licneses]);
-        }
-      })
-      .catch((err) => console.log(err));
-      setLoading(false)
-    setPage((prevPage) => prevPage + 1);
-  };
+  // const fetchMoreData = () => {
+  //   axios
+  //     .post('/api/license/totalKV', { myAddress,  currentPage: page, pageSize: 20 })
+  //     .then((res) => {
+  //       //setItems(res.data)
+  //       if (res.data.length === 0) {
+  //         setHasMore(false);
+  //       }  else {
+  //           setKeys((prevItems) => [...prevItems, ...res.data.licneses]);
+  //       }
+  //     })
+  //     .catch((err) => console.log(err));
+  //     setLoading(false)
+  //   setPage((prevPage) => prevPage + 1);
+  // };
 
 
 
   useEffect(() => {
     const getData = async () => {
       axios
-          .post('/api/license/totalKV', { multisigAddress })
+          .post('/api/license/totalKV', { myAddress })
           .then((res) => {
             //console.log('in license list ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
@@ -48,7 +48,7 @@ const ChannelOverviewLicenseList = ({multisigAddress}: {multisigAddress: string}
           .catch((err) => console.log(err));
     }
     getData();
-  }, [multisigAddress]);
+  }, [myAddress]);
 
   if (loading) {
     return <Loading text="Loading license list..." />

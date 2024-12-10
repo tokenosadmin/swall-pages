@@ -16,7 +16,6 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
 
     let myAddress = slug
-   /// let nostr = await getNostrKV(slug)
     let existingProfile = await getProfileKV(myAddress)
 
     return { props: { myAddress, existingProfile: existingProfile } };

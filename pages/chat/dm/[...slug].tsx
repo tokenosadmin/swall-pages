@@ -18,25 +18,12 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let toAddress = slug[1]
 
     let toProfileRes = await getProfileKV(toAddress)
-    
-
-    //let toProfileRes = await getProfileKV(toAddress, nostrRes.pub)
-   // let fromProfileRes = await getProfileKV(fromAddress, nostrRes.pub)
 
     let toProfile = null
-    // let fromProfile = null
-    // let nostr = null
+
     if (toProfileRes) {
         toProfile = toProfileRes
     }
-    // if (fromProfileRes) {
-    //     fromProfile = fromProfileRes
-    // }
-    // let nostr = null
-    // let nostrRes = await getNostrKV(toAddress)
-    // if (nostrRes) {
-    //     nostr = nostrRes
-    // }
     return { props: { toAddress, toProfile  } };
 }
 

@@ -16,6 +16,7 @@ import { API_HOST, SHARE_HOST } from "lib/api/move";
 import ShareDrawer from "components/share-drawer";
 import { customAlphabet } from 'nanoid'
 import FollowContacts from "components/follow-contacts";
+import Loading from "components/loading";
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
    
@@ -93,7 +94,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
      }
 
     if (loading) {
-        return <div className="flex justify-center items-center"><CircularProgress/></div>
+        return <Loading text="Loading qr code..."/>
     }
 
     return (

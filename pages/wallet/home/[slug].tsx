@@ -36,6 +36,7 @@ import { useAtom } from "jotai";
 import { getNostrKV } from "client/nostr";
 import { Kind } from "nostr-tools";
 import WalletLicenseSingle from "components/wallet-licnse-single";
+import Loading from "components/loading";
 
 const tabs = [
     {id: 0, name: 'Tokens'},
@@ -76,8 +77,6 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
         channel_event_id = context.query.channel_event_id
     }
     
-    //console.log('in wallet home ' + multisigAddress + ' ' + license_event_id + ' ' + channel_event_id)
-
     let defaultIndex = 0
     if (context.query.activeIndex) {
         defaultIndex = context.query.activeIndex as number
@@ -287,7 +286,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     }
 
     if (isSelling) {
-        return <div>Selling license...</div>
+        return <Loading text="Selling license..."/>
     }
 
     

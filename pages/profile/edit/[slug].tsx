@@ -21,23 +21,16 @@ import Autocomplete from '@mui/material/Autocomplete';
 import { LoadingDots } from "components/icons";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
-    // let redirectTo = ''
-    // if ( context.query.redirectTo ) {
-    //   redirectTo = context.query.redirectTo as string
-    //   console.log('in redirect redirectTo ' + redirectTo)
-    // }
-    
-    let multisigAddress = slug
+    let myAddress = slug
     let nostr = await getNostrKV(slug)
-    let existingProfile = await getProfileKV(multisigAddress)
+    let existingProfile = await getProfileKV(myAddress)
 
-    return { props: { multisigAddress, nostr: nostr, existingProfile: existingProfile } };
+    return { props: { myAddress, nostr: nostr, existingProfile: existingProfile } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, existingProfile} 
-    : {session: any, multisigAddress: string, nostr: any, existingProfile: any}) => {
+export default withZkLoginSessionRequired( ({session, myAddress, nostr, existingProfile} 
+    : {session: any, myAddress: string, nostr: any, existingProfile: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [raven] = useAtom(ravenAtom);
     const [t,] = useTranslation();
@@ -191,7 +184,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             pubkey: nostr.pub,
             event_id: event!.id,
             current_address: user.wallet,
-            multisig_address: multisigAddress,
+            multisig_address: myAddress,
             country_code: country.code,
             full_name: fullName,
             user_name: userName,
@@ -212,8 +205,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
             return
         }
        // console.log('in profile edit profileRes ' + JSON.stringify(profileRes))
-        await createProfileKV(multisigAddress, profileRes)
-        window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)
+        await createProfileKV(myAddress, profileRes)
+        window.location.replace(`${PROFILE_DETAILS_ROUTE}/${myAddress}`)
     }
 
     if (loading) {
@@ -223,7 +216,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
     return (
     <div>
         <div className='flex justify-between items-center px-4 mt-2'>
-            <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
+            <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${myAddress}`)} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
             <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Edit Profile</div>
             <img src={avatar} className='h-8 w-8 rounded-full'/>
         </div>
@@ -420,7 +413,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, ex
                     </button>
                 )}
                 <div className='group'>
-                    <button onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex group-hover:border-purpple/50">
+                    <button onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${myAddress}`)} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex group-hover:border-purpple/50">
                         <div className="Label text-center text-purpple text-base font-bold font-default group-hover:text-purpple/50">Cancel</div>
                     </button>
                 </div>

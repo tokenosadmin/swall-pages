@@ -1,4 +1,6 @@
+import { checkMultisigExists } from "client";
 import { getMultisigKV } from "client/multisig";
+import Loading from "components/loading";
 import { NOSTR_CREATE_ROUTE, PASSKEY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
@@ -11,25 +13,23 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     const redirect = router.query.redirectTo as string;
     const asPath = router.asPath;
     useEffect(() => {
-        // TODO: check if multisig exists based on user.wallet
-        // if(user) {
-        //     router.push(`/recover/add/${user.wallet}`);
-        // }
         const checkMultisig = async () => {
-            const multisig = await getMultisigKV(user.wallet);
-            console.log('multisig', JSON.stringify(multisig))
-            if(multisig) {
-                if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                    window.location.replace(`${NOSTR_CREATE_ROUTE}/${multisig}?redirectTo=${redirect}&newNostr=true`);
-                } else {
-                    window.location.replace(`${NOSTR_CREATE_ROUTE}/${multisig}?newNostr=true`);
-                }
-            } else {
-                if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                    window.location.replace(`/redirect?redirectTo=${redirect}`);
-                } else {
-                    window.location.replace(`/redirect`);
-                }
+            if (user && user.wallet) {
+                // const multisig = await getMultisigKV(user.wallet);
+                // if(multisig) {
+                //     if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                //         window.location.replace(`${NOSTR_CREATE_ROUTE}/${multisig}?redirectTo=${redirect}&newNostr=true`);
+                //     } else {
+                //         window.location.replace(`${NOSTR_CREATE_ROUTE}/${multisig}?newNostr=true`);
+                //     }
+                // } else {
+                //     if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                //         window.location.replace(`/redirect?redirectTo=${redirect}`);
+                //     } else {
+                //         window.location.replace(`/redirect`);
+                //     }
+                // }
+                await checkMultisigExists(user.wallet, NOSTR_CREATE_ROUTE, asPath)
             }
         }
         checkMultisig();
@@ -37,7 +37,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
 
     return (
         <div>
-            <h1>Nostr</h1>
+            <Loading text="Loading Nostr..." />
         </div>
     )
 })

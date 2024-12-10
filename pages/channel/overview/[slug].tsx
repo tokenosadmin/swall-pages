@@ -37,13 +37,8 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
 
     
-    let multisigAddress = slug
-    let nostr = await getNostrKV(slug)
-    // if (!nostr) {
-    //     return { props: { multisigAddress, nostr: null } };
-    // }
-    //console.log('in overview ' + JSON.stringify(nostr))
-    return { props: { multisigAddress, nostr: nostr } };
+    let myAddress = slug
+    return { props: { myAddress } };
 }
 
 const tabs = [
@@ -51,7 +46,7 @@ const tabs = [
     {id: 1, name: 'Licenses'},
 ]
 
-export default withZkLoginSessionRequired( ({ session, multisigAddress } : {session: any, multisigAddress: string}) => {
+export default withZkLoginSessionRequired( ({ session, myAddress } : {session: any, myAddress: string}) => {
     const {localSession, user} = session
     const [items, setItems] = useState([])
     const [members, setMembers] = useState([])
@@ -68,7 +63,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress } : {sess
                 // if (memberRole) {
                 //     setIsMember(true)
                 // }
-                let items = await fetchPost(CHANNEL_MYCHANNELS_API_ROUTE, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 5 })
+                let items = await fetchPost(CHANNEL_MYCHANNELS_API_ROUTE, { myAddress: myAddress,  currentPage: 1, pageSize: 5 })
                 if (items) {
                     setItems(items)
                 }
@@ -78,7 +73,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress } : {sess
         }
         getData();
         setLoading(false)
-    }, [multisigAddress]);
+    }, [myAddress]);
 
     if (loading) {
         return <Loading text="Loading channels..." />
@@ -117,7 +112,7 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress } : {sess
                         showDots={true} swipeable
                         itemClass="">
                         {items && items.length > 0 && items.map((i: any) => (
-                            <ChannelCarouselGrid key={i.id} multisigAddress={multisigAddress} channel={i}/>
+                            <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
                         ))}
                     </Carousel>
                 </div>
@@ -161,12 +156,12 @@ export default withZkLoginSessionRequired( ({ session, multisigAddress } : {sess
                         <TabPanel key={tab.id}>
                             {tab.id == 0 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    <ChannelOverviewMemberList multisigAddress={multisigAddress}/>
+                                    <ChannelOverviewMemberList myAddress={myAddress}/>
                                 </div>)
                             }
                             {tab.id == 1 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    <ChannelOverviewLicenseList multisigAddress={multisigAddress}/>
+                                    <ChannelOverviewLicenseList myAddress={myAddress}/>
                                 </div>
                             )}
                         </TabPanel>

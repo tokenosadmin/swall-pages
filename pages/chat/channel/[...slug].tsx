@@ -22,7 +22,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 
     let channel_id = slug[0]
     let owner = slug[1]
-    console.log('in channel details ' + channel_id + ' ' + owner)
+    //console.log('in channel details ' + channel_id + ' ' + owner)
 
     let channel = await getChannelKV(owner, channel_id)
 

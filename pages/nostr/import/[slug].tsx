@@ -20,12 +20,12 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
       console.log('in redirect redirectTo ' + redirectTo)
     }
 
-    let multisigAddress = slug
-    return { props: { multisigAddress, redirectTo } };
+    let myAddress = slug
+    return { props: { myAddress, redirectTo } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, redirectTo} 
-    : {session: any, multisigAddress: string, redirectTo: string}) => {
+export default withZkLoginSessionRequired( ({session, myAddress, redirectTo} 
+    : {session: any, myAddress: string, redirectTo: string}) => {
     const [t] = useTranslation();
     const [userKey, setUserKey] = useState('');
     const [isInvalid, setIsInvalid] = useState(false);
@@ -156,7 +156,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
             alert("Please re-enter your 6-digit recovery PIN.");
             return;
         }
-        await createNostrKV(multisigAddress, {priv: encryptedPrivateKey, pub: publicKey, iv: iv})
+        await createNostrKV(myAddress, {priv: encryptedPrivateKey, pub: publicKey, iv: iv})
         //router.push(`/confirm?redirectTo=${redirectTo}`)
         if (window !== undefined) {
             window.localStorage.setItem('keys', JSON.stringify({priv: privateKey, pub: publicKey}));
@@ -257,9 +257,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, redirectT
                         <CreateRecoveryPinDrawer 
                             optOpen={optOpen} 
                             onOptOpenChange={handleOptOpenChange} 
-                            multisigAddress={multisigAddress} 
                             privateKey={privateKey}
-                            publicKey={publicKey} 
                             onOtpChange={handleOtpChange}
                             onDoubleOtpChange={handleDoubleOtpChange}
                             onEncryptedPrivateKey={handleEncryptedPrivateKey}

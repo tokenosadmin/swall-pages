@@ -39,6 +39,7 @@ import { GetServerSideProps } from "next";
 import { fetchPost } from "client";
 import { Kind } from "nostr-tools";
 import CreateChannelCountdownDrawer from "components/create-channel-countdown";
+import Loading from "components/loading";
 
 
 
@@ -129,14 +130,14 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //   console.log('in redirect redirectTo ' + redirectTo)
     // }
     
-    let multisigAddress = slug
-    let nostr = await getNostrKV(slug)
+    let myAddress = slug
+    let nostr = await getNostrKV(myAddress)
     //console.log('in channel create', JSON.stringify(nostr))
-    return { props: { multisigAddress, nostr: nostr } };
+    return { props: { myAddress, nostr: nostr } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} 
-    : {session: any, multisigAddress: string, nostr: any}) => {
+export default withZkLoginSessionRequired( ({session, myAddress, nostr} 
+    : {session: any, myAddress: string, nostr: any}) => {
     const {localSession, user} = session
     const [error, setError] = useState('');
     const [t,] = useTranslation();
@@ -333,7 +334,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
 
     const handleConfirm = async (amount: number) => {
         //console.log('multisig address', multisigAddress)
-        let balance = await sui.getBalance({owner: multisigAddress})
+        let balance = await sui.getBalance({owner: myAddress})
         console.log('required balance', amount)
         if (parseInt(balance.totalBalance) < amount) {
             console.log('in balance', balance.totalBalance)
@@ -378,7 +379,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             }
         
             let tx = await createChannel({
-                multisigAddress: multisigAddress,
+                multisigAddress: myAddress,
                 coin_count: balance.coinObjectCount.toString(),
                 name: channelName,
                 channelFeeMIST: channelFeeMIST.toString(),
@@ -392,13 +393,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             let channelEventTags = []
             channelEventTags.push(['tx_hash', tx.txDigest])
             channelEventTags.push(['channel_id', tx.channel.channel_id])
-            channelEventTags.push(['owner', multisigAddress])
+            channelEventTags.push(['owner', myAddress])
             channelEventTags.push(['channel_pool_id', tx.channel.channel_pool_id])
             channelEvent = await raven!.createOnChainEvent(Kind.ChannelCreation, channel, channelEventTags)
             let channelCreatedData = tx.channel
             let channelBody = {
                 digest: tx.txDigest,
-                owner: multisigAddress,
+                owner: myAddress,
                 pubkey: nostr.pub,
                 event_id : channelEvent.id || '',
                 current_address: user.wallet,
@@ -418,7 +419,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             let channelDbRes = await fetchPost(`${API_HOST}${CHANNEL_MUTATEDB_API_ROUTE}`, channelBody)
             let channelKVBody = {
                 channel: channelDbRes,
-                multisigAddress: multisigAddress,
+                multisigAddress: myAddress,
                 eventID: channelEvent.id,
             }
             let channelKVRes = await fetchPost(`${API_HOST}${CHANNEL_MUTATEKV_API_ROUTE}`, channelKVBody)
@@ -427,12 +428,12 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             // license
             let license = {
                 channel_event_id: channelEvent.id,
-                owner: multisigAddress,
+                owner: myAddress,
                 timestamp_ms: new Date().getTime(),
             }
             let licenseEventTags = []
             licenseEventTags.push(['tx_hash', tx.txDigest])
-            licenseEventTags.push(['owner', multisigAddress])
+            licenseEventTags.push(['owner', myAddress])
             licenseEventTags.push(['license_id', tx.license.license_id])
             let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
             let licenseCreatedData = tx.license
@@ -441,7 +442,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
                 digest: tx.txDigest,
                 channel_digest: tx.txDigest,
                 current_address: user.wallet,
-                owner: multisigAddress,
+                owner: myAddress,
                 event_id: licenseEvent.id || '',
                 channel_event_id: channelEvent.id,
                 license_id: licenseCreatedData.license_id,
@@ -462,7 +463,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_BUY_MUTATEDB_API_ROUTE}`, licenseBody)
             let licenseKVBody = {
                 license: licenseDbRes,
-                multisigAddress: multisigAddress,
+                multisigAddress: myAddress,
                 channel_event_id: channelEvent.id,
             }
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKVBody)
@@ -472,7 +473,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             let memberBody = {
                 pubkey: nostr.pub,
                 current_address: user.wallet,
-                multisig_address: multisigAddress,
+                multisig_address: myAddress,
                 channel_event_id: channelEvent.id,
                 status: 'ACTIVE',
                 created_at: new Date(),
@@ -481,7 +482,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             let memberDbRes = await fetchPost(`${API_HOST}${MEMBER_JOIN_API_ROUTE}`, memberBody)
             let memberKVBody = {
                 member: memberDbRes,
-                multisigAddress: multisigAddress,
+                multisigAddress: myAddress,
                 channel_event_id: channelEvent.id,
             }
             let memberKVRes = await fetchPost(`${API_HOST}${MEMBER_MUTATEKV_API_ROUTE}`, memberKVBody)
@@ -489,7 +490,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
 
             // total 
             let totalRes = {
-                multisigAddress: multisigAddress
+                multisigAddress: myAddress
             }
             let memberTotal = await fetchPost(`${MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
             console.log(memberTotal)
@@ -505,7 +506,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
             console.log(memberChannelTotal)
 
             let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
-            window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${channelEvent?.id}/${multisigAddress}`)
+            window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${channelEvent?.id}/${myAddress}`)
         } else {
             const { message } = await verifyRes.json();
             setError(message);
@@ -521,37 +522,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr}
         setConfirmOpen(false)
     }
 
-    // if (isMobile) {
-    //     return (
-    //       <Drawer.Root open={openPopover} onOpenChange={setOpenPopover}>
-    //         <div className="sm:hidden">{children}</div>
-    //         <Drawer.Overlay className="fixed inset-0 z-40 bg-gray-100 bg-opacity-10 backdrop-blur" />
-    //         <Drawer.Portal>
-    //           <Drawer.Content className="fixed bottom-0 left-0 right-0 z-50 mt-24 rounded-t-[10px] border-t border-gray-200 bg-white">
-    //             <div className="sticky top-0 z-20 flex w-full items-center justify-center rounded-t-[10px] bg-inherit">
-    //               <div className="my-3 h-1 w-12 rounded-full bg-gray-300" />
-    //             </div>
-    //             <div className="flex min-h-[150px] w-full items-center justify-center overflow-hidden bg-white pb-8 align-middle shadow-xl">
-    //               {content}
-    //             </div>
-    //           </Drawer.Content>
-    //           <Drawer.Overlay />
-    //         </Drawer.Portal>
-    //       </Drawer.Root>
-    //     );
-    //   }
-    // if (isCreating) {
-    //     return (
-    //         <div className="w-screen h-auto">
-    //             <div className="text-violet-950 text-base font-normal font-default leading-tigh mt-4">Creating channel...</div>
-    //         </div>
-    //     )
-    // }
     if (createChannelLoading) {
         return (
-            <div className="w-screen h-auto">
-                <div className="text-violet-950 text-base font-normal font-default leading-tigh mt-4">Creating channel...</div>
-            </div>
+            <Loading text="Creating channel..." />
         )
     }
 

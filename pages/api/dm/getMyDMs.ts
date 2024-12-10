@@ -10,7 +10,7 @@ async function handler(
         let pageSize = req.body.pageSize;
         let pageNumber = req.body.currentPage - 1;
         let offset = pageNumber * pageSize;
-        let multisigAddress = req.body.multisigAddress;
+        let myAddress = req.body.myAddress;
         try {
             //console.log(req.body.slug)
             // const result: any[] = await prisma.$queryRaw`
@@ -44,7 +44,7 @@ async function handler(
             let result: any[] = await prisma.$queryRaw`
             SELECT *
             FROM dms 
-            where (from_multisig_address = ${multisigAddress} or to_multisig_address = ${multisigAddress})
+            where (from_multisig_address = ${myAddress} or to_multisig_address = ${myAddress})
             order by created_at DESC
             limit ${pageSize} offset ${offset};`
 

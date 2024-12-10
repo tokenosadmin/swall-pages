@@ -12,7 +12,7 @@ import Loading from "components/loading";
 
 
 
-const MyDMs = ( { multisigAddress, existingProfile }: { multisigAddress: string, existingProfile: any } ) => {
+const MyDMs = ( { myAddress, existingProfile }: { myAddress: string, existingProfile: any } ) => {
   const [dms, setDms] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
@@ -21,7 +21,7 @@ const MyDMs = ( { multisigAddress, existingProfile }: { multisigAddress: string,
 
   const fetchMoreData = () => {
     axios
-      .post(`${CHAT_GET_MY_DMs_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: page, pageSize: 20 })
+      .post(`${CHAT_GET_MY_DMs_API_ROUTE}`, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
       .then((res) => {
         //setItems(res.data)
         if (res.data.length === 0) {
@@ -40,7 +40,7 @@ const MyDMs = ( { multisigAddress, existingProfile }: { multisigAddress: string,
   useEffect(() => {
     const getData = async () => {
       axios
-          .post(`${CHAT_GET_MY_DMs_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
+          .post(`${CHAT_GET_MY_DMs_API_ROUTE}`, { myAddress: myAddress,  currentPage: 1, pageSize: 20 })
           .then((res) => {
             console.log('in my dms ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
@@ -53,7 +53,7 @@ const MyDMs = ( { multisigAddress, existingProfile }: { multisigAddress: string,
           .catch((err) => console.log(err));
     }
     getData();
-  }, [multisigAddress]);
+  }, [myAddress]);
 
   if (loading) {
     return <Loading text="Loading chats..." />
@@ -76,7 +76,7 @@ const MyDMs = ( { multisigAddress, existingProfile }: { multisigAddress: string,
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white py-2"
         >
             {dms.length > 0 ? dms.map(c => (
-                <MyChatsDMItem key={c.id} chat={c} multisigAddress={multisigAddress}/>
+                <MyChatsDMItem key={c.id} chat={c}/>
             )) 
             :
             <div className="w-screen grid grid-rows-3 justify-center items-center">

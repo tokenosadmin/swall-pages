@@ -24,7 +24,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     let newNostr = ''
     if ( context.query.newNostr ) {
         newNostr = context.query.newNostr as string
-        console.log('in nostrNew ' + newNostr)
+        //console.log('in nostrNew ' + newNostr)
     }
     let multisigAddress = slug
     let nostrRes = await getNostrKV(multisigAddress)
@@ -124,75 +124,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
         }
     }
 
-    
-    // const createNostrKV = async ( multisigAddress: string, nostr: any ) => {
-    //     const result = await fetch(`${NOSTR_CREATE_KV_API_ROUTE}`, {
-    //         method: "POST",
-    //         body: JSON.stringify({ nostr, multisigAddress }),
-    //         headers: {
-    //           "Content-Type": "application/json",
-    //         },
-    //       });
-    //       const data = await result.json();
-    //       console.log('data', JSON.stringify(data))
-    // }
 
-    // const encypt = async () => {
-    //     if (Number(doubleOtp) !== Number(otp)) {
-    //         alert("Double OTP does not match");
-    //         return;
-    //     }
-    //     if (privateKey && otp) {
-    //         if (otp.length !== 6) {
-    //             alert("Please enter a 6-digit recovery PIN.");
-    //             return;
-    //         }
-    //         // const key = Buffer.from(
-    //         //     otp.padEnd(32, '0')
-    //         //   ).toString('base64');
-    //         const key =  new TextEncoder().encode(otp.padEnd(32, '0'))
-    //         const keyString = Buffer.from(key).toString('base64');
-    //         try {
-    //             const {ciphertext, iv} = await encryptSymmetric(privateKey, keyString);
-    //             setEncryptedPrivateKey(ciphertext);
-    //             setIv(iv);
-    //         } catch (error) {
-    //             console.error("Encryption failed:", error);
-    //             alert("Encryption failed. Please try again.");
-    //         }
-    //     } else {
-    //         alert("Please generate a private key and enter a 6-digit recovery PIN first.");
-    //     }
-    //     setOptOpen(false);
-    //     //setOtp('');
-    // }
-    
-    // const encryptSymmetric = async (plaintext: string, key: string) => {
-    //     // create a random 96-bit initialization vector (IV)
-    //     const iv = crypto.getRandomValues(new Uint8Array(12));
-      
-    //     // encode the text you want to encrypt
-    //     const encodedPlaintext = new TextEncoder().encode(plaintext);
-      
-    //     // prepare the secret key for encryption
-    //     const secretKey = await crypto.subtle.importKey('raw', Buffer.from(key, 'base64'), {
-    //         name: 'AES-GCM',
-    //         length: 256
-    //     }, true, ['encrypt', 'decrypt']);
-      
-    //     // encrypt the text with the secret key
-    //     const ciphertext = await crypto.subtle.encrypt({
-    //         name: 'AES-GCM',
-    //         iv
-    //     }, secretKey, encodedPlaintext);
-        
-    //     // return the encrypted text "ciphertext" and the IV
-    //     // encoded in base64
-    //     return ({
-    //         ciphertext: Buffer.from(ciphertext).toString('base64'),
-    //         iv: Buffer.from(iv).toString('base64')
-    //     });
-    // }
 
     const handleOptOpenChange = (open: boolean) => {
         setOptOpen(open)
@@ -278,9 +210,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                     <CreateRecoveryPinDrawer 
                         optOpen={optOpen} 
                         onOptOpenChange={handleOptOpenChange} 
-                        multisigAddress={multisigAddress} 
                         privateKey={privateKey}
-                        publicKey={publicKey} 
                         onOtpChange={handleOtpChange}
                         onDoubleOtpChange={handleDoubleOtpChange}
                         onEncryptedPrivateKey={handleEncryptedPrivateKey}

@@ -23,25 +23,23 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
         newPasskey = context.query.newPasskey as string
         //console.log('in newPasskey ' + newPasskey)
     }
-    let multisigAddress = slug
-    let existingPasskey = await getPasskeyKV(multisigAddress)
-    let mainRes = await getPreProfileKV(multisigAddress)
+    let myAddress = slug
+    let existingPasskey = await getPasskeyKV(myAddress)
+    let mainRes = await getPreProfileKV(myAddress)
     //console.log('in getServerSideProps mainRes ' + JSON.stringify(mainRes))
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes
     }
-    return { props: { multisigAddress, newPasskey, existingPasskey, existingMain } };
+    return { props: { myAddress, newPasskey, existingPasskey, existingMain } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, newPasskey, existingPasskey, existingMain} : 
-  {session: any, multisigAddress: string, redirectTo: string, newPasskey: string, existingPasskey: any, existingMain: any}) => {
+export default withZkLoginSessionRequired( ({session, myAddress, newPasskey, existingPasskey, existingMain} : 
+  {session: any, myAddress: string, redirectTo: string, newPasskey: string, existingPasskey: any, existingMain: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const router = useRouter();
-    const [passkeys, setPasskeys] = useState<any[]>([]);
     const [error, setError] = useState("");
-    const [finished, setFinished] = useState(false);
     const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
     const [challenge, setChallenge] = useState<string | null>(null);
     const [main, setMain] = useState<any>(null);
@@ -50,17 +48,15 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
     const asPath = router.asPath
     const [isCreating, setIsCreating] = useState<boolean>(false);
 
-    //let username: any = null
-
     const passkeyNew: boolean = newPasskey ? true : false
 
     useEffect(() => {
         const addPasskey = async () => {
             let redirectURL = ''
             if (redirect && redirect.length > 0 && redirect !== asPath) {
-                redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${multisigAddress}?redirectTo=${redirect}`
+                redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${myAddress}?redirectTo=${redirect}`
             } else {
-                redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${multisigAddress}`
+                redirectURL = window.location.origin + `${PASSKEY_CREATE_ROUTE}/${myAddress}`
             }
                 //let getPasskey = await fetchPost(PASSKEY_RETRIEVE_KV_API_ROUTE, {multisigAddress: multisigAddress})
             console.log('passkeyNew', !existingPasskey, passkeyNew)
@@ -99,9 +95,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
 
     useEffect(() => {
         const checkAvailability = async () => {
-          const available =
-            await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-          setIsAvailable(available && supported());
+            const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+            setIsAvailable(available && supported());
           
         };
         checkAvailability();
@@ -117,18 +112,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
             createChallenge();
     }, [])
 
-    // const fetchPasskeys = async () => {
-    //     const response = await fetch(`${PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE}`, {
-    //       method: 'POST',
-    //       body: JSON.stringify({ multisigAddress }),
-    //       headers: {
-    //         'Content-Type': 'application/json',
-    //       },
-    //     });
-    //     const data = await response.json();
-    //     console.log('passkeys', data);
-    //     setPasskeys(data);
-    // };
+
 
     // useEffect(() => {
     //     const fetchPasskeys = async () => {
@@ -198,13 +182,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, newPasske
                 },
             },
         });
-        let result = await createPasskeyRecord(displayname, username, credential, challenge as string, multisigAddress, user.wallet);
+        let result = await createPasskeyRecord(displayname, username, credential, challenge as string, myAddress, user.wallet);
        // console.log('passkey', JSON.stringify(result));
         let passkey = {
             id: result?.userId,
             username: username,
         }
-        await createPasskeyKV(passkey, multisigAddress);
+        await createPasskeyKV(passkey, myAddress);
         window.sessionStorage.removeItem('passkey')
         window.location.replace(`${NOSTR_CREATE_ROUTE}`)
 

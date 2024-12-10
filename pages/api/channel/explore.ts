@@ -19,7 +19,7 @@ export default async function handler(
             // limit ${pageSize} offset ${offset};`
             let channels: any[] = await prisma.$queryRaw`SELECT channels.event_id as channel_event_id, channels.banner, 
             channels.channel_name, channels.channel_description, channels.owner
-            FROM channels where channels.owner != ${req.body.multisigAddress} 
+            FROM channels where channels.owner != ${req.body.myAddress} 
             limit ${pageSize} offset ${offset};`
           
             //console.log('in get channels ' + JSON.stringify(channels))

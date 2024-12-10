@@ -13,19 +13,19 @@ import { LoadingDots } from "components/icons";
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
 
-    let multisigAddress = slug
+    let myAddress = slug
 
-    let mainRes = await getPreProfileKV(multisigAddress)
+    let mainRes = await getPreProfileKV(myAddress)
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes
     }
     
-    return { props: { multisigAddress, existingMain } };
+    return { props: { myAddress, existingMain } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, existingMain} 
-    : {session: any, multisigAddress: string, existingMain: any}) => {
+export default withZkLoginSessionRequired( ({session, myAddress, existingMain} 
+    : {session: any, myAddress: string, existingMain: any}) => {
 
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [main, setMain] = useState<any>(null);
@@ -41,9 +41,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingM
             //const storedMain = window.sessionStorage.getItem(MAIN_SUFFIX);
             let redirectURL = ''
             if (redirect && redirect.length > 0 && redirect !== asPath) {
-                redirectURL = window.location.origin + `${CONFIRM_ROUTE}/${multisigAddress}?redirectTo=${redirect}`
+                redirectURL = window.location.origin + `${CONFIRM_ROUTE}/${myAddress}?redirectTo=${redirect}`
             } else {
-                redirectURL = window.location.origin + `${CONFIRM_ROUTE}/${multisigAddress}`
+                redirectURL = window.location.origin + `${CONFIRM_ROUTE}/${myAddress}`
             }
             //console.log('existingMain', existingMain)
             if (existingMain) {
@@ -61,7 +61,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingM
             return
         }
         setIsCreating(true)
-        const data = await fetchPost(CONFIRM_CREATE_KV_API_ROUTE, {current_address: multisigAddress})
+        const data = await fetchPost(CONFIRM_CREATE_KV_API_ROUTE, {current_address: myAddress})
         console.log('data in confirm', data)
         if (redirect && redirect.length > 0 && redirect !== asPath) {
             window.location.replace(`${PROFILE_CREATE_ROUTE}?redirectTo=${redirect}`)

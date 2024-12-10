@@ -1,3 +1,4 @@
+import { checkMultisigExists } from "client";
 import { getMultisigKV } from "client/multisig";
 import { PASSKEY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
@@ -20,21 +21,22 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
         // }
         const checkMultisig = async () => {
             if (user && user.wallet) {
-                const multisig = await getMultisigKV(user.wallet);
-                console.log('multisig', multisig)
-                if(multisig) {
-                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                        window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?redirectTo=${redirect}&newPasskey=true`);
-                    } else {
-                        window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?newPasskey=true`);
-                    }
-                } else {
-                    if (redirect && redirect.length > 0 && redirect !== asPath) { 
-                        window.location.replace(`/redirect?redirectTo=${redirect}`);
-                    } else {
-                        window.location.replace(`/redirect`);
-                    }
-                }
+                // const multisig = await getMultisigKV(user.wallet);
+                // console.log('multisig', multisig)
+                // if(multisig) {
+                //     if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                //         window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?redirectTo=${redirect}&newPasskey=true`);
+                //     } else {
+                //         window.location.replace(`${PASSKEY_CREATE_ROUTE}/${multisig}?newPasskey=true`);
+                //     }
+                // } else {
+                //     if (redirect && redirect.length > 0 && redirect !== asPath) { 
+                //         window.location.replace(`/redirect?redirectTo=${redirect}`);
+                //     } else {
+                //         window.location.replace(`/redirect`);
+                //     }
+                // }
+                await checkMultisigExists(user.wallet, PASSKEY_CREATE_ROUTE, asPath)
             }
         }
         checkMultisig();

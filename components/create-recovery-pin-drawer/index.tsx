@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import { encryptSymmetric } from "utils/crypto";
 
 
-const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange, multisigAddress, publicKey,
+const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
     privateKey, onOtpChange, onDoubleOtpChange, onEncryptedPrivateKey, onIv, onErrorChange}: 
-    {optOpen: boolean, onOptOpenChange: (open: boolean) => void, multisigAddress: string, 
-        publicKey: string, privateKey: string, onOtpChange: (otp: string) => void, 
+    {optOpen: boolean, onOptOpenChange: (open: boolean) => void, privateKey: string, onOtpChange: (otp: string) => void, 
         onDoubleOtpChange: (doubleOtp: string) => void, onEncryptedPrivateKey: (encryptedPrivateKey: string) => void, 
         onIv: (iv: string) => void, onErrorChange: (error: string | null) => void }) => {
     

@@ -2,7 +2,6 @@ import { BellIcon, WalletIcon } from "@heroicons/react/24/outline";
 import * as Dialog from '@radix-ui/react-dialog';
 import BottomNav from "components/nav/BottomNav";
 import { SETTINGS_PRIVACY_ROUTE, SETTINGS_RELAY_ROUTE, WALLET_HOME_ROUTE } from "const";
-import { removeJoyId, removeNostr } from "local-storage";
 import { useRouter } from "next/router";
 import { useState } from "react";
 

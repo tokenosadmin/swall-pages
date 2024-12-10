@@ -6,7 +6,7 @@ import MyChannelsListItem from "components/my-channels-list-item";
 import { CHANNEL_MYCHANNELS_API_ROUTE } from "const";
 import Loading from "components/loading";
 
-const MyChannelsList = ( {multisigAddress} : {multisigAddress: string}) => {
+const MyChannelsList = ( {myAddress} : {myAddress: string}) => {
   const [channels, setChannels] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
@@ -15,7 +15,7 @@ const MyChannelsList = ( {multisigAddress} : {multisigAddress: string}) => {
 
   const fetchMoreData = () => {
     axios
-      .post(CHANNEL_MYCHANNELS_API_ROUTE, { multisigAddress: multisigAddress,  currentPage: page, pageSize: 20 })
+      .post(CHANNEL_MYCHANNELS_API_ROUTE, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
       .then((res) => {
         //setItems(res.data)
         if (res.data.length === 0) {
@@ -34,7 +34,7 @@ const MyChannelsList = ( {multisigAddress} : {multisigAddress: string}) => {
   useEffect(() => {
     const getData = async () => {
       axios
-          .post(CHANNEL_MYCHANNELS_API_ROUTE, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
+          .post(CHANNEL_MYCHANNELS_API_ROUTE, { myAddress: myAddress,  currentPage: 1, pageSize: 20 })
           .then((res) => {
             //console.log('in my channels ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
@@ -47,7 +47,7 @@ const MyChannelsList = ( {multisigAddress} : {multisigAddress: string}) => {
           .catch((err) => console.log(err));
     }
     getData();
-  }, [multisigAddress]);
+  }, [myAddress]);
 
   if (loading) {
     return <Loading text="Loading channels..." />
@@ -70,7 +70,7 @@ const MyChannelsList = ( {multisigAddress} : {multisigAddress: string}) => {
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
         >
             {channels && channels.length > 0 ? channels.map(c => (
-                <MyChannelsListItem channel={c} multisigAddress={multisigAddress}/>
+                <MyChannelsListItem channel={c} myAddress={myAddress}/>
             )) :<div className="text-center text-purpple mt-2">No channels yet....</div>}
       </div>
     </InfiniteScroll>

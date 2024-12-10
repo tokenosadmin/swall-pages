@@ -18,7 +18,6 @@ import { decryptSymmetric, encryptSymmetric } from "utils/crypto"
 import RegenerateRecoveryPinDrawer from "components/regenerate-recovery-pin-drawer"
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
     let newNostr = ''
     if ( context.query.newNostr ) {

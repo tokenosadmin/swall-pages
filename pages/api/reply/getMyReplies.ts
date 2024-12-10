@@ -10,7 +10,7 @@ async function handler(
         let pageSize = req.body.pageSize;
         let pageNumber = req.body.currentPage - 1;
         let offset = pageNumber * pageSize;
-        let multisigAddress = req.body.multisigAddress;
+        let myAddress = req.body.myAddress;
         try {
             //console.log(req.body.slug)
             // const result: any[] = await prisma.$queryRaw`
@@ -29,7 +29,7 @@ async function handler(
             // }));
             const result: any[] = await prisma.replies.findMany({
                 where: {
-                    multisig_address: multisigAddress
+                    multisig_address: myAddress
                 },
                 orderBy: {
                     created_at: 'desc'

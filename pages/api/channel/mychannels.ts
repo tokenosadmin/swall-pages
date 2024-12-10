@@ -15,7 +15,7 @@ export default async function handler(
             c.channel_description, 'Joined' As type, c.created_at, c.owner, c.pubkey
             FROM members m
             LEFT JOIN channels c ON m.channel_event_id = c.event_id
-            where m.multisig_address = ${req.body.multisigAddress} and m.status = 'ACTIVE'
+            where m.multisig_address = ${req.body.myAddress} and m.status = 'ACTIVE'
             order by c.created_at DESC
             limit ${pageSize} offset ${offset};`
             

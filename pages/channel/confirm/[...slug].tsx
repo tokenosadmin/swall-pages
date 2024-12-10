@@ -4,7 +4,6 @@ import { IoWalletOutline } from "react-icons/io5";
 import { CHANNEL_FEE_USD, CHANNEL_OVERVIEW_ROUTE, SUI_MIST, WALLET_HOME_ROUTE } from "const"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
-import axios from "axios";
 import { useEffect, useState } from "react";
 import { SUI_USD_PRICE_OBJECT_ID } from "lib/api/move";
 import { sui } from "lib/api/shinami";

@@ -4,25 +4,17 @@ import { useRouter } from "next/router"
 import MyChannelsList from "components/my-channels-list"
 import BottomNav from "components/nav/BottomNav"
 import { LuPlus, LuTv } from "react-icons/lu"
-import { getNostrKV } from "client/nostr"
 import { GetServerSideProps } from "next"
 import { CHANNEL_CREATE_ROUTE, CHANNEL_OVERVIEW_ROUTE } from "const"
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
-    // let redirectTo = ''
-    // if ( context.query.redirectTo ) {
-    //   redirectTo = context.query.redirectTo as string
-    //   console.log('in redirect redirectTo ' + redirectTo)
-    // }
-    let multisigAddress = slug
-    let nostr = await getNostrKV(slug)
-    return { props: { multisigAddress, nostr: nostr } };
+    let myAddress = slug
+    return { props: { myAddress } };
 
 }
 
-export default withZkLoginSessionRequired( ({ session, nostr, multisigAddress } : {session: any, nostr: any, multisigAddress: string}) => {
+export default withZkLoginSessionRequired( ({ session, myAddress } : {session: any, myAddress: string}) => {
     const router = useRouter()
 
     return (
@@ -50,7 +42,7 @@ export default withZkLoginSessionRequired( ({ session, nostr, multisigAddress } 
                 </div>
             </div>
             <div className="pb-20">
-                <MyChannelsList multisigAddress={multisigAddress}/>
+                <MyChannelsList myAddress={myAddress}/>
             </div>
             <BottomNav index={2} user={null}/>
         </>

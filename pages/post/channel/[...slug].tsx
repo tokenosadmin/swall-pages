@@ -6,14 +6,13 @@ import { IoChatboxEllipsesOutline } from "react-icons/io5";
 import * as Dialog from '@radix-ui/react-dialog';
 import ImageUploading from 'react-images-uploading'
 import { PlusIcon, XCircleIcon, ArrowUpIcon } from "@heroicons/react/24/outline";
-import { MdOutlineChatBubbleOutline, MdSearch } from "react-icons/md";
 import { LuPlus, LuTv } from "react-icons/lu"
 import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHAT_CHANNEL_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, POST_CHANNEL_ROUTE, POST_MUTATE_API_ROUTE } from "const";
 import { useEffect, useState } from "react";
 import { CHANNEL_CREATE_ROUTE } from "const";
 import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
-import { getMemberTotal, getLicenseTotal, getProfileKV, checkRole, getLicenseTotalKV, getMemberTotalKV, fetchPost } from "client";
+import { getProfileKV, checkRole, getLicenseTotalKV, getMemberTotalKV, fetchPost } from "client";
 import { getChannelKV } from "client";
 import { IoMdSend } from "react-icons/io";
 import { useAtom } from "jotai";
@@ -21,7 +20,6 @@ import { ravenAtom } from "atoms";
 import ChannelPostsList from "components/channel-posts-list";
 import { HiMiniUserGroup } from "react-icons/hi2";
 import { TbLicense } from "react-icons/tb";
-import axios from "axios";
 import { FaBookmark } from "react-icons/fa";
 import { truncate, truncateMiddle } from "utils/truncate";
 import { getMultisigKV } from "client/multisig";

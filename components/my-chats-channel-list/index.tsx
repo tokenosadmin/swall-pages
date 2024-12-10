@@ -12,8 +12,8 @@ import MyChatsChannelItem from "components/my-chats-channel-item";
 import Loading from "components/loading";
 
 
-const MyChannelChats = ( { multisigAddress, myProfile }: 
-  { multisigAddress: string, myProfile: any } ) => {
+const MyChannelChats = ( { myAddress, myProfile }: 
+  { myAddress: string, myProfile: any } ) => {
   const [chats, setChats] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
@@ -22,7 +22,7 @@ const MyChannelChats = ( { multisigAddress, myProfile }:
 
   const fetchMoreData = () => {
     axios
-      .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: page, pageSize: 20 })
+      .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
       .then((res) => {
         //setItems(res.data)
         if (res.data.length === 0) {
@@ -41,7 +41,7 @@ const MyChannelChats = ( { multisigAddress, myProfile }:
   useEffect(() => {
     const getData = async () => {
       axios
-          .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 20 })
+          .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { myAddress: myAddress,  currentPage: 1, pageSize: 20 })
           .then((res) => {
             //console.log('in my contacts ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
@@ -54,7 +54,7 @@ const MyChannelChats = ( { multisigAddress, myProfile }:
           .catch((err) => console.log(err));
     }
     getData();
-  }, [multisigAddress]);
+  }, [myAddress]);
 
   if (loading) {
     return <Loading text="Loading chats..." />

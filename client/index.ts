@@ -8,6 +8,7 @@ import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANN
     MEMBER_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, 
     POST_GET_BY_EVENT_ID_API_ROUTE, 
     PROFILE_CREATE_API_KV_ROUTE, PROFILE_RETRIEVE_KV_API_ROUTE, 
+    RECOVERY_CREATE_ROUTE, 
     RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_RETRIEVE_KV_API_ROUTE, 
     RECOVERY_EXISTING_EMAIL1_RETRIEVE_KV_API_ROUTE, 
     RECOVERY_EXISTING_EMAIL2_RETRIEVE_KV_API_ROUTE, 
@@ -22,6 +23,7 @@ import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANN
     SHARE_GET_KV_API_ROUTE} from 'const';
 import * as passkey from './passkey'
 import * as nostr from './nostr'
+import { getMultisigKV } from './multisig';
 
 export {
     //recover,
@@ -479,5 +481,19 @@ export const getContactByAddressIdentifier = async (follower_multisig_address: s
     });
     const data = await result.json();
     return data
+}
+
+export const checkMultisigExists = async (wallet: string, redirect: string, asPath: string) => {
+    const multisig = await getMultisigKV(wallet);
+    //console.log('in wallet index ', JSON.stringify(multisig.multisig))
+    if (multisig) {
+        if (window !== undefined) {
+            window.location.replace(`${redirect}/${multisig}`);
+        }
+    } else {
+        if (window !== undefined) {
+            window.location.replace(`${RECOVERY_CREATE_ROUTE}?redirectTo=${asPath}`);
+        }
+    } 
 }
 

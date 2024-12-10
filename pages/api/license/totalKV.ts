@@ -14,7 +14,7 @@ export default async function handler (
 
     console.log('in license totalKV')
 
-    const keys = await kvclient.keys(`*:${request.body.multisigAddress}:license:total`);
+    const keys = await kvclient.keys(`*:${request.body.myAddress}:license:total`);
     let total = keys.length
     // Sort keys by date (assuming keys contain timestamp in format)
     const sortedKeys = keys.sort((a, b) => {

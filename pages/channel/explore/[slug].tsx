@@ -10,22 +10,16 @@ import "react-multi-carousel/lib/styles.css";
 import ChannelCarouselGrid from 'components/channel-carousel-grid';
 import ExploreChannelsList from 'components/explore-channels-list';
 import BottomNav from 'components/nav/BottomNav';
-import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE } from "const";
 import { CHANNEL_OVERVIEW_ROUTE } from "const";
 import { LuPlus } from "react-icons/lu";
+import Loading from "components/loading";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
-    // let redirectTo = ''
-    // if ( context.query.redirectTo ) {
-    //   redirectTo = context.query.redirectTo as string
-    //   console.log('in redirect redirectTo ' + redirectTo)
-    // }
-    let multisigAddress = slug
-    let nostr = await getNostrKV(slug)
-    return { props: { multisigAddress, nostr: nostr } };
+    let myAddress = slug
+    return { props: { myAddress } };
 }
 
 const responsive = {
@@ -41,7 +35,7 @@ const responsive = {
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : {session: any, multisigAddress: string, nostr: any}) => {
+export default withZkLoginSessionRequired( ({session, myAddress } : {session: any, myAddress: string}) => {
     const router = useRouter()
    // const [keys] = useAtom(keysAtom)
     const [items, setItems] = useState([])
@@ -51,7 +45,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
         const getData = async () => {
           //console.log('in my transaction ' + currentPage)
             axios
-              .post(CHANNEL_EXPLORE_API_ROUTE, { multisigAddress: multisigAddress,  currentPage: 1, pageSize: 5 })
+              .post(CHANNEL_EXPLORE_API_ROUTE, { myAddress: myAddress,  currentPage: 1, pageSize: 5 })
               .then((res) => {
                 // if (res.data.length === 0) {
                 //   setHasMore(false);
@@ -66,7 +60,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
               })   
         }
         getData();
-    }, [multisigAddress]);
+    }, [myAddress]);
+
+    if (loading) {
+        return <Loading text="Loading Explore Channels..." />
+    }
     
     return (
         <>
@@ -92,13 +90,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr} : 
                     showDots={true} swipeable
                     itemClass="">
                     {items && items.length > 0 && items.map((i: any) => (
-                        <ChannelCarouselGrid key={i.id} channel={i} multisigAddress={multisigAddress}/>
+                        <ChannelCarouselGrid key={i.id} channel={i} myAddress={myAddress}/>
                     ))}
                 </Carousel>
             </div>
             <div className='text-purpple text-sm font-bold font-default px-2'>All Channels</div>
             <div className='pb-20'>
-                <ExploreChannelsList multisigAddress={multisigAddress}/>
+                <ExploreChannelsList myAddress={myAddress}/>
             </div>
             <BottomNav index={1} user={null}/>
         </>

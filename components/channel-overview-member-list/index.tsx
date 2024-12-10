@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import ChannelOverViewMemberItem from "components/channel-overview-member-item";
 import Loading from "components/loading";
 
-const ChannelOverviewMemberList = ({multisigAddress}: {multisigAddress: string}) => {
+const ChannelOverviewMemberList = ({myAddress}: {myAddress: string}) => {
   const [keys, setKeys] = useState<any[]>([]);
   const [length, setLength] = useState(0)
   const [hasMore, setHasMore] = useState(true);
@@ -34,7 +34,7 @@ const ChannelOverviewMemberList = ({multisigAddress}: {multisigAddress: string})
   useEffect(() => {
     const getData = async () => {
       axios
-          .post('/api/member/totalKV', { multisigAddress: multisigAddress})
+          .post('/api/member/totalKV', { myAddress: myAddress})
           .then((res) => {
             //console.log('member totalKV ' + JSON.stringify(res.data))
             if (res.data.length === 0) {
@@ -48,7 +48,7 @@ const ChannelOverviewMemberList = ({multisigAddress}: {multisigAddress: string})
           .catch((err) => console.log(err));
     }
     getData();
-  }, [multisigAddress]);
+  }, [myAddress]);
 
   if (loading) {
     return <Loading text="Loading member list..." />

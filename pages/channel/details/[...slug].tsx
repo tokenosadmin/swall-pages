@@ -217,26 +217,6 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
                         </div>
                         <ChannelActions isCreator={isCreator} isLicenseHolder={isLicenseHolder} isMember={isMember} channel={channel} nostr={nostr} 
                         multisigAddress={myAddress} session={session} license={license} owner={owner} onLoadingChange={setLoading}/>
-                        {/* <div className="w-screen px-4 flex justify-around items-center my-2">
-                            <div className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                    <IoIosSend className="h-6 w-6 text-white"/>
-                                </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Post</div>
-                            </div>
-                            <div className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                    <IoChatboxOutline className="h-6 w-6 text-white"/>
-                                </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
-                            </div>
-                            <div className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                    <LuBookMinus className="h-6 w-6 text-white"/>
-                                </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Sell License</div>
-                            </div>
-                        </div> */}
                     </div>
                     <div className="text-sm font-bold font-default bg-white px-2">Description</div>
                     <div className="text-sky text-xs font-normal font-default px-2 mt-2 h-40">

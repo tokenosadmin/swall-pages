@@ -10,7 +10,7 @@ import { getProfileKV } from "client"
 
 
 
-export default function MyChatsDMItem( {chat, multisigAddress}: {chat: any, multisigAddress: string } ) {
+export default function MyChatsDMItem( {chat }: {chat: any  } ) {
 
     const [profile, setProfile] = useState<any>(null)
     const [messageContent, setMessageContent] = useState(null)

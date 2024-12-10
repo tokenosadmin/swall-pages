@@ -3,8 +3,6 @@ import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { FaBookmark, FaFlag, FaGift } from "react-icons/fa";
 import * as Popover from '@radix-ui/react-popover';
 import { useRouter } from "next/router";
-import { TbLicense } from "react-icons/tb";
-import { HiMiniUserGroup } from "react-icons/hi2";
 import ReplyMessagesList from "components/reply-message-list";
 import ReplyMessageInput from "components/reply-message-input";
 import { GetServerSideProps } from "next";
@@ -15,17 +13,12 @@ import { useEffect } from "react";
 import { useState } from "react";
 import { DEFAULT_AVATAR } from "const";
 import { getMultisigKV } from "client/multisig";
+import Loading from "components/loading";
 
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
-    //const id = context.query.id;
-    //console.log('in channel details ' + JSON.stringify(slug))
-    // let multisigAddress = ''
-    // if ( context.query.multisigAddress ) {
-    //     multisigAddress = context.query.multisigAddress as string
-    //     console.log('in channel details ' + multisigAddress)
-    // }
+
     let post_id = slug[0]
     let owner = slug[1]
     //console.log('in channel details ' + channel_id + ' ' + multisigAddress)
@@ -81,6 +74,9 @@ export default withZkLoginSessionRequired(
             setLoading(false)
         }, [user.wallet])
 
+        if (loading) {
+            return <Loading text="Loading post details..."/>
+        }
 
         return (
             <div className="w-screen h-auto">
@@ -106,25 +102,6 @@ export default withZkLoginSessionRequired(
                         </Popover.Root>
                     </div>
                 </div>
-                {/* <div className="bg-yellow p-2">
-                    <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-x-2">
-                            <div>
-                                <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>
-                            </div>
-                            <div className="text-violet-950 text-sm font-normal font-default leading-tight">{memberTotal} members</div>
-                        </div>
-                        <div className="flex items-center gap-x-2">
-                            <div>
-                                <TbLicense className="w-4 h-4 text-violet-950"/>
-                            </div>
-                            <div className="text-violet-950 text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
-                        </div>
-                        <div className="rounded-full bg-sky p-1">
-                            <FaBookmark className="w-4 h-4 text-white"/>
-                        </div>
-                    </div>
-                </div> */}
                 <div className="flex flex-col w-full mt-4 border-b-2 border-b-gray-300 px-2">
                     <div className="flex justify-between items-center">
                         <div className="flex gap-x-2 items-center">
@@ -165,29 +142,6 @@ export default withZkLoginSessionRequired(
                     </div>
                 </div>
                 <div className="px-2 pb-14">
-                    {/* {replies && replies.length > 0 && replies.map(r => (
-                        <div key={r.event_id} className="flex gap-x-2 mt-4">
-                            <img src={r.avatar} className="w-10 h-10 rounded-full"/>
-                            <div className="">
-                                <div className="text-pupple text-sm font-semibold font-default">{r.name}</div>
-                                <div className="h-auto w-auto px-3.5 py-2.5 bg-gray-100 rounded-tr-lg rounded-bl-lg rounded-br-lg justify-start items-start gap-2 mt-2">
-                                    {r.message && <div className="grow shrink basis-0 text-violet-950 text-sm font-normal font-default">{r.message}</div>}
-                                    {r.caption && <div className="text-violet-950 text-sm font-normal font-default">{r.caption}</div>}
-                                    {r.attach && <img src={r.attach} className="mt-4"/>}
-                                </div>
-                                <div className="flex justify-between mt-2">
-                                    <div className="flex gap-x-2">
-                                        <div className="bg-yellow rounded-xl px-6 py-0.5">
-                                            <span className="text-purpple text-xs font-default">Tip</span>
-                                        </div>
-                                        <div className="bg-yellow rounded-3xl px-4 py-0.5">
-                                        <span className="text-purpple text-xs font-default">Report</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    ))} */}
                     <ReplyMessagesList post={post} myProfile={myProfile}/>
                 </div>
                 <div className="w-screen fixed bottom-0 px-2 bg-white">
