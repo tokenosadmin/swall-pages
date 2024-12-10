@@ -1,6 +1,6 @@
 import { MinusCircleIcon } from "@heroicons/react/24/outline";
 import AddHomeScreen from "components/add-home-screen";
-import { AUTH_IDENTIFIER, MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER } from "const";
+import { AUTH_IDENTIFIER, CHANNEL_OVERVIEW_ROUTE, MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER } from "const";
 import useUserAgent from "hooks/useUserAgent";
 import { sui } from "lib/hooks/sui";
 import {
@@ -31,7 +31,7 @@ export default withNewZkLoginSession(
     const router = useRouter();
     const [recoveryOpen, setRecoveryOpen] = useState(true);
     const asPath = router.asPath
-    const redirect = router.query.redirectTo;
+    const redirect = router.query.redirectTo
     const mainChange = router.query[MAIN_CHANGE_IDENTIFIER];
     const newEmail1 = router.query[NEW_EMAIL1_IDENTIFIER];
     const newEmail2 = router.query[NEW_EMAIL2_IDENTIFIER];
@@ -46,7 +46,7 @@ export default withNewZkLoginSession(
     useEffect(() => {
         const welcomeMessage = isMobile ? 'You are on a mobile device.' : 'You are on a desktop device. Please use a mobile device to view this app.';
         setWelcomeMessage(welcomeMessage);
-      }, [isMobile]);
+    }, [isMobile]);
 
     if (newEmail1) {
         if (redirect && redirect.length > 0 && redirect !== asPath) { 

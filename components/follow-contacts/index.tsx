@@ -12,7 +12,7 @@ export default function FollowContacts() {
                 <div className="flex items-center">
                     <div className="border-r-2 border-yellow p-2">
                         <div onClick={() => window.location.href = `${CONTACT_EXPLORE_ROUTE}`} className="flex flex-col items-center">
-                            <div className="bg-sky w-11 h-11 rounded-full flex items-center justify-center">
+                            <div className="bg-sky w-11 h-11 rounded-full flex items-center justify-center hover:bg-sky/80">
                                 <MdPersonAddAlt className="text-white w-6 h-6"/>
                             </div>
                             <div className="text-center text-white text-sm font-normal font-default">Follow Contacts</div>

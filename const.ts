@@ -113,6 +113,8 @@ export const TOTAL_KV_API_ROUTE = '/api/totalKV'
 
 export const CHANNEL_ROLE_CHECK = '/api/roleCheck'
 
+export const LOGIN_ROUTE = '/authzk/login'
+
 // recover
 export const RECOVERY_SUFFIX = 'recovery'
 export const RECOVERY_CREATE_ROUTE = '/recover/add'

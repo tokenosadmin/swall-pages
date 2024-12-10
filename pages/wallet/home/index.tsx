@@ -1,6 +1,6 @@
 import { getMultisigKV } from "client/multisig";
 import Loading from "components/loading";
-import { RECOVERY_CREATE_ROUTE, WALLET_HOME_ROUTE } from "const";
+import { LOGIN_ROUTE, RECOVERY_CREATE_ROUTE, WALLET_HOME_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
@@ -9,6 +9,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const router = useRouter();
     const asPath = router.asPath;
+   // const redirect = router.query.redirectTo;
     
     useEffect(() => {
         // TODO: check if multisig exists based on user.wallet

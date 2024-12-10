@@ -18,6 +18,7 @@ import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_AP
      LICENSE_MUTATEKV_API_ROUTE,
      LICENSE_REMOVEKV_API_ROUTE,
      LICENSE_SELL_MUTATEDB_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, 
+     LOGIN_ROUTE, 
      PROTOCOL_DESTINATION, 
      SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
 import { fetchPost, getChannelKV, getLicenseByEventId } from "client";
@@ -107,7 +108,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     const [licenseSelected, setLicenseSelected] = useState<any>(null)
     const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [channel, setChannel] = useState<any>(null)
-    //console.log('channel ' + JSON.stringify(channel))
 
     useEffect(() => {
         const getPrice = async () => {

@@ -71,6 +71,7 @@ export function withZkLoginSessionRequired<P extends object, T = unknown>(
     const router = useRouter();
     //console.log('in withZkLoginSessionRequired', JSON.stringify(session))
     if (session.isLoading) return <Loading {...props} />;
+    //console.log('in withZkLoginSessionRequired', JSON.stringify(session.user))
     if (!session.user) {
       void router.push({
         pathname: LOGIN_PAGE_PATH,
