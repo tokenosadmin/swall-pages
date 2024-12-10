@@ -19,7 +19,7 @@ const AuthProvider = (props: { children: React.ReactNode }) => {
     useEffect(() => {
         console.log('in auth provider', JSON.stringify(asPath))
         if (user && !user.wallet && !asPath.includes(LOGIN_ROUTE) 
-            && !asPath.includes('banner') && asPath !== '/') {
+            && !asPath.includes('banner') && asPath !== '/' && !asPath.includes('redirect')) {
            window.location.replace(`${LOGIN_ROUTE}?redirectTo=${asPath}`)
         }
     }, [user])

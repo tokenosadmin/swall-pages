@@ -19,6 +19,7 @@ import MyPostsGallery from "components/posts-gallery";
 import { LuTv } from "react-icons/lu";
 import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_OVERVIEW_ROUTE, CONTACT_MY_ROUTE, POST_CHANNEL_ROUTE, PROFILE_EDIT_ROUTE, PROFILE_INVITE_ROUTE } from "const";
 import Loading from "components/loading";
+import moment from "moment-timezone";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -76,7 +77,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                     <div className="text-center text-yellow text-xl font-bold font-default">{existingProfile?.full_name}</div>
                     <div className="text-center text-yellow text-xs font-normal font-default">{existingProfile?.status}</div>
                     <div className="text-center text-yellow text-xs font-normal font-default">{existingProfile?.website}</div>
-                    <div className="text-center text-yellow text-xs font-normal font-default">Joined Nostr {existingProfile?.joined}</div>
+                    <div className="text-center text-yellow text-xs font-normal font-default">Joined Nostr {existingProfile && existingProfile.created_at && moment(existingProfile.created_at).format('YYYY-MM-DD')}</div>
                     <div className="w-screen px-4 flex justify-evenly items-center my-5">
                         <div onClick={() => window.location.replace(`${CONTACT_MY_ROUTE}`)} className="flex flex-col items-center">
                             <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">

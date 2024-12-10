@@ -1,13 +1,15 @@
 import { requestSuiFromFaucetV1 } from "@mysten/sui/faucet";
 import { sui } from "lib/api/shinami";
 import { useEffect, useState } from "react";
-//import { NetworkName, requestSuiFromFaucet } from '@polymedia/suits';
-import { fetchPost } from "client";
+import { fetchPost, getProfileKV } from "client";
 import { kv } from '@vercel/kv';
 import { Router, useRouter } from "next/router";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import Loading from "components/loading";
+//import moment from "moment";
+import axios from "axios";
+import moment from "moment-timezone";
 
 export default function Test() {
 
@@ -20,7 +22,14 @@ export default function Test() {
     const [result, setResult] = useState<string>('');
     const [licenseSUIPrice, setLicenseSUIPrice] = useState<string>('');
     const [licenseUSDPrice, setLicenseUSDPrice] = useState<string>('');
+    const [profile, setProfile] = useState<any>(null)
     const router = useRouter();
+    const [countdown, setCountdown] = useState({
+        days: 0,
+        hours: 0,
+        minutes: 0,
+        seconds: 0
+    });
 
    // const NETWORK: NetworkName = 'testnet';
     const msAddress = '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'
@@ -155,12 +164,41 @@ export default function Test() {
         setResult(res)
     }
 
+    useEffect(() => {
+        const getData = async () => {
+            let res = await getProfileKV('0xe7501fd1eed001954a5397c43d79cc5ae826ba0c357d03afde2945fd5d93fed8')
+            setProfile(res)
+        }
+        getData()
+    }, [])
+
+    useEffect(() => {
+        const calculateCountdown = () => {
+            const futureDate = moment('2024-12-15');
+            const now = moment();
+            setCountdown({
+                days: futureDate.diff(now, 'days'),
+                hours: futureDate.diff(now, 'hours') % 24,
+                minutes: futureDate.diff(now, 'minutes') % 60,
+                seconds: futureDate.diff(now, 'seconds') % 60
+            });
+        };
+
+        // Initial calculation
+        calculateCountdown();
+
+        // Update every second
+        const interval = setInterval(calculateCountdown, 1000);
+
+        // Cleanup interval on component unmount
+        return () => clearInterval(interval);
+    }, []);
 
     return <div>
         {/* <h1>Page with Disabled Back Button</h1>
         {profiles.length}
         {profiles.map(p => <div key={p.id}>{p.id} {JSON.stringify(p)}</div>)} */}
-        <button onClick={getFaucet}>Get Faucet</button>
+        {/* <button onClick={getFaucet}>Get Faucet</button> */}
         {/* <button onClick={getKV}>Get KV Keys</button> */}
         {/* {error && <div>{error}</div>} */}
         {faucet && <div>{JSON.stringify(faucet)}</div>}
@@ -177,5 +215,30 @@ export default function Test() {
         </div>
         {result && <div>{JSON.stringify(result)}</div>} */}
         {/* <Loading text="Loading..." /> */}
+        {profile && <div>{moment().format('YYYY-MM-DD')}</div>}
+        {profile && <div>{moment(profile.created_at).format('YYYY-MM-DD')}</div>}
+        {profile && <div>{moment(profile.created_at).format('YYYY-MM-DD') === moment().format('YYYY-MM-DD') ? 'true' : 'false'}</div>}
+        {profile && <div>{moment(profile.created_at).startOf('hour').fromNow()}</div>}
+        {profile && <div>{moment(profile.created_at).format('YYYY-MM-DD HH:mm:ss')}</div>}
+        {profile && <div>{JSON.stringify(profile)}</div>}
+        <div className="mt-4">
+            <h3>Live Countdown to Dec 15, 2024:</h3>
+            <div>{countdown.days} days, {countdown.hours} hours, {countdown.minutes} minutes, {countdown.seconds} seconds</div>
+        </div>
+        <div className="mt-4">
+            <h3>Timezone Information:</h3>
+            <div>Local Timezone: {moment.tz.guess()}</div>
+            <div>Current Time (Local): {moment().format('YYYY-MM-DD HH:mm:ss Z')}</div>
+            <div>Current Time (UTC): {moment().utc().format('YYYY-MM-DD HH:mm:ss')} UTC</div>
+            <div>Current Offset: {moment().format('Z')} hours</div>
+            
+            {/* Show profile creation time in different formats */}
+            {profile && (
+                <>
+                    <div>Profile Created (Local): {moment(profile.created_at).format('YYYY-MM-DD HH:mm:ss Z')}</div>
+                    <div>Profile Created (UTC): {moment(profile.created_at).utc().format('YYYY-MM-DD HH:mm:ss')} UTC</div>
+                </>
+            )}
+        </div>
     </div>
 }   
