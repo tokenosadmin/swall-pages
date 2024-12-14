@@ -348,6 +348,14 @@ export const SHARE_CHECK_KEY_EXISTS_KV_API_ROUTE = '/api/share/checkKeyExists'
 export const SHARE_CREATE_KV_API_ROUTE = '/api/share/createkv'
 export const SHARE_SUFFIX = 'share'
 
+// campaign
+export const CAMPAIGN_CREATE_ROUTE = '/campaign/create'
+export const CAMPAIGN_CONFIRM_ROUTE = '/campaign/confirm'
+export const CAMPAIGN_MY_CAMPAIGNS_ROUTE = '/campaign/mycampaigns'
+export const CAMPAIGN_EXPLORE_ROUTE = '/campaign/explore'
+export const CAMPAIGN_DETAILS_ROUTE = '/campaign/details'
+export const CAMPAIGN_POST_ROUTE = '/campaign/post'
+
 export interface CountryType {
     code: string;
     label: string;

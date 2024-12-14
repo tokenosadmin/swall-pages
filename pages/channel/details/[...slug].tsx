@@ -153,22 +153,22 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
                             </div>
                             <ShareDrawer shareOpen={shareOpen} onShareOpenChange={setShareOpen} link={link}/>
                             <Popover.Root>
-                            <Popover.Trigger asChild>
-                                <EllipsisVerticalIcon className="w-6 h-6 text-sky"/>
-                            </Popover.Trigger>
-                            <Popover.Portal>
-                                <Popover.Content className="bg-sky rounded-md focus:outline-none" side='left' align='start' alignOffset={30}>
-                                    <div className="border-b border-white flex items-center px-2 py-1">
-                                        <MagnifyingGlassIcon className="w-4 h-4 text-white"/>
-                                        <div className="text-white font-default font-semibold text-base px-2 py-1">Search</div>
-                                    </div>
-                                    {/* <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${multisigAddress}`)} className="border-b border-white">
-                                        <div className="text-white font-default font-semibold text-base px-2 py-1">About Channel</div>
-                                    </div> */}
-                                    <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${channel.owner}`)} className="text-white font-default font-semibold text-base p-2">Creator Bio</div>
-                                </Popover.Content>
-                            </Popover.Portal>
-                        </Popover.Root>  
+                                <Popover.Trigger asChild>
+                                    <EllipsisVerticalIcon className="w-6 h-6 text-sky"/>
+                                </Popover.Trigger>
+                                <Popover.Portal>
+                                    <Popover.Content className="bg-sky rounded-md focus:outline-none" side='left' align='start' alignOffset={30}>
+                                        <div className="border-b border-white flex items-center px-2 py-1">
+                                            <MagnifyingGlassIcon className="w-4 h-4 text-white"/>
+                                            <div className="text-white font-default font-semibold text-base px-2 py-1">Search</div>
+                                        </div>
+                                        {/* <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${multisigAddress}`)} className="border-b border-white">
+                                            <div className="text-white font-default font-semibold text-base px-2 py-1">About Channel</div>
+                                        </div> */}
+                                        <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${channel.owner}`)} className="text-white font-default font-semibold text-base p-2">Creator Bio</div>
+                                    </Popover.Content>
+                                </Popover.Portal>
+                            </Popover.Root>  
                         </div>
                     </div>
                 </div>

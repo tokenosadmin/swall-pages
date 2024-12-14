@@ -1,0 +1,201 @@
+import { ArrowRightIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
+import { IoChatboxOutline } from "react-icons/io5";
+import { IoGiftOutline } from "react-icons/io5";
+import { IoMdTime } from "react-icons/io";
+import { IoShareSocialOutline } from "react-icons/io5";
+import { GetServerSideProps } from "next";
+import { useEffect } from "react";
+import { useState } from "react";
+import { DEFAULT_AVATAR } from "const";
+
+export const getServerSideProps: GetServerSideProps = async (context) => {
+    const { slug } = context.params as { slug: string };
+    let campaign_post_id = slug[0]
+    let campaign_post_owner = slug[1]
+    let campaign_post_referral = slug[2]
+    let myAddress = slug[3]
+    let campaign_post = {
+        event_id: '',
+        content: '',
+        created_at: '',
+        updated_at: '',
+        status: '',
+        type: '',
+        campaign_id: '',
+        owner: '',
+    }
+    let profile = {
+        avatar: '',
+        user_name: '',
+        full_name: '',
+        content: {
+            caption: '',
+            image: '',
+        }
+    }
+    // let post = await getPostKV(owner, campaign_id, post_id)
+    // let profile = await getProfileKV(owner)
+    return { props: { post: campaign_post, profile: profile } };
+}
+
+
+export default function CampaignPostPage({post, profile}: {post: any, profile: any}) {
+
+    const [image, setImage] = useState('');
+    const [caption, setCaption] = useState('');
+    const [claim, setClaim] = useState(false);
+    const [earn, setEarn] = useState(false);
+    const [countdown, setCountdown] = useState(15);
+    useEffect(() => {
+        //console.log('post ' + post.content)
+       // let p = JSON.parse(post?.content);
+        let p = {
+            attach: '',
+            message: '',
+        }
+        setImage(p.attach);
+        setCaption(p.message);
+    }, [post])
+
+   
+
+    useEffect(() => {
+        //console.log('countdown ' + countdown)
+    if (claim) {
+        if (countdown > 0) {
+            const timer = setTimeout(() => {
+                //console.log('countdown ' + countdown)
+                setCountdown(countdown - 1);
+            }, 1000);
+            return () => clearTimeout(timer);
+        } else {
+            setEarn(true);
+        }
+    }
+    }, [countdown, claim]);
+
+    if (claim) {
+        return (
+            <div className="h-screen w-full grid grid-rows-12 pb-16">
+                <div className="row-span-2 flex justify-between items-end bg-yellow py-2 px-4">
+                    <div className="flex justify-center items-center">
+                        <img src="/images/swall.png" width={119} height={76}/>
+                    </div>
+                    <div className="flex items-center gap-x-2">
+                        <IoMdTime className="w-6 h-6"/>
+                        <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
+                            3 days 23:59:59
+                        </div>
+                    </div>
+                </div>
+                <div className="bg-sky row-span-8"></div>
+                <div className="h-1/3 border-t-4 border-yellow w-full row-span-2">
+                    <div className="flex justify-between py-2 border-b-2 border-zinc-200 pr-2 pl-4">
+                        <div className="text-violet-950 text-base font-normal font-default leading-tight">
+                            <div className="text-violet-950 text-base font-bold font-default leading-tight">Redeem your coupon</div>
+                            <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Unlock your exclusive coupon and enjoy the benefits today!</div>
+                        </div>
+                        <div className="flex flex-col items-center">
+                            <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
+                                <IoChatboxOutline className="w-5 h-5 text-white"/>
+                            </div>
+                            <div className="text-sky text-sm font-semibold font-default leading-tight">Redeem</div>
+                        </div>
+                    </div>
+                    <div className="flex justify-between py-2 border-b-8 border-yellow px-4">
+                        <div className="text-violet-950 text-base font-normal font-default leading-tight">
+                            <div className="text-violet-950 text-base font-bold font-default leading-tight">Almost There!</div>
+                            <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Your cash reward will be ready once the countdown finishes. Hang tight!</div>
+                        </div>
+                        {earn && <div className="flex flex-col items-center">
+                            <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
+                                <IoShareSocialOutline className="w-5 h-5 text-white"/>
+                            </div>
+                            <div className="text-sky text-sm font-semibold font-default leading-tight">Earn</div>
+                        </div>}
+                        {!earn && <div className="flex flex-col items-center">
+                            <div className="flex gap-x-2">
+                                <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
+                                    <div className="text-white text-sm font-semibold font-default">{countdown}</div>
+                                </div>
+                            </div>
+                        </div>}
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+
+    return (
+        <div key={post?.event_id} className="flex flex-col w-full mt-4">
+            <div className="flex justify-between items-end bg-yellow py-2 px-4">
+                <div className="flex justify-center items-center">
+                    <img src="/images/swall.png" width={119} height={76}/>
+                </div>
+                <div className="flex items-center gap-x-2">
+                    <IoMdTime className="w-6 h-6"/>
+                    <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
+                        3 days 23:59:59
+                    </div>
+                </div>
+            </div>
+            <div className="flex justify-between items-center px-2 mt-2">
+                <div className="flex gap-x-2 items-center">
+                    <div className="">
+                        <img src={DEFAULT_AVATAR} className="w-6 h-6 rounded-full"/>
+                    </div>
+                    <div className="text-sky text-sm font-semibold font-default leading-tight">Rusty Russell</div>
+                    <div className="text-sky text-sm font-normal font-default leading-tight">@ rusty@rusty.ozlabs.org</div>
+                </div>
+                {/* <EllipsisHorizontalIcon className="w-6 h-6"/> */}
+            </div>
+            <div className="mt-2 px-2">
+                <div className="text-zinc-500 text-base font-normal font-default leading-tight w-full break-words">We’re NOT gonna be okay</div>
+                <div className="flex justify-center mt-2">
+                    {/* <div className=" bg-yellow"></div> */}
+                    <img src='https://gnjx74jylvco0rku.public.blob.vercel-storage.com/rcHMY01-btnQmEDnTdOYNjz3WuGdDMtMEU2XOl.png' className="w-52 h-56" />
+                </div>
+            </div>
+            <div className="fixed bottom-0 px-2 border-t-4 border-yellow w-full">
+                <div className="text-violet-950 text-lg font-bold font-default leading-tight pt-2">Join the Fun and Cash In!</div>
+                <div className="flex justify-between py-2 border-b-2 border-zinc-200">
+                    <div className="text-violet-950 text-base font-normal font-default leading-tight">
+                        <div className="text-violet-950 text-base font-bold font-default leading-tight">Catch the Hype</div>
+                        <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Check out what people are saying about the meme and jump into the buzz!</div>
+                    </div>
+                    <div className="flex flex-col items-center">
+                        <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
+                            <IoChatboxOutline className="w-5 h-5 text-white"/>
+                        </div>
+                        <div className="text-sky text-sm font-semibold font-default leading-tight">View</div>
+                    </div>
+                </div>
+                <div className="flex justify-between py-2 border-b-2 border-zinc-200">
+                    <div className="text-violet-950 text-base font-normal font-default leading-tight">
+                        <div className="text-violet-950 text-base font-bold font-default leading-tight">Claim Your Reward</div>
+                        <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
+                    </div>
+                    <div onClick={() => setClaim(true)} className="flex flex-col items-center">
+                        <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
+                            <IoGiftOutline className="w-5 h-5 text-white"/>
+                        </div>
+                        <div className="text-sky text-sm font-semibold font-default leading-tight">Claim</div>
+                    </div>
+                </div>
+                <div className="flex justify-between py-2 border-b-8 border-yellow">
+                    <div className="text-violet-950 text-base font-normal font-default leading-tight">
+                        <div className="text-violet-950 text-base font-bold font-default leading-tight">Share & Multiply</div>
+                        <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
+                    </div>
+                    <div className="flex flex-col items-center">
+                        <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
+                            <IoShareSocialOutline className="w-5 h-5 text-white"/>
+                        </div>
+                        <div className="text-sky text-sm font-semibold font-default leading-tight">Share</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}   
