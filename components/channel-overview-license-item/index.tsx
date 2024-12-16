@@ -20,16 +20,16 @@ export default function ChannelOverViewLicenseItem({licenseOverviewKey} : {licen
 
     return (
         <>
-            <td>
+            <td className="p-2 text-sm font-default text-violet-950">
                 {license?.date}
             </td>
-            <td>
-                {license?.licenseTotal}
-            </td>
-            <td>
+            <td className="p-2 text-sm font-default text-violet-950">
                 {license?.todayLicenseIncrease}
             </td>
-            <td>
+            <td className="p-2 text-sm font-default text-violet-950">
+                {license?.todayLicenseDecrease}
+            </td>
+            <td className="p-2 text-sm font-default text-violet-950">
                 {license?.todayLicenseDecrease}
             </td>
         </>

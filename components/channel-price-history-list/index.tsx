@@ -15,40 +15,23 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
   const [loading, setLoading] = useState(true);
   const router = useRouter()
 
-  const fetchMoreData = () => {
-    axios
-      .post('/api/channel/totalKV', { channel_id: channel.channel_id })
-      .then((res) => {
-        //setItems(res.data)
-        if (res.data.length === 0) {
-          setHasMore(false);
-        }  else {
-            setKeys((prevItems) => [...prevItems, ...res.data.channels]);
-        }
-      })
-      .catch((err) => console.log(err));
-      setLoading(false)
-    setPage((prevPage) => prevPage + 1);
-  };
-
-
 
   useEffect(() => {
     const getData = async () => {
         //console.log('in channel price history list ' + JSON.stringify(channel))
-      axios
-          .post('/api/channel/totalKV', { channel_event_id: channel.event_id })
-          .then((res) => {
-            //console.log('channel price history list ' + JSON.stringify(res.data))
-            if (res.data.length === 0) {
-              setHasMore(false);
-            }  else {
-                //console.log('in channel price history list ' + JSON.stringify(res.data))
-                setKeys(res.data.paginatedKeys);
-            }
-            setLoading(false)
-          })
-          .catch((err) => console.log(err));
+        axios
+            .post('/api/channel/totalKV', { channel_event_id: channel.event_id })
+            .then((res) => {
+                //console.log('channel price history list ' + JSON.stringify(res.data))
+                if (res.data.length === 0) {
+                setHasMore(false);
+                }  else {
+                    //console.log('in channel price history list ' + JSON.stringify(res.data))
+                    setKeys(res.data.paginatedKeys);
+                }
+                setLoading(false)
+            })
+            .catch((err) => console.log(err));
     }
     getData();
   }, [channel]);
@@ -59,66 +42,38 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
 
 
   return (
-    // <InfiniteScroll
-    //     dataLength={channels.length}
-    //     next={fetchMoreData}
-    //     hasMore={hasMore}
-    //     loader={loading && <Loading text="Loading"/>}
-    //     endMessage={
-    //         <p style={{ textAlign: 'center' }}>
-    //         <b>no more data</b>
-    //         </p>}
-    // >
-    //     <div
-    //         role="list"
-    //         className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
-    //     >
-            
-    //         {/* {channels && channels.length > 0 ? channels.map(c => (
-    //             <ChannelListGrid channel={c}/>
-    //         ))  */}
-    //         {JSON.stringify(channels)}
-    //         :
-    //         <div className='font-normal font-default px-14 py-4 flex justify-center items-center'>
-    //             There is no data available at the moment. Please check back later. 
-    //         </div>
-    //   </div>
-    // </InfiniteScroll>
     <div>
         {keys && keys.length > 0 ? 
-        (<div className="flex justify-center">
-        <table className="mt-4">
-            <thead className="">
-                <tr className="text-center">
-                    <th className="font-bold px-2">
+        (<div className="w-full overflow-auto px-2">
+        <table className="w-full">
+            <thead className="w-full bg-zinc-200">
+                <tr className="text-left text-base font-default text-violet-950">
+                    <th className="font-bold p-2">
                         Date
                     </th>
-                    <th className="font-bold px-2">
+                    <th className="font-bold p-2">
+                        Price (USD)
+                    </th>
+                    <th className="font-bold p-2">
+                        Price (SUI)
+                    </th>
+                    <th className="font-bold p-2">
                         Total
-                    </th>
-                    <th className="font-bold px-2">
-                        SUI Price
-                    </th>
-                    <th className="font-bold px-2">
-                        USD Price
                     </th>
                 </tr>
             </thead>
             <tbody>
                 {keys.map(k => (
-                    <tr key={k} className="text-center">
-                        {/* {JSON.stringify(k)} */}
-                        {/* <ChannelOverViewMemberItem memberOverviewKey={k} /> */}
-                        {/* <ChannelOverviewLicenseItem licenseOverviewKey={k} /> */}
+                    <tr key={k} className="text-left border-b border-zinc-200">
                         <ChannelPriceHistoryItem priceHistoryKey={k} />
                     </tr>
                 ))}
             </tbody>
         </table>
         </div>)
-        : (<div>
-            no price history
-        </div>)}
+        : ((<div className='font-normal font-default text-zinc-500 text-center py-4'>
+            no data available at the moment
+        </div>))}
     </div>
 
   );

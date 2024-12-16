@@ -21,30 +21,18 @@ export default function ChannelOverViewMemberItem({memberOverviewKey} : {memberO
 
     return (
         <>
-            <td>
+            <td className="p-2 text-sm font-default text-violet-950">
                 {member?.date}
             </td>
-            <td>
-                {member?.memberTotal}
-            </td>
-            <td>
+            <td className="p-2 text-sm font-default text-violet-950">
                 {member?.todayMemberIncrease}
             </td>
-            <td>
+            <td className="p-2 text-sm font-default text-violet-950">
                 {member?.todayMemberDecrease}
             </td>
-            {/* <td>
-                {member?.todayLicenseIncrease}
+            <td className="p-2 text-sm font-default text-violet-950">
+                {member?.memberTotal}
             </td>
-            <td>
-                {member?.todayLicenseDecrease}
-            </td> */}
-            {/* <td>
-                {member?.licenseSUIPrice}
-            </td>
-            <td>
-                {member?.licenseUSDPrice}
-            </td> */}
         </>
     )
 }

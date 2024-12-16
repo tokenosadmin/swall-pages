@@ -155,7 +155,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                     {tabs.map((tab) => (
                         <TabPanel key={tab.id}>
                             {tab.id == 0 && (
-                                <div className="flex flex-col h-auto px-2 overflow-auto">
+                                <div className="flex flex-col h-auto overflow-auto">
                                     <ChannelOverviewMemberList myAddress={myAddress}/>
                                 </div>)
                             }

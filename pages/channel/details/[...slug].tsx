@@ -222,14 +222,13 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
                     <div className="text-sky text-xs font-normal font-default px-2 mt-2 h-40">
                         {channel.channel_description}
                     </div>
-                    <div className="flex flex-col mt-2 pb-20">
-                        <div className="text-sm font-bold font-default bg-white px-2">License Price(Last 30 days)</div>
-                        <div className="flex flex-col h-auto px-2 overflow-auto">
+                    <div className="flex flex-col mt-2">
+                        <div className="text-lg font-bold font-default bg-white px-2 text-violet-950">License Price(Last 30 days)</div>
+                        <div className="flex flex-col h-auto overflow-auto mt-2">
                             <ChannelPriceHistoryList channel={channel}/>
                         </div>
                     </div>
                 </div>
-                {/* <BottomNav index={2} user={null}/> */}
             </div>
         )
 })  

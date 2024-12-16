@@ -21,17 +21,17 @@ export default function ChannelPriceHistoryItem({priceHistoryKey} : {priceHistor
 
     return (
         <>
-            <td>
+            <td className="p-2 text-sm font-default text-violet-950">
                 {priceHistoryKey && priceHistoryKey.split(':')[0]}
             </td>
-            <td>
-                {priceHistory?.licenseTotal}
+            <td className="p-2 text-sm font-default text-violet-950">
+                $ {priceHistory?.licenseUSDPrice}
             </td>
-            <td>
+            <td className="p-2 text-sm font-default text-violet-950">
                 {priceHistory?.licenseSUIPrice}
             </td>
-            <td>
-                {priceHistory?.licenseUSDPrice}
+            <td className="p-2 text-sm font-default text-violet-950">
+                {priceHistory?.licenseTotal}
             </td>
         </>
     )
