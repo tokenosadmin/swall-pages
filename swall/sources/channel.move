@@ -48,15 +48,6 @@ module swall::channel {
         licenses: ObjectTable<address, LicenseMetadata>,
     }
 
-
-
-    // public struct ChannelMetadata has key, store {
-    //     id: UID,
-    //     channel_id: ID,
-    //     channel_pool_id: ID,
-    //     timestamp_ms: u64
-    // }
-
     public struct License has key, store {
         id: UID,
         channel_id: ID,

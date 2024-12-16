@@ -1,0 +1,59 @@
+
+
+module swall::campaign_secret {
+    use std::string::{Self, String};
+    use sui::package;
+    use std::hash;
+    use sui::event;
+
+    public struct CAMPAIGN_SECRET has drop {}
+
+    public struct SecretCodeUpdated has drop, copy {
+        secret_code: String,
+        timestamp: u64,
+    }
+
+    public struct CampaignSecretCap has key, store { id: UID }
+
+    public struct CampaignSecret has key, store {
+        id: UID,
+        secret_code: String,
+        timestamp_ms: u64,
+    }
+
+        fun init(campaign_secret: CAMPAIGN_SECRET, ctx: &mut TxContext) {
+         // Claim ownership of the one-time witness and keep it
+        let publisher = package::claim(campaign_secret, ctx);
+        transfer::public_transfer(publisher, ctx.sender());
+
+        let cap = CampaignSecretCap { id: object::new(ctx) }; // Create a new admin capability object
+        let hash_code = hash::sha2_256(b"test");
+        transfer::share_object(CampaignSecret {
+            id: object::new(ctx),
+            secret_code: string::utf8(hash_code),
+            timestamp_ms: 0,
+        });
+        transfer::public_transfer(cap, ctx.sender()); // Transfer the admin capability to the sender.
+    }
+
+    public fun update_secret_code(
+        _: &CampaignSecretCap,
+        secret: &mut CampaignSecret,
+        new_secret_code: vector<u8>,
+        timestamp: u64
+    ) {
+        secret.secret_code = string::utf8(new_secret_code);
+        secret.timestamp_ms = timestamp;
+        event::emit(SecretCodeUpdated {
+            secret_code: string::utf8(new_secret_code),
+            timestamp: timestamp,
+        });
+    }
+
+    public fun get_secret_code(secret: &CampaignSecret): String {
+        secret.secret_code
+    }
+    public fun get_timestamp(secret: &CampaignSecret): u64 {
+        secret.timestamp_ms
+    }
+}

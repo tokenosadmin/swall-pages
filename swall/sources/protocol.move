@@ -58,6 +58,33 @@ module swall::protocol {
         hold_tight: HoldTight
     }
 
+    public struct CampaignFeeCap has key, store {
+        id: UID
+    }
+
+     public struct CampaignProtocolFeeUpdated has copy, drop {
+        old_protocol_fee_percent: u64,
+        old_protocol_fee_wallet: address,
+        new_protocol_fee_percent: u64,
+        new_protocol_fee_wallet: address,
+        timestamp_ms: u64,
+    }
+
+    public struct CampaignProtocolFee has key, store {
+        id: UID,
+        protocol_fee_percent: u64,
+        protocol_fee_wallet: address,
+    }
+
+    public fun get_campaign_protocol_fee_percent(cpf: &CampaignProtocolFee): u64 {
+        cpf.protocol_fee_percent
+    }
+
+    public fun get_campaign_protocol_fee_wallet(cpf: &CampaignProtocolFee): address {
+        cpf.protocol_fee_wallet
+    }
+
+
     public struct ProtocolFeeUpdated has copy, drop {
         old_short_fee_percent: u64,
         old_short_interval: u64,
@@ -138,7 +165,13 @@ module swall::protocol {
             hold: hold,
             hold_tight: hold_tight
         };
+        let campaign_protocol_fee = CampaignProtocolFee {
+            id: object::new(ctx),
+            protocol_fee_percent: 6,
+            protocol_fee_wallet: sender(ctx),
+        };
         transfer::share_object(interval);
+        transfer::share_object(campaign_protocol_fee);
     }
 
     public fun authorize(_: &AdminCap, user: address, ctx: &mut TxContext, clock: &Clock) {
@@ -150,6 +183,25 @@ module swall::protocol {
         //debug::print(&global_profiles);
         transfer::public_transfer(feeCap, user);
     }
+
+    public fun update_campaign_protocol_fee(cap: &UpdateFeeCap, cpf: &mut CampaignProtocolFee,
+        protocol_fee_percent: u64, protocol_fee_wallet: address,
+        clock: &Clock,
+    ) {
+        let current = clock::timestamp_ms(clock);
+        assert!(cap.expires_at > current, UPDATE_CAP_EXPIRED);
+        cpf.protocol_fee_percent = protocol_fee_percent;
+        cpf.protocol_fee_wallet = protocol_fee_wallet;
+        event::emit(CampaignProtocolFeeUpdated {
+                old_protocol_fee_percent: cpf.protocol_fee_percent,
+                old_protocol_fee_wallet: cpf.protocol_fee_wallet,
+                new_protocol_fee_percent: protocol_fee_percent,
+                new_protocol_fee_wallet: protocol_fee_wallet,
+                timestamp_ms: clock::timestamp_ms(clock),
+            }
+        );
+    }
+
 
     public fun update_protocol_fee(cap: &UpdateFeeCap, interval: &mut Interval,
         short_fee_percent: u64, short_interval: u64,
