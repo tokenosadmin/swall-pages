@@ -23,6 +23,7 @@ import { TbLicense } from "react-icons/tb";
 import { FaBookmark } from "react-icons/fa";
 import { truncate, truncateMiddle } from "utils/truncate";
 import { getMultisigKV } from "client/multisig";
+import Loading from "components/loading";
 
 const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
     return (
@@ -156,6 +157,10 @@ export default withZkLoginSessionRequired(
             getData()
             setLoading(false)
         }, [user.wallet])
+
+        if (loading) {
+            return <Loading text="Loading..."/>
+        }
         
         return (
             <div className="w-screen h-auto relative">

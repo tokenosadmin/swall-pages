@@ -16,6 +16,7 @@ import { FaBookmark } from "react-icons/fa";
 import { FaRegBookmark } from "react-icons/fa";
 import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
 import { truncate } from "utils/truncate";
+import Loading from "components/loading";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -92,6 +93,10 @@ export default withZkLoginSessionRequired(
             getData()
             setLoading(false)
         }, [user.wallet])
+
+        if (loading) {
+            return <Loading text="Loading..."/>
+        }
         
         return (
             <div className="w-screen h-auto">
