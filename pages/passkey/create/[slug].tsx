@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { API_HOST, RPID } from "lib/api/move";
 import { useZkLoginSession, withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
-import { MAIN_SUFFIX, MULTISIG_RETRIEVE_KV_ROUTE, NOSTR_CREATE_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_CREATE_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, RECOVERY_PRE_PROFILE_RETRIEVE_KV_API_ROUTE } from "const";
+import { MAIN_SUFFIX, MULTISIG_RETRIEVE_KV_ROUTE, NEW_NOSTR_IDENTIFIER, NOSTR_CREATE_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_CREATE_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, RECOVERY_PRE_PROFILE_RETRIEVE_KV_API_ROUTE } from "const";
 import { generateChallenge } from "lib/passkey";
 import { customAlphabet } from 'nanoid'
 import * as Separator from "@radix-ui/react-separator";
@@ -190,7 +190,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, newPasskey, exi
         }
         await createPasskeyKV(passkey, myAddress);
         window.sessionStorage.removeItem('passkey')
-        window.location.replace(`${NOSTR_CREATE_ROUTE}`)
+        window.location.replace(`${NOSTR_CREATE_ROUTE}?${NEW_NOSTR_IDENTIFIER}=true`)
 
     }
 

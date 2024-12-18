@@ -6,6 +6,7 @@ import {PublicKey } from '@mysten/sui/cryptography';
 import { toZkLoginPublicIdentifier } from '@mysten/sui/zklogin';
 import { AUTH_IDENTIFIER, EMAIL1_SUFFIX, EMAIL2_SUFFIX, MAIN_CHANGE_IDENTIFIER, MAIN_SUFFIX, 
     MULTISIG_CREATE_KV_ROUTE, MULTISIG_MUTATE_API_ROUTE, NEW_EMAIL1_IDENTIFIER,  NEW_EMAIL2_IDENTIFIER, 
+    NEW_PASSKEY_IDENTIFIER, 
     PASSKEY_CREATE_ROUTE, RECOVERY_CREATE_ROUTE, RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, 
     RECOVERY_EMAIL1_MUTATE_API_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, 
     RECOVERY_EMAIL1_RETRIEVE_KV_API_ROUTE, RECOVERY_EMAIL2_CREATE_KV_API_ROUTE, 
@@ -456,7 +457,7 @@ export default withZkLoginSessionRequired( (
            setEmail1(null)
            setEmail2(null)
         }
-        window.location.replace(`${PASSKEY_CREATE_ROUTE}`)
+        window.location.replace(`${PASSKEY_CREATE_ROUTE}?${NEW_PASSKEY_IDENTIFIER}=true`)
     }
 
     const createMultisig = async (msAddress: string, msAddressRawBase64: string) => {
