@@ -122,17 +122,9 @@ const ImageUploadingButton = ({ value, onChange, types, maxSize, image,  ...prop
 //     );
 // };
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
-    // let redirectTo = ''
-    // if ( context.query.redirectTo ) {
-    //   redirectTo = context.query.redirectTo as string
-    //   console.log('in redirect redirectTo ' + redirectTo)
-    // }
-    
     let myAddress = slug
     let nostr = await getNostrKV(myAddress)
-    //console.log('in channel create', JSON.stringify(nostr))
     return { props: { myAddress, nostr: nostr } };
 }
 

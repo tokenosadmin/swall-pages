@@ -2,7 +2,9 @@ import { TextField } from "@mui/material";
 import Autocomplete from '@mui/material/Autocomplete';
 import { Box } from "@mui/material";
 import { COUNTRIES } from "const";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { truncate } from "utils/truncate";
 
 export interface ChannelType {
     code: string;
@@ -34,13 +36,70 @@ const POSTS: readonly PostType[] = [
     {code: 'YT', label: 'YouTube'},
 ]
 
-export default function CampaignPostSelection({onPostChange, onChannelChange}
-     : {onPostChange: (value: any) => void, onChannelChange: (value: any) => void}) {
+export default function CampaignPostSelection({onPostChange, onChannelChange, myAddress}
+     : {onPostChange: (value: any) => void, onChannelChange: (value: any) => void, myAddress: string}) {
 
     const [channelInput, setChannelInput] = useState('');
     const [channel, setChannel] = useState<any>(null);
+    const [channels, setChannels] = useState<any[]>([{code: 'LOADING', label: 'Loading Channels...'}])
+    const [posts, setPosts] = useState<any[]>([{code: 'LOADING', label: 'Loading Posts...'}])
     const [postInput, setPostInput] = useState('');
     const [post, setPost] = useState<any>(null);
+
+    useEffect(() => {
+        axios.post('/api/channel/getAllByAddress', {
+            myAddress: myAddress
+        })
+        .then(response => {
+           // console.log('in useEffect ', response.data);
+            let data = response.data;
+            console.log('get channels ', response.data);
+            if (data && data.length > 0) {
+                let items: any[] = [];
+                data.forEach((item: any) => {
+                    item.label = item.channel_name;
+                    item.code = item.channel_id;
+                    items.push(item);
+                });
+                setChannels(items);
+            } else {
+                setChannels([{code: 'NA', label: 'No channels found'}])
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching posts:', error);
+        });
+    }, []);
+
+    useEffect(() => {
+        axios.post('/api/post/getAllByAddressAndChannel', {
+            owner: myAddress,
+            channel_event_id: channel?.event_id
+        })
+        .then(response => {
+            //console.log('in useEffect ', response.data);
+            let data = response.data;
+            let items: any[] = [];
+            if (data && data.length > 0) {
+                data.forEach((item: any) => {
+                    JSON.parse(item.content, (key, value) => {
+                       //console.log('key ', key, ' value ', value)
+                        if (key === 'message') {
+                            item.label = value ? truncate(value, 40) : 'No message';
+                        }
+                    })
+                    item.code = item.event_id;
+                    items.push(item);
+                });
+                setPosts(items);
+            } else {
+                setPosts([{code: 'NA', label: 'No posts found'}])
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching posts:', error);
+        });
+    }, [channel]);
 
     const handleChannelChange = (e: any, value: any) => {
         if (value) {    
@@ -56,17 +115,17 @@ export default function CampaignPostSelection({onPostChange, onChannelChange}
 
     const handleChannelInputChange = (e: any, value: any) => {
         setChannelInput(value);
-        console.log('in handleChannelInputChange ' + value)
+       // console.log('in handleChannelInputChange ' + value)
     }
 
 
     const handlePostSelectionChange = (e: any, value: any) => {
         if (value) {
             setPost(value);
-            console.log('in handlePostSelectionChange', value);
+            //console.log('in handlePostSelectionChange', value);
         } else {
             setPost(null);
-            console.log('in handlePostSelectionChange no value');
+           // console.log('in handlePostSelectionChange no value');
         }
         onPostChange(value);
         
@@ -117,7 +176,7 @@ export default function CampaignPostSelection({onPostChange, onChannelChange}
                     onChange={handleChannelChange}
                     inputValue={channelInput}
                     onInputChange={handleChannelInputChange}
-                    options={CHANNELS}
+                    options={channels}
                     autoHighlight
                     getOptionLabel={(option) =>  option?.label || ''}
                     renderOption={(props, option) => {
@@ -178,7 +237,7 @@ export default function CampaignPostSelection({onPostChange, onChannelChange}
                     onChange={handlePostSelectionChange}
                     inputValue={postInput}
                     onInputChange={handlePostInputChange}
-                    options={POSTS}
+                    options={posts}
                     autoHighlight
                     getOptionLabel={(option) => option?.label || ''}
                     renderOption={(props, option) => {

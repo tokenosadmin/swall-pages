@@ -178,7 +178,8 @@ export default function CampaignBudget({onBudgetChange, onRefereeTargetChange,
                     )}
                 />
             </div>
-            <CampaignFeeStructure channelName="Campaign" price={1} />
+            <CampaignFeeStructure budget={budget} refereeTarget={refereeTarget}
+            campaignOwnerReward={campaignOwnerReward} referrerReward={referrerReward}/>
             <div className="flex flex-col gap-y-2 mt-4">
                 <div className="text-violet-950 text-xs font-normal font-default">Note:</div>
                 <div className="text-violet-950 text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>

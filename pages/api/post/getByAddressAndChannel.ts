@@ -12,7 +12,9 @@ export default async function handler(
             //console.log(req.body.slug)
             //console.log('in get posts ' + JSON.stringify(req.body))
             let posts: any[] = await prisma.$queryRaw`SELECT *
-            FROM posts where posts.multisig_address = ${req.body.owner} and posts.channel_event_id = ${req.body.channel_event_id} and posts.status = 'ACTIVE' limit ${pageSize} offset ${offset}
+            FROM posts where posts.multisig_address = ${req.body.owner} 
+            and posts.channel_event_id = ${req.body.channel_event_id} 
+            and posts.status = 'ACTIVE' limit ${pageSize} offset ${offset}
             FOR UPDATE;`
             
             res.status(200).json( posts )

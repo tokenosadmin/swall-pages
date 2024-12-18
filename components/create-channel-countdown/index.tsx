@@ -79,32 +79,6 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
                         Before proceeding, review the information to ensure everything is correct.
                     </div>
                     <ChannelFeeStructure channelName={channelName} price={price} />
-                    {/* <div className="shadow-lg rounded-xl bg-white mt-4 px-4">
-                        <div className="flex justify-between py-2 border-b border-zinc-500">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Channel Name</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">{channelName}</div>
-                        </div>
-                        <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Channel Price (USD)</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">$ {CHANNEL_FEE_USD}</div>
-                        </div>
-                        <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Network Fee (USD)</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">$ {CHANNEL_FEE_USD * NETWORK_FEE_PERCENT / 100}</div>
-                        </div>
-                        {/* <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Gas Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">0.1 SUI</div>
-                        </div> */}
-                        {/* <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-bold font-default">Total Amount (USD)</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">$ {TOTAL_FEE_USD}</div>
-                        </div>
-                        <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-bold font-default">Total Withdraw(SUI) </div>
-                            <div className="text-violet-950 text-sm font-normal font-default">{Math.floor(TOTAL_FEE_USD/ price * 10000) / 10000} SUI</div>
-                        </div>
-                    </div> */}
                     <div className="text-white text-lg font-bold mt-4">
                         Time remaining: {countdown} seconds
                     </div>

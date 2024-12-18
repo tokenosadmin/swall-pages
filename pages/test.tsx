@@ -10,6 +10,7 @@ import Loading from "components/loading";
 //import moment from "moment";
 import axios from "axios";
 import moment from "moment-timezone";
+import Link from "next/link";
 
 export default function Test() {
 
@@ -195,14 +196,15 @@ export default function Test() {
     }, []);
 
     return <div>
+
         {/* <h1>Page with Disabled Back Button</h1>
         {profiles.length}
         {profiles.map(p => <div key={p.id}>{p.id} {JSON.stringify(p)}</div>)} */}
         {/* <button onClick={getFaucet}>Get Faucet</button> */}
         {/* <button onClick={getKV}>Get KV Keys</button> */}
         {/* {error && <div>{error}</div>} */}
-        {faucet && <div>{JSON.stringify(faucet)}</div>}
-        {balance && <div>{JSON.stringify(balance)}</div>}
+        {/* {faucet && <div>{JSON.stringify(faucet)}</div>}
+        {balance && <div>{JSON.stringify(balance)}</div>} */}
         {/* <div>License USD Price</div>
         <input type="text" value={licenseSUIPrice} onChange={e => setLicenseSUIPrice(e.target.value)} />
         <div>License SUI Price</div>
@@ -225,20 +227,18 @@ export default function Test() {
             <h3>Live Countdown to Dec 15, 2024:</h3>
             <div>{countdown.days} days, {countdown.hours} hours, {countdown.minutes} minutes, {countdown.seconds} seconds</div>
         </div>
-        <div className="mt-4">
+        <button onClick={() => {
+            router.push('/navigation')
+        }}>Navigation</button>
+        <Link href="/navigation" className="mt-4">NavigationLink</Link>
+        {/* <div className="mt-4">
             <h3>Timezone Information:</h3>
             <div>Local Timezone: {moment.tz.guess()}</div>
             <div>Current Time (Local): {moment().format('YYYY-MM-DD HH:mm:ss Z')}</div>
             <div>Current Time (UTC): {moment().utc().format('YYYY-MM-DD HH:mm:ss')} UTC</div>
-            <div>Current Offset: {moment().format('Z')} hours</div>
+            <div>Current Offset: {moment().format('Z')} hours</div> */}
             
             {/* Show profile creation time in different formats */}
-            {profile && (
-                <>
-                    <div>Profile Created (Local): {moment(profile.created_at).format('YYYY-MM-DD HH:mm:ss Z')}</div>
-                    <div>Profile Created (UTC): {moment(profile.created_at).utc().format('YYYY-MM-DD HH:mm:ss')} UTC</div>
-                </>
-            )}
-        </div>
+        {/* </div>  */}
     </div>
 }   

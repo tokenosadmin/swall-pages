@@ -46,10 +46,13 @@ const ImageUploadingButton = ({ value, onChange, types, maxSize, image,  ...prop
 };
 
 export default function CampaignAdCreation({onImageChange, onCTAHeaderChange,
-    onCTADescriptionChange, onCTAButtonChange, onDestinationURLChange}
+    onCTADescriptionChange, onCTAButtonChange, onDestinationURLChange, onAdCreationChange,
+    budget, refereeTarget, campaignOwnerReward, referrerReward
+}
     : {onImageChange: (image: any) => void, onCTAHeaderChange: (header: string) => void,
         onCTADescriptionChange: (description: string) => void, onCTAButtonChange: (button: string) => void,
-        onDestinationURLChange: (url: string) => void}) {
+        onDestinationURLChange: (url: string) => void, onAdCreationChange: (ad: any) => void,
+        budget: any, refereeTarget: any, campaignOwnerReward: any, referrerReward: any}) {
     const [activeIndex, setActiveIndex] = useState(0)
     const [image, setImage] = useState<any>([]);
     const [banner, setBanner] = useState<any>(null);
@@ -69,25 +72,25 @@ export default function CampaignAdCreation({onImageChange, onCTAHeaderChange,
     }
 
     const handleCTAButtonChange = (event: SelectChangeEvent) => {
-        console.log('in handleActionChange', event.target.value);
+       // console.log('in handleActionChange', event.target.value);
         setCTAButton(event.target.value);
         onCTAButtonChange(event.target.value);
     }
 
     const handleCTAHeaderChange = (event: any) => {
-        console.log('in handleCTAHeaderChange', event.target.value);
+        //console.log('in handleCTAHeaderChange', event.target.value);
         setCTAHeader(event.target.value);
         onCTAHeaderChange(event.target.value);
     }
 
     const handleCTADescriptionChange = (event: any) => {
-        console.log('in handleCTADescriptionChange', event.target.value);
+       // console.log('in handleCTADescriptionChange', event.target.value);
         setCTADescription(event.target.value);
         onCTADescriptionChange(event.target.value);
     }
 
     const handleDestinationURLChange = (event: any) => {
-        console.log('in handleDestinationURLChange', event.target.value);
+        //console.log('in handleDestinationURLChange', event.target.value);
         setDestinationURL(event.target.value);
         onDestinationURLChange(event.target.value);
     }
@@ -103,6 +106,7 @@ export default function CampaignAdCreation({onImageChange, onCTAHeaderChange,
                                 <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
                                     : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
                                     onClick={() => {
+                                        onAdCreationChange(tab.id == 0)
                                         setActiveIndex(tab.id)
                                     }}
                                 >
@@ -176,9 +180,14 @@ export default function CampaignAdCreation({onImageChange, onCTAHeaderChange,
                                                 width: '100%'
                                             }}
                                             >
-                                            <MenuItem value={10}>Ten</MenuItem>
-                                            <MenuItem value={20}>Twenty</MenuItem>
-                                            <MenuItem value={30}>Thirty</MenuItem>
+                                            <MenuItem value={'REDEEM'}>Redeem</MenuItem>
+                                            <MenuItem value={'VISIT'}>Visit</MenuItem>
+                                            <MenuItem value={'SHOP'}>Shop</MenuItem>
+                                            <MenuItem value={'BOOK'}>Book</MenuItem>
+                                            <MenuItem value={'SUBSCRIBE'}>Subscribe</MenuItem>
+                                            <MenuItem value={'WATCH'}>Watch</MenuItem>
+                                            <MenuItem value={'DOWNLOAD'}>Download</MenuItem>
+                                            <MenuItem value={'SIGNUP'}>Signup</MenuItem>
                                         </Select>
                                     </div>
                                     <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full mt-2">
