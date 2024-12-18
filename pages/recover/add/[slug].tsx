@@ -457,7 +457,7 @@ export default withZkLoginSessionRequired( (
            setEmail1(null)
            setEmail2(null)
         }
-        window.location.replace(`${PASSKEY_CREATE_ROUTE}?${NEW_PASSKEY_IDENTIFIER}=true`)
+        window.location.replace(`${PASSKEY_CREATE_ROUTE}`)
     }
 
     const createMultisig = async (msAddress: string, msAddressRawBase64: string) => {

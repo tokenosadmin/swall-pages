@@ -1,6 +1,6 @@
 import { checkMultisigExists } from "client";
 import { getMultisigKV } from "client/multisig";
-import { PASSKEY_CREATE_ROUTE } from "const";
+import { NEW_PASSKEY_IDENTIFIER, PASSKEY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
@@ -36,7 +36,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
                 //         window.location.replace(`/redirect`);
                 //     }
                 // }
-                await checkMultisigExists(user.wallet, PASSKEY_CREATE_ROUTE, asPath)
+                await checkMultisigExists(user.wallet, PASSKEY_CREATE_ROUTE + '?' + NEW_PASSKEY_IDENTIFIER + '=true', asPath)
             }
         }
         checkMultisig();
