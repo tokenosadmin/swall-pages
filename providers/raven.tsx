@@ -24,7 +24,8 @@ import {
     readMarkMapAtom, tempPrivAtom,
     communityMessagesAtom,
     replyAtom,
-    relaysInUseAtom
+    relaysInUseAtom,
+    campaignMessagesAtom
 } from 'atoms';
 import Raven, {RavenEvents} from 'raven/raven';
 import {
@@ -59,6 +60,7 @@ const RavenProvider = (props: { children: React.ReactNode }) => {
     const [eventDeletions, setEventDeletions] = useAtom(eventDeletionsAtom);
     const [publicMessages, setPublicMessages] = useAtom(publicMessagesAtom);
     const [communityMessages, setCommunityMessages] = useAtom(communityMessagesAtom);
+    const [campaignMessages, setCampaignMessages] = useAtom(campaignMessagesAtom);
     const [replies, setReplies] = useAtom(replyAtom)
     const [directMessages, setDirectMessages] = useAtom(directMessagesAtom);
     const [directMessage,] = useAtom(directMessageAtom);
@@ -245,12 +247,40 @@ const RavenProvider = (props: { children: React.ReactNode }) => {
         }
     }, [raven, eventDeletions]);
 
+        // Campaign Message
+        const handleCampaignMessage = async (data: any[]) => {
+            logger.info('handleCampaignMessages', data)
+            let result = []
+            if (data && data.length > 0) {
+                for (const d of data) {
+                    let p = await raven?.fetchProfile(d.creator)
+                    if (p) {
+                        d.name = p.userName
+                        d.avatar = p.avatar
+                    }
+                   // console.log('in community message ' + JSON.stringify(p))
+                    d.attach = JSON.parse(d.content).attach
+                    d.message =  JSON.parse(d.content).message
+                    d.caption = JSON.parse(d.content).caption
+                    
+                    result.push(d)
+                }
+            }
+            setCampaignMessages([...campaignMessages, ...result]);
+        }
+    
+        useEffect(() => {
+            raven?.removeListener(RavenEvents.CommunityMessage, handleCampaignMessage);
+            raven?.addListener(RavenEvents.CommunityMessage, handleCampaignMessage);
+    
+            return () => {
+                raven?.removeListener(RavenEvents.CommunityMessage, handleCampaignMessage);
+            }
+        }, [raven, campaignMessages]);
+
     // Community Message
     const handleCommunityMessage = async (data: any[]) => {
         logger.info('handleCommunityMessages', data)
-       // console.log('in community message ' + JSON.stringify(data))
-        //const append = data.filter(x => communityMessages.find(y => y.id === x.id) === undefined);
-        //raven?.loadProfiles(append.map(x => x.creator));
         let result = []
         if (data && data.length > 0) {
             for (const d of data) {

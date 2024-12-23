@@ -1,5 +1,5 @@
 import { CHANNEL_FEE_USD, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
-import { SUI_USD_PRICE_OBJECT_ID } from "lib/api/move";
+import { CAMPAIGN_ORACLE_OBJECT_ID } from "lib/api/move";
 import { sui } from "lib/api/shinami";
 import { useEffect, useState } from "react";
 
@@ -11,10 +11,10 @@ export default function CampaignFeeStructure({budget, refereeTarget, campaignOwn
     useEffect(() => {
         const getPrice = async () => {
             let suiUsePriceData: any= await sui.getObject({
-                id: SUI_USD_PRICE_OBJECT_ID,
+                id: CAMPAIGN_ORACLE_OBJECT_ID,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
-            console.log(suiUsePriceData.data?.content?.fields.price)
+            //console.log(suiUsePriceData.data?.content?.fields.price)
             let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
             setSuiUSDMIST(suiUSDMIST)
 

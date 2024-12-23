@@ -10,34 +10,35 @@ import { DemoContainer, DemoItem } from '@mui/x-date-pickers/internals/demo';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import moment, { Moment } from "moment";
 
-export default function CampaignInformation({onCampaignNameChange, onCountryChange, onCampaignEndDateChange}
-     : {onCampaignNameChange: (value: string) => void, 
-        onCountryChange: (value: any) => void, 
-        onCampaignEndDateChange: (value: Moment | null) => void }) {
+export default function CampaignInformation({campaignName, onCampaignNameChange, country, onCountryChange, 
+    campaignEndDate, onCampaignEndDateChange}
+     : {campaignName: string, onCampaignNameChange: (value: string) => void, 
+        country: any, onCountryChange: (value: any) => void, 
+        campaignEndDate: Moment | null, onCampaignEndDateChange: (value: Moment | null) => void }) {
 
-    const [campaignName, setCampaignName] = useState<string>('');
-    const [campaignEndDate, setCampaignEndDate] = useState<Moment | null>(null);
-    const [country, setCountry] = useState<any>(null);
+   // const [campaignName, setCampaignName] = useState<string>('');
+    //const [campaignEndDate, setCampaignEndDate] = useState<Moment | null>(null);
+   // const [country, setCountry] = useState<any>(null);
     const [inputValue, setInputValue] = useState<string>('');
 
 
     const handleCampaignNameChange = (e: any) => {
-        setCampaignName(e.target.value);
+       // setCampaignName(e.target.value);
         onCampaignNameChange(e.target.value);
     }
 
     const handleCampaignEndDateChange = (newValue: any) => {
         console.log('in campaign end date change', moment(newValue).format('MM/DD/YYYY'));
-        setCampaignEndDate(newValue);
+        //setCampaignEndDate(newValue);
         onCampaignEndDateChange(newValue);
     }
 
     const handleCountryChange = (event: any, newValue: any) => {
         if (newValue) {
-            setCountry(newValue);
+            //setCountry(newValue);
             //console.log('in handleSelectChange ' + (newValue.code))
         } else {
-            setCountry(null);
+            //setCountry(null);
             console.log('in handleSelectChange no value')
         }
         onCountryChange(newValue);

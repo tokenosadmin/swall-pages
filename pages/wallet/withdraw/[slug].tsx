@@ -15,7 +15,7 @@ import axios from "axios";
 import { sui } from "lib/api/shinami";
 import { useWithdrawMutation } from "lib/hooks/api";
 import WithdrawSecurityDrawer from "components/withdraw-security-drawer";
-import { SUI_USD_PRICE_OBJECT_ID } from "lib/api/move";
+import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import Loading from "components/loading";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -59,7 +59,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
             //     })
             //     .catch((err) => console.log(err))
             let suiUsePriceData: any= await sui.getObject({
-                id: SUI_USD_PRICE_OBJECT_ID,
+                id: CHANNEL_ORACLE_OBJECT_ID,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
             console.log(suiUsePriceData.data?.content?.fields.price)
@@ -159,6 +159,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
             keyPair: localSession.ephemeralKeyPair
         })
         console.log(res)
+        setConfirm(false)
+        //window.location.replace(`${WALLET_HOME_ROUTE}`)
     }
 
     const handleCancel = () => {

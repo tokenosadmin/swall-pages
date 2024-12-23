@@ -4,7 +4,7 @@
  */
 
 import { Keypair } from "@mysten/sui/cryptography";
-import { fromB64 } from "@mysten/sui/utils";
+import { fromBase64 } from "@mysten/sui/utils";
 import { MutationFunction } from "@tanstack/react-query";
 import { Struct } from "superstruct";
 import { PreparedTransactionBytes, SignedTransactionBytes } from "../../tx";
@@ -38,13 +38,15 @@ export function apiTxExecMutationFn<
 
   return async (params: P) => {
     const uri = baseUri(params);
+   // console.log('uri', uri)
     const tx = await apiMutationFn({
       uri: () => `${uri}/tx`,
       body: _body,
       resultSchema: PreparedTransactionBytes,
     })(params);
+    console.log('tx', tx)
     const { signature } = await params.keyPair.signTransaction(
-      fromB64(tx.txBytes),
+      fromBase64(tx.txBytes),
     );
     return await apiMutationFn<T, SignedTransactionBytes>({
       uri: () => `${uri}/exec`,

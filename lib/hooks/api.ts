@@ -21,18 +21,60 @@ import {
   BuyLicenseRequest,
   SellLicenseRequest,
   WithdrawRequest,
+  CampaignResponse,
+  CampaignRequest,
+  CampaignReferRequest,
+  CampaignReferResponse,
 } from "../shared/interfaces";
-import { CHANNEL_MUTATE_API_ROUTE, LICENSE_BUY_API_ROUTE, LICENSE_SELL_API_ROUTE } from "const";
-import { useState } from "react";
+import { CAMPAIGN_MUTATE_API_ROUTE, CAMPAIGN_MUTATE_REFERRAL_API_ROUTE, CHANNEL_MUTATE_API_ROUTE, LICENSE_BUY_API_ROUTE, LICENSE_SELL_API_ROUTE } from "const";
+
+export function useCampaignReferMutation(onErrorCallback?: (error: string) => void): UseMutationResult<
+  CampaignReferResponse,
+  ApiError,
+  CampaignReferRequest & WithKeyPair
+> {
+  return useMutation({
+    mutationFn: apiTxExecMutationFn({
+      baseUri: () => `${CAMPAIGN_MUTATE_REFERRAL_API_ROUTE}`,
+      body: ({ keyPair, ...req }) => req,
+      resultSchema: CampaignReferResponse,
+    }),
+    onSuccess: ({txDigest}) => {
+      console.log('success ' + txDigest)
+    },
+    onError: (error) => {
+      onErrorCallback && onErrorCallback(error.message)
+      console.log('error ' + error)
+    }
+  });
+}
+
+export function useCampaignMutation(onErrorCallback?: (error: string) => void): UseMutationResult<
+  CampaignResponse,
+  ApiError,
+  CampaignRequest & WithKeyPair
+> {
+  return useMutation({
+    mutationFn: apiTxExecMutationFn({
+      baseUri: () => `${CAMPAIGN_MUTATE_API_ROUTE}`,
+      body: ({ keyPair, ...req }) => req,
+      resultSchema: CampaignResponse,
+    }),
+    onSuccess: ({txDigest}) => {
+      console.log('success ' + txDigest)
+    },
+    onError: (error) => {
+      onErrorCallback && onErrorCallback(error.message)
+      console.log('error ' + error)
+    }
+  });
+}
 
 export function useChannelMutation(onErrorCallback?: (error: string) => void): UseMutationResult<
   ChannelResponse,
   ApiError,
   ChannelRequest & WithKeyPair
 > {
-  const qc = useQueryClient();
-  const [errorMsg, setErrorMsg] = useState('')
-
   return useMutation({
     mutationFn: apiTxExecMutationFn({
       baseUri: () => `${CHANNEL_MUTATE_API_ROUTE}`,

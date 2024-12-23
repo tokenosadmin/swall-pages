@@ -18,26 +18,23 @@ import { LoadingDots } from "components/icons";
 import Loading from "components/loading";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    //console.log('in profile create  ' + JSON.stringify(context.resolvedUrl))
+    console.log('in profile create getServerxSideProps ' + JSON.stringify(context.params))
     const { slug } = context.params as { slug: string };
-
+    //console.log('slug ' + slug)
     let myAddress = slug
-    //let existingProfile = await getProfileKV(myAddress) || null
-    let nostr = await getNostrKV(myAddress)
-    //console.log('in profile create existingProfile', existingProfile)
+   // console.log('in profile create multisigAddress', multisigAddress)
+    //let nostr = await getNostrKV(multisigAddress)
     let mainRes = await getPreProfileKV(myAddress)
+    //console.log('in profile create mainRes', mainRes)
     let existingMain = null
     if (mainRes) {
-        existingMain = mainRes
+       existingMain = mainRes
     }
-    
-    return { props: { myAddress, nostr: nostr, existingMain: existingMain } };
+    return { props: { myAddress: myAddress, existingMain: existingMain } };
 }
 
-
-export default withZkLoginSessionRequired( ({session, myAddress, nostr, existingMain} 
-    : {session: any, myAddress: string, nostr: any, existingMain: any}) => {
-    
+export default withZkLoginSessionRequired( ({session, myAddress, existingMain} 
+    : {session: any, myAddress: string, existingMain: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
 
     const [email, setEmail] = useState('')
@@ -77,9 +74,11 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
     }
 
     useEffect(() => {
-        //console.log('in edit existingProfile', JSON.stringify(existingProfile))
+        //console.log('in profile create nostr', JSON.stringify(nostr))
+
+        //console.log('in profile create useEffect existingMain', JSON.stringify(existingMain))
         if (existingMain) {
-            console.log('in profile create existingMain ' + JSON.stringify(existingMain))
+           // console.log('in profile create existingMain ' + JSON.stringify(existingMain))
             setFullName(existingMain.name)
             //setUserName(existingMain.email)
             if (existingMain.email) {
@@ -90,9 +89,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                 }
             }
             setEmail(existingMain.email)
-//            setWebsite(existingMain.website)
-//            setStatus(existingMain.status)
-            // setBio(existingMain.bio)
             setAvatar(existingMain.picture)
         }
         // TODO check keys exist and nostr pubkey and localstorage pubkey match
@@ -127,13 +123,13 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
 
     const handleStatusChange = (e: any) => {
         resetError()
-        console.log('in profile create handleStatusChange ' + e.target.value)
+        //console.log('in profile create handleStatusChange ' + e.target.value)
         setStatus(e.target.value)
     }
 
     const handleBioChange = (e: any) => {
         resetError()
-        console.log(e.target.value)
+       // console.log(e.target.value)
         setBio(e.target.value)
     }
         
@@ -194,7 +190,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
             let event = await raven?.updateProfile(metadata);
             console.log('in profile create event ' + JSON.stringify(country))
             let profile = {
-                pubkey: nostr.pub,
+                pubkey: event!.pubkey,
                 event_id: event!.id,
                 current_address: user.wallet,
                 multisig_address: myAddress,
@@ -384,7 +380,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                                 src={`https://flagcdn.com/w20/${option.code.toLowerCase()}.png`}
                                 alt=""
                                 />
-                                {option.label} ({option.code}) +{option.phone}
+                                {option.label} 
+                                {/* ({option.code}) +{option.phone} */}
                             </Box>
                             );
                         }}

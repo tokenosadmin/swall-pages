@@ -3,9 +3,9 @@ import Joi from "joi";
 import { ArrowLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import * as Accordion from "@radix-ui/react-accordion";
-import { CAMPAIGN_MY_CAMPAIGNS_ROUTE } from "const";
+import { CAMPAIGN_MUTATEDB_API_ROUTE, CAMPAIGN_MUTATEKV_API_ROUTE, CAMPAIGN_MY_CAMPAIGNS_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
 import CampaignInformation from "components/campaign-information";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Moment } from "moment";
 import moment from "moment";
 import CampaignPostSelection from "components/campaign-post-selection";
@@ -13,6 +13,14 @@ import CampaignAdCreation from "components/campaign-ad-creation";
 import CampaignBudget from "components/campaign-budget";
 import { GetServerSideProps } from "next";
 import CreateCampaignDrawer from "components/create-campaign-drawer";
+import { sui } from "lib/api/shinami";
+import { supported, create, get } from "@github/webauthn-json";
+import { API_HOST, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
+import { useCampaignMutation } from "lib/hooks/api";
+import { ravenAtom } from "atoms";
+import { useAtom } from "jotai";
+import { Kind } from "nostr-tools";
+import { fetchPost } from "client";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -24,26 +32,48 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
 export default withZkLoginSessionRequired( ({session, myAddress, nostr} 
     : {session: any, myAddress: string, nostr: any}) => {
 
+        const {user, localSession} = session
+
         const [campaignName, setCampaignName] = useState('');
         const [country, setCountry] = useState<any>(null);
         const [campaignEndDate, setCampaignEndDate] = useState<Moment | null>(null);
         const [post, setPost] = useState<any>(null);
-        const [channel, setChannel] = useState<string>('');
+        const [channel, setChannel] = useState<any>(null);
         const [adCreation, setAdCreation] = useState<boolean>(true);
         const [image, setImage] = useState<any>(null);
+        const [adImage, setAdImage] = useState<any>('');
         const [CTAHeader, setCTAHeader] = useState<string>('');
         const [CTADescription, setCTADescription] = useState<string>('');
-        const [CTAButton, setCTAButton] = useState<any>(null);
+        const [CTAButton, setCTAButton] = useState<string>('');
         const [destinationURL, setDestinationURL] = useState<string>('');
-        const [budget, setBudget] = useState<number>(-1);
-        const [refereeTarget, setRefereeTarget] = useState<number>(-1);
-        const [campaignOwnerReward, setCampaignOwnerReward] = useState<number>(-1);
-        const [referrerReward, setReferrerReward] = useState<number>(-1);
+        const [budget, setBudget] = useState<number>();
+        const [refereeTarget, setRefereeTarget] = useState<number>();
+        const [campaignOwnerReward, setCampaignOwnerReward] = useState<number>();
+        const [referrerReward, setReferrerReward] = useState<number>();
         const [refundWallet, setRefundWallet] = useState<any>(null);
         const [error, setError] = useState<any>(null);
         const [isOpen, setIsOpen] = useState<boolean>(false);
+        const [suiUSDMIST, setSuiUSDMIST] = useState(0)
         const [inbalance, setInbalance] = useState<boolean>(false);
         const [errorMessage, setErrorMessage] = useState<any>(null);
+        const [challenge, setChallenge] = useState("");
+        const [createCampaignLoading, setCreateCampaignLoading] = useState(false)
+        const [raven] = useAtom(ravenAtom);
+        const {mutateAsync: createCampaign, isPending: isCreating } = useCampaignMutation(setErrorMessage)
+
+        useEffect(() => {
+            const getPrice = async () => {
+                let suiUsePriceData: any= await sui.getObject({
+                    id: CAMPAIGN_ORACLE_OBJECT_ID,
+                    options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+                })
+                console.log(suiUsePriceData.data?.content?.fields.price)
+                let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
+                setSuiUSDMIST(suiUSDMIST)
+    
+            }
+            getPrice()
+        }, [])
 
         const resetError = () => {
             setError('');
@@ -51,8 +81,23 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
         }
 
         const handleRefundWalletChange = (value: any) => {
-            setRefundWallet(value);
+            console.log('in handleRefundWalletChange create', value);
+            if (value) {
+                setRefundWallet(value.code);
+                
+            } else {
+                setRefundWallet('');
+            }
         }
+
+        // const handleRefundWalletInputChange = (value: any) => {
+        //     console.log('in handleRefundWalletInputChange create', value);
+        //     if (value) {
+        //         setRefundWalletInput(value);
+        //     } else {
+        //         setRefundWalletInput('');
+        //     }
+        // }
 
         const handleBudgetChange = (value: any) => {    
             setBudget(value);
@@ -94,7 +139,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
         const handlePostChange = (value: any) => {
             setPost(value);
         }
-
 
         const handleChannelChange = (value: any) => {
             //console.log('in handleChannelChange campaign create', value);
@@ -273,6 +317,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                 setErrorMessage(validation.error.details[0].message);
                 return;
             }
+            setInbalance(false)
             setIsOpen(true);
         }
 
@@ -290,8 +335,125 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
             setIsOpen(false);
         }
 
-        const onConfirm = () => {
-            setIsOpen(false);
+        const onConfirm = async () => {
+            let balance_mist = await sui.getBalance({owner: myAddress})
+            let balance = parseInt(balance_mist.totalBalance) / SUI_MIST
+            let amount = Math.floor((Number(budget) + Number(budget! * NETWORK_FEE_PERCENT / 100)) / suiUSDMIST * SUI_MIST * 100) / 100
+            console.log('required balance', amount)
+            if (balance < amount) {
+                console.log('in balance', balance)
+                setInbalance(true)
+                return 
+            }
+            //setIsOpen(false);
+            const credential = await get({
+                publicKey: {
+                  challenge,
+                  timeout: 6000,
+                  userVerification: "required",
+                  rpId: RPID,
+                },
+            });
+            const verifyRes = await fetch("/api/passkey/verify", {
+                method: "POST",
+                body: JSON.stringify({ credential }),
+                headers: {
+                  "Content-Type": "application/json",
+                },
+            });
+            if (verifyRes.ok) {
+                setCreateCampaignLoading(true)
+                let adBanner = ''
+                if (adCreation) {
+                    const file = image[0].file;
+                    let uploaded = await fetch('/api/upload', {
+                        method: 'POST',
+                        headers: { 'content-type': file?.type || 'application/octet-stream' },
+                        body: file,
+                    })
+                    let result = await uploaded.json()
+                    setAdImage(result.url)
+                    adBanner = result.url
+                }
+
+                console.log('target_referees', refereeTarget)
+                let tx = await createCampaign({
+                    multisigAddress: myAddress,
+                    budget: budget!.toString(),
+                    coin_count: balance_mist.coinObjectCount.toString(),
+                    suiUSDMIST: suiUSDMIST.toString(),
+                    name: campaignName,
+                    post_id: '',
+                    channel_id: channel.event_id || '',
+                    ad_banner: adBanner,
+                    cta_header: CTAHeader,
+                    cta_description: CTADescription,
+                    cta_action: CTAButton,
+                    destination_url: destinationURL,
+                    refund_wallet: '',
+                    campaign_owner_reward_percentage: campaignOwnerReward!.toString(),
+                    campaign_referral_reward_percentage: referrerReward!.toString(),
+                    campaign_end_date: campaignEndDate?.unix().toString() || moment().unix().toString(),
+                    campaign_start_date: moment().unix().toString(),
+                    no_of_target_referees: refereeTarget!.toString(),
+                    campaign_referee_reward_percentage: campaignOwnerReward!.toString(),
+                    keyPair: localSession.ephemeralKeyPair,
+                })
+                console.log('in create campaign tx', tx)
+                let campaignEventTags = []
+                campaignEventTags.push(['tx_hash', tx.txDigest])
+                campaignEventTags.push(['campaign_id', tx.campaign.campaign_id])
+                campaignEventTags.push(['owner', myAddress])
+                campaignEventTags.push(['campaign_post_id', tx.campaign.campaign_post_id])
+                let campaignEvent = await raven!.createOnChainEvent(Kind.Text, campaignName, campaignEventTags)
+                // let campaignCreatedData = tx.campaign
+                let campaignBody = {
+                    digest: tx.txDigest,
+                    owner: myAddress,
+                    pubkey: campaignEvent.pubkey,
+                    event_id : campaignEvent.id || '',
+                    current_address: user.wallet,
+                    campaign_name: campaignName,
+                    campaign_end_date: campaignEndDate || '',
+                    campaign_start_date: new Date(),
+                    post_event_id: post.code,
+                    channel_event_id: channel.code,
+                    ad_image: adBanner,
+                    cta_header: CTAHeader,
+                    cta_description: CTADescription,
+                    cta_button: CTAButton,
+                    destination_url: destinationURL,
+                    budget: budget,
+                    referee_target: refereeTarget,
+                    campaign_owner_reward_percentage: campaignOwnerReward,
+                    campaign_referral_reward_percentage: referrerReward,
+                    campaign_referee_reward_percentage: campaignOwnerReward,
+                    refund_wallet: '',
+                    campaign_post_id: tx.campaign.campaign_post_id,
+                    campaign_id: tx.campaign.campaign_id,
+                    package_id: SWALL_CHANNEL_PACKAGE_ID,
+                    sui_usd_price_id: CAMPAIGN_ORACLE_OBJECT_ID,
+                    price_mist: suiUSDMIST.toString(),
+                    created_at: new Date(),
+                    updated_at: new Date()
+                }
+                let campaignDbRes = await fetchPost(`${API_HOST}${CAMPAIGN_MUTATEDB_API_ROUTE}`, campaignBody)
+                let campaignKVBody = {
+                    campaign: campaignDbRes,
+                    myAddress: myAddress,
+                    event_id: campaignEvent.id,
+                }
+                let campaignKVRes = await fetchPost(`${API_HOST}${CAMPAIGN_MUTATEKV_API_ROUTE}`, campaignKVBody)
+                console.log('in campaignKVRes', campaignKVRes)
+                window.location.replace(`${CAMPAIGN_MY_CAMPAIGNS_ROUTE}`)
+            } else {
+                setCreateCampaignLoading(false)
+                //setErrorMessage('Failed to create campaign')
+            }
+        }
+
+        if (createCampaignLoading) {
+            return <Loading text="Creating Campaign..." />
         }
 
 
@@ -335,8 +497,9 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                         </Accordion.Header>
                         <Accordion.Content className="px-4">
                             {/* <div className="text-violet-950 font-default font-normal text-sm"> */}
-                                <CampaignInformation onCampaignNameChange={handleCampaignNameChange} 
-                                onCountryChange={handleCountryChange} onCampaignEndDateChange={handleCampaignEndDateChange} />
+                                <CampaignInformation campaignName={campaignName} onCampaignNameChange={handleCampaignNameChange} 
+                                country={country} onCountryChange={handleCountryChange}
+                                 campaignEndDate={campaignEndDate} onCampaignEndDateChange={handleCampaignEndDateChange} />
                             {/* </div> */}
                         </Accordion.Content>
                     </Accordion.Item>
@@ -357,10 +520,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                             </Accordion.Trigger>
                         </Accordion.Header>
                         <Accordion.Content className="px-4">
-                            {/* <div className="text-violet-950 font-default font-normal text-sm">
-                                Post Selection
-                            </div> */}
-                            <CampaignPostSelection onPostChange={handlePostChange} onChannelChange={handleChannelChange} myAddress={myAddress}/>
+                            <CampaignPostSelection post={post} onPostChange={handlePostChange} 
+                            channel={channel} onChannelChange={handleChannelChange} myAddress={myAddress}/>
                         </Accordion.Content>
                     </Accordion.Item>
                     <Accordion.Item value="item-3">
@@ -381,13 +542,12 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                         </Accordion.Header>
                         <Accordion.Content className="px-4">
                             <CampaignAdCreation onImageChange={handleImageChange} 
-                                onCTAHeaderChange={handleCTAHeaderChange} 
-                                onCTADescriptionChange={handleCTADescriptionChange} 
-                                onCTAButtonChange={handleCTAButtonChange} 
-                                onDestinationURLChange={handleDestinationURLChange} 
+                                CTAHeader={CTAHeader} onCTAHeaderChange={handleCTAHeaderChange} 
+                                CTADescription={CTADescription} onCTADescriptionChange={handleCTADescriptionChange} 
+                                CTAButton={CTAButton} onCTAButtonChange={handleCTAButtonChange} 
+                                destinationURL={destinationURL} onDestinationURLChange={handleDestinationURLChange} 
                                 onAdCreationChange={handleAdCreationChange}
-                                budget={budget} refereeTarget={refereeTarget}
-                                campaignOwnerReward={campaignOwnerReward} referrerReward={referrerReward}
+                            
                             />
                         </Accordion.Content>
                     </Accordion.Item>
@@ -412,11 +572,11 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                                 Set Budget
                             </div> */}
                             <CampaignBudget 
-                                onBudgetChange={handleBudgetChange} 
-                                onRefereeTargetChange={handleRefereeTargetChange} 
-                                onCampaignOwnerRewardChange={handleCampaignOwnerRewardChange} 
-                                onReferrerRewardChange={handleReferrerRewardChange} 
-                                onRefundWalletChange={handleRefundWalletChange} 
+                                budget={budget} onBudgetChange={handleBudgetChange} 
+                                refereeTarget={refereeTarget} onRefereeTargetChange={handleRefereeTargetChange} 
+                                campaignOwnerReward={campaignOwnerReward} onCampaignOwnerRewardChange={handleCampaignOwnerRewardChange} 
+                                referrerReward={referrerReward} onReferrerRewardChange={handleReferrerRewardChange} 
+                                onRefundWalletChange={handleRefundWalletChange} refundWallet={refundWallet}
                             />
                         </Accordion.Content>
                     </Accordion.Item>
@@ -428,8 +588,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                     <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
                         <div className="Label text-center text-white text-base font-bold font-default">Create</div>
                     </button>
-                    <CreateCampaignDrawer budget={budget} refereeTarget={refereeTarget} campaignOwnerReward={campaignOwnerReward} 
-                    referrerReward={referrerReward} onSubmit={onConfirm} 
+                    <CreateCampaignDrawer budget={budget!} refereeTarget={refereeTarget!} campaignOwnerReward={campaignOwnerReward!} 
+                    referrerReward={referrerReward!} onSubmit={onConfirm} 
                     onCancel={handleConfirmCancel} 
                     inbalance={inbalance} isOpen={isOpen}/>
                     <div onClick={() => window.location.replace(CAMPAIGN_MY_CAMPAIGNS_ROUTE)} className="w-40 h-12 px-4 py-2.5 hover:border-pupple/80 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">

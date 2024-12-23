@@ -114,7 +114,7 @@ function execHandler<TAuth = unknown, TRes = unknown>(
         const multiSigPublicKey = new MultiSigPublicKey(base64ToUint8Array(multisigAddressRaw))
         const suiAddres = multiSigPublicKey.toSuiAddress();
         console.log("suiAddres in execHandler ", suiAddres)
-        console.log('in execHandler user.wallet', user.wallet)
+       // console.log('in execHandler user.wallet', user.wallet)
         const zkSignature2 = assembleZkLoginSignature(user, body.signature);
         multiSig = multiSigPublicKey.combinePartialSignatures([zkSignature2]);
       }

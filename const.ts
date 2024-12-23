@@ -107,7 +107,7 @@ export const NETWORK_FEE_PERCENT = 6
 
 export const CHANNEL_FEE_USD= 5
 
-export const WITHDRAW_LIMIT_PER_DAY = 1 * SUI_MIST
+export const WITHDRAW_LIMIT_PER_DAY = 10 * SUI_MIST
 
 export const TOTAL_KV_API_ROUTE = '/api/totalKV'
 
@@ -354,8 +354,16 @@ export const CAMPAIGN_CONFIRM_ROUTE = '/campaign/confirm'
 export const CAMPAIGN_MY_CAMPAIGNS_ROUTE = '/campaign/mycampaigns'
 export const CAMPAIGN_EXPLORE_ROUTE = '/campaign/explore'
 export const CAMPAIGN_DETAILS_ROUTE = '/campaign/details'
+export const CAMPAIGN_MUTATE_API_ROUTE = '/api/campaign/mutate'
+export const CAMPAIGN_MUTATE_REFERRAL_API_ROUTE = '/api/refer/mutate'
+export const CAMPAIGN_MUTATEDB_API_ROUTE = '/api/campaign/mutatedb'
+export const CAMPAIGN_MUTATEKV_API_ROUTE = '/api/campaign/mutatekv'
+export const CAMPAIGN_MY_CAMPAIGNS_API_ROUTE = '/api/campaign/mycampaigns'
+export const CAMPAIGN_EXPLORE_API_ROUTE = '/api/campaign/explore'
 export const CAMPAIGN_POST_ROUTE = '/campaign/post'
-
+export const CAMPAIGN_GET_KV_API_ROUTE = '/api/campaign/getkv'
+export const CAMPAIGN_SUFFIX = 'campaign'
+export const CAMPAIGN_REFERRALS_SUFFIX = 'referrals'
 export interface CountryType {
     code: string;
     label: string;

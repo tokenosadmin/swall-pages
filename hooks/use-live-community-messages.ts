@@ -16,7 +16,6 @@ const useLiveCommunityMessages = (channelId?: string) => {
     const [channelMessageHides] = useAtom(channelMessageHidesAtom);
     const [_channelUserMutes] = useAtom(channelUserMutesAtom);
     const [muteList] = useAtom(muteListAtom);
-    const [keys] = useAtom(keysAtom);
 
     // accidentally muted myself -_-
     //const channelUserMutes = useMemo(() => _channelUserMutes.filter(x => x.pubkey !== keys?.pub), [_channelUserMutes, keys]);

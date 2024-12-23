@@ -37,7 +37,17 @@ export const INTERVAL_OBJECT_ID = process.env.NEXT_PUBLIC_INTERVAL_OBJECT_ID || 
 if (!process.env.NEXT_PUBLIC_INTERVAL_OBJECT_ID) {
   console.warn("Warning: INTERVAL_OBJECT_ID is not set");
 }
-//console.log('process.env.API_HOST ', JSON.stringify(process.env.API_HOST))
+
+export const CHANNEL_PROTOCOL_FEE_OBJECT_ID = process.env.NEXT_PUBLIC_CHANNEL_PROTOCOL_FEE_OBJECT_ID || '';
+if (!process.env.NEXT_PUBLIC_CHANNEL_PROTOCOL_FEE_OBJECT_ID) {
+  console.warn("Warning: CHANNEL_PROTOCOL_FEE_OBJECT_ID is not set");
+}
+
+export const CHANNEL_ORACLE_OBJECT_ID = process.env.NEXT_PUBLIC_CHANNEL_ORACLE_OBJECT_ID || '';
+if (!process.env.NEXT_PUBLIC_CHANNEL_ORACLE_OBJECT_ID) {
+  console.warn("Warning: CHANNEL_ORACLE_OBJECT_ID is not set");
+}
+
 export const API_HOST = process.env.NEXT_PUBLIC_API_HOST || '';
 if (!process.env.NEXT_PUBLIC_API_HOST) {
   console.warn("Warning: API_HOST is not set");
@@ -48,20 +58,31 @@ if (!process.env.NEXT_PUBLIC_SHARE_HOST) {
   console.warn("Warning: SHARE_HOST is not set");
 }
 
-export const SUI_USD_PRICE_OBJECT_ID = process.env.NEXT_PUBLIC_SUI_USD_PRICE_OBJECT_ID || '';
-if (!process.env.NEXT_PUBLIC_SUI_USD_PRICE_OBJECT_ID) {
-  console.warn("Warning: SUI_USD_PRICE_OBJECT_ID is not set");
+// export const SWALL_ORACLE_PACKAGE_ID = process.env.NEXT_PUBLIC_SWALL_ORACLE_PACKAGE_ID || '';
+// if (!process.env.NEXT_PUBLIC_SWALL_ORACLE_PACKAGE_ID) {
+//   console.warn("Warning: SWALL_ORACLE_PACKAGE_ID is not set");
+// }
+
+// export const CHANNEL_ORACLE_OBJECT_ID = process.env.NEXT_PUBLIC_CHANNEL_ORACLE_OBJECT_ID || '';
+// if (!process.env.NEXT_PUBLIC_CHANNEL_ORACLE_OBJECT_ID) {
+//   console.warn("Warning: CHANNEL_ORACLE_OBJECT_ID is not set");
+// }
+
+export const SWALL_CAMPAGIN_PACKAGE_ID = process.env.NEXT_PUBLIC_SWALL_CAMPAGIN_PACKAGE_ID || '';
+if (!process.env.NEXT_PUBLIC_SWALL_CAMPAGIN_PACKAGE_ID) {
+  console.warn("Warning: SWALL_CAMPAGIN_PACKAGE_ID is not set");
 }
 
-
-export const CHANNEL_FEE_OBJECT_ID = process.env.NEXT_PUBLIC_CHANNEL_FEE_OBJECT_ID || '';
-if (!process.env.NEXT_PUBLIC_CHANNEL_FEE_OBJECT_ID) {
-  console.warn("Warning: CHANNEL_FEE_OBJECT_ID is not set");
+export const CAMPAIGN_ORACLE_OBJECT_ID = process.env.NEXT_PUBLIC_CAMPAIGN_ORACLE_OBJECT_ID || '';
+if (!process.env.NEXT_PUBLIC_CAMPAIGN_ORACLE_OBJECT_ID) {
+  console.warn("Warning: CAMPAIGN_ORACLE_OBJECT_ID is not set");
 }
 
-//console.log('EXAMPLE_MOVE_PACKAGE_ID:', EXAMPLE_MOVE_PACKAGE_ID);
+export const CAMPAIGN_FEE_OBJECT_ID = process.env.NEXT_PUBLIC_CAMPAIGN_FEE_OBJECT_ID || '';
+if (!process.env.NEXT_PUBLIC_CAMPAIGN_FEE_OBJECT_ID) {
+  console.warn("Warning: CAMPAIGN_FEE_OBJECT_ID is not set");
+}
 
-// //console.log('process.env.RPID ', JSON.stringify(process.env.RPID))
 
 export const RPID = process.env.NEXT_PUBLIC_RPID || '';
 if (!process.env.NEXT_PUBLIC_RPID) {

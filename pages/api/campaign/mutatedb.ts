@@ -1,0 +1,126 @@
+import prisma from "lib/prisma";
+import type { NextApiRequest, NextApiResponse } from 'next'
+
+
+export default async function handler(
+    req: NextApiRequest,
+    res: NextApiResponse) {
+
+    let result;
+    try {
+        if (req.method === 'POST') {
+            const {
+              digest,
+              owner,
+              pubkey,
+              event_id,
+              current_address,
+              campaign_name,
+              campaign_end_date,
+              campaign_start_date,
+              post_event_id,
+              channel_event_id,
+              ad_image,
+              cta_header,
+              cta_description,
+              cta_button,
+              destination_url,
+              budget,
+              referee_target,
+              campaign_owner_reward_percentage,
+              campaign_referral_reward_percentage,
+              campaign_referee_reward_percentage,
+              refund_wallet,
+              campaign_post_id,
+              campaign_id,
+              package_id,
+              sui_usd_price_id,
+              price_mist,
+              created_at,
+              updated_at
+            } = req.body;
+           // console.log('in access save or update ' + JSON.stringify(req.body))
+        
+            try {
+              const tx = await prisma.campaigns.upsert({
+                where: {
+                  // Use your @@unique fields here as a composite identifier
+                  digest: digest
+                },
+                update: {
+                  // Fields to update if the account exists
+                    digest,
+                    owner,
+                    pubkey,
+                    event_id,
+                    current_address,
+                    campaign_name,
+                    campaign_end_date,
+                    campaign_start_date,
+                    post_event_id,
+                    channel_event_id,
+                    ad_image,
+                    cta_header,
+                    cta_description,
+                    cta_button,
+                    destination_url,
+                    budget: parseInt(budget),
+                    referee_target: parseInt(referee_target),
+                    campaign_owner_reward_percentage: parseInt(campaign_owner_reward_percentage),
+                    campaign_referral_reward_percentage: parseInt(campaign_referral_reward_percentage),
+                    campaign_referee_reward_percentage: parseInt(campaign_referee_reward_percentage),
+                    refund_wallet,
+                    campaign_post_id,
+                    campaign_id,
+                    package_id,
+                    sui_usd_price_id,
+                    price_mist,
+                    created_at,
+                    updated_at
+                },
+                create: {
+                  // Fields to create a new account if it doesn't exist
+                  digest,
+                  owner,
+                  pubkey,
+                  event_id,
+                  current_address,
+                  campaign_name,
+                  campaign_end_date,
+                  campaign_start_date,
+                  post_event_id,
+                  channel_event_id,
+                  ad_image,
+                  cta_header,
+                  cta_description,
+                  cta_button,
+                  destination_url,
+                  budget: parseInt(budget),
+                  referee_target: parseInt(referee_target),
+                  campaign_owner_reward_percentage: parseInt(campaign_owner_reward_percentage),
+                  campaign_referral_reward_percentage: parseInt(campaign_referral_reward_percentage),
+                  campaign_referee_reward_percentage: parseInt(campaign_referee_reward_percentage),
+                  refund_wallet,
+                  campaign_post_id,
+                  campaign_id,
+                  package_id,
+                  sui_usd_price_id,
+                  price_mist,
+                  updated_at
+                },
+              });
+              res.status(200).json(tx);
+            } catch (error) {
+              console.error("Failed to upsert campaign:", error);
+              res.status(500).json({ error: "Failed to mutatedb campaign" });
+            }
+        } else {
+            // Handle any other HTTP methods
+            res.setHeader('Allow', ['POST']);
+            res.status(405).end(`Method ${req.method} Not Allowed`);
+        }
+        res.status(200).json( result )
+      } catch (err) {
+        res.status(500).json({ err })
+      }
+}

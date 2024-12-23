@@ -264,6 +264,97 @@ CREATE TABLE "contacts" (
     CONSTRAINT "contacts_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "campaigns" (
+    "id" TEXT NOT NULL,
+    "digest" TEXT NOT NULL,
+    "pubkey" TEXT NOT NULL,
+    "current_address" TEXT NOT NULL,
+    "owner" TEXT NOT NULL,
+    "event_id" TEXT NOT NULL,
+    "campaign_name" TEXT NOT NULL,
+    "campaign_start_date" TIMESTAMP(3) NOT NULL,
+    "campaign_end_date" TIMESTAMP(3) NOT NULL,
+    "post_event_id" TEXT NOT NULL,
+    "channel_event_id" TEXT NOT NULL,
+    "ad_image" TEXT,
+    "cta_header" TEXT,
+    "cta_description" TEXT,
+    "cta_button" TEXT,
+    "destination_url" TEXT,
+    "budget" INTEGER NOT NULL,
+    "referee_target" INTEGER NOT NULL,
+    "campaign_owner_reward_percentage" INTEGER NOT NULL,
+    "campaign_referral_reward_percentage" INTEGER NOT NULL,
+    "campaign_referee_reward_percentage" INTEGER NOT NULL,
+    "refund_wallet" TEXT,
+    "campaign_post_id" TEXT NOT NULL,
+    "campaign_id" TEXT NOT NULL,
+    "package_id" TEXT NOT NULL,
+    "sui_usd_price_id" TEXT NOT NULL,
+    "price_mist" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'UNLISTED',
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "campaigns_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "campaign_referrals" (
+    "id" TEXT NOT NULL,
+    "digest" TEXT NOT NULL,
+    "campaign_id" TEXT NOT NULL,
+    "campaign_post_id" TEXT NOT NULL,
+    "campaign_event_id" TEXT NOT NULL,
+    "referrer" TEXT NOT NULL,
+    "campaign_owner_reward" INTEGER NOT NULL,
+    "referrer_reward" INTEGER NOT NULL,
+    "code" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "campaign_referrals_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "campaign_claims" (
+    "id" TEXT NOT NULL,
+    "campaign_id" TEXT NOT NULL,
+    "campaign_post_id" TEXT NOT NULL,
+    "campaign_event_id" TEXT NOT NULL,
+    "total_amount" INTEGER NOT NULL,
+    "referee_address" TEXT NOT NULL,
+    "referee_amount" INTEGER NOT NULL,
+    "referral_address" TEXT NOT NULL,
+    "referral_amount" INTEGER NOT NULL,
+    "campaign_owner_address" TEXT NOT NULL,
+    "campaign_owner_amount" INTEGER NOT NULL,
+    "sui_usd_price_id" TEXT NOT NULL,
+    "price_mist" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "campaign_claims_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "campaign_follows" (
+    "id" TEXT NOT NULL,
+    "campaign_id" TEXT NOT NULL,
+    "campaign_post_id" TEXT NOT NULL,
+    "campaign_event_id" TEXT NOT NULL,
+    "follower_address" TEXT NOT NULL,
+    "current_address" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "campaign_follows_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "auth_recovery_identifier_status_key" ON "auth_recovery"("identifier", "status");
 
@@ -335,6 +426,21 @@ CREATE UNIQUE INDEX "contacts_event_id_key" ON "contacts"("event_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "contacts_following_multisig_address_follower_multisig_addre_key" ON "contacts"("following_multisig_address", "follower_multisig_address", "status");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "campaigns_digest_key" ON "campaigns"("digest");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "campaigns_event_id_key" ON "campaigns"("event_id");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "campaign_referrals_digest_key" ON "campaign_referrals"("digest");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "campaign_referrals_code_key" ON "campaign_referrals"("code");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "campaign_follows_follower_address_campaign_event_id_status_key" ON "campaign_follows"("follower_address", "campaign_event_id", "status");
 
 -- AddForeignKey
 ALTER TABLE "passkey_credentials" ADD CONSTRAINT "passkey_credentials_userId_fkey" FOREIGN KEY ("userId") REFERENCES "passkey_users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

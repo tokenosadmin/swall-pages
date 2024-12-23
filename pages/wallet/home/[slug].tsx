@@ -22,7 +22,7 @@ import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_AP
      PROTOCOL_DESTINATION, 
      SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
 import { fetchPost, getChannelKV, getLicenseByEventId } from "client";
-import { API_HOST, INTERVAL_OBJECT_ID, RPID, SUI_USD_PRICE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
+import { API_HOST, INTERVAL_OBJECT_ID, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import BottomNav from "components/nav/BottomNav";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import WalletChannelList from "components/wallet-channel-list";
@@ -124,7 +124,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             //     .catch((err) => console.log(err))
 
             let suiUsePriceData: any= await sui.getObject({
-                id: SUI_USD_PRICE_OBJECT_ID,
+                id: CAMPAIGN_ORACLE_OBJECT_ID,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
             console.log(suiUsePriceData.data?.content?.fields.price)

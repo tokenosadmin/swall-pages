@@ -146,7 +146,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 status: LICENSE_STATUS.ACTIVE
             }
             let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_BUY_MUTATEDB_API_ROUTE}`, licenseBody)
-            console.log(licenseDbRes)
+            //console.log(licenseDbRes)
             let totalRes = {
                 multisigAddress: multisigAddress
             }
@@ -166,7 +166,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
             }
 
             let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
-            console.log(licenseChannelTotal)
+           // console.log(licenseChannelTotal)
 
             window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)
 

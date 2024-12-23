@@ -14,7 +14,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     useEffect(() => {
         // TODO: check if multisig exists based on user.wallet
         const checkMultisig = async () => {
-            if (user.wallet) {
+            if (user && user.wallet) {
                 await checkMultisigExists(user.wallet, CAMPAIGN_MY_CAMPAIGNS_ROUTE, asPath)
             }
         }

@@ -36,15 +36,15 @@ const POSTS: readonly PostType[] = [
     {code: 'YT', label: 'YouTube'},
 ]
 
-export default function CampaignPostSelection({onPostChange, onChannelChange, myAddress}
-     : {onPostChange: (value: any) => void, onChannelChange: (value: any) => void, myAddress: string}) {
+export default function CampaignPostSelection({post, onPostChange, channel, onChannelChange, myAddress}
+     : {post: any, onPostChange: (value: any) => void, channel: any, onChannelChange: (value: any) => void, myAddress: string}) {
 
     const [channelInput, setChannelInput] = useState('');
-    const [channel, setChannel] = useState<any>(null);
+    //const [channel, setChannel] = useState<any>(null);
     const [channels, setChannels] = useState<any[]>([{code: 'LOADING', label: 'Loading Channels...'}])
     const [posts, setPosts] = useState<any[]>([{code: 'LOADING', label: 'Loading Posts...'}])
     const [postInput, setPostInput] = useState('');
-    const [post, setPost] = useState<any>(null);
+    //const [post, setPost] = useState<any>(null);
 
     useEffect(() => {
         axios.post('/api/channel/getAllByAddress', {
@@ -53,7 +53,7 @@ export default function CampaignPostSelection({onPostChange, onChannelChange, my
         .then(response => {
            // console.log('in useEffect ', response.data);
             let data = response.data;
-            console.log('get channels ', response.data);
+            //console.log('get channels ', response.data);
             if (data && data.length > 0) {
                 let items: any[] = [];
                 data.forEach((item: any) => {
@@ -103,10 +103,10 @@ export default function CampaignPostSelection({onPostChange, onChannelChange, my
 
     const handleChannelChange = (e: any, value: any) => {
         if (value) {    
-            setChannel(value);
+            //setChannel(value);
             console.log('in handleChannelChange', value);
         } else {
-            setChannel(null);
+            //setChannel(null);
             console.log('in handleChannelChange no value');
         }
         onChannelChange(value);
@@ -115,16 +115,16 @@ export default function CampaignPostSelection({onPostChange, onChannelChange, my
 
     const handleChannelInputChange = (e: any, value: any) => {
         setChannelInput(value);
-       // console.log('in handleChannelInputChange ' + value)
+        console.log('in handleChannelInputChange ' + value)
     }
 
 
     const handlePostSelectionChange = (e: any, value: any) => {
         if (value) {
-            setPost(value);
+            //setPost(value);
             //console.log('in handlePostSelectionChange', value);
         } else {
-            setPost(null);
+           // setPost(null);
            // console.log('in handlePostSelectionChange no value');
         }
         onPostChange(value);

@@ -6,7 +6,7 @@
 // insert channel kv
 
 import { gas, sui } from "lib/api/shinami";
-import { SWALL_CHANNEL_PACKAGE_ID, INTERVAL_OBJECT_ID, SUI_USD_PRICE_OBJECT_ID, API_HOST, CHANNEL_FEE_OBJECT_ID,  } from 'lib/api/move'
+import { SWALL_CHANNEL_PACKAGE_ID, INTERVAL_OBJECT_ID, CHANNEL_ORACLE_OBJECT_ID, API_HOST, CHANNEL_FEE_OBJECT_ID,  } from 'lib/api/move'
 import { buildGaslessTransaction } from "@shinami/clients/sui";
 import { first } from "lib/shared/utils";
 import {

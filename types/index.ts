@@ -86,3 +86,27 @@ export type LicenseSold = {
     coefficient: number,
     timestamp_ms: number
 }
+
+export type CampaignCreated = {
+    id: string,
+    campaign_id: string,
+    campaign_post_id: string,
+    timestamp_ms: number,
+    owner: string,
+}
+
+export type ReferralCreated = {
+    referral_id: string,
+    campaign_id: string,
+    referrer: string,
+    link: string,
+    timestamp_ms: number,
+}
+
+export type ClaimCreated = {
+    claim_id: string,
+    campaign_id: string,
+    claimer: string,
+    amount_claimed: number,
+    timestamp_ms: number,
+}

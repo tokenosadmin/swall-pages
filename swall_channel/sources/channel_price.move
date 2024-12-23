@@ -1,4 +1,4 @@
-module swall::channel_price {
+module swall_channel::channel_price {
     //use swall::channel;
 
     const SUI_MIST: u64 = 1000000000;

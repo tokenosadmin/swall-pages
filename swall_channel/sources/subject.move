@@ -1,6 +1,6 @@
 
 #[allow(unused_use)]
-module swall::subject {
+module swall_channel::subject {
     use sui::event;
     use sui::package;
     use sui::tx_context::{sender};

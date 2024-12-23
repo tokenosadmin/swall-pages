@@ -1,6 +1,6 @@
 import axios from "axios";
 import { GAS_FEE, HOLD_TERM_FEE_PERCENT, HOLD_TERM_TIME, HOLD_TIGHT_TERM_FEE_PERCENT, LONG_TERM_FEE_PERCENT, LONG_TERM_TIME, MAXIMUM_SUBJECT_FEE, MINIMUM_SUBJECT_FEE, SELL_PROTOCOL_FEE, SHORT_TERM_FEE_PERCENT, SHORT_TERM_TIME, SUI_MIST, WALLET_HOME_ROUTE } from "const";
-import { SUI_USD_PRICE_OBJECT_ID } from "lib/api/move";
+import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import { sui } from "lib/api/shinami";
 import React, { useEffect, useState } from "react";
 import { Drawer } from "vaul";
@@ -68,7 +68,7 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
 
     const getData = async () => {
         let suiUsePriceData: any= await sui.getObject({
-            id: SUI_USD_PRICE_OBJECT_ID,
+            id: CHANNEL_ORACLE_OBJECT_ID,
             options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
         })
         console.log(suiUsePriceData.data?.content?.fields.price)

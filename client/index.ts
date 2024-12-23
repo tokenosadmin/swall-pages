@@ -1,7 +1,7 @@
 //import * as recover from './recover'
 import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
-import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, 
+import { CAMPAIGN_GET_KV_API_ROUTE, CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, 
     LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, 
     LICENSE_GET_BY_CHANNEL_API_ROUTE,LICENSE_GET_BY_EVENT_ID_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, 
     MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, 
@@ -24,6 +24,7 @@ import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANN
 import * as passkey from './passkey'
 import * as nostr from './nostr'
 import { getMultisigKV } from './multisig';
+import router from 'next/router';
 
 export {
     //recover,
@@ -71,6 +72,7 @@ export const getChannelKV = async (current_address: string, channel_event_id: st
 }
 
 export const getPreProfileKV = async (current_address: string) => {
+    console.log('in getPreProfileKV ' +  current_address)
     const response = await fetch(`${API_HOST}${RECOVERY_PRE_PROFILE_RETRIEVE_KV_API_ROUTE}`, {
         method: 'POST',
         headers: {
@@ -80,7 +82,7 @@ export const getPreProfileKV = async (current_address: string) => {
     });
     //console.log('in getPreProfile response ' + JSON.stringify(response))
     const result = await response.json();
-    //console.log('in getPreProfileKV ' +  current_address + ' ' +  JSON.stringify(result))
+    console.log('in getPreProfileKV ' +  current_address + ' ' +  JSON.stringify(result))
     return result
 }
 
@@ -483,9 +485,22 @@ export const getContactByAddressIdentifier = async (follower_multisig_address: s
     return data
 }
 
+export const getCampaignKV = async (myAddress: string, event_id: string) => {
+    console.log('in getCampaignKV ' + myAddress + ' ' + event_id)
+    const result = await fetch(`${API_HOST}${CAMPAIGN_GET_KV_API_ROUTE}`, {
+        method: "POST",   
+        body: JSON.stringify({myAddress: myAddress, event_id: event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    return data
+}
+
 export const checkMultisigExists = async (wallet: string, redirect: string, asPath: string) => {
     const multisig = await getMultisigKV(wallet);
-    //console.log('in wallet index ', JSON.stringify(multisig.multisig))
+    console.log('in checkMultisigExists ', JSON.stringify(multisig))
     if (multisig) {
         if (window !== undefined) {
             window.location.replace(`${redirect}/${multisig}`);

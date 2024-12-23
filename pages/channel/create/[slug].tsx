@@ -4,7 +4,7 @@ import useTranslation from "hooks/use-translation";
 import Joi from "joi";
 import { useAtom } from "jotai";
 import React, { useContext, useEffect, useMemo } from "react";
-import { API_HOST, CHANNEL_FEE_OBJECT_ID, INTERVAL_OBJECT_ID, RPID, SUI_USD_PRICE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
+import { API_HOST, CHANNEL_ORACLE_OBJECT_ID, CHANNEL_PROTOCOL_FEE_OBJECT_ID, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import { useState } from "react";
 import ImageUploading from 'react-images-uploading'
 import { Drawer } from "vaul";
@@ -153,7 +153,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
     useEffect(() => {
         const getData = async () => {
             let suiUsePriceData: any= await sui.getObject({
-                id: SUI_USD_PRICE_OBJECT_ID,
+                id: CHANNEL_ORACLE_OBJECT_ID,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
             console.log(suiUsePriceData.data?.content?.fields.price)
@@ -161,7 +161,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
             setSuiUSDMIST(suiUSDMIST)
         
             let channelFeeData: any= await sui.getObject({
-                id: CHANNEL_FEE_OBJECT_ID,
+                id: CHANNEL_PROTOCOL_FEE_OBJECT_ID,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
             console.log(channelFeeData.data?.content?.fields.price)
@@ -381,6 +381,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                 protocol_destination: PROTOCOL_DESTINATION,
                 keyPair: localSession.ephemeralKeyPair,
             })
+            let channelCreatedData = tx.channel
             // channel 
             let channelEventTags = []
             channelEventTags.push(['tx_hash', tx.txDigest])
@@ -388,7 +389,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
             channelEventTags.push(['owner', myAddress])
             channelEventTags.push(['channel_pool_id', tx.channel.channel_pool_id])
             channelEvent = await raven!.createOnChainEvent(Kind.ChannelCreation, channel, channelEventTags)
-            let channelCreatedData = tx.channel
             let channelBody = {
                 digest: tx.txDigest,
                 owner: myAddress,
@@ -402,8 +402,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                 channel_pool_id: channelCreatedData.channel_pool_id,
                 package_id: SWALL_CHANNEL_PACKAGE_ID,
                 interval_id: INTERVAL_OBJECT_ID,
-                sui_usd_price_id: SUI_USD_PRICE_OBJECT_ID,
-                channel_fee_id: CHANNEL_FEE_OBJECT_ID,
+                sui_usd_price_id: CHANNEL_ORACLE_OBJECT_ID,
+                channel_fee_id: CHANNEL_PROTOCOL_FEE_OBJECT_ID,
                 price_mist: suiUSDMIST,
                 created_at: new Date(),
                 updated_at: new Date()

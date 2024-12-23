@@ -45,53 +45,54 @@ const ImageUploadingButton = ({ value, onChange, types, maxSize, image,  ...prop
     );
 };
 
-export default function CampaignAdCreation({onImageChange, onCTAHeaderChange,
-    onCTADescriptionChange, onCTAButtonChange, onDestinationURLChange, onAdCreationChange,
-    budget, refereeTarget, campaignOwnerReward, referrerReward
+export default function CampaignAdCreation({ onImageChange, CTAHeader, onCTAHeaderChange,
+    CTADescription, onCTADescriptionChange, CTAButton, onCTAButtonChange, 
+    destinationURL, onDestinationURLChange, onAdCreationChange,
 }
-    : {onImageChange: (image: any) => void, onCTAHeaderChange: (header: string) => void,
-        onCTADescriptionChange: (description: string) => void, onCTAButtonChange: (button: string) => void,
-        onDestinationURLChange: (url: string) => void, onAdCreationChange: (ad: any) => void,
-        budget: any, refereeTarget: any, campaignOwnerReward: any, referrerReward: any}) {
+    : {onImageChange: (image: any) => void, CTAHeader: string, onCTAHeaderChange: (header: string) => void,
+        CTADescription: string, onCTADescriptionChange: (description: string) => void, 
+        CTAButton: string, onCTAButtonChange: (button: string) => void,
+        destinationURL: string, onDestinationURLChange: (url: string) => void, 
+        onAdCreationChange: (ad: any) => void,}) {
     const [activeIndex, setActiveIndex] = useState(0)
     const [image, setImage] = useState<any>([]);
-    const [banner, setBanner] = useState<any>(null);
-    const [CTAButton, setCTAButton] = useState<any>('');
-    const [CTAHeader, setCTAHeader] = useState<any>('');
-    const [CTADescription, setCTADescription] = useState<any>('');
-    const [destinationURL, setDestinationURL] = useState<any>('');
+    //const [banner, setBanner] = useState<any>(null);
+    // const [CTAButton, setCTAButton] = useState<any>('');
+    //const [CTAHeader, setCTAHeader] = useState<any>('');
+    //const [CTADescription, setCTADescription] = useState<any>('');
+    //const [destinationURL, setDestinationURL] = useState<any>('');
 
 
     const onChange = async (newImage: any) => {
        // resetError()
         // console.log('in account ' + imageList, addUpdateIndex);
         const file = newImage[0].file;
-        setImage(newImage);
-        setBanner('temp')
+       setImage(newImage);
+       // setBanner('temp')
         onImageChange(newImage);
     }
 
     const handleCTAButtonChange = (event: SelectChangeEvent) => {
        // console.log('in handleActionChange', event.target.value);
-        setCTAButton(event.target.value);
+       // setCTAButton(event.target.value);
         onCTAButtonChange(event.target.value);
     }
 
     const handleCTAHeaderChange = (event: any) => {
         //console.log('in handleCTAHeaderChange', event.target.value);
-        setCTAHeader(event.target.value);
+       // setCTAHeader(event.target.value);
         onCTAHeaderChange(event.target.value);
     }
 
     const handleCTADescriptionChange = (event: any) => {
        // console.log('in handleCTADescriptionChange', event.target.value);
-        setCTADescription(event.target.value);
+       // setCTADescription(event.target.value);
         onCTADescriptionChange(event.target.value);
     }
 
     const handleDestinationURLChange = (event: any) => {
         //console.log('in handleDestinationURLChange', event.target.value);
-        setDestinationURL(event.target.value);
+       // setDestinationURL(event.target.value);
         onDestinationURLChange(event.target.value);
     }
     

@@ -44,7 +44,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
             <div className="pb-20">
                 <MyCampaignsList myAddress={myAddress}/>
             </div>
-            <BottomNav index={2} user={null}/>
+            <BottomNav index={3} user={null}/>
         </>
     )
 })

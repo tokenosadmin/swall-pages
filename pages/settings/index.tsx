@@ -46,7 +46,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     }
     
     return (
-        <div>
+        <div className="pb-20">
             <div className="text-center text-sky text-lg font-bold font-default leading-snug mt-2">Settings</div>
             <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${toProfile?.multisig_address}`)} 
                 className="flex items-center justify-between bg-yellow p-2 mt-4">

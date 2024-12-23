@@ -1,4 +1,4 @@
-module swall::campaign {
+module swall_campaign::campaign {
 
     use sui::sui::SUI;
     use sui::coin::{Self, Coin};
@@ -6,8 +6,9 @@ module swall::campaign {
     use sui::balance::{Self, Balance};
     use std::string::{Self, String};
     use sui::clock::{Self, Clock};
-    use swall::sui_usd_price::{Self, SuiUsdPriceOracle};
-    use swall::campaign_secret::{Self, CampaignSecret};
+    use swall_campaign::campaign_oracle::{Self, CampaignOracle};
+    use swall_campaign::campaign_secret::{Self, CampaignSecret};
+    use swall_campaign::protocol::{Self, CampaignProtocolFee};
     use std::debug;
     use sui::event;
     use sui::package;
@@ -65,7 +66,8 @@ module swall::campaign {
     public struct CampaignCreated has copy, drop {
         campaign_post_id: ID,
         timestamp_ms: u64,
-        campaign_id: ID
+        campaign_id: ID,
+        owner: address
     }
 
     public struct CampaignToppedUp has copy, drop {
@@ -102,8 +104,13 @@ module swall::campaign {
     public struct Claim has key, store {
         id: UID,
         campaign_id: ID,
-        claimer: address,
-        amount_claimed: u64,
+        referee_address: address,
+        referee_amount: u64,
+        referral_address: address,
+        referral_amount: u64,
+        campaign_owner_address: address,
+        campaign_owner_amount: u64,
+        total_amount: u64,
         timestamp_ms: u64
     }  
 
@@ -124,14 +131,20 @@ module swall::campaign {
         referral_reward: u64,
         claimer: address,
         claimer_reward: u64,
+        total_amount: u64,
         timestamp_ms: u64
     }
 
     public struct ClaimCreated has copy, drop {
         claim_id: ID,
         campaign_id: ID,
-        claimer: address,
-        amount_claimed: u64,
+        campaign_owner: address,
+        campaign_owner_reward: u64,
+        referee: address,
+        referee_reward: u64,
+        referral: address,
+        referral_reward: u64,
+        total_amount: u64,
         timestamp_ms: u64
     }
 
@@ -166,11 +179,11 @@ module swall::campaign {
         timestamp_ms: u64
     }
 
-    public struct CampaignProtocolFee has key, store {
-        id: UID,
-        protocol_fee_percent: u64,
-        protocol_fee_wallet: address,
-    }
+    // public struct CampaignProtocolFee has key, store {
+    //     id: UID,
+    //     protocol_fee_percent: u64,
+    //     protocol_fee_wallet: address,
+    // }
 
     public struct CAMPAIGN has drop {}
 
@@ -205,7 +218,7 @@ module swall::campaign {
         no_of_target_referees: u64,
         campaign_protocol_fee: &CampaignProtocolFee,
         budget: u64,
-        sui_usd_price: &SuiUsdPriceOracle,
+        campaign_oracle: &CampaignOracle,
         clock: &Clock,
         ctx: &mut TxContext
     ) {
@@ -217,13 +230,13 @@ module swall::campaign {
         
         debug::print(&budget);
         debug::print(&coin::value(&payment));
-        let _price_with_mist = sui_usd_price::get_price(sui_usd_price);
+        let _price_with_mist = campaign_oracle::get_price(campaign_oracle);
         let budget_sui = budget * SUI_MIST / _price_with_mist;
         assert!(coin::value(&payment) >= budget_sui, INSUFFICIENT_FUND);
         
-        let campaign_protocol_fee_amount = coin::value(&payment) * campaign_protocol_fee.protocol_fee_percent / 100;
+        let campaign_protocol_fee_amount = coin::value(&payment) * protocol::get_campaign_protocol_fee_percent(campaign_protocol_fee) / 100;
         let mut payment_mut = payment;
-        let campaign_protocol_fee_wallet = campaign_protocol_fee.protocol_fee_wallet;
+        let campaign_protocol_fee_wallet = protocol::get_campaign_protocol_fee_wallet(campaign_protocol_fee);
         let campaign_protocol_fee_coin = coin::split(&mut payment_mut, campaign_protocol_fee_amount, ctx);
         let budget = coin::into_balance(payment_mut);
         transfer::public_transfer(campaign_protocol_fee_coin, campaign_protocol_fee_wallet);
@@ -243,7 +256,7 @@ module swall::campaign {
 
         let campaign = Campaign {
             id: campaign_id,
-            owner: ctx.sender(),
+            owner: sender(ctx),
             campaign_post_id: inner_id,
             budget: budget,
             claimed_budget: 0,
@@ -260,13 +273,14 @@ module swall::campaign {
             campaign_referral_reward_percentage: campaign_referral_reward_percentage,
             campaign_referee_reward_percentage: campaign_referee_reward_percentage,
         };
-        transfer::transfer(campaign_post, ctx.sender());
+        transfer::transfer(campaign_post, sender(ctx));
         transfer::share_object(campaign);
 
         event::emit(CampaignCreated {
             campaign_id: inner_campaign_id,
             timestamp_ms: clock::timestamp_ms(clock),
             campaign_post_id: inner_id,
+            owner: sender(ctx),
         });
     }
 
@@ -318,7 +332,7 @@ module swall::campaign {
     ) {
         // check if secret code is valid
         let secret_code_hash = hash::sha2_256(secret_code);
-        assert!(string::utf8(secret_code_hash) == campaign_secret::get_secret_code(campaign_secret), INVALID_SECRET_CODE);
+        assert!(secret_code_hash == campaign_secret::get_secret_code(campaign_secret), INVALID_SECRET_CODE);
         // check if claimer has not claimed yet
         let claimExists = object_table::contains(&campaign.claimers, sender(ctx));
         assert!(!claimExists, CLAIM_EXISTS);
@@ -358,8 +372,13 @@ module swall::campaign {
         let claim = Claim {
             id: object::new(ctx),
             campaign_id: object::uid_to_inner(&campaign.id),
-            claimer: sender(ctx),
-            amount_claimed: value_claimed_campaign_referee,
+            campaign_owner_address: campaign.owner,
+            campaign_owner_amount: value_claimed_campaign_owner,
+            referee_address: sender(ctx),
+            referee_amount: value_claimed_campaign_referee,
+            referral_address: referral,
+            referral_amount: value_claimed_campaign_referral,
+            total_amount: value_per_claimer,
             timestamp_ms: clock::timestamp_ms(clock),
         };
         let claim_metadata = ClaimMetadata {
@@ -372,8 +391,13 @@ module swall::campaign {
         event::emit(ClaimCreated {
             claim_id: object::uid_to_inner(&claim.id),
             campaign_id: object::uid_to_inner(&campaign.id),
-            claimer: sender(ctx),
-            amount_claimed: value_claimed_campaign_referee,
+            campaign_owner: campaign.owner,
+            campaign_owner_reward: value_claimed_campaign_owner,
+            referee: sender(ctx),
+            referee_reward: value_claimed_campaign_referee,
+            referral: referral,
+            referral_reward: value_claimed_campaign_referral,
+            total_amount: value_per_claimer,
             timestamp_ms: clock::timestamp_ms(clock),
         });
         transfer::public_transfer(claim, sender(ctx));
@@ -391,7 +415,7 @@ module swall::campaign {
     ) {
         // check if secret code is valid
         let secret_code_hash = hash::sha2_256(secret_code);
-        assert!(string::utf8(secret_code_hash) == campaign_secret::get_secret_code(campaign_secret), INVALID_SECRET_CODE);
+        assert!(secret_code_hash == campaign_secret::get_secret_code(campaign_secret), INVALID_SECRET_CODE);
         // check if claimer has not claimed yet
         let claimExists = object_table::contains(&campaign.claimers, sender(ctx));
         assert!(!claimExists, CLAIM_EXISTS);
@@ -422,6 +446,7 @@ module swall::campaign {
             referral_reward: value_claimed_campaign_referral,
             claimer: sender(ctx),
             claimer_reward: value_claimed_campaign_referee,
+            total_amount: value_per_claimer,
             timestamp_ms: clock::timestamp_ms(clock),
         };
         event::emit(LockedClaimCreated {
@@ -447,14 +472,14 @@ module swall::campaign {
         clock: &Clock,
         ctx: &mut TxContext
     ) {
-        let campaign_protocol_fee_amount = coin::value(&top_up_amount) * campaign_protocol_fee.protocol_fee_percent / 100;
+        let campaign_protocol_fee_amount = coin::value(&top_up_amount) * protocol::get_campaign_protocol_fee_percent(campaign_protocol_fee) / 100;
         event::emit(CampaignToppedUp {
             campaign_id: object::uid_to_inner(&campaign.id),
             timestamp_ms: clock::timestamp_ms(clock),
             top_up_amount: coin::value(&top_up_amount),
         });
         let mut top_up_amount_mut = top_up_amount;
-        let campaign_protocol_fee_wallet = campaign_protocol_fee.protocol_fee_wallet;
+        let campaign_protocol_fee_wallet = protocol::get_campaign_protocol_fee_wallet(campaign_protocol_fee);
         let campaign_protocol_fee_coin = coin::split(&mut top_up_amount_mut, campaign_protocol_fee_amount, ctx);
         let budget = coin::into_balance(top_up_amount_mut);
         transfer::public_transfer(campaign_protocol_fee_coin, campaign_protocol_fee_wallet);
@@ -483,8 +508,13 @@ module swall::campaign {
         let claim = Claim {
             id: object::new(ctx),
             campaign_id: object::uid_to_inner(&campaign.id),
-            claimer: sender(ctx),
-            amount_claimed: locked_claim.claimer_reward,
+            campaign_owner_address: campaign.owner,
+            campaign_owner_amount: locked_claim.campaign_owner_reward,
+            referee_address: locked_claim.claimer,
+            referee_amount: locked_claim.claimer_reward,
+            referral_address: locked_claim.referral,
+            referral_amount: locked_claim.referral_reward,
+            total_amount: locked_claim.total_amount,
             timestamp_ms: clock::timestamp_ms(clock),
         };
         // split campaign owner reward from budget
@@ -526,6 +556,7 @@ module swall::campaign {
             claimer: _,
             claimer_reward: _,
             timestamp_ms: _,
+            total_amount: _,
         } = locked_claim;
         // Delete the object's UID to fully clean up
         object::delete(id);
@@ -571,6 +602,7 @@ module swall::campaign {
             claimer: _,
             claimer_reward: _,
             timestamp_ms: _,
+            total_amount: _,
         } = locked_claim;
         // Delete the object's UID to fully clean up
         object::delete(id);
@@ -604,6 +636,7 @@ module swall::campaign {
             claimer: _,
             claimer_reward: _,
             timestamp_ms: _,
+            total_amount: _,
         } = locked_claim;
         // Delete the object's UID to fully clean up
         object::delete(id);

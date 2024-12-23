@@ -22,7 +22,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             //     router.push(`/redirect?redirectTo=${asPath}`);
             // }
             if (user && user.wallet) {
-                await checkMultisigExists(user.wallet, PROFILE_CREATE_ROUTE, asPath); 
+                await checkMultisigExists(user.wallet, PROFILE_CREATE_ROUTE, asPath);
             }
         }
         checkMultisig();

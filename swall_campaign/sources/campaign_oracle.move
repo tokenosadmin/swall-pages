@@ -1,18 +1,23 @@
 /*
+/// Module: swall_oracle
+module swall_oracle::swall_oracle;
+*/
+
+/*
 /// Module: oracle
 module oracle::oracle;
 */
-module swall::sui_usd_price {
+module swall_campaign::campaign_oracle {
     use std::string::String;
-    use sui::package;
     use sui::event;
+    use sui::tx_context::sender;
     /// Define a capability for the admin of the oracle.
-    public struct SuiUsdPriceCap has key, store { id: UID }
+    public struct CampaignOracleCap has key, store { id: UID }
 
-    public struct SUI_USD_PRICE has drop {}
+    public struct CAMPAIGN_ORACLE has drop {}
 
     /// Define a struct for the SUI USD price oracle
-    public struct SuiUsdPriceOracle has key, store {
+    public struct CampaignOracle has key, store {
         id: UID,
         /// The address of the oracle.
         address: address,
@@ -31,18 +36,18 @@ module swall::sui_usd_price {
         timestamp: u64,
     }
 
-    fun init(sui_usd_price: SUI_USD_PRICE, ctx: &mut TxContext) {
+    fun init(_campaign_oracle: CAMPAIGN_ORACLE, ctx: &mut TxContext) {
          // Claim ownership of the one-time witness and keep it
-        let publisher = package::claim(sui_usd_price, ctx);
-        transfer::public_transfer(publisher, ctx.sender());
+        // let publisher = package::claim(campaign_oracle, ctx);
+        // transfer::public_transfer(publisher, ctx.sender());
 
-        let cap = SuiUsdPriceCap { id: object::new(ctx) }; // Create a new admin capability object
-        transfer::share_object(SuiUsdPriceOracle {
+        let cap = CampaignOracleCap { id: object::new(ctx) }; // Create a new admin capability object
+        transfer::share_object(CampaignOracle {
             id: object::new(ctx),
-            address: ctx.sender(),
-            name: b"SuiUsdPriceOracle".to_string(),
-            description: b"A SUI to USD price oracle.".to_string(),
-            price: 0,
+            address: sender(ctx),
+            name: b"CampaignOracle".to_string(),
+            description: b"A Campaign Oracle.".to_string(),
+            price: 3141200000,
             last_update: 0,
         });
         transfer::public_transfer(cap, ctx.sender()); // Transfer the admin capability to the sender.
@@ -50,8 +55,8 @@ module swall::sui_usd_price {
 
     /// Update the SUI USD price
     public fun update_price(
-        _: &SuiUsdPriceCap,
-        oracle: &mut SuiUsdPriceOracle,
+        _: &CampaignOracleCap,
+        oracle: &mut CampaignOracle,
         new_price: u64,
         timestamp: u64
     ) {
@@ -64,25 +69,26 @@ module swall::sui_usd_price {
     }
 
     /// Get the current SUI USD price
-    public fun get_price(oracle: &SuiUsdPriceOracle): u64 {
+    public fun get_price(oracle: &CampaignOracle): u64 {
         oracle.price
     }
 
     /// Get the last update timestamp
-    public fun get_last_update(oracle: &SuiUsdPriceOracle): u64 {
+    public fun get_last_update(oracle: &CampaignOracle): u64 {
         oracle.last_update
     }
 
     #[test_only]
-    public fun fetch_sui_usd_price(ctx: &mut TxContext) {
-        let price = SuiUsdPriceOracle {
+    public fun fetch_campaign_oracle(ctx: &mut TxContext) {
+        let campaign_oracle = CampaignOracle {
             id: object::new(ctx),
             address: ctx.sender(),
-            name: b"SuiUsdPriceOracle".to_string(),
-            description: b"A SUI to USD price oracle.".to_string(),
+            name: b"CampaignOracle".to_string(),
+            description: b"A Campaign Oracle.".to_string(),
             price: 2500000000,
             last_update: 0
         };
-        transfer::share_object(price);
+        transfer::share_object(campaign_oracle);
     }
 }
+

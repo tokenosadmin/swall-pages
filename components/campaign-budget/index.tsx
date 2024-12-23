@@ -14,53 +14,64 @@ const CHANNELS: readonly any[] = [
     {code: 'YT', label: 'YouTube'},
 ]
 
-export default function CampaignBudget({onBudgetChange, onRefereeTargetChange, 
-    onCampaignOwnerRewardChange, onReferrerRewardChange, onRefundWalletChange }: 
-    {onBudgetChange: (value: string) => void, onRefereeTargetChange: (value: string) => void, 
-    onCampaignOwnerRewardChange: (value: string) => void, onReferrerRewardChange: (value: string) => void, 
-    onRefundWalletChange: (value: string) => void }) {
+export default function CampaignBudget({budget, onBudgetChange, refereeTarget, onRefereeTargetChange, 
+    campaignOwnerReward, onCampaignOwnerRewardChange, referrerReward, onReferrerRewardChange, 
+    onRefundWalletChange, refundWallet }: 
+    {budget: any, onBudgetChange: (value: string) => void, refereeTarget: any, onRefereeTargetChange: (value: string) => void, 
+    campaignOwnerReward: any, onCampaignOwnerRewardChange: (value: string) => void, 
+    referrerReward: any, onReferrerRewardChange: (value: string) => void, 
+    onRefundWalletChange: (value: any) => void, refundWallet: any }) {
     
-    const [budget, setBudget] = useState<any>('');
-    const [refereeTarget, setRefereeTarget] = useState<any>('');
-    const [campaignOwnerReward, setCampaignOwnerReward] = useState<any>('');
-    const [referrerReward, setReferrerReward] = useState<any>('');
-    const [refundWallet, setRefundWallet] = useState<any>(null);
-    const [refundWalletInput, setRefundWalletInput] = useState<any>('');
+   // const [budget, setBudget] = useState<any>('');
+   // const [refereeTarget, setRefereeTarget] = useState<any>('');
+   // const [campaignOwnerReward, setCampaignOwnerReward] = useState<any>('');
+   // const [referrerReward, setReferrerReward] = useState<any>('');
+   // const [refundWallet, setRefundWallet] = useState<string>('');
+    const [refundWalletInput, setRefundWalletInput] = useState('test');
     
     const handleRefundWalletChange = (e: any, value: any) => {
-        if (value) {
-            console.log('in handleRefundWalletChange', value);
-            setRefundWallet(value);
-        } else {
-            setRefundWallet(null);
-            console.log('in handleRefundWalletChange no value');
-        }
+        // if (value) {
+        //     console.log('in handleRefundWalletChange in campaign-budget', value);
+        //     //setRefundWallet(value.code);
+        //     onRefundWalletChange(value);
+        // } else {
+        //    // setRefundWallet('');
+        //     console.log('in handleRefundWalletChange no value');
+        //     onRefundWalletChange('');
+        // }
+        console.log('in handleRefundWalletChange in campaign-budget', value);
         onRefundWalletChange(value);
     }
 
     const handleRefundWalletInputChange = (e: any, value: any) => {
-        setRefundWalletInput(value);    
-        console.log('in handleSelectChange ' + value)
+        console.log('in handleRefundWalletInputChange in campaign-budget', value);
+        // if (value !== 'undefined') {
+        //     setRefundWalletInput(value);
+        // } else {
+        //     setRefundWalletInput('');
+        // }
+        console.log('in handleRefundWalletInputChange in campaign-budget', e);
+        setRefundWalletInput(value);
 
     }
 
     const handleBudgetChange = (e: any) => {
-        setBudget(e.target.value);
+       //setBudget(e.target.value);
         onBudgetChange(e.target.value);
     }
 
     const handleRefereeTargetChange = (e: any) => {
-        setRefereeTarget(e.target.value);
+       // setRefereeTarget(e.target.value);
         onRefereeTargetChange(e.target.value);
     }   
 
     const handleCampaignOwnerRewardChange = (e: any) => {
-        setCampaignOwnerReward(e.target.value);
+       // setCampaignOwnerReward(e.target.value);
         onCampaignOwnerRewardChange(e.target.value);
     }
 
     const handleReferrerRewardChange = (e: any) => {
-        setReferrerReward(e.target.value);
+       // setReferrerReward(e.target.value);
         onReferrerRewardChange(e.target.value);
     }
 
@@ -119,7 +130,7 @@ export default function CampaignBudget({onBudgetChange, onRefereeTargetChange,
                     {/* <div className='text-red-600'>*</div> */}
                 </div>
                 <Autocomplete
-                    id="channel-select"
+                    id="refund-wallet-select"
                     sx={{
                         width: '100%',
                         borderRadius: 3,
@@ -138,7 +149,7 @@ export default function CampaignBudget({onBudgetChange, onRefereeTargetChange,
                     }}
                     value={refundWallet}
                     onChange={handleRefundWalletChange}
-                    inputValue={refundWalletInput}
+                    inputValue={'test'}
                     onInputChange={handleRefundWalletInputChange}
                     options={CHANNELS}
                     autoHighlight

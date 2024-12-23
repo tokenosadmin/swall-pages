@@ -5,7 +5,7 @@ import { CHANNEL_FEE_USD, CHANNEL_OVERVIEW_ROUTE, SUI_MIST, WALLET_HOME_ROUTE } 
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
 import { useEffect, useState } from "react";
-import { SUI_USD_PRICE_OBJECT_ID } from "lib/api/move";
+import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import { sui } from "lib/api/shinami";
 import ChannelFeeStructure from "components/channel-fee-structure";
 
@@ -62,7 +62,7 @@ export default withZkLoginSessionRequired( ({ owner, channel }
     useEffect(() => {
         const getData = async () => {
             let suiUsePriceData: any= await sui.getObject({
-                id: SUI_USD_PRICE_OBJECT_ID,
+                id: CHANNEL_ORACLE_OBJECT_ID,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
             console.log(suiUsePriceData.data?.content?.fields.price)

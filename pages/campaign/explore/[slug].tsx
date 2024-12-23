@@ -6,6 +6,7 @@ import { LuPlus, LuTv } from "react-icons/lu"
 import { GetServerSideProps } from "next"
 import { CAMPAIGN_CREATE_ROUTE, CAMPAIGN_EXPLORE_ROUTE, CAMPAIGN_MY_CAMPAIGNS_ROUTE, CHANNEL_EXPLORE_ROUTE } from "const"
 import MyCampaignsList from "components/my-campaigns-list"
+import ExploreCampaignsList from "components/explore-campaigns-list"
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
@@ -42,9 +43,9 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                 </div>
             </div>
             <div className="pb-20">
-                <MyCampaignsList myAddress={myAddress}/>
+                <ExploreCampaignsList myAddress={myAddress}/>
             </div>
-            <BottomNav index={2} user={null}/>
+            <BottomNav index={3} user={null}/>
         </>
     )
 })

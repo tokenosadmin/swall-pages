@@ -41,6 +41,7 @@ export const channelUpdatesAtom = atom<ChannelUpdate[]>([]);
 export const eventDeletionsAtom = atom<EventDeletion[]>([]);
 export const publicMessagesAtom = atom<PublicMessage[]>([]);
 export const communityMessagesAtom = atom<any[]>([])
+export const campaignMessagesAtom = atom<any[]>([])
 export const replyAtom = atom<any[]>([])
 export const directMessagesAtom = atom<DirectMessage[]>([]);
 export const directContactsAtom = atom<DirectContact[] | []>([]);

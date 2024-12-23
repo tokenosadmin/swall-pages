@@ -6,6 +6,35 @@ export const CommonResponse = object({
 })
 export type CommonResponse = Infer<typeof CommonResponse>
 
+export const CampaignRequest = object({
+  multisigAddress: string(),
+  budget: string(),
+  coin_count: string(),
+  suiUSDMIST: string(),
+  name: string(),
+  post_id: string(),
+  channel_id: string(),
+  ad_banner: string(),
+  cta_header: string(),
+  cta_description: string(),
+  cta_action: string(),
+  destination_url: string(),
+  refund_wallet: string(),
+  campaign_owner_reward_percentage: string(),
+  campaign_referral_reward_percentage: string(),
+  campaign_referee_reward_percentage: string(),
+  campaign_end_date: string(),
+  campaign_start_date: string(),
+  no_of_target_referees: string()
+})
+export type CampaignRequest = Infer<typeof CampaignRequest>
+
+export const CampaignResponse = object({
+  txDigest: string(),
+  campaign: object()
+})
+export type CampaignResponse = Infer<typeof CampaignResponse>
+
 export const ChannelRequest = object({
   multisigAddress: string(),
   coin_count: string(),
@@ -25,13 +54,33 @@ export const ChannelResponse = object({
 })
 export type ChannelResponse = Infer<typeof ChannelResponse>
 
+export const CampaignReferRequest = object({
+  multisigAddress: string(),
+  campaign_id: string(),
+  link: string()
+})
+export type CampaignReferRequest = Infer<typeof CampaignReferRequest>
 
-// export const LicenseRequest = object({
-//   multisigAddress: string(),
-//   coin_count: string(),
-//   channel_pool_id: string()
-// })
-// export type LicenseRequest = Infer<typeof LicenseRequest>
+export const CampaignReferResponse = object({
+  txDigest: string(),
+  referral: object()
+})
+export type CampaignReferResponse = Infer<typeof CampaignReferResponse>
+
+export const CampaignClaimRequest = object({
+  myAddress: string(),
+  secret_code: string(),
+  referral_address: string(),
+  campaign_id: string(),
+  campaign_secret: string()
+})
+export type CampaignClaimRequest = Infer<typeof CampaignClaimRequest>
+
+export const CampaignClaimResponse = object({
+  txDigest: string(),
+  claim: object()
+})
+export type CampaignClaimResponse = Infer<typeof CampaignClaimResponse> 
 
 export const LicenseResponse = object({
   txDigest: string(),

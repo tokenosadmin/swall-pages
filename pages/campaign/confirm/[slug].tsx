@@ -23,7 +23,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
             <div className="text-violet-950 text-base font-bold font-default leading-tight px-2 mt-2">Payment Confirmation</div>
             <div className="text-violet-950 text-sm font-normal px-2 mt-2">Before proceeding, review the information to ensure everything is correct.</div>
             <div className="px-2">
-                <CampaignFeeStructure channelName="Channel Name" price={100}/>
+                {/* <CampaignFeeStructure channelName="Channel Name" price={100}/> */}
             </div>
             <div className="flex flex-col gap-y-2 mt-4 px-2">
                 <div className="text-violet-950 text-xs font-normal font-default">Note:</div>

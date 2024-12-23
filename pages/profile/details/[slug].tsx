@@ -25,6 +25,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
     let myAddress = slug
+    //console.log('in profile details myAddress', myAddress)
     let nostr = await getNostrKV(myAddress)
     let existingProfile = await getProfileKV(myAddress)
 
@@ -122,7 +123,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                 </div>
                 <MyPostsGallery myAddress={myAddress}/>
             </div>
-            <BottomNav index={3} user={user}/>
+            <BottomNav index={4} user={user}/>
         </div>
     )
 })

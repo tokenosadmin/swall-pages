@@ -1,0 +1,104 @@
+import { gas, sui } from "lib/api/shinami";
+import { SWALL_CHANNEL_PACKAGE_ID, CAMPAIGN_FEE_OBJECT_ID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CAMPAGIN_PACKAGE_ID } from 'lib/api/move'
+import { buildGaslessTransaction } from "@shinami/clients/sui";
+import { first } from "lib/shared/utils";
+import {
+    GaslessTransactionBuilder,
+    InvalidRequest,
+    TransactionResponseParser,
+    zkLoginSponsoredTxExecHandler,
+} from "lib/zklogin/server/pages";
+import { mask, validate } from "superstruct";
+import {  CampaignRequest, CampaignResponse } from "lib/shared/interfaces";
+import { NETWORK_FEE_PERCENT, SUI_MIST } from "const";
+import { CampaignCreated } from "types";
+
+
+const buildTx: GaslessTransactionBuilder = async ( req ) => {
+    const [error, body] = validate(req.body, CampaignRequest);
+    if (error) throw new InvalidRequest(error.message);
+
+    //let myAddress = req.body.myAddress
+  
+    console.log("Preparing create buy tx for zkLogin wallet", body.multisigAddress);
+
+    let budgetSUIMIST = Number(body.budget) * SUI_MIST * SUI_MIST / Number(req.body.suiUSDMIST)
+    //console.log("budgetSUIMIST", budgetSUIMIST)
+    let networkFeeMIST = budgetSUIMIST * NETWORK_FEE_PERCENT / 100
+   // console.log("networkFeeMIST", networkFeeMIST)
+
+    let totalFeeMIST = budgetSUIMIST + networkFeeMIST
+   // console.log("totalFeeMIST", totalFeeMIST)
+    let coindata = await sui.getCoins({owner: body.multisigAddress})
+    //console.log("coindata", coindata)
+    return await buildGaslessTransaction((txb) => {
+        console.log('in channel mutate buildGaslessTransaction ', body.multisigAddress)
+        txb.setSender(body.multisigAddress)
+
+        if (parseInt(body.coin_count) > 1) {
+            let len = coindata.data.length;
+            let i = 1;
+            let base = coindata.data[0].coinObjectId;
+            while (i < len) {
+                let tobeMerged = coindata.data[i].coinObjectId;
+                txb.mergeCoins(txb.object(base), [txb.object(tobeMerged)]);
+                i = i + 1;   
+            }
+        }
+        let amount = Math.floor(totalFeeMIST)
+        console.log("amount", amount)
+        console.log("CAMPAIGN_FEE_OBJECT_ID", CAMPAIGN_FEE_OBJECT_ID)
+        const [payment] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [amount])
+        //console.log("txb.setSender", req.body.multisigAddress);
+        // Source code for this example Move function:
+        // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
+        txb.moveCall({
+            target: `${SWALL_CAMPAGIN_PACKAGE_ID}::campaign::create_campaign`,
+            arguments: [
+                txb.pure.string(req.body.name), 
+                txb.pure.string(req.body.post_id),
+                txb.pure.string(req.body.channel_id),
+                txb.pure.string(req.body.ad_banner),
+                txb.pure.string(req.body.cta_header),
+                txb.pure.string(req.body.cta_description),
+                txb.pure.string(req.body.cta_action),
+                txb.pure.string(req.body.destination_url),
+                txb.pure.address('0xe7501fd1eed001954a5397c43d79cc5ae826ba0c357d03afde2945fd5d93fed8'),
+                payment,
+                txb.pure.u64(req.body.campaign_owner_reward_percentage),
+                txb.pure.u64(req.body.campaign_referral_reward_percentage),
+                txb.pure.u64(req.body.campaign_referee_reward_percentage),
+                txb.pure.u64(req.body.campaign_end_date),
+                txb.pure.u64(req.body.campaign_start_date),
+                txb.pure.u64(req.body.no_of_target_referees),
+                txb.object(CAMPAIGN_FEE_OBJECT_ID),
+                txb.pure.u64(req.body.budget),
+                txb.object(CAMPAIGN_ORACLE_OBJECT_ID),
+                txb.object('0x6'),
+            ],
+        });
+    }, {
+        sender: body.multisigAddress,
+        sui: sui,
+        gasBudget: 100_000_000
+    })
+};
+
+const parseTxRes: TransactionResponseParser<CampaignResponse> = async (req, txRes, user) => {
+    // Requires "showEvents: true" in tx response options.
+    const event = first(txRes.events);
+    if (!event) throw new Error("Event missing from tx response");
+
+    let campaignCreatedData = txRes.events?.at(0)?.parsedJson as CampaignCreated;
+    console.log('in campaign mutate parseTxRes campaignCreatedData', campaignCreatedData)
+
+    return { txDigest: txRes.digest, campaign: campaignCreatedData };
+};
+
+
+export default zkLoginSponsoredTxExecHandler(sui, gas, buildTx, parseTxRes, {
+    showEvents: true,
+    showEffects: true,
+    showObjectChanges: true,
+    showBalanceChanges: true,
+});

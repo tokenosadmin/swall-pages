@@ -6,7 +6,9 @@ import { IoShareSocialOutline } from "react-icons/io5";
 import { GetServerSideProps } from "next";
 import { useEffect } from "react";
 import { useState } from "react";
+import moment from "moment";
 import { DEFAULT_AVATAR } from "const";
+import { getCampaignKV, getProfileKV } from "client";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -14,38 +16,32 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let campaign_post_owner = slug[1]
     let campaign_post_referral = slug[2]
     let myAddress = slug[3]
-    let campaign_post = {
-        event_id: '',
-        content: '',
-        created_at: '',
-        updated_at: '',
-        status: '',
-        type: '',
-        campaign_id: '',
-        owner: '',
-    }
-    let profile = {
-        avatar: '',
-        user_name: '',
-        full_name: '',
-        content: {
-            caption: '',
-            image: '',
+    let campaign = await getCampaignKV(myAddress, campaign_post_id)
+    console.log('campaign', campaign)
+    if (!campaign) {
+        return { 
+            redirect: {
+                destination: '/campaignNotFound',
+                permanent: false,
+            },
         }
     }
-    // let post = await getPostKV(owner, campaign_id, post_id)
-    // let profile = await getProfileKV(owner)
-    return { props: { post: campaign_post, profile: profile } };
+    let profile = await getProfileKV(myAddress)
+    return { props: { campaign: campaign, profile: profile, owner: campaign_post_owner, 
+        referral: campaign_post_referral, myAddress: myAddress } };
 }
 
 
-export default function CampaignPostPage({post, profile}: {post: any, profile: any}) {
+export default function CampaignPostPage({campaign, profile, owner, referral, myAddress}:
+     {campaign: any, profile: any, owner: any, referral: any, myAddress: any}) {
 
     const [image, setImage] = useState('');
     const [caption, setCaption] = useState('');
     const [claim, setClaim] = useState(false);
     const [earn, setEarn] = useState(false);
     const [countdown, setCountdown] = useState(15);
+    const [campaignCountdown, setCampaignCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
+
     useEffect(() => {
         //console.log('post ' + post.content)
        // let p = JSON.parse(post?.content);
@@ -55,7 +51,7 @@ export default function CampaignPostPage({post, profile}: {post: any, profile: a
         }
         setImage(p.attach);
         setCaption(p.message);
-    }, [post])
+    }, [campaign])
 
    
 
@@ -74,6 +70,30 @@ export default function CampaignPostPage({post, profile}: {post: any, profile: a
     }
     }, [countdown, claim]);
 
+    useEffect(() => {
+        const calculateCountdown = () => {
+            const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
+            //const futureDate = moment(campaign.campaign_end_date);
+            //console.log(futureDate)
+            const now = moment();
+            setCampaignCountdown({
+                days: futureDate.diff(now, 'days'),
+                hours: futureDate.diff(now, 'hours') % 24,
+                minutes: futureDate.diff(now, 'minutes') % 60,
+                seconds: futureDate.diff(now, 'seconds') % 60
+            });
+        };
+
+        // Initial calculation
+        calculateCountdown();
+        console.log(campaign.campaign_end_date)
+        // Update every second
+        const interval = setInterval(calculateCountdown, 1000);
+
+        // Cleanup interval on component unmount
+        return () => clearInterval(interval);
+    }, []);
+
     if (claim) {
         return (
             <div className="h-screen w-full grid grid-rows-12 pb-16">
@@ -84,7 +104,7 @@ export default function CampaignPostPage({post, profile}: {post: any, profile: a
                     <div className="flex items-center gap-x-2">
                         <IoMdTime className="w-6 h-6"/>
                         <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
-                            3 days 23:59:59
+                            {campaignCountdown.days} days {campaignCountdown.hours} : {campaignCountdown.minutes} : {campaignCountdown.seconds}
                         </div>
                     </div>
                 </div>
@@ -128,7 +148,7 @@ export default function CampaignPostPage({post, profile}: {post: any, profile: a
 
 
     return (
-        <div key={post?.event_id} className="flex flex-col w-full mt-4">
+        <div key={campaign?.event_id} className="flex flex-col w-full mt-4">
             <div className="flex justify-between items-end bg-yellow py-2 px-4">
                 <div className="flex justify-center items-center">
                     <img src="/images/swall.png" width={119} height={76}/>
@@ -136,7 +156,7 @@ export default function CampaignPostPage({post, profile}: {post: any, profile: a
                 <div className="flex items-center gap-x-2">
                     <IoMdTime className="w-6 h-6"/>
                     <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
-                        3 days 23:59:59
+                    {campaignCountdown.days} days {campaignCountdown.hours} : {campaignCountdown.minutes} : {campaignCountdown.seconds}
                     </div>
                 </div>
             </div>
@@ -154,27 +174,27 @@ export default function CampaignPostPage({post, profile}: {post: any, profile: a
                 <div className="text-zinc-500 text-base font-normal font-default leading-tight w-full break-words">We’re NOT gonna be okay</div>
                 <div className="flex justify-center mt-2">
                     {/* <div className=" bg-yellow"></div> */}
-                    <img src='https://gnjx74jylvco0rku.public.blob.vercel-storage.com/rcHMY01-btnQmEDnTdOYNjz3WuGdDMtMEU2XOl.png' className="w-52 h-56" />
+                    <img src='https://gnjx74jylvco0rku.public.blob.vercel-storage.com/rcHMY01-btnQmEDnTdOYNjz3WuGdDMtMEU2XOl.png' className="w-52 h-64" />
                 </div>
             </div>
-            <div className="fixed bottom-0 px-2 border-t-4 border-yellow w-full">
-                <div className="text-violet-950 text-lg font-bold font-default leading-tight pt-2">Join the Fun and Cash In!</div>
-                <div className="flex justify-between py-2 border-b-2 border-zinc-200">
-                    <div className="text-violet-950 text-base font-normal font-default leading-tight">
-                        <div className="text-violet-950 text-base font-bold font-default leading-tight">Catch the Hype</div>
-                        <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Check out what people are saying about the meme and jump into the buzz!</div>
+            <div className="fixed bottom-0 px-2 border-t-4 border-yellow w-full bg-white">
+                <div className="text-violet-950 text-base font-bold font-default leading-tight pt-2">Join the Fun and Cash In!</div>
+                <div className="flex justify-between pt-2 border-b-2 border-zinc-200">
+                    <div className="text-violet-950 text-sm font-normal font-default leading-tight">
+                        <div className="text-violet-950 text-sm font-bold font-default leading-tight">Catch the Hype</div>
+                        <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Check out what people are saying about the meme and jump into the buzz!</div>
                     </div>
-                    <div className="flex flex-col items-center">
+                    <div onClick={() => window.location.replace(`/chat/campaign/${campaign.event_id}/${owner}/${myAddress}`)} className="flex flex-col items-center">
                         <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
                             <IoChatboxOutline className="w-5 h-5 text-white"/>
                         </div>
                         <div className="text-sky text-sm font-semibold font-default leading-tight">View</div>
                     </div>
                 </div>
-                <div className="flex justify-between py-2 border-b-2 border-zinc-200">
-                    <div className="text-violet-950 text-base font-normal font-default leading-tight">
-                        <div className="text-violet-950 text-base font-bold font-default leading-tight">Claim Your Reward</div>
-                        <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
+                <div className="flex justify-between pt-2 border-b-2 border-zinc-200">
+                    <div className="text-violet-950 text-sm font-normal font-default leading-tight">
+                        <div className="text-violet-950 text-sm font-bold font-default leading-tight">Claim Your Reward</div>
+                        <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
                     </div>
                     <div onClick={() => setClaim(true)} className="flex flex-col items-center">
                         <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
@@ -183,12 +203,12 @@ export default function CampaignPostPage({post, profile}: {post: any, profile: a
                         <div className="text-sky text-sm font-semibold font-default leading-tight">Claim</div>
                     </div>
                 </div>
-                <div className="flex justify-between py-2 border-b-8 border-yellow">
-                    <div className="text-violet-950 text-base font-normal font-default leading-tight">
-                        <div className="text-violet-950 text-base font-bold font-default leading-tight">Share & Multiply</div>
-                        <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
+                <div className="flex justify-between pt-2 border-b-8 border-yellow">
+                    <div className="text-violet-950 text-sm font-normal font-default leading-tight">
+                        <div className="text-violet-950 text-sm font-bold font-default leading-tight">Share & Multiply</div>
+                        <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
                     </div>
-                    <div className="flex flex-col items-center">
+                    <div onClick={() => window.location.replace(`/campaign/refer/${campaign.event_id}/${owner}/${myAddress}`)} className="flex flex-col items-center">
                         <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
                             <IoShareSocialOutline className="w-5 h-5 text-white"/>
                         </div>

@@ -33,11 +33,9 @@ const responsive = {
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
-
-    
     let myAddress = slug
+    console.log('in channel overview ' + myAddress)
     return { props: { myAddress } };
 }
 

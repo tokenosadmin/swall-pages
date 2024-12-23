@@ -3,19 +3,89 @@ import { IoGiftOutline } from "react-icons/io5";
 import { FaChevronRight } from "react-icons/fa";
 import * as Popover from '@radix-ui/react-popover';
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { CAMPAIGN_DETAILS_ROUTE, CAMPAIGN_POST_ROUTE } from "const";
+import { CAMPAIGN_DETAILS_ROUTE, CAMPAIGN_POST_ROUTE, SUI_MIST } from "const";
+import { useEffect } from "react";
+import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
+import { useState } from "react";
+import { sui } from "lib/api/shinami";
+import moment from "moment";
+import axios from "axios";
+import CampaignListDrawer from "components/campaign-list-confirm-drawer";
+import CampaignUnListDrawer from "components/campaign-unlist-confirm-drawer";
 
-export default function MyCampaignsListItem({campaign}: {campaign: any}) {
+
+export default function MyCampaignsListItem({campaign, myAddress}: {campaign: any, myAddress: string}) {
+
+    const [suiUSDMIST, setSuiUSDMIST] = useState(0)
+    const [claimedBudget, setClaimedBudget] = useState(0)
+    const [countdown, setCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
+    const [campaignListed, setCampaignListed] = useState(false)
+    useEffect(() => {
+        const calculateCountdown = () => {
+            const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
+            //const futureDate = moment(campaign.campaign_end_date);
+            //console.log(futureDate)
+            const now = moment();
+            setCountdown({
+                days: futureDate.diff(now, 'days'),
+                hours: futureDate.diff(now, 'hours') % 24,
+                minutes: futureDate.diff(now, 'minutes') % 60,
+                seconds: futureDate.diff(now, 'seconds') % 60
+            });
+        };
+
+        // Initial calculation
+        calculateCountdown();
+
+        // Update every second
+        const interval = setInterval(calculateCountdown, 1000);
+
+        // Cleanup interval on component unmount
+        return () => clearInterval(interval);
+    }, []);
+
+    useEffect(() => {
+        const getPrice = async () => {
+            let suiUsePriceData: any= await sui.getObject({
+                id: CHANNEL_ORACLE_OBJECT_ID,
+                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+            })
+            //console.log(suiUsePriceData.data?.content?.fields.price)
+            let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
+            setSuiUSDMIST(suiUSDMIST)
+
+        }
+        getPrice()
+    }, [campaign])
+
+    useEffect(() => {
+        const getClaimed = async () => {
+            let campaignData: any = await sui.getObject({
+                id: campaign.campaign_id,
+                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+            })
+            setClaimedBudget(campaignData.data?.content?.fields.claimed_budget)
+            console.log(campaignData.data?.content?.fields.claimed_budget)
+        }
+        getClaimed()
+    }, [campaign])
+
+    const hanleCampaignListedChange = async (status: boolean) => {
+        console.log('campaign listed change')
+        setCampaignListed(status)
+        window.location.reload()
+    }
 
     return (
-    <div className="px-2" onClick={() => window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}`)}>
+    <div className="px-2 relative mt-2">
+        {/* {campaignListed && <div className="text-sm text-violet-950">Campaign listed successfully</div>} */}
         <div className="p-2 border border-violet-950 rounded-xl">
             <div className="h-44 bg-violet-950 rounded-xl">
 
             </div>
             <div className="flex justify-between mt-2 w-full">
                 <div className="text-base text-violet-950 font-bold font-default">
-                    Campaign Name
+                    {campaign.campaign_name}
                 </div>
                 <div className="text-sm text-violet-950">
                     <Popover.Root>
@@ -29,9 +99,22 @@ export default function MyCampaignsListItem({campaign}: {campaign: any}) {
                                 className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">
                                     View Stats
                                 </div>
-                                <div onClick={() => window.location.replace(`${CAMPAIGN_DETAILS_ROUTE}/${campaign.event_id}/${campaign.owner}`)} 
-                                className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">List</div>
-                                <div onClick={() => window.location.replace(`${CAMPAIGN_DETAILS_ROUTE}/${campaign.event_id}/${campaign.owner}`)} 
+                                {campaign.status == 'LISTED' ? (
+                                    <>
+                                        <div onClick={() => setCampaignListed(true)} 
+                                        className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">UnList</div>
+                                        <CampaignListDrawer campaign={campaign} campaigngListed={campaignListed} onCampaignListedChange={hanleCampaignListedChange}/>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div onClick={() => setCampaignListed(true)} 
+                                        className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">List</div>
+                                        <CampaignListDrawer campaign={campaign} campaigngListed={campaignListed} onCampaignListedChange={hanleCampaignListedChange}/>
+                                    </>
+                                )}
+
+                                
+                                <div onClick={() => window.location.replace(`${CAMPAIGN_DETAILS_ROUTE}/${campaign.event_id}/${campaign.owner}/${myAddress}`)} 
                                 className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">Report</div>
                             </Popover.Content>
                         </Popover.Portal>
@@ -45,12 +128,12 @@ export default function MyCampaignsListItem({campaign}: {campaign: any}) {
                             <IoGiftOutline className="w-4 h-4"/>
                         </div>
                         <div className="text-sm text-violet-950">
-                            USD$ 1,000.00  <span className="text-zinc-500 text-xs">≈ (334.448 SUI) </span>
+                                USD$ {campaign.budget}  <span className="text-zinc-500 text-xs">≈ ({Math.floor((Number(campaign.budget)) / suiUSDMIST * SUI_MIST * 100) / 100} SUI) </span>
+                            </div>
                         </div>
-                    </div>
-                    <div className="text-sm text-violet-950 flex items-center gap-x-1">
+                        <div className="text-sm text-violet-950 flex items-center gap-x-1">
                         <div className="text-sm text-violet-950">
-                            50% 
+                            {Math.floor((Number(claimedBudget) / Number(campaign.budget)) * 10000) / 100}%
                         </div>
                         <div className="text-sm text-violet-950">
                             Claimed
@@ -61,7 +144,7 @@ export default function MyCampaignsListItem({campaign}: {campaign: any}) {
                             Expiry: 
                         </div>
                         <div className="text-sm text-violet-950">
-                            Promotion Ended
+                        <div>{countdown.days} days, {countdown.hours} : {countdown.minutes} : {countdown.seconds}</div>
                         </div>
                     </div>
                     <div className="text-sm text-violet-950 flex items-center gap-x-5">
@@ -73,7 +156,7 @@ export default function MyCampaignsListItem({campaign}: {campaign: any}) {
                         </a>
                     </div>
                 </div>
-                <div className="w-9 h-9 bg-sky rounded-full mt-4 mr-2 flex items-center justify-center">
+                <div onClick={() => window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${campaign.owner}/${myAddress}`)} className="w-9 h-9 bg-sky rounded-full mt-4 mr-2 flex items-center justify-center">
                     <FaChevronRight className="w-4 h-4 text-white"/>
                 </div>
             </div>

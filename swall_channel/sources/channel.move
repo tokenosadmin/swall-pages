@@ -4,7 +4,7 @@ module swall::swall;
 */
 #[allow(unused_use)]
 // #[lint_allow(self_transfer)]
-module swall::channel {
+module swall_channel::channel {
    // use sui::object::{Self, ID, UID};
     use std::string::{Self, String};
     use sui::coin::{Self, Coin};
@@ -13,13 +13,16 @@ module swall::channel {
     use sui::balance::{Self, Balance};
     use sui::tx_context::{sender};
     use sui::clock::{Self, Clock};
+    use swall_channel::protocol::{Self, ChannelProtocolFee};
     use sui::event;
     use std::debug;
-    use swall::channel_price::getChannelPrice;
-    use swall::subject::{Self, Interval};
-    use swall::subject::get_subject_fee;
+    use swall_channel::channel_price::getChannelPrice;
+    use swall_channel::subject::{Self, Interval};
+    use swall_channel::subject::get_subject_fee;
     use sui::package;
-    use swall::sui_usd_price::{Self, SuiUsdPriceOracle};
+    // Removed invalid use statement
+    use swall_channel::channel_oracle::{Self, ChannelOracle};
+    // use swall_oracle::swall_oracle::{Self, SwallOracle};
 
     const SUI_MIST: u64 = 1_000_000_000;
     // struct Channel has key {
@@ -115,7 +118,6 @@ module swall::channel {
         sell_protocol_fee: u64,
         buy_subject_fee: u64,
         coefficient: u64,
-        channel_fee_usd: u64,
     }
 
     public struct ChannelFeeUsd has key, store {
@@ -144,14 +146,14 @@ module swall::channel {
         // Claim the `Publisher` for the package!
         let publisher = package::claim(otw, ctx);
         transfer::public_transfer(publisher, sender(ctx));
-        transfer::share_object(ChannelFeeUsd {
-            id: object::new(ctx),
-            price: 5,
-            address: sender(ctx),
-            last_update: 0,
-        });
-        let cap = ChannelFeeCap { id: object::new(ctx) };
-        transfer::public_transfer(cap, sender(ctx));
+        // transfer::share_object(ChannelFeeUsd {
+        //     id: object::new(ctx),
+        //     price: 5,
+        //     address: sender(ctx),
+        //     last_update: 0,
+        // });
+        // let cap = ChannelFeeCap { id: object::new(ctx) };
+        // transfer::public_transfer(cap, sender(ctx));
         // create global, make it share object
     }
 
@@ -171,10 +173,9 @@ module swall::channel {
         name: vector<u8>, 
         description: vector<u8>, 
         avatar: vector<u8>,
-        protocol_destination: address,
+        channel_protocol_fee: &ChannelProtocolFee,
         payment: Coin<SUI>,
-        channel_fee_usd: &ChannelFeeUsd,
-        sui_usd_price: &SuiUsdPriceOracle,
+        channel_oracle: &ChannelOracle,
         clock: &Clock,
         ctx: &mut TxContext
     ) {
@@ -191,11 +192,10 @@ module swall::channel {
             sell_protocol_fee: 5,
             buy_subject_fee: 5,
             coefficient: 10,
-            channel_fee_usd: channel_fee_usd.price * SUI_MIST,
         };
         let value = coin::value(&payment);
-        let _price_with_mist = sui_usd_price::get_price(sui_usd_price);
-        let channel_fee_sui = channel_fee_usd.price * SUI_MIST * SUI_MIST / _price_with_mist;
+        let _price_with_mist = channel_oracle::get_price(channel_oracle);
+        let channel_fee_sui = protocol::get_channel_protocol_fee_price(channel_protocol_fee) * SUI_MIST * SUI_MIST / _price_with_mist;
 
         debug::print(&value);
         debug::print(&channel_fee_sui);
@@ -266,13 +266,11 @@ module swall::channel {
         object_table::add(&mut channel_pool.licenses, sender(ctx), license_metadata);
         channel_pool.no_of_licenses = 1;
         channel_pool.price = getChannelPrice(1, 10);
-        transfer::public_transfer( payment, protocol_destination);
+        transfer::public_transfer( payment, protocol::get_channel_protocol_fee_wallet(channel_protocol_fee));
         transfer::transfer( license, sender(ctx));
         transfer::transfer( channel, sender(ctx));
         transfer::share_object(channel_pool);
     }
-
-
 
     public fun update_param(_: &Channel, pool: &mut ChannelPool, 
             buy_protocol_fee: u64, 
@@ -311,7 +309,7 @@ module swall::channel {
     }
 
     public entry fun buy_license(
-        protocol_destination: address,
+        channel_protocol_fee: &ChannelProtocolFee,
         mut payment: Coin<SUI>, 
         channel_pool: &mut ChannelPool, 
         clock: &Clock,
@@ -334,7 +332,7 @@ module swall::channel {
             let protocol_fee_percent = channel_pool.param.buy_protocol_fee;
             let protocolFee = current_price * protocol_fee_percent / 100;
             let protocol_coin = coin::split(&mut payment, protocolFee, ctx);
-            transfer::public_transfer(protocol_coin, protocol_destination);
+            transfer::public_transfer(protocol_coin, protocol::get_channel_protocol_fee_wallet(channel_protocol_fee));
 
             //let amount = current_price + subjectFee + protocolFee;
             let price_coin = coin::split(&mut payment, current_price - subjectFee - protocolFee, ctx);
@@ -380,7 +378,7 @@ module swall::channel {
         }
     
     public entry fun sell_license(
-        protocol_destination: address,
+        channel_protocol_fee: &ChannelProtocolFee,
         channel_pool: &mut ChannelPool, 
         clock: &Clock, 
         interval: &Interval,
@@ -415,7 +413,7 @@ module swall::channel {
 
             transfer::public_transfer(revenue_coin, sender(ctx));
             transfer::public_transfer(subject_coin, channel_pool.owner);
-            transfer::public_transfer(protocol_coin, protocol_destination);
+            transfer::public_transfer(protocol_coin, protocol::get_channel_protocol_fee_wallet(channel_protocol_fee));
 
             let licensenft = object_table::remove(&mut channel_pool.licenses, sender(ctx));
             
@@ -460,4 +458,5 @@ module swall::channel {
         };
         transfer::share_object(price);
     }
+
 }
