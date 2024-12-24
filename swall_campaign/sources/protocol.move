@@ -105,6 +105,16 @@ module swall_campaign::protocol {
         init(otw, ctx);
     }
 
+    #[test_only]
+    public fun create_campaign_protocol_fee(ctx: &mut TxContext) {
+        let campaign_protocol_fee = CampaignProtocolFee {
+            id: object::new(ctx),
+            protocol_fee_percent: 6,
+            protocol_fee_wallet: sender(ctx),
+        };
+        transfer::share_object(campaign_protocol_fee);
+    }
+
 
 
 }

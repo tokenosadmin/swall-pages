@@ -25,8 +25,33 @@ import {
   CampaignRequest,
   CampaignReferRequest,
   CampaignReferResponse,
+  CampaignClaimRequest,
+  CampaignClaimResponse,
 } from "../shared/interfaces";
-import { CAMPAIGN_MUTATE_API_ROUTE, CAMPAIGN_MUTATE_REFERRAL_API_ROUTE, CHANNEL_MUTATE_API_ROUTE, LICENSE_BUY_API_ROUTE, LICENSE_SELL_API_ROUTE } from "const";
+import { CAMPAIGN_MUTATE_API_ROUTE, CAMPAIGN_MUTATE_CLAIM_API_ROUTE, CAMPAIGN_REFERRAL_MUTATE_API_ROUTE, 
+  CHANNEL_MUTATE_API_ROUTE, LICENSE_BUY_API_ROUTE, LICENSE_SELL_API_ROUTE } from "const";
+
+export function useCampaignClaimMutation(onErrorCallback?: (error: string) => void): UseMutationResult<
+  CampaignClaimResponse,
+  ApiError,
+  CampaignClaimRequest & WithKeyPair
+> {
+  return useMutation({
+    mutationFn: apiTxExecMutationFn({
+      baseUri: () => `${CAMPAIGN_MUTATE_CLAIM_API_ROUTE}`,
+      body: ({ keyPair, ...req }) => req,
+      resultSchema: CampaignClaimResponse,
+    }),
+    onSuccess: ({txDigest}) => {
+      console.log('success ' + txDigest)
+    },
+    onError: (error) => {
+      onErrorCallback && onErrorCallback(error.message)
+      console.log('error ' + error)
+    }
+  });
+}
+
 
 export function useCampaignReferMutation(onErrorCallback?: (error: string) => void): UseMutationResult<
   CampaignReferResponse,
@@ -35,7 +60,7 @@ export function useCampaignReferMutation(onErrorCallback?: (error: string) => vo
 > {
   return useMutation({
     mutationFn: apiTxExecMutationFn({
-      baseUri: () => `${CAMPAIGN_MUTATE_REFERRAL_API_ROUTE}`,
+      baseUri: () => `${CAMPAIGN_REFERRAL_MUTATE_API_ROUTE}`,
       body: ({ keyPair, ...req }) => req,
       resultSchema: CampaignReferResponse,
     }),

@@ -47,33 +47,30 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     if (email2CheckResponse) {
         addressEmail2Exists = email2CheckResponse
     }
-    let existingMain = null
-    const mainRes = await getExistingMainKV(slug)
-    if (mainRes) {
-        existingMain = mainRes
-    }
+    // let existingMain = null
+    // const mainRes = await getExistingMainKV(slug)
+    // if (mainRes) {
+    //     existingMain = mainRes
+    // }
 
-    let existingEmail1 = null
-    const email1Res = await getExistingEmail1KV(slug)
-    if (email1Res) {
-        existingEmail1 = email1Res
-    }
-    let existingEmail2 = null
-    const email2Res = await getExistingEmail2KV(slug)
-    if (email2Res) {
-        existingEmail2 = email2Res
-    }
+    // let existingEmail1 = null
+    // const email1Res = await getExistingEmail1KV(slug)
+    // if (email1Res) {
+    //     existingEmail1 = email1Res
+    // }
+    // let existingEmail2 = null
+    // const email2Res = await getExistingEmail2KV(slug)
+    // if (email2Res) {
+    //     existingEmail2 = email2Res
+    // }
 
     return { props: { addressMultisigExists: addressMultisigExists, addressMainExists: addressMainExists, 
-        addressEmail1Exists: addressEmail1Exists, addressEmail2Exists: addressEmail2Exists,
-        existingMain: existingMain, existingEmail1: existingEmail1, existingEmail2: existingEmail2 }};
+        addressEmail1Exists: addressEmail1Exists, addressEmail2Exists: addressEmail2Exists}};
 }
 
 export default withZkLoginSessionRequired( (
-    {session, addressMultisigExists, addressMainExists, addressEmail1Exists, addressEmail2Exists,
-        existingMain, existingEmail1, existingEmail2} 
-    : {session: any, addressMultisigExists: any, addressMainExists: any, addressEmail1Exists: any, addressEmail2Exists: any,
-        existingMain: any, existingEmail1: any, existingEmail2: any }) => {
+    {session, addressMultisigExists, addressMainExists, addressEmail1Exists, addressEmail2Exists} 
+    : {session: any, addressMultisigExists: any, addressMainExists: any, addressEmail1Exists: any, addressEmail2Exists: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [identifiers, setIdentifiers] = useState<any[]>([]);
     const [msAddress, setMsAddress] = useState<string>('');
@@ -109,10 +106,12 @@ export default withZkLoginSessionRequired( (
                 //console.log('addressMainExists', addressMainExists)
                 if (addressMainExists) {
                     setMain(addressMainExists)
+                    router.replace(redirectURL, undefined, { shallow: true })
+                    return
                 }
-                //console.log('mainnew', mainnew)
-               // console.log('existingMain', JSON.stringify(existingMain))
-                if (mainnew && existingMain.length === 0) {
+                console.log('mainnew', mainnew)
+                //console.log('existingMain', JSON.stringify(existingMain))
+                if (mainnew) {
                     if (addressMultisigExists) {
                         setUsed(addressMultisigExists);
                         // remove URL newIdentifier param
@@ -229,9 +228,12 @@ export default withZkLoginSessionRequired( (
                 } else {
                     redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
                 }
-                //console.log('email1new', email1new)
-                //console.log('existingEmail1', existingEmail1)
-                if (email1new && existingEmail1.length === 0) {
+                if (addressEmail1Exists) {
+                    setEmail1(addressEmail1Exists)
+                    router.replace(redirectURL, undefined, { shallow: true })
+                    return
+                }
+                if (email1new) {
                     if (addressMultisigExists) {
                         setUsed(addressMultisigExists);
                         // remove URL newIdentifier param
@@ -287,9 +289,12 @@ export default withZkLoginSessionRequired( (
                 } else {
                     redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
                 }
-                //console.log('email2new', email2new)
-                //console.log('existingEmail2', existingEmail2)
-                if (email2new && existingEmail2.length === 0) {
+                if (addressEmail2Exists) {
+                    setEmail2(addressEmail2Exists)
+                    router.replace(redirectURL, undefined, { shallow: true })
+                    return
+                }
+                if (email2new) {
                     if (addressMultisigExists) {
                         setUsed(addressMultisigExists);
                         // remove URL newIdentifier param

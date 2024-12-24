@@ -76,6 +76,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
             setJoined(existingProfile.joined)
             setBio(existingProfile.bio)
             setAvatar(existingProfile.avatar)
+            setCountry(COUNTRIES.find((country: any) => country.code == existingProfile.country_code))
         }
         COUNTRIES.forEach((country: any) => {
             if (country.code == 'AL') {

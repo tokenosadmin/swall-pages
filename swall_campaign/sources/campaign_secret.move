@@ -1,6 +1,5 @@
 module swall_campaign::campaign_secret {
     // use std::string::{Self, String};
-    use sui::package;
     use std::hash;
     use sui::event;
 
@@ -54,5 +53,15 @@ module swall_campaign::campaign_secret {
     }
     public fun get_timestamp(secret: &CampaignSecret): u64 {
         secret.timestamp_ms
+    }
+
+    #[test_only]
+    public fun create_campaign_secret(ctx: &mut TxContext) {
+        let campaign_secret = CampaignSecret {
+            id: object::new(ctx),
+            secret_code: hash::sha2_256(b"test"),
+            timestamp_ms: 0,
+        };
+        transfer::share_object(campaign_secret);
     }
 }

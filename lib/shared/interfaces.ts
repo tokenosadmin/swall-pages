@@ -25,7 +25,8 @@ export const CampaignRequest = object({
   campaign_referee_reward_percentage: string(),
   campaign_end_date: string(),
   campaign_start_date: string(),
-  no_of_target_referees: string()
+  no_of_target_referees: string(),
+  link: string()
 })
 export type CampaignRequest = Infer<typeof CampaignRequest>
 
@@ -68,7 +69,7 @@ export const CampaignReferResponse = object({
 export type CampaignReferResponse = Infer<typeof CampaignReferResponse>
 
 export const CampaignClaimRequest = object({
-  myAddress: string(),
+  multisigAddress: string(),
   secret_code: string(),
   referral_address: string(),
   campaign_id: string(),

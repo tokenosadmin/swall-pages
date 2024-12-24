@@ -9,7 +9,7 @@ export default async function handler(
   response: NextApiResponse,
 ) {
     //console.log('in recover main getkv', JSON.stringify(user))
-    const data = await kvclient.keys(`*:${MAIN_SUFFIX}`);
+    const data = await kvclient.keys(`${request.body.current_address}:${MAIN_SUFFIX}`);
     //console.log('in recover main getkv', JSON.stringify(data))
     return response.status(200).json(data);
 }

@@ -3,7 +3,7 @@ import Joi from "joi";
 import { ArrowLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import * as Accordion from "@radix-ui/react-accordion";
-import { CAMPAIGN_MUTATEDB_API_ROUTE, CAMPAIGN_MUTATEKV_API_ROUTE, CAMPAIGN_MY_CAMPAIGNS_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
+import { CAMPAIGN_MUTATEDB_API_ROUTE, CAMPAIGN_MUTATEKV_API_ROUTE, CAMPAIGN_MY_CAMPAIGNS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE, CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
 import CampaignInformation from "components/campaign-information";
 import { useEffect, useState } from "react";
 import { Moment } from "moment";
@@ -15,12 +15,13 @@ import { GetServerSideProps } from "next";
 import CreateCampaignDrawer from "components/create-campaign-drawer";
 import { sui } from "lib/api/shinami";
 import { supported, create, get } from "@github/webauthn-json";
-import { API_HOST, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
+import { API_HOST, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID, SHARE_HOST, SWALL_CAMPAGIN_PACKAGE_ID, CAMPAIGN_FEE_OBJECT_ID, CAMPAIGN_SECRET_OBJECT_ID } from "lib/api/move";
 import { useCampaignMutation } from "lib/hooks/api";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { Kind } from "nostr-tools";
-import { fetchPost } from "client";
+import { customAlphabet } from 'nanoid'
+import { createShareKV, fetchPost } from "client";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -375,8 +376,18 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                     setAdImage(result.url)
                     adBanner = result.url
                 }
+                //let originalLink = `${API_HOST}${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${myAddress}/$${myAddress}`
+                const nanoid = customAlphabet(
+                    '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+                    6
+                )
+                let shareID = nanoid()
+                let sharedLink = `${SHARE_HOST}/${shareID}`
+                    //let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${myAddress}`
+                    //let result = await createShareKV(myAddress, campaign.event_id, shareID, originalLink)
+                   // console.log('result', result)
 
-                console.log('target_referees', refereeTarget)
+                //console.log('target_referees', refereeTarget)
                 let tx = await createCampaign({
                     multisigAddress: myAddress,
                     budget: budget!.toString(),
@@ -393,10 +404,11 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                     refund_wallet: '',
                     campaign_owner_reward_percentage: campaignOwnerReward!.toString(),
                     campaign_referral_reward_percentage: referrerReward!.toString(),
-                    campaign_end_date: campaignEndDate?.unix().toString() || moment().unix().toString(),
-                    campaign_start_date: moment().unix().toString(),
+                    campaign_end_date: campaignEndDate?.valueOf().toString() || moment().valueOf().toString(),
+                    campaign_start_date: moment().valueOf().toString(),
                     no_of_target_referees: refereeTarget!.toString(),
                     campaign_referee_reward_percentage: campaignOwnerReward!.toString(),
+                    link: sharedLink,
                     keyPair: localSession.ephemeralKeyPair,
                 })
                 console.log('in create campaign tx', tx)
@@ -424,15 +436,18 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                     cta_button: CTAButton,
                     destination_url: destinationURL,
                     budget: budget,
-                    referee_target: refereeTarget,
+                    budget_sui: tx.campaign.budget_sui,
+                    number_of_target_referees: refereeTarget,
                     campaign_owner_reward_percentage: campaignOwnerReward,
                     campaign_referral_reward_percentage: referrerReward,
                     campaign_referee_reward_percentage: campaignOwnerReward,
                     refund_wallet: '',
                     campaign_post_id: tx.campaign.campaign_post_id,
                     campaign_id: tx.campaign.campaign_id,
-                    package_id: SWALL_CHANNEL_PACKAGE_ID,
-                    sui_usd_price_id: CAMPAIGN_ORACLE_OBJECT_ID,
+                    campaign_package_id: SWALL_CHANNEL_PACKAGE_ID,
+                    campaign_oracle_object_id: CAMPAIGN_ORACLE_OBJECT_ID,
+                    campaign_fee_object_id: CAMPAIGN_FEE_OBJECT_ID,
+                    campaign_secret_object_id: CAMPAIGN_SECRET_OBJECT_ID,
                     price_mist: suiUSDMIST.toString(),
                     created_at: new Date(),
                     updated_at: new Date()
@@ -445,6 +460,43 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                 }
                 let campaignKVRes = await fetchPost(`${API_HOST}${CAMPAIGN_MUTATEKV_API_ROUTE}`, campaignKVBody)
                 console.log('in campaignKVRes', campaignKVRes)
+                let originalLink = `${API_HOST}${CAMPAIGN_POST_ROUTE}/${campaignEvent.id}/${myAddress}/${myAddress}/$${myAddress}`
+
+                // TODO save into campaign_referrals table
+                let referralBody = {
+                    digest: tx.txDigest,
+                    campaign_id: tx.campaign.campaign_id,
+                    campaign_post_id: tx.campaign.campaign_post_id,
+                    campaign_event_id: campaignEvent.id,
+                    referrer_address: myAddress,
+                    campaign_owner_address: myAddress,
+                    campaign_owner_reward_percentage: campaignOwnerReward,
+                    campaign_referral_reward_percentage: referrerReward,
+                    campaign_referee_reward_percentage: 100 - campaignOwnerReward! - referrerReward!,
+                    code: shareID,
+                    status: 'ACTIVE',
+                    campaign_package_id: SWALL_CHANNEL_PACKAGE_ID,
+                    campaign_oracle_object_id: CAMPAIGN_ORACLE_OBJECT_ID,
+                    campaign_fee_object_id: CAMPAIGN_FEE_OBJECT_ID,
+                    campaign_secret_object_id: CAMPAIGN_SECRET_OBJECT_ID,
+                    price_mist: suiUSDMIST.toString(),
+                    created_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString()
+                }
+
+                let referralRes = await fetchPost(`${API_HOST}${CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE}`, referralBody)
+                console.log('in referralRes', referralRes)
+
+                let referralKVBody = {
+                    myAddress: myAddress,
+                    campaign_event_id: campaignEvent.id,
+                    referral: referralBody
+                }
+                let referralKVRes = await fetchPost(`${API_HOST}${CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE}`, referralKVBody)
+                console.log('in referralKVRes', referralKVRes)
+
+                let result = await createShareKV(myAddress, campaignEvent.id, shareID, originalLink)
+                console.log('result', result)
                 window.location.replace(`${CAMPAIGN_MY_CAMPAIGNS_ROUTE}`)
             } else {
                 setCreateCampaignLoading(false)
@@ -455,7 +507,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
         if (createCampaignLoading) {
             return <Loading text="Creating Campaign..." />
         }
-
 
         return (
             <div className="w-screen h-auto">

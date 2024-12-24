@@ -11,7 +11,8 @@ import {
 import { mask, validate } from "superstruct";
 import {  CampaignRequest, CampaignResponse } from "lib/shared/interfaces";
 import { NETWORK_FEE_PERCENT, SUI_MIST } from "const";
-import { CampaignCreated } from "types";
+import { CampaignCreated, ReferralCreated } from "types";
+import moment from "moment";
 
 
 const buildTx: GaslessTransactionBuilder = async ( req ) => {
@@ -67,13 +68,13 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 payment,
                 txb.pure.u64(req.body.campaign_owner_reward_percentage),
                 txb.pure.u64(req.body.campaign_referral_reward_percentage),
-                txb.pure.u64(req.body.campaign_referee_reward_percentage),
                 txb.pure.u64(req.body.campaign_end_date),
                 txb.pure.u64(req.body.campaign_start_date),
                 txb.pure.u64(req.body.no_of_target_referees),
                 txb.object(CAMPAIGN_FEE_OBJECT_ID),
                 txb.pure.u64(req.body.budget),
                 txb.object(CAMPAIGN_ORACLE_OBJECT_ID),
+                txb.pure.string(req.body.link),
                 txb.object('0x6'),
             ],
         });
@@ -92,7 +93,10 @@ const parseTxRes: TransactionResponseParser<CampaignResponse> = async (req, txRe
     let campaignCreatedData = txRes.events?.at(0)?.parsedJson as CampaignCreated;
     console.log('in campaign mutate parseTxRes campaignCreatedData', campaignCreatedData)
 
-    return { txDigest: txRes.digest, campaign: campaignCreatedData };
+    let referralCreatedData = txRes.events?.at(1)?.parsedJson as ReferralCreated;
+    console.log('in campaign mutate parseTxRes referralCreatedData', referralCreatedData)
+
+    return { txDigest: txRes.digest, campaign: campaignCreatedData, referral: referralCreatedData };
 };
 
 

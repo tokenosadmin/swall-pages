@@ -8,34 +8,49 @@ export default async function handler(req: any, res: any) {
       campaign_post_id,
       campaign_id,
       campaign_event_id,
-      referrer,
-      campaign_owner_reward,
-      referrer_reward,
+      referrer_address,
+      campaign_owner_address,
+      campaign_owner_reward_percentage,
+      campaign_referral_reward_percentage,
+      campaign_referee_reward_percentage,
       code,
       status,
-      package_id,
-      sui_usd_price_id,
+      campaign_package_id,
+      campaign_oracle_object_id,
+      campaign_fee_object_id,
+      campaign_secret_object_id,
+      price_mist,
       created_at,
       updated_at
     } = req.body;
 
-    console.log('in refer mutatedb', req.body);
+    //console.log('in refer mutatedb', req.body);
 
     try {
       const tx = await prisma.campaign_referrals.upsert({
         where: {
-          digest: digest
+          identifier: {
+            referrer_address: referrer_address,
+            campaign_event_id: campaign_event_id
+          }
         },
         update: {
           digest,
           campaign_id,
           campaign_post_id,
           campaign_event_id,
-          referrer,
-          campaign_owner_reward: parseInt(campaign_owner_reward),
-          referrer_reward: parseInt(referrer_reward),
+          referrer_address,
+          campaign_owner_address,
+          campaign_owner_reward_percentage: parseInt(campaign_owner_reward_percentage),
+          campaign_referral_reward_percentage: parseInt(campaign_referral_reward_percentage),
+          campaign_referee_reward_percentage: parseInt(campaign_referee_reward_percentage),
           code,
           status,
+          campaign_package_id,
+          campaign_oracle_object_id,
+          campaign_fee_object_id,
+          campaign_secret_object_id,
+          price_mist,
           created_at,
           updated_at
         },
@@ -44,11 +59,18 @@ export default async function handler(req: any, res: any) {
           campaign_id,
           campaign_post_id,
           campaign_event_id,
-          referrer,
-          campaign_owner_reward,
-          referrer_reward,
+          referrer_address,
+          campaign_owner_address,
+          campaign_owner_reward_percentage: parseInt(campaign_owner_reward_percentage),
+          campaign_referral_reward_percentage: parseInt(campaign_referral_reward_percentage),
+          campaign_referee_reward_percentage: parseInt(campaign_referee_reward_percentage),
           code,
           status,
+          campaign_package_id,
+          campaign_oracle_object_id,
+          campaign_fee_object_id,
+          campaign_secret_object_id,
+          price_mist,
           created_at,
           updated_at     
         },

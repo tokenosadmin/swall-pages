@@ -17,7 +17,7 @@ const config = {
         'yellow': '#e5e900',
         'purpple': '#351c75',
         'white': '#ffffff',
-        'sky': '#38bdf8',
+        'sky': '#38A2F8',
         'gray-100': '#f3f4f6',
         'red-600': '#dc2626'
       },

@@ -247,86 +247,99 @@ model contacts {
 }
 
 model campaigns {
-  id                  String  @id @default(cuid())
-  digest              String  @unique
-  pubkey              String
-  current_address     String
-  owner               String
-  event_id            String  @unique
-  campaign_name       String
-  campaign_start_date DateTime
-  campaign_end_date   DateTime
-  post_event_id       String
-  channel_event_id    String
-  ad_image            String?
-  cta_header          String?
-  cta_description     String?
-  cta_button          String?
-  destination_url     String?
-  budget              Int
-  referee_target      Int
-  campaign_owner_reward_percentage Int
+  id                                  String  @id @default(cuid())
+  digest                              String  @unique
+  pubkey                              String
+  current_address                     String
+  owner                               String
+  event_id                            String  @unique
+  campaign_name                       String
+  campaign_start_date                 DateTime
+  campaign_end_date                   DateTime
+  post_event_id                       String
+  channel_event_id                    String
+  ad_image                            String?
+  cta_header                          String?
+  cta_description                     String?
+  cta_button                          String?
+  destination_url                     String?
+  budget                              Int
+  budget_sui                          Int
+  number_of_target_referees           Int
+  campaign_owner_reward_percentage    Int
   campaign_referral_reward_percentage Int
-  campaign_referee_reward_percentage Int
-  refund_wallet       String?
-  campaign_post_id    String  
-  campaign_id         String
-  package_id          String
-  sui_usd_price_id    String
-  price_mist          String
-  status              String   @default("UNLISTED")
-  created_at          DateTime  @default(now())
-  updated_at          DateTime  @updatedAt
+  campaign_referee_reward_percentage  Int
+  refund_wallet                       String?
+  campaign_post_id                    String  
+  campaign_id                         String
+  campaign_package_id                 String
+  campaign_oracle_object_id           String
+  campaign_fee_object_id              String
+  campaign_secret_object_id           String
+  price_mist                          String
+  status                              String   @default("UNLISTED")
+  created_at                          DateTime  @default(now())
+  updated_at                          DateTime  @updatedAt
 } 
 
-
 model campaign_referrals {
-  id                  String  @id @default(cuid())
-  digest              String  @unique
-  campaign_id         String
-  campaign_post_id    String
-  campaign_event_id   String
-  referrer            String
-  campaign_owner_reward Int
-  referrer_reward     Int
-  code                String  @unique
-  status              String   @default("ACTIVE")
-  package_id          String
-  sui_usd_price_id    String
-  created_at          DateTime  @default(now())
-  updated_at          DateTime  @updatedAt
+  id                                  String  @id @default(cuid())
+  digest                              String  @unique
+  campaign_id                         String
+  campaign_post_id                    String
+  campaign_event_id                   String
+  referrer_address                    String
+  campaign_owner_address              String
+  campaign_owner_reward_percentage    Int
+  campaign_referral_reward_percentage Int
+  campaign_referee_reward_percentage  Int
+  code                                String  @unique
+  status                              String   @default("ACTIVE")
+  campaign_package_id                 String
+  campaign_oracle_object_id           String
+  campaign_fee_object_id              String
+  campaign_secret_object_id           String
+  price_mist                          String
+  created_at                          DateTime  @default(now())
+  updated_at                          DateTime  @updatedAt
+  @@unique(name: "identifier", [referrer_address, campaign_event_id])
 }
 
 model campaign_claims {
-  id                  String  @id @default(cuid())
-  campaign_id         String
-  campaign_post_id    String
-  campaign_event_id   String
-  total_amount        Int
-  referee_address     String
-  referee_amount      Int
-  referral_address    String
-  referral_amount     Int
-  campaign_owner_address String
-  campaign_owner_amount Int 
-  package_id          String
-  sui_usd_price_id    String
-  price_mist          String
-  status              String   @default("ACTIVE")
-  created_at          DateTime  @default(now())
-  updated_at          DateTime  @updatedAt
+  id                                  String  @id @default(cuid())
+  digest                              String  @unique
+  campaign_id                         String
+  campaign_post_id                    String
+  campaign_event_id                   String
+  total_amount                        Int
+  referee_address                     String
+  referee_amount                      Int
+  referral_address                    String
+  referral_amount                     Int
+  campaign_owner_address              String
+  campaign_owner_amount               Int 
+  campaign_package_id                 String
+  campaign_oracle_object_id           String
+  campaign_fee_object_id              String
+  campaign_secret_object_id           String
+  price_mist                          String
+  status                              String   @default("ACTIVE")
+  created_at                          DateTime  @default(now())
+  updated_at                          DateTime  @updatedAt
+  @@unique(name: "identifier", [referee_address, campaign_event_id])
 }
 
 model campaign_follows {
-  id                  String  @id @default(cuid())
-  campaign_id         String
-  campaign_post_id    String
-  campaign_event_id   String
-  follower_address    String
-  current_address     String
-  status              String   @default("ACTIVE")
-  created_at          DateTime  @default(now())
-  updated_at          DateTime  @updatedAt
+  id                      String  @id @default(cuid())
+  campaign_id             String
+  campaign_post_id        String
+  campaign_event_id       String
+  campaign_owner_address  String
+  follower_address        String
+  current_address         String
+  status                  String   @default("ACTIVE")
+  created_at              DateTime  @default(now())
+  updated_at              DateTime  @updatedAt
   @@unique(name: "identifier", [follower_address, campaign_event_id, status])
 }
 

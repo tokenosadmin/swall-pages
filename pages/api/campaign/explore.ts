@@ -16,7 +16,7 @@ export default async function handler(
             order by c.updated_at DESC
             limit ${pageSize} offset ${offset};`
 
-            console.log('explore campaigns', campaigns)
+            //console.log('explore campaigns', campaigns)
             res.status(200).json( campaigns )
 
         } catch(err) {

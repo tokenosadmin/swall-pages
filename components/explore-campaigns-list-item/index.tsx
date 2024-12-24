@@ -156,9 +156,10 @@ export default function ExploreCampaignsListItem({campaign, myAddress}: {campaig
                         </a>
                     </div>
                 </div>
-                <div onClick={() => window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${campaign.owner}/${myAddress}`)} className="w-9 h-9 bg-sky rounded-full mt-4 mr-2 flex items-center justify-center">
+                <div onClick={() => window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${myAddress}/${myAddress}`)} className="w-9 h-9 bg-sky rounded-full mt-4 mr-2 flex items-center justify-center">
                     <FaChevronRight className="w-4 h-4 text-white"/>
                 </div>
+                {JSON.stringify(campaign.event_id)}
             </div>
         </div>
 
