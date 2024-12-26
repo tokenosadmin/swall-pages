@@ -3,7 +3,7 @@ import Joi from "joi";
 import { ArrowLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import * as Accordion from "@radix-ui/react-accordion";
-import { CAMPAIGN_MUTATEDB_API_ROUTE, CAMPAIGN_MUTATEKV_API_ROUTE, CAMPAIGN_MY_CAMPAIGNS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE, CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
+import { CAMPAIGN_MUTATEDB_API_ROUTE, CAMPAIGN_MUTATEKV_API_ROUTE, CAMPAIGN_MY_CAMPAIGNS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE, CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE, CAMPAIGN_STATS_MUTATEKV_API_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
 import CampaignInformation from "components/campaign-information";
 import { useEffect, useState } from "react";
 import { Moment } from "moment";
@@ -460,6 +460,12 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                 }
                 let campaignKVRes = await fetchPost(`${API_HOST}${CAMPAIGN_MUTATEKV_API_ROUTE}`, campaignKVBody)
                 console.log('in campaignKVRes', campaignKVRes)
+                let statsKVBody = {
+                    owner: myAddress,
+                    campaign_event_id: campaignEvent.id,
+                }
+                let statsKVRes = await fetchPost(`${API_HOST}${CAMPAIGN_STATS_MUTATEKV_API_ROUTE}`, statsKVBody)
+                console.log('in statsKVRes', statsKVRes)
                 let originalLink = `${API_HOST}${CAMPAIGN_POST_ROUTE}/${campaignEvent.id}/${myAddress}/${myAddress}/$${myAddress}`
 
                 // TODO save into campaign_referrals table

@@ -9,7 +9,8 @@ export default async function handler(
   response: NextApiResponse,
 ) {
 
-  const data = await kvclient.set(`${request.body.myAddress}:${request.body.campaign_event_id}:${CAMPAIGN_SUFFIX}`, request.body.campaign);
+  const data = await kvclient.set(`${request.body.owner}:${request.body.campaign_event_id}:${CAMPAIGN_SUFFIX}:stats`, 
+    {totalImpressions: 0, totalAdImpressions: 0, totalClicks: 0, totalShares: 0});
  
   return response.status(200).json({ data });
 }
