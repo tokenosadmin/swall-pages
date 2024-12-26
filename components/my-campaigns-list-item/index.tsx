@@ -3,7 +3,7 @@ import { IoGiftOutline } from "react-icons/io5";
 import { FaChevronRight } from "react-icons/fa";
 import * as Popover from '@radix-ui/react-popover';
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { CAMPAIGN_DETAILS_ROUTE, CAMPAIGN_POST_ROUTE, SUI_MIST } from "const";
+import { CAMPAIGN_DETAILS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_STATS_ROUTE, SUI_MIST } from "const";
 import { useEffect } from "react";
 import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import { useState } from "react";
@@ -42,7 +42,7 @@ export default function MyCampaignsListItem({campaign, myAddress}: {campaign: an
 
         // Cleanup interval on component unmount
         return () => clearInterval(interval);
-    }, []);
+    }, [campaign]);
 
     useEffect(() => {
         const getPrice = async () => {
@@ -53,7 +53,6 @@ export default function MyCampaignsListItem({campaign, myAddress}: {campaign: an
             //console.log(suiUsePriceData.data?.content?.fields.price)
             let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
             setSuiUSDMIST(suiUSDMIST)
-
         }
         getPrice()
     }, [campaign])
@@ -95,7 +94,7 @@ export default function MyCampaignsListItem({campaign, myAddress}: {campaign: an
                         <Popover.Anchor/>
                         <Popover.Portal>
                             <Popover.Content className="bg-sky focus:outline-none" side='left' align='end' sideOffset={0} alignOffset={0}>
-                                <div onClick={() => window.location.replace(`${CAMPAIGN_DETAILS_ROUTE}/${campaign.event_id}/${campaign.owner}`)} 
+                                <div onClick={() => window.location.replace(`${CAMPAIGN_STATS_ROUTE}/${campaign.event_id}/${campaign.owner}`)} 
                                 className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">
                                     View Stats
                                 </div>
@@ -133,7 +132,7 @@ export default function MyCampaignsListItem({campaign, myAddress}: {campaign: an
                         </div>
                         <div className="text-sm text-violet-950 flex items-center gap-x-1">
                         <div className="text-sm text-violet-950">
-                            {Math.floor((Number(claimedBudget) / Number(campaign.budget)) * 10000) / 100}%
+                            {Math.floor((Number(claimedBudget) / Number(campaign.budget_sui)) * 10000) / 100}%
                         </div>
                         <div className="text-sm text-violet-950">
                             Claimed

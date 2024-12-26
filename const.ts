@@ -354,6 +354,7 @@ export const CAMPAIGN_CONFIRM_ROUTE = '/campaign/confirm'
 export const CAMPAIGN_MY_CAMPAIGNS_ROUTE = '/campaign/mycampaigns'
 export const CAMPAIGN_EXPLORE_ROUTE = '/campaign/explore'
 export const CAMPAIGN_DETAILS_ROUTE = '/campaign/details'
+export const CAMPAIGN_STATS_ROUTE = '/campaign/stats'
 export const CAMPAIGN_MUTATE_API_ROUTE = '/api/campaign/mutate'
 export const CAMPAIGN_REFERRAL_MUTATE_API_ROUTE = '/api/refer/mutate'
 export const CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE = '/api/refer/mutatedb'
@@ -370,6 +371,13 @@ export const CAMPAIGN_POST_ROUTE = '/campaign/post'
 export const CAMPAIGN_GET_KV_API_ROUTE = '/api/campaign/getkv'
 export const CAMPAIGN_SUFFIX = 'campaign'
 export const CAMPAIGN_REFERRALS_SUFFIX = 'referrals'
+export const CAMPAIGN_STATS_TOTAL_IMPRESSIONS_MUTATE_KV_API_ROUTE = '/api/campaign/stats/totalImpressions'
+export const CAMPAIGN_STATS_TOTAL_CLICKS_MUTATE_KV_API_ROUTE = '/api/campaign/stats/totalClicks'
+export const CAMPAIGN_STATS_TOTAL_SHARES_MUTATE_KV_API_ROUTE = '/api/campaign/stats/totalShares'
+export const CAMPAIGN_STATS_TOTAL_AD_IMPRESSIONS_MUTATE_KV_API_ROUTE = '/api/campaign/stats/totalAdImpressions'
+export const CAMPAIGN_STATS_GET_KV_API_ROUTE = '/api/campaign/stats/getkv'
+
+
 export interface CountryType {
     code: string;
     label: string;

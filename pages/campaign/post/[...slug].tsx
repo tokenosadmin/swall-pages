@@ -9,12 +9,9 @@ import { useState } from "react";
 import moment from "moment";
 import { DEFAULT_AVATAR } from "const";
 import { GiReceiveMoney } from "react-icons/gi";
-import { getCampaignKV, getProfileKV } from "client";
-import { useZkLoginLocalSession, useZkLoginSession } from "lib/zklogin/client";
+import { getCampaignKV, getProfileKV, incrementTotalAdImpressions, incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
 import { useRouter } from "next/router";
-import { supported, create, get } from "@github/webauthn-json";
-import { CAMPAIGN_SECRET_OBJECT_ID, RPID } from "lib/api/move";
-import { useCampaignClaimMutation, useChannelMutation } from "lib/hooks/api";
+
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -32,6 +29,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
             },
         }
     }
+    await incrementTotalImpressions(campaign_post_owner, campaign_post_id)
     let profile = await getProfileKV(campaign_post_owner)
     return { props: { campaign: campaign, profile: profile,
         referral: campaign_post_referral, myAddress: myAddress } };
@@ -103,6 +101,33 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
         return () => clearInterval(interval);
     }, []);
 
+    const handleClaim = async () => {
+        await incrementTotalClicks(campaign.owner, campaign.event_id)
+        await incrementTotalAdImpressions(campaign.owner, campaign.event_id)
+        setClaim(true)
+    }
+
+    const handleEarn = async () => {
+        await incrementTotalClicks(campaign.owner, campaign.event_id)
+        window.location.replace(`/campaign/claim/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
+    }
+
+    const handleShare = async () => {
+        await incrementTotalClicks(campaign.owner, campaign.event_id)
+        await incrementTotalShares(campaign.owner, campaign.event_id)
+        window.location.replace(`/campaign/refer/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
+    }
+
+    const handleCTA = async () => {
+        await incrementTotalClicks(campaign.owner, campaign.event_id)
+        //window.location.replace(`/campaign/claim/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
+    }
+
+    const handleView = async () => {
+        await incrementTotalClicks(campaign.owner, campaign.event_id)
+        window.location.replace(`/chat/campaign/${campaign.event_id}/${campaign.owner}/${myAddress}`)
+    }
+
 
     if (claim) {
         return (
@@ -125,7 +150,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                             <div className="text-violet-950 text-base font-bold font-default leading-tight">Redeem your coupon</div>
                             <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Unlock your exclusive coupon and enjoy the benefits today!</div>
                         </div>
-                        <div className="flex flex-col items-center">
+                        <div onClick={handleCTA} className="flex flex-col items-center">
                             <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
                                 <FaArrowUpRightFromSquare className="w-5 h-5 text-white"/>
                             </div>
@@ -137,7 +162,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                             <div className="text-violet-950 text-base font-bold font-default leading-tight">Almost There!</div>
                             <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Your cash reward will be ready once the countdown finishes. Hang tight!</div>
                         </div>
-                        {earn && <div onClick={() => window.location.replace(`/campaign/claim/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)} className="flex flex-col items-center">
+                        {earn && <div onClick={handleEarn} className="flex flex-col items-center">
                             <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
                                 <GiReceiveMoney className="w-5 h-5 text-white"/>
                             </div>
@@ -194,7 +219,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="text-violet-950 text-sm font-bold font-default leading-tight">Catch the Hype</div>
                         <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Check out what people are saying about the meme and jump into the buzz!</div>
                     </div>
-                    <div onClick={() => window.location.replace(`/chat/campaign/${campaign.event_id}/${campaign.owner}/${myAddress}`)} className="flex flex-col items-center">
+                    <div onClick={handleView} className="flex flex-col items-center">
                         <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
                             <IoChatboxOutline className="w-5 h-5 text-white"/>
                         </div>
@@ -206,7 +231,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="text-violet-950 text-sm font-bold font-default leading-tight">Claim Your Reward</div>
                         <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
                     </div>
-                    <div onClick={() => setClaim(true)} className="flex flex-col items-center">
+                    <div onClick={handleClaim} className="flex flex-col items-center">
                         <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
                             <IoGiftOutline className="w-5 h-5 text-white"/>
                         </div>
@@ -218,7 +243,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="text-violet-950 text-sm font-bold font-default leading-tight">Share & Multiply</div>
                         <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
                     </div>
-                    <div onClick={() => window.location.replace(`/campaign/refer/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)} className="flex flex-col items-center">
+                    <div onClick={handleShare} className="flex flex-col items-center">
                         <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
                             <IoShareSocialOutline className="w-5 h-5 text-white"/>
                         </div>

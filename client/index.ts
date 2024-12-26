@@ -1,7 +1,7 @@
 //import * as recover from './recover'
 import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
-import { CAMPAIGN_GET_KV_API_ROUTE, CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, 
+import { CAMPAIGN_GET_KV_API_ROUTE, CAMPAIGN_STATS_GET_KV_API_ROUTE, CAMPAIGN_STATS_TOTAL_AD_IMPRESSIONS_MUTATE_KV_API_ROUTE, CAMPAIGN_STATS_TOTAL_CLICKS_MUTATE_KV_API_ROUTE, CAMPAIGN_STATS_TOTAL_IMPRESSIONS_MUTATE_KV_API_ROUTE, CAMPAIGN_STATS_TOTAL_SHARES_MUTATE_KV_API_ROUTE, CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, 
     LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, 
     LICENSE_GET_BY_CHANNEL_API_ROUTE,LICENSE_GET_BY_EVENT_ID_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, 
     MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, 
@@ -510,5 +510,66 @@ export const checkMultisigExists = async (wallet: string, redirect: string, asPa
             window.location.replace(`${RECOVERY_CREATE_ROUTE}?redirectTo=${asPath}`);
         }
     } 
+}
+
+export const incrementTotalImpressions = async (owner: string, campaign_event_id: string) => {
+    const result = await fetch(`${API_HOST}${CAMPAIGN_STATS_TOTAL_IMPRESSIONS_MUTATE_KV_API_ROUTE}`, {
+        method: "POST",   
+        body: JSON.stringify({owner: owner, campaign_event_id: campaign_event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    console.log('incrementTotalImpressions', data)
+    return data
+}
+
+export const incrementTotalAdImpressions = async (owner: string, campaign_event_id: string) => {
+    const result = await fetch(`${API_HOST}${CAMPAIGN_STATS_TOTAL_AD_IMPRESSIONS_MUTATE_KV_API_ROUTE}`, {
+        method: "POST",   
+        body: JSON.stringify({owner: owner, campaign_event_id: campaign_event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    return data
+}
+
+export const incrementTotalClicks = async (owner: string, campaign_event_id: string) => {
+    const result = await fetch(`${API_HOST}${CAMPAIGN_STATS_TOTAL_CLICKS_MUTATE_KV_API_ROUTE}`, {
+        method: "POST",   
+        body: JSON.stringify({owner: owner, campaign_event_id: campaign_event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    return data
+}
+
+export const incrementTotalShares = async (owner: string, campaign_event_id: string) => {
+    const result = await fetch(`${API_HOST}${CAMPAIGN_STATS_TOTAL_SHARES_MUTATE_KV_API_ROUTE}`, {
+        method: "POST",   
+        body: JSON.stringify({owner: owner, campaign_event_id: campaign_event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    return data
+}
+
+export const getCampaignStatsKV = async (owner: string, campaign_event_id: string) => {
+    const result = await fetch(`${API_HOST}${CAMPAIGN_STATS_GET_KV_API_ROUTE}`, {
+        method: "POST",   
+        body: JSON.stringify({owner: owner, campaign_event_id: campaign_event_id}),
+        headers: {
+          "Content-Type": "application/json",
+        },
+    });
+    const data = await result.json();
+    return data
 }
 
