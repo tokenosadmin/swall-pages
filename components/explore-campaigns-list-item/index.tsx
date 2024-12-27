@@ -3,7 +3,7 @@ import { IoGiftOutline } from "react-icons/io5";
 import { FaChevronRight } from "react-icons/fa";
 import * as Popover from '@radix-ui/react-popover';
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { CAMPAIGN_DETAILS_ROUTE, CAMPAIGN_POST_ROUTE, SUI_MIST } from "const";
+import { CAMPAIGN_DETAILS_ROUTE, CAMPAIGN_POST_ROUTE, POST_CHANNEL_ROUTE, SUI_MIST } from "const";
 import { useEffect } from "react";
 import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import { useState } from "react";
@@ -13,6 +13,7 @@ import axios from "axios";
 import CampaignListDrawer from "components/campaign-list-confirm-drawer";
 import CampaignUnListDrawer from "components/campaign-unlist-confirm-drawer";
 import CampaignListMenuItem from "components/campaign-list-menu-item";
+import { getChannelByEventId } from "client";
 
 
 export default function ExploreCampaignsListItem({campaign, myAddress, user}: {campaign: any, myAddress: string, user: any}) {
@@ -20,6 +21,7 @@ export default function ExploreCampaignsListItem({campaign, myAddress, user}: {c
     const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [claimedBudget, setClaimedBudget] = useState(0)
     const [countdown, setCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
+    const [channel, setChannel] = useState<any>(null)
     const [campaignListed, setCampaignListed] = useState(false)
     useEffect(() => {
         const calculateCountdown = () => {
@@ -69,6 +71,14 @@ export default function ExploreCampaignsListItem({campaign, myAddress, user}: {c
             //console.log(campaignData.data?.content?.fields.claimed_budget)
         }
         getClaimed()
+    }, [campaign])
+
+    useEffect(() => {
+        const getChannel = async () => {
+            let channel = await getChannelByEventId(campaign.channel_event_id)
+            setChannel(channel)
+        }
+        getChannel()
     }, [campaign])
 
     const hanleCampaignListedChange = async (status: boolean) => {
@@ -153,8 +163,8 @@ export default function ExploreCampaignsListItem({campaign, myAddress, user}: {c
                         <div className="text-sm text-violet-950">
                             Channel: 
                         </div>
-                        <a className="text-sm text-sky underline">
-                            Channel Name
+                        <a href={`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${channel?.owner}`} className="text-sm text-sky underline">
+                            {channel?.channel_name}
                         </a>
                     </div>
                 </div>
