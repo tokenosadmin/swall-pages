@@ -112,7 +112,7 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
         }
     
     return (
-        <Drawer.Root dismissible={false} open={isOpen} onOpenChange={setIsOpen}>
+    <Drawer.Root dismissible={false} open={isOpen} onOpenChange={setIsOpen}>
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Title className="text-white">Claim</Drawer.Title>

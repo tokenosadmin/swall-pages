@@ -13,14 +13,16 @@ export default function ChannelPostsListItem ({post, profile, owner}: {post: any
     const [image, setImage] = useState(null);
     const [caption, setCaption] = useState('');
     useEffect(() => {
-        //console.log('post ' + post.content)
-        let p = JSON.parse(post.content);
-        setImage(p.attach);
-        setCaption(p.message);
+        //console.log('post ' + post)
+        if (post) {
+            let p = JSON.parse(post.content);
+            setImage(p.attach);
+            setCaption(p.message);
+        }
     }, [post])
 
     return (
-    <div key={post.event_id} className="flex flex-col w-full mt-4 border-b border-b-gray-400">
+    <div key={post?.event_id} className="flex flex-col w-full mt-4 border-b border-b-gray-400">
         <div className="flex justify-between items-center">
             <div className="flex gap-x-2 items-center">
                 <div className="">
@@ -38,7 +40,7 @@ export default function ChannelPostsListItem ({post, profile, owner}: {post: any
                 <img src={image!} className="w-52 h-64" />
             </div>
             <div className="flex gap-x-2 mt-2 justify-center pb-4">
-                <div onClick={() => router.push(`${POST_DETAILS_ROUTE}/${post.event_id}/${owner}`)} 
+                <div onClick={() => router.push(`${POST_DETAILS_ROUTE}/${post?.event_id}/${owner}`)} 
                 className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">
                     <div className="text-sky w-4 h-4 group-hover:text-sky/60"><IoChatboxSharp /></div>
                     <span className="text-sky text-sm font-bold group-hover:text-sky/60">Chat</span>

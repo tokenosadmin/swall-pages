@@ -3,7 +3,7 @@ import { IoGiftOutline } from "react-icons/io5";
 import { FaChevronRight } from "react-icons/fa";
 import * as Popover from '@radix-ui/react-popover';
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { CAMPAIGN_DETAILS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_STATS_ROUTE, SUI_MIST } from "const";
+import { CAMPAIGN_DETAILS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_STATS_ROUTE, POST_CHANNEL_ROUTE, SUI_MIST } from "const";
 import { useEffect } from "react";
 import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import { useState } from "react";
@@ -13,6 +13,7 @@ import axios from "axios";
 import CampaignListDrawer from "components/campaign-list-confirm-drawer";
 import CampaignUnListDrawer from "components/campaign-unlist-confirm-drawer";
 import CampaignListMenuItem from "components/campaign-list-menu-item";
+import { getChannelByEventId } from "client";
 
 
 export default function MyCampaignsListItem({campaign, myAddress, user}: {campaign: any, myAddress: string, user: any}) {
@@ -20,7 +21,8 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
     const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [claimedBudget, setClaimedBudget] = useState(0)
     const [countdown, setCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
-    const [campaignListed, setCampaignListed] = useState(false)
+    const [channel, setChannel] = useState<any>(null)
+
     useEffect(() => {
         const calculateCountdown = () => {
             const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
@@ -70,11 +72,13 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
         getClaimed()
     }, [campaign])
 
-    const hanleCampaignListedChange = async (status: boolean) => {
-        console.log('campaign listed change')
-        setCampaignListed(status)
-        window.location.reload()
-    }
+    useEffect(() => {
+        const getChannel = async () => {
+            let channel = await getChannelByEventId(campaign.channel_event_id)
+            setChannel(channel)
+        }
+        getChannel()
+    }, [campaign])
 
     return (
     <div className="px-2 relative mt-2">
@@ -152,8 +156,8 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
                         <div className="text-sm text-violet-950">
                             Channel: 
                         </div>
-                        <a className="text-sm text-sky underline">
-                            Channel Name
+                        <a href={`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${channel?.owner}`} className="text-sm text-sky underline">
+                            {channel?.channel_name}
                         </a>
                     </div>
                 </div>

@@ -11,7 +11,7 @@ import { Profile } from "types";
 
 const ReplyMessagesList = ({post, myProfile}: {post: any, myProfile: any}) => {
 
-    const replies = useLiveReplies(post.event_id)
+    const replies = useLiveReplies(post?.event_id)
 
     return (
         <div className="pb-20">

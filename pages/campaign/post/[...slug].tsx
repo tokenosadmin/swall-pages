@@ -12,6 +12,7 @@ import { GiReceiveMoney } from "react-icons/gi";
 import { getCampaignKV, getPostByEventId, getProfileKV, incrementTotalAdImpressions, incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
 import { useRouter } from "next/router";
 import ChannelPostsListItem from "components/channel-posts-list-item";
+import CampaignPostItem from "components/campaign-post-item";
 
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
@@ -65,6 +66,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
     useEffect(() => {
         async function fetchPost() {
             let post = await getPostByEventId(campaign.post_event_id)
+            console.log('post', post)
             setPost(post)
         }
         fetchPost()
@@ -193,7 +195,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
 
     return (
-        <div key={campaign?.event_id} className="flex flex-col w-full mt-4">
+        <div key={campaign.event_id} className="flex flex-col w-full mt-4">
             <div className="flex justify-between items-end bg-yellow py-2 px-4">
                 <div className="flex justify-center items-center">
                     <img src="/images/swall.png" width={119} height={76}/>
@@ -220,7 +222,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     <div className=" bg-yellow w-52 h-64"></div>
                 </div>
             </div> */}
-            <ChannelPostsListItem post={post} profile={profile} owner={campaign.owner}/>
+            <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
             <div className="fixed bottom-0 px-2 border-t-4 border-yellow w-full bg-white">
                 <div className="text-violet-950 text-base font-bold font-default leading-tight pt-2">Join the Fun and Cash In!</div>
                 <div className="flex justify-between pt-2 border-b-2 border-zinc-200">

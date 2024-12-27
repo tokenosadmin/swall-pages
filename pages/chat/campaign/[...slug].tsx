@@ -1,6 +1,6 @@
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
-import { getCampaignKV, getChannelKV, getPostByEventId } from "client";
+import { getCampaignKV, getChannelKV, getPostByEventId, getProfileKV } from "client";
 import { useEffect, useState } from "react";
 import Loading from "components/loading";
 import moment from "moment";
@@ -9,13 +9,14 @@ import ReplyMessagesList from "components/reply-message-list";
 import ReplyMessageInput from "components/reply-message-input";
 import { IoShareSocialOutline } from "react-icons/io5";
 import { FaArrowRightToBracket } from "react-icons/fa6";
+import { POST_DETAILS_ROUTE } from "const";
+import { getMultisigKV } from "client/multisig";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
 
     let campaign_event_id = slug[0]
     let owner = slug[1]
-    let myAddress = slug[2]
     let campaign = await getCampaignKV(owner, campaign_event_id)
     if (!campaign) {
         return { 
@@ -25,24 +26,19 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
             }, 
         }
     }
-    let channel = await getChannelKV(owner, campaign.channel_event_id)
-    return { props: { owner: owner, campaign: campaign, myAddress: myAddress, channel: channel } };
+    return { props: { owner: owner, campaign: campaign } };
 }
 
 
 export default withZkLoginSessionRequired(
-    ({session, campaign, myAddress, channel, owner }
-        : {session: any, nostr: any, campaign: any, myAddress: any, channel: any, owner: any}) => {
+    ({session, campaign }
+        : {session: any, nostr: any, campaign: any}) => {
 
         const { user } = session
-        const [multisigAddress, setMultisigAddress] = useState<string>('')
-        const [myProfile, setMyProfile] = useState<any>(null)
         const [loading, setLoading] = useState<boolean>(true)
-        const [nostr, setNostr] = useState<any>(null)
+        const [myProfile, setMyProfile] = useState<any>(null)
         const [post, setPost] = useState<any>(null)
-        const [isCreator, setIsCreator] = useState<boolean>(false)
-        const [isLicenseHolder, setIsLicenseHolder] = useState<boolean>(false)
-        const [isMember, setIsMember] = useState<boolean>(false)
+
         const [campaignCountdown, setCampaignCountdown] = useState<any>({
             days: 0,
             hours: 0,
@@ -63,6 +59,15 @@ export default withZkLoginSessionRequired(
             }
             getData()
             setLoading(false)
+        }, [user.wallet])
+
+        useEffect(() => {
+            const getMyProfile = async () => {
+                let myAddress = await getMultisigKV(user.wallet)
+                let profile = await getProfileKV(myAddress)
+                setMyProfile(profile)
+            }
+            getMyProfile()
         }, [user.wallet])
 
         useEffect(() => {
@@ -106,22 +111,23 @@ export default withZkLoginSessionRequired(
                         </div>
                     </div>
                 </div>
-                <div className="row-span-8 bg-sky overflow-scroll"></div>
-                {/* <ReplyMessagesList post={post} myProfile={myProfile}/> */}
-                {!isCreator && isMember && isLicenseHolder && 
+                <div className="row-span-8 overflow-scroll">
+                    <ReplyMessagesList post={post} myProfile={myProfile}/>
+                </div>
+                {/* {!isCreator && isMember && isLicenseHolder && 
                     <div className="w-screen fixed bottom-0 px-2 bg-white">
                         <ReplyMessageInput post={post} channel={channel} multisigAddress={multisigAddress} owner={owner} myProfile={myProfile} user={user} nostr={nostr}/>
                     </div>}
                 {isCreator && <div className="w-screen fixed bottom-0 px-2 bg-white">
                     <ReplyMessageInput post={post} channel={channel} multisigAddress={multisigAddress} owner={owner} myProfile={myProfile} user={user} nostr={nostr}/>
-                </div>}
+                </div>} */}
                 <div className="border-t-4 border-yellow w-full row-span-1">
                     <div className="flex justify-between py-2 border-b-8 border-yellow px-4">
                         <div className="text-violet-950 text-base font-normal font-default leading-tight">
                             <div className="text-violet-950 text-base font-bold font-default leading-tight">Unlock More Rewards</div>
                             <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Access exclusive rewards, connect with the community, and explore latest content.</div>
                         </div>
-                        <div className="flex flex-col items-center">
+                        <div onClick={() => window.location.replace(`${POST_DETAILS_ROUTE}/${campaign.post_event_id}/${campaign.owner}`)} className="flex flex-col items-center">
                             <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
                                 <FaArrowRightToBracket className="w-5 h-5 text-white"/>
                             </div>
