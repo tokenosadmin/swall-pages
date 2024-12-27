@@ -486,7 +486,7 @@ export const getContactByAddressIdentifier = async (follower_multisig_address: s
 }
 
 export const getCampaignKV = async (myAddress: string, event_id: string) => {
-    console.log('in getCampaignKV ' + myAddress + ' ' + event_id)
+    //console.log('in getCampaignKV ' + myAddress + ' ' + event_id)
     const result = await fetch(`${API_HOST}${CAMPAIGN_GET_KV_API_ROUTE}`, {
         method: "POST",   
         body: JSON.stringify({myAddress: myAddress, event_id: event_id}),

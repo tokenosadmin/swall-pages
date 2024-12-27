@@ -22,7 +22,7 @@ export default function CampaignPostItem ({post, profile, owner}: {post: any, pr
     }, [post])
 
     return (
-    <div key={post?.event_id} className="flex flex-col w-full mt-4 border-b border-b-gray-400">
+    <div key={post?.event_id} className="flex flex-col w-full mt-4 border-b border-b-gray-400 px-2">
         <div className="flex justify-between items-center">
             <div className="flex gap-x-2 items-center">
                 <div className="">
@@ -39,27 +39,7 @@ export default function CampaignPostItem ({post, profile, owner}: {post: any, pr
                 {/* <div className=" bg-yellow"></div> */}
                 <img src={image!} className="w-52 h-64" />
             </div>
-            <div className="flex gap-x-2 mt-2 justify-center pb-4">
-                <div onClick={() => router.push(`${POST_DETAILS_ROUTE}/${post?.event_id}/${owner}`)} 
-                className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">
-                    <div className="text-sky w-4 h-4 group-hover:text-sky/60"><IoChatboxSharp /></div>
-                    <span className="text-sky text-sm font-bold group-hover:text-sky/60">Chat</span>
-                    <div className="bg-sky text-sm text-white font-bold rounded-full px-1 group-hover:bg-sky/60">99+</div>
-                </div>
-                <div className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">
-                    <div className="text-sky w-4 h-4 group-hover:text-sky/60"><FaGift /></div>
-                    <span className="text-sky text-sm font-bold group-hover:text-sky/60">Tip</span>
-                    <div className="bg-sky text-sm text-white font-bold rounded-full px-1 group-hover:bg-sky/60">99+</div>
-                </div>
-                <div className="px-4 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">
-                    <div className="text-sky w-4 h-4 group-hover:text-sky/60"><FaFlag /></div>
-                    <span className="text-sky text-sm font-bold group-hover:text-sky/60">Block</span>
-                </div>
-            </div>
         </div>
-        {/* <input type="file" className="hidden" id="upload">
-        </input>
-        <label htmlFor="upload">Upload File</label> */}
     </div>
     )
 }
