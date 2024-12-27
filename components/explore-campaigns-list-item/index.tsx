@@ -12,9 +12,10 @@ import moment from "moment";
 import axios from "axios";
 import CampaignListDrawer from "components/campaign-list-confirm-drawer";
 import CampaignUnListDrawer from "components/campaign-unlist-confirm-drawer";
+import CampaignListMenuItem from "components/campaign-list-menu-item";
 
 
-export default function ExploreCampaignsListItem({campaign, myAddress}: {campaign: any, myAddress: string}) {
+export default function ExploreCampaignsListItem({campaign, myAddress, user}: {campaign: any, myAddress: string, user: any}) {
 
     const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [claimedBudget, setClaimedBudget] = useState(0)
@@ -65,7 +66,7 @@ export default function ExploreCampaignsListItem({campaign, myAddress}: {campaig
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
             setClaimedBudget(campaignData.data?.content?.fields.claimed_budget)
-            console.log(campaignData.data?.content?.fields.claimed_budget)
+            //console.log(campaignData.data?.content?.fields.claimed_budget)
         }
         getClaimed()
     }, [campaign])
@@ -95,7 +96,8 @@ export default function ExploreCampaignsListItem({campaign, myAddress}: {campaig
                         <Popover.Anchor/>
                         <Popover.Portal>
                             <Popover.Content className="bg-sky focus:outline-none" side='left' align='end' sideOffset={0} alignOffset={0}>
-                                <div onClick={() => window.location.replace(`${CAMPAIGN_DETAILS_ROUTE}/${campaign.event_id}/${campaign.owner}`)} 
+                                <CampaignListMenuItem campaign={campaign} myAddress={myAddress} currentAddress={user.wallet}/>
+                                {/* <div onClick={() => window.location.replace(`${CAMPAIGN_DETAILS_ROUTE}/${campaign.event_id}/${campaign.owner}`)} 
                                 className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">
                                     View Stats
                                 </div>
@@ -115,7 +117,7 @@ export default function ExploreCampaignsListItem({campaign, myAddress}: {campaig
 
                                 
                                 <div onClick={() => window.location.replace(`${CAMPAIGN_DETAILS_ROUTE}/${campaign.event_id}/${campaign.owner}/${myAddress}`)} 
-                                className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">Report</div>
+                                className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">Report</div> */}
                             </Popover.Content>
                         </Popover.Portal>
                     </Popover.Root> 
@@ -133,7 +135,7 @@ export default function ExploreCampaignsListItem({campaign, myAddress}: {campaig
                         </div>
                         <div className="text-sm text-violet-950 flex items-center gap-x-1">
                         <div className="text-sm text-violet-950">
-                            {Math.floor((Number(claimedBudget) / Number(campaign.budget)) * 10000) / 100}%
+                            {Math.floor((Number(claimedBudget) / Number(campaign.budget_sui)) * 10000) / 100}%
                         </div>
                         <div className="text-sm text-violet-950">
                             Claimed
@@ -159,7 +161,6 @@ export default function ExploreCampaignsListItem({campaign, myAddress}: {campaig
                 <div onClick={() => window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${myAddress}/${myAddress}`)} className="w-9 h-9 bg-sky rounded-full mt-4 mr-2 flex items-center justify-center">
                     <FaChevronRight className="w-4 h-4 text-white"/>
                 </div>
-                {JSON.stringify(campaign.event_id)}
             </div>
         </div>
 

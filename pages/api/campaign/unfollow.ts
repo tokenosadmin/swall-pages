@@ -15,6 +15,7 @@ export default async function handler(
               campaign_event_id,
               follower_address,
               current_address,
+              campaign_owner_address
             } = req.body;
            // console.log('in access save or update ' + JSON.stringify(req.body))
         
@@ -35,6 +36,7 @@ export default async function handler(
                   campaign_event_id,
                   follower_address,
                   current_address,
+                  campaign_owner_address,
                   status: "INACTIVE"
                 },
                 create: {
@@ -44,7 +46,8 @@ export default async function handler(
                   campaign_event_id,
                   follower_address,
                   current_address,
-                  status: "INACTIVE"
+                  status: "INACTIVE",
+                  campaign_owner_address: campaign_owner_address
                 },
               });
               res.status(200).json(tx);

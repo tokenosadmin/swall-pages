@@ -9,8 +9,9 @@ import { useState } from "react";
 import moment from "moment";
 import { DEFAULT_AVATAR } from "const";
 import { GiReceiveMoney } from "react-icons/gi";
-import { getCampaignKV, getProfileKV, incrementTotalAdImpressions, incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
+import { getCampaignKV, getPostByEventId, getProfileKV, incrementTotalAdImpressions, incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
 import { useRouter } from "next/router";
+import ChannelPostsListItem from "components/channel-posts-list-item";
 
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
@@ -45,6 +46,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
     const [earn, setEarn] = useState(false);
     const [countdown, setCountdown] = useState(15);
     const [createCampaignLoading, setCreateCampaignLoading] = useState(false);
+    const [post, setPost] = useState(null);
     const router = useRouter();
     const [campaignCountdown, setCampaignCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
     const asPath = router.asPath;
@@ -60,21 +62,29 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
         setCaption(p.message);
     }, [campaign])
 
+    useEffect(() => {
+        async function fetchPost() {
+            let post = await getPostByEventId(campaign.post_event_id)
+            setPost(post)
+        }
+        fetchPost()
+    }, [campaign])
+
    
 
     useEffect(() => {
         //console.log('countdown ' + countdown)
-    if (claim) {
-        if (countdown > 0) {
-            const timer = setTimeout(() => {
-                //console.log('countdown ' + countdown)
-                setCountdown(countdown - 1);
-            }, 1000);
-            return () => clearTimeout(timer);
-        } else {
-            setEarn(true);
+        if (claim) {
+            if (countdown > 0) {
+                const timer = setTimeout(() => {
+                    //console.log('countdown ' + countdown)
+                    setCountdown(countdown - 1);
+                }, 1000);
+                return () => clearTimeout(timer);
+            } else {
+                setEarn(true);
+            }
         }
-    }
     }, [countdown, claim]);
 
     useEffect(() => {
@@ -195,7 +205,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
             </div>
-            <div className="flex justify-between items-center px-2 mt-2">
+            {/* <div className="flex justify-between items-center px-2 mt-2">
                 <div className="flex gap-x-2 items-center">
                     <div className="">
                         <img src={DEFAULT_AVATAR} className="w-6 h-6 rounded-full"/>
@@ -203,15 +213,14 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     <div className="text-sky text-sm font-semibold font-default leading-tight">Rusty Russell</div>
                     <div className="text-sky text-sm font-normal font-default leading-tight">@ rusty@rusty.ozlabs.org</div>
                 </div>
-                {/* <EllipsisHorizontalIcon className="w-6 h-6"/> */}
-            </div>
-            <div className="mt-2 px-2">
+            </div> */}
+            {/* <div className="mt-2 px-2">
                 <div className="text-zinc-500 text-base font-normal font-default leading-tight w-full break-words">We’re NOT gonna be okay</div>
                 <div className="flex justify-center mt-2">
-                    {/* <div className=" bg-yellow"></div> */}
-                    <img src='https://gnjx74jylvco0rku.public.blob.vercel-storage.com/rcHMY01-btnQmEDnTdOYNjz3WuGdDMtMEU2XOl.png' className="w-52 h-64" />
+                    <div className=" bg-yellow w-52 h-64"></div>
                 </div>
-            </div>
+            </div> */}
+            <ChannelPostsListItem post={post} profile={profile} owner={campaign.owner}/>
             <div className="fixed bottom-0 px-2 border-t-4 border-yellow w-full bg-white">
                 <div className="text-violet-950 text-base font-bold font-default leading-tight pt-2">Join the Fun and Cash In!</div>
                 <div className="flex justify-between pt-2 border-b-2 border-zinc-200">

@@ -19,12 +19,12 @@ import {
     TvIcon,
     BuildingStorefrontIcon
 } from '@heroicons/react/24/outline'
-import { CAMPAIGN_EXPLORE_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHAT_MY_ROUTE, CONTACT_MY_ROUTE } from 'const'
+import { CAMPAIGN_EXPLORE_ROUTE, CAMPAIGN_MARKETPLACE_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHAT_MY_ROUTE, CONTACT_MY_ROUTE } from 'const'
 const navigation = [
     { id: 1, name: 'Contacts', href: `${CONTACT_MY_ROUTE}`, icon: UserGroupIcon },
     { id: 2, name: 'Chats', href: `${CHAT_MY_ROUTE}`, icon: ChatBubbleLeftIcon },
     { id: 3, name: 'Channels', href: `${CHANNEL_OVERVIEW_ROUTE}`, icon: TvIcon },
-    { id: 4, name: 'Marketplace', href: `${CAMPAIGN_EXPLORE_ROUTE}`, icon: BuildingStorefrontIcon },
+    { id: 4, name: 'Marketplace', href: `${CAMPAIGN_MARKETPLACE_ROUTE}`, icon: BuildingStorefrontIcon },
     { id: 5, name: 'More', href: '/settings', icon: Cog6ToothIcon },
 ]
 

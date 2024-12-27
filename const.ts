@@ -349,6 +349,7 @@ export const SHARE_CREATE_KV_API_ROUTE = '/api/share/createkv'
 export const SHARE_SUFFIX = 'share'
 
 // campaign
+export const CAMPAIGN_MARKETPLACE_ROUTE = '/market'
 export const CAMPAIGN_CREATE_ROUTE = '/campaign/create'
 export const CAMPAIGN_CONFIRM_ROUTE = '/campaign/confirm'
 export const CAMPAIGN_MY_CAMPAIGNS_ROUTE = '/campaign/mycampaigns'

@@ -8,7 +8,7 @@ import Loading from "components/loading";
 import MyCampaignsListItem from "components/my-campaigns-list-item";
 import ExploreCampaignsListItem from "components/explore-campaigns-list-item";
 
-const ExploreCampaignsList = ( {myAddress} : {myAddress: string}) => {
+const ExploreCampaignsList = ( {myAddress, user} : {myAddress: string, user: any}) => {
   const [campaigns, setCampaigns] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
@@ -70,7 +70,7 @@ const ExploreCampaignsList = ( {myAddress} : {myAddress: string}) => {
             className="divide-y divide-gray-100 overflow-hidden bg-white shadow-sm rounded-xl"
         >
             {campaigns && campaigns.length > 0 ? campaigns.map(c => (
-                <ExploreCampaignsListItem campaign={c} myAddress={myAddress} />
+                <ExploreCampaignsListItem campaign={c} myAddress={myAddress} user={user} />
             )) :<div className="text-center text-purpple mt-2">No campaigns yet....</div>}
       </div>
     </InfiniteScroll>

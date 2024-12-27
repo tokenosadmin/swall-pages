@@ -17,7 +17,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
 
 export default withZkLoginSessionRequired( ({ session, myAddress } : {session: any, myAddress: string}) => {
     const router = useRouter()
-
+    const {user} = session
     return (
         <>
             <div className="bg-white w-screen h-auto">
@@ -43,7 +43,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                 </div>
             </div>
             <div className="pb-20">
-                <ExploreCampaignsList myAddress={myAddress}/>
+                <ExploreCampaignsList myAddress={myAddress} user={user}/>
             </div>
             <BottomNav index={3} user={null}/>
         </>

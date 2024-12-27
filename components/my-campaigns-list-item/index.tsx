@@ -12,9 +12,10 @@ import moment from "moment";
 import axios from "axios";
 import CampaignListDrawer from "components/campaign-list-confirm-drawer";
 import CampaignUnListDrawer from "components/campaign-unlist-confirm-drawer";
+import CampaignListMenuItem from "components/campaign-list-menu-item";
 
 
-export default function MyCampaignsListItem({campaign, myAddress}: {campaign: any, myAddress: string}) {
+export default function MyCampaignsListItem({campaign, myAddress, user}: {campaign: any, myAddress: string, user: any}) {
 
     const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [claimedBudget, setClaimedBudget] = useState(0)
@@ -94,7 +95,8 @@ export default function MyCampaignsListItem({campaign, myAddress}: {campaign: an
                         <Popover.Anchor/>
                         <Popover.Portal>
                             <Popover.Content className="bg-sky focus:outline-none" side='left' align='end' sideOffset={0} alignOffset={0}>
-                                <div onClick={() => window.location.replace(`${CAMPAIGN_STATS_ROUTE}/${campaign.event_id}/${campaign.owner}`)} 
+                                <CampaignListMenuItem campaign={campaign} myAddress={myAddress} currentAddress={user.wallet}/>
+                                {/* <div onClick={() => window.location.replace(`${CAMPAIGN_STATS_ROUTE}/${campaign.event_id}/${campaign.owner}`)} 
                                 className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">
                                     View Stats
                                 </div>
@@ -114,7 +116,7 @@ export default function MyCampaignsListItem({campaign, myAddress}: {campaign: an
 
                                 
                                 <div onClick={() => window.location.replace(`${CAMPAIGN_DETAILS_ROUTE}/${campaign.event_id}/${campaign.owner}/${myAddress}`)} 
-                                className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">Report</div>
+                                className="text-white font-default font-normal text-base px-2 py-1 border-b border-white">Report</div> */}
                             </Popover.Content>
                         </Popover.Portal>
                     </Popover.Root> 

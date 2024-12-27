@@ -9,7 +9,7 @@ export default async function handler(
   response: NextApiResponse,
 ) {
 
-  console.log('in license kv', JSON.stringify(request.body))
+  //console.log('in license kv', JSON.stringify(request.body))
   // const license = await kvclient.get(`${request.body.multisigAddress}:${request.body.channel_event_id}:${LICENSE_SUFFIX}`);
   // if (license) {
   //   result = await kvclient.getdel(`${request.body.multisigAddress}:${request.body.channel_event_id}:${LICENSE_SUFFIX}`);

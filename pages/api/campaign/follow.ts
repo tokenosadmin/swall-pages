@@ -15,6 +15,7 @@ export default async function handler(
               campaign_event_id,
               follower_address,
               current_address,
+              campaign_owner_address
             } = req.body;
            // console.log('in access save or update ' + JSON.stringify(req.body))
         
@@ -30,21 +31,23 @@ export default async function handler(
                 },
                 update: {
                   // Fields to update if the account exists
-                  campaign_id,
-                  campaign_post_id,
-                  campaign_event_id,
-                  follower_address,
-                  current_address,
-                  status: "ACTIVE"
+                    campaign_id,
+                    campaign_post_id,
+                    campaign_event_id,
+                    follower_address,
+                    current_address,
+                    campaign_owner_address,
+                    status: "ACTIVE"
                 },
                 create: {
                   // Fields to create a new account if it doesn't exist
-                  campaign_id,
-                  campaign_post_id,
-                  campaign_event_id,
-                  follower_address,
-                  current_address,
-                  status: "ACTIVE"
+                    campaign_id,
+                    campaign_post_id,
+                    campaign_event_id,
+                    follower_address,
+                    current_address,
+                    campaign_owner_address,
+                    status: "ACTIVE"
                 },
               });
               res.status(200).json(tx);

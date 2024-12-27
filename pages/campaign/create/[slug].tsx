@@ -3,7 +3,7 @@ import Joi from "joi";
 import { ArrowLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import * as Accordion from "@radix-ui/react-accordion";
-import { CAMPAIGN_MUTATEDB_API_ROUTE, CAMPAIGN_MUTATEKV_API_ROUTE, CAMPAIGN_MY_CAMPAIGNS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE, CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE, CAMPAIGN_STATS_MUTATEKV_API_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
+import { CAMPAIGN_MARKETPLACE_ROUTE, CAMPAIGN_MUTATEDB_API_ROUTE, CAMPAIGN_MUTATEKV_API_ROUTE, CAMPAIGN_MY_CAMPAIGNS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE, CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE, CAMPAIGN_STATS_MUTATEKV_API_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
 import CampaignInformation from "components/campaign-information";
 import { useEffect, useState } from "react";
 import { Moment } from "moment";
@@ -22,6 +22,8 @@ import { useAtom } from "jotai";
 import { Kind } from "nostr-tools";
 import { customAlphabet } from 'nanoid'
 import { createShareKV, fetchPost } from "client";
+import axios from "axios";
+import { truncate } from "utils/truncate";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -30,7 +32,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     return { props: { myAddress } };
 }
 
-export default withZkLoginSessionRequired( ({session, myAddress, nostr} 
+export default withZkLoginSessionRequired( ({session, myAddress} 
     : {session: any, myAddress: string, nostr: any}) => {
 
         const {user, localSession} = session
@@ -40,6 +42,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
         const [campaignEndDate, setCampaignEndDate] = useState<Moment | null>(null);
         const [post, setPost] = useState<any>(null);
         const [channel, setChannel] = useState<any>(null);
+        const [channels, setChannels] = useState<any[]>([])
+        const [posts, setPosts] = useState<any[]>([])
         const [adCreation, setAdCreation] = useState<boolean>(true);
         const [image, setImage] = useState<any>(null);
         const [adImage, setAdImage] = useState<any>('');
@@ -68,7 +72,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                     id: CAMPAIGN_ORACLE_OBJECT_ID,
                     options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
                 })
-                console.log(suiUsePriceData.data?.content?.fields.price)
+                //console.log(suiUsePriceData.data?.content?.fields.price)
                 let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
                 setSuiUSDMIST(suiUSDMIST)
     
@@ -76,29 +80,65 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
             getPrice()
         }, [])
 
+        useEffect(() => {
+            axios.post('/api/channel/getAllByAddress', {
+                myAddress: myAddress
+            })
+            .then(response => {
+               // console.log('in useEffect ', response.data);
+                let data = response.data;
+                if (data && data.length > 0) {
+                    let items: any[] = [];
+                    data.forEach((item: any) => {
+                        item.label = item.channel_name;
+                        item.code = item.channel_id;
+                        items.push(item);
+                    });
+                    setChannels(items);
+                } else {
+                    console.log('get channels ', response.data);
+                    setChannels([])
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching posts:', error);
+            });
+        }, []);
+    
+        useEffect(() => {
+            axios.post('/api/post/getAllByAddressAndChannel', {
+                owner: myAddress,
+                channel_event_id: channel?.event_id
+            })
+            .then(response => {
+                //console.log('in useEffect ', response.data);
+                let data = response.data;
+                let items: any[] = [];
+                if (data && data.length > 0) {
+                    data.forEach((item: any) => {
+                        JSON.parse(item.content, (key, value) => {
+                           //console.log('key ', key, ' value ', value)
+                            if (key === 'message') {
+                                item.label = value ? truncate(value, 40) : 'No message';
+                            }
+                        })
+                        item.code = item.event_id;
+                        items.push(item);
+                    });
+                    setPosts(items);
+                } else {
+                    setPosts([])
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching posts:', error);
+            });
+        }, [channel]);
+
         const resetError = () => {
             setError('');
             setErrorMessage('');
         }
-
-        const handleRefundWalletChange = (value: any) => {
-            console.log('in handleRefundWalletChange create', value);
-            if (value) {
-                setRefundWallet(value.code);
-                
-            } else {
-                setRefundWallet('');
-            }
-        }
-
-        // const handleRefundWalletInputChange = (value: any) => {
-        //     console.log('in handleRefundWalletInputChange create', value);
-        //     if (value) {
-        //         setRefundWalletInput(value);
-        //     } else {
-        //         setRefundWalletInput('');
-        //     }
-        // }
 
         const handleBudgetChange = (value: any) => {    
             setBudget(value);
@@ -138,11 +178,12 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
         }
 
         const handlePostChange = (value: any) => {
+            console.log('in handlePostChange campaign create', value);
             setPost(value);
         }
 
         const handleChannelChange = (value: any) => {
-            //console.log('in handleChannelChange campaign create', value);
+            console.log('in handleChannelChange campaign create', value);
             setChannel(value);
         }
 
@@ -170,9 +211,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                     if (value.isBefore(moment())) {
                         return helpers.error('any.before');
                     }
-                    // if (value.isAfter(moment().add(1, 'year'))) {
-                    //     return helpers.error('any.invalid');
-                    // }
                     if (value == null) {
                         return helpers.error('any.required');
                     }
@@ -411,7 +449,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                     link: sharedLink,
                     keyPair: localSession.ephemeralKeyPair,
                 })
-                console.log('in create campaign tx', tx)
+                // console.log('in create campaign tx', tx)
                 let campaignEventTags = []
                 campaignEventTags.push(['tx_hash', tx.txDigest])
                 campaignEventTags.push(['campaign_id', tx.campaign.campaign_id])
@@ -428,8 +466,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                     campaign_name: campaignName,
                     campaign_end_date: campaignEndDate || '',
                     campaign_start_date: new Date(),
-                    post_event_id: post.code,
-                    channel_event_id: channel.code,
+                    post_event_id: post?.event_id || '',
+                    channel_event_id: channel?.event_id || '',
                     ad_image: adBanner,
                     cta_header: CTAHeader,
                     cta_description: CTADescription,
@@ -578,7 +616,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                         </Accordion.Header>
                         <Accordion.Content className="px-4">
                             <CampaignPostSelection post={post} onPostChange={handlePostChange} 
-                            channel={channel} onChannelChange={handleChannelChange} myAddress={myAddress}/>
+                            channel={channel} onChannelChange={handleChannelChange} myAddress={myAddress}
+                            channels={channels} posts={posts}/>
                         </Accordion.Content>
                     </Accordion.Item>
                     <Accordion.Item value="item-3">
@@ -633,7 +672,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                                 refereeTarget={refereeTarget} onRefereeTargetChange={handleRefereeTargetChange} 
                                 campaignOwnerReward={campaignOwnerReward} onCampaignOwnerRewardChange={handleCampaignOwnerRewardChange} 
                                 referrerReward={referrerReward} onReferrerRewardChange={handleReferrerRewardChange} 
-                                onRefundWalletChange={handleRefundWalletChange} refundWallet={refundWallet}
                             />
                         </Accordion.Content>
                     </Accordion.Item>
@@ -649,7 +687,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                     referrerReward={referrerReward!} onSubmit={onConfirm} 
                     onCancel={handleConfirmCancel} 
                     inbalance={inbalance} isOpen={isOpen}/>
-                    <div onClick={() => window.location.replace(CAMPAIGN_MY_CAMPAIGNS_ROUTE)} className="w-40 h-12 px-4 py-2.5 hover:border-pupple/80 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
+                    <div onClick={() => window.location.replace(CAMPAIGN_MARKETPLACE_ROUTE)} className="w-40 h-12 px-4 py-2.5 hover:border-pupple/80 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
                         <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
                     </div>
                 </div>
