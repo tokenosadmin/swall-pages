@@ -3,11 +3,8 @@ import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { CircularProgress } from '@mui/material';
 import { profileAtom, ravenAtom } from 'atoms';
 import { useAtom } from 'jotai';
-import { RavenEvents } from 'raven/raven';
 import React, { useEffect, useState } from 'react';
-import { Profile } from 'types'
 import ImageUploading from 'react-images-uploading'
-import { generateUniqueKey } from 'utils/crypto';
 import Joi from 'joi';
 //import useTranslation from 'hooks/use-translation';
 import { ArrowLeftIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
@@ -78,11 +75,11 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
             setAvatar(existingProfile.avatar)
             setCountry(COUNTRIES.find((country: any) => country.code == existingProfile.country_code))
         }
-        COUNTRIES.forEach((country: any) => {
-            if (country.code == 'AL') {
-                setCountry(country)
-            }
-        })
+        // COUNTRIES.forEach((country: any) => {
+        //     if (country.code == 'AL') {
+        //         setCountry(country)
+        //     }
+        // })
         setLoading(false)
     }, [existingProfile])
 
@@ -357,7 +354,22 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                 </div>
                 <Autocomplete
                     id="country-select"
-                    sx={{ width: 300, borderRadius: 2, padding: 1, backgroundColor: 'rgb(229 231 235 / var(--tw-bg-opacity))' }}
+                    sx={{
+                        width: 200,
+                        borderRadius: 3,
+                        padding: 1,
+                        backgroundColor: 'rgb(113 113 122 / 0.3)',
+                        outline: 'none',
+                        '& .MuiInput-underline:before': {
+                            borderBottom: 'none'
+                        },
+                        '& .MuiInput-underline:after': {
+                            borderBottom: 'none'  
+                        },
+                        '& .MuiInput-underline:hover:not(.Mui-disabled):before': {
+                            borderBottom: 'none'
+                        }
+                    }}
                     value={country}
                     onChange={handleSelectChange}
                     inputValue={inputValue}
@@ -381,7 +393,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                             src={`https://flagcdn.com/w20/${option.code.toLowerCase()}.png`}
                             alt=""
                             />
-                            {option.label} ({option.code}) +{option.phone}
+                            {option.label}
+                            {/* {option.label} ({option.code}) +{option.phone} */}
                         </Box>
                         );
                     }}
@@ -410,7 +423,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                     </button>
                 ) : (
                     <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/50">
-                        <span className="Label text-center text-white text-base font-bold font-default">Edit</span>
+                        <span className="Label text-center text-white text-base font-bold font-default">Save</span>
                     </button>
                 )}
                 <div className='group'>

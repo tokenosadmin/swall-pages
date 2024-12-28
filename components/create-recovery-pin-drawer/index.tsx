@@ -1,6 +1,6 @@
 import { Drawer } from "vaul";
 import { OtpInput } from 'reactjs-otp-input';
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { encryptSymmetric } from "utils/crypto";
 
 
@@ -108,6 +108,14 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
     //       const data = await result.json();
     //       console.log('data', JSON.stringify(data))
     // }
+    const otpInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        // Manually control focus if needed
+        if (otpInputRef.current) {
+          otpInputRef.current.blur(); // Ensure it is not focused on load
+        }
+      }, []);
     
     return (
         <Drawer.Root open={optOpen} defaultOpen={false}>
@@ -152,8 +160,8 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
                         }}
                         value={doubleOtp}
                         onChange={(doubleOtp) => handleDoubleOtpChange(doubleOtp)}
-                        shouldAutoFocus={false}
                         isInputNum={true}
+                        shouldAutoFocus={false}
                         isInputSecure={true}
                         numInputs={6}
                         separator={<span className="mx-1"></span>}

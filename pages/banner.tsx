@@ -19,7 +19,7 @@ export default function Banner() {
     return (
         <div className="w-screen">
             <Carousel responsive={responsive} renderDotsOutside={true} swipeable itemClass="carousel-item-40-px">
-                <div className="h-screen">
+                <div className="h-screen pb-5">
                     <div className="w-screen h-3/5 bg-yellow flex items-center justify-center">
                         <img src='/images/uga.png' className="mx-10 mt-10 w-full h-full rounded-3xl"/>
                     </div>
@@ -48,7 +48,7 @@ export default function Banner() {
                         </div>  
                     </div>
                 </div>
-                <div className="h-screen">
+                <div className="h-screen pb-5">
                     <div className="w-screen h-3/5 bg-yellow flex items-center justify-center">
                         <img src='/images/value.png' className="mx-10 mt-10 w-full h-full rounded-3xl"/>
                     </div>
@@ -80,7 +80,7 @@ export default function Banner() {
                         </div>  
                     </div>
                 </div>
-                <div className="h-screen">
+                <div className="h-screen pb-5">
                     <div className="w-screen h-3/5 bg-yellow flex items-center justify-center">
                         <img src='/images/invite.png' className="mx-10 mt-10 w-full h-full rounded-3xl"/>
                     </div>

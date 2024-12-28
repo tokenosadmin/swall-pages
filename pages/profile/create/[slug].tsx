@@ -356,7 +356,22 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                     </div>
                     <Autocomplete
                         id="country-select"
-                        sx={{ width: 300, borderRadius: 2, padding: 1, backgroundColor: 'rgb(229 231 235 / var(--tw-bg-opacity))' }}
+                        sx={{
+                            width: 200,
+                            borderRadius: 3,
+                            padding: 1,
+                            backgroundColor: 'rgb(113 113 122 / 0.3)',
+                            outline: 'none',
+                            '& .MuiInput-underline:before': {
+                                borderBottom: 'none'
+                            },
+                            '& .MuiInput-underline:after': {
+                                borderBottom: 'none'  
+                            },
+                            '& .MuiInput-underline:hover:not(.Mui-disabled):before': {
+                                borderBottom: 'none'
+                            }
+                        }}
                         value={country}
                         onChange={handleSelectChange}
                         inputValue={inputValue}

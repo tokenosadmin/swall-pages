@@ -82,9 +82,9 @@ export default withNewZkLoginSession(
                     <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                     <Drawer.Title className="text-white">Recovery</Drawer.Title>
                     <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0 px-5">
-                        <div className="text-white text-lg font-bold font-default py-5">{newEmail1 ? 'Add 1st Recover Email' : newEmail2 ? 'Add 2nd Recover Email' : ' Change Main Email'}</div> 
+                        <div className="text-white text-lg font-bold font-default py-5">{newEmail1 ? 'Add 1st Recovery Email' : newEmail2 ? 'Add 2nd Recovery Email' : ' Change Main Email'}</div> 
                         <div className="w-full h-auto bg-white rounded-xl flex-col justify-start items-start gap-6 inline-flex py-5">
-                            <div className="text-zinc-500 text-center text-sm font-bold font-default px-5">Choose an option to create an account or login.</div>
+                            {/* <div className="text-zinc-500 text-center text-sm font-bold font-default px-5">Choose an option to create an account or login.</div> */}
                             <div className="flex flex-col gap-y-4 w-full px-5">
                             {GOOGLE_CLIENT_ID && (
                                 <div className="bg-blue-600 rounded-lg justify-center items-center text-center text-white py-2 font-default shadow-md">

@@ -15,6 +15,7 @@ import { Drawer } from "vaul";
 import CreateRecoveryPinDrawer from "components/create-recovery-pin-drawer";
 import { encryptSymmetric } from "utils/crypto";
 import { LoadingDots } from "components/icons";
+import { FaChevronRight } from "react-icons/fa";
 
 
 
@@ -204,7 +205,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                     </div>
                     <div className="flex justify-around">
                         <div onClick={() => setOptOpen(true)} className="h-8 w-8 rounded-full bg-sky flex justify-center items-center">
-                            <LockClosedIcon className="w-5 h-5 text-white"/>
+                            <FaChevronRight className="w-4 h-4 text-white"/>
                         </div>
                     </div>
                     <CreateRecoveryPinDrawer 

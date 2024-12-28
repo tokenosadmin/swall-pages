@@ -1,5 +1,6 @@
 import { checkMultisigExists } from "client";
 import { getMultisigKV } from "client/multisig";
+import Loading from "components/loading";
 import { NEW_PASSKEY_IDENTIFIER, PASSKEY_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
@@ -44,7 +45,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     
     return (
         <div>
-            <h1>Checking passkey</h1>
+            <Loading text="Redirecting..." />
         </div>
     )
 })
