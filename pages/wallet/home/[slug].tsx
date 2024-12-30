@@ -77,6 +77,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     if (context.query.channel_event_id) {
         channel_event_id = context.query.channel_event_id
         let license = await getLicenseKV(myAddress, channel_event_id)
+        console.log('in wallet home license ' + JSON.stringify(license))
         if (license) {
             licenseToBeSold = license
         }
@@ -245,8 +246,8 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                 coefficient: licenseSoldData.coefficient,
                 timestamp_ms: licenseSoldData.timestamp_ms,
                 type: LICENSE_TRANSACTION_TYPE.SELL,
-                package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
-                interval_id: `${INTERVAL_OBJECT_ID}`,
+                package_id: channel.package_id,
+                interval_id: channel.interval_id,
                 updated_at: new Date(),
                 status: LICENSE_STATUS.ACTIVE
             }
@@ -450,7 +451,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                                 { licenseToBeSold && (
                                     <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?activeIndex=2`)} className="flex items-center border border-sky rounded-lg px-2 py-1 w-fit gap-x-2">
                                         <div className="text-sm text-sky font-bold font-default ">
-                                            {truncateMiddle(licenseToBeSold.event_id, 18, '.....')}
+                                            {licenseToBeSold && licenseToBeSold.event_id && truncateMiddle(licenseToBeSold.event_id, 18, '.....')}
                                         </div>
                                         <div className="text-sm font-normal font-default text-sky">X</div>
                                     </div>

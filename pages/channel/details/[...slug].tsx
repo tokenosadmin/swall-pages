@@ -91,13 +91,13 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
         const [link, setLink] = useState<string>('')
         const router = useRouter()
 
-        console.log('in channel actions details isMember', isMember)
-        console.log('in channel actions details isCreator', isCreator)
-        console.log('in channel actions details isLicenseHolder', isLicenseHolder)
+        // console.log('in channel actions details isMember', isMember)
+        // console.log('in channel actions details isCreator', isCreator)
+        // console.log('in channel actions details isLicenseHolder', isLicenseHolder)
 
         useEffect(() => {
             const getData = async () => {
-                console.log('in getData ' + JSON.stringify(user))
+                //console.log('in getData ' + JSON.stringify(user))
                 try {
                     if (user.wallet) {
                         // let multisigAddress = await getMultisigKV(user.wallet)

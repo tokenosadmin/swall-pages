@@ -131,6 +131,9 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                     <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
                                         : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
                                         onClick={() => {
+                                            if (tab.id == 0) {  
+                                                setMyChannel(false)
+                                            }
                                             setChannelActiveIndex(tab.id)
                                         }}
                                     >
@@ -148,18 +151,18 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                 <>
                                     {!myChannel && <div className="flex flex-col h-auto overflow-scroll pb-20">
                                         {myItems && myItems.length > 0 ? 
-                                            <div className='pb-8 relative px-2 w-screen h-80 bg-yellow'>
-                                                {myItems && myItems.length > 1 && <div onClick={() => setMyChannel(true)} 
-                                                className="flex justify-between items-center gap-x-1 p-2">
+                                            <div className='pb-8 relative px-2 w-screen h-[340px] bg-yellow'>
+                                                {myItems && myItems.length > 1 && <div
+                                                className="flex justify-between items-center py-1">
                                                     <div>
-                                                        <div className="text-base font-default text-violet-950">Recent</div>
+                                                        <div className="text-base font-bold font-default text-violet-950">Recent</div>
                                                     </div>
-                                                    <>
-                                                        <Link href={CHANNEL_MYCHANNELS_ROUTE} className="text-sky hover:text-sky/50 text-base font-default">View All</Link>
+                                                    <div className="flex items-center gap-x-1">
+                                                        <div onClick={() => setMyChannel(true)} className="text-sky hover:text-sky/80 text-base font-default cursor-pointer">View All</div>
                                                         <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
-                                                    </>
+                                                    </div>
                                                 </div>}
-                                                <div className="py-6">
+                                                <div className="py-2">
                                                     <Carousel responsive={responsive} renderDotsOutside={true}
                                                         showDots={true} swipeable
                                                         itemClass="">
@@ -167,7 +170,6 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                                             <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
                                                         ))}
                                                     </Carousel>
-
                                                 </div>
                                             </div>
                                             : 
@@ -248,7 +250,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                             </Carousel>
                                         </div> */}
                                         {exploreItems && exploreItems.length > 0 ? 
-                                            <div className='pb-8 relative px-2 w-screen h-80 bg-yellow'>
+                                            <div className='pb-8 relative px-2 w-screen h-[340px] bg-yellow'>
                                                 {exploreItems && exploreItems.length > 1 && <div onClick={() => window.location.replace(`${CHANNEL_MYCHANNELS_ROUTE}`)} 
                                                 className="flex justify-between items-center gap-x-1 p-2">
                                                     {/* <div>

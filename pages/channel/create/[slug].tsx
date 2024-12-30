@@ -439,7 +439,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
             }
             let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_BUY_MUTATEDB_API_ROUTE}`, licenseBody)
             let licenseKVBody = {
-                license: licenseDbRes,
+                license: licenseDbRes && licenseDbRes.length > 1 ? licenseDbRes[1] : null,
                 multisigAddress: myAddress,
                 channel_event_id: channelEvent.id,
             }

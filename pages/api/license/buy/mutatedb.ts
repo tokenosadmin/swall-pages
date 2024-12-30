@@ -76,6 +76,7 @@ async function handler(
                         }
                     })
                 ])
+                console.log('in buy license tx ' + JSON.stringify(tx))
                   res.status(200).json(tx);
                 } catch (error) {
                   console.error("Failed to sell license:", error);

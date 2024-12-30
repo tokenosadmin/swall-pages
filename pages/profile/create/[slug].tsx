@@ -357,7 +357,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                     <Autocomplete
                         id="country-select"
                         sx={{
-                            width: 200,
+                            width: 300,
                             borderRadius: 3,
                             padding: 1,
                             backgroundColor: 'rgb(113 113 122 / 0.3)',

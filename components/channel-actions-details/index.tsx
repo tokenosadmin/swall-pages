@@ -124,26 +124,26 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 buy_subject_fee: licenseCreatedData.buy_subject_fee,
                 coefficient: licenseCreatedData.coefficient,
                 timestamp_ms: licenseCreatedData.timestamp_ms,
-                package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
-                interval_id: `${INTERVAL_OBJECT_ID}`,
+                package_id: channel.package_id,
+                interval_id: channel.interval_id,
                 created_at: new Date(),
                 updated_at: new Date(),
                 status: LICENSE_STATUS.ACTIVE
             }
             let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_BUY_MUTATEDB_API_ROUTE}`, licenseBody)
-            //console.log(licenseDbRes)
+            console.log(licenseDbRes)
             let totalRes = {
                 multisigAddress: myProfile.multisig_address
             }
             let licenseKVBody = {
-                license: licenseDbRes,
+                license: licenseDbRes && licenseDbRes.length > 1 ? licenseDbRes[1] : null,
                 multisigAddress: myProfile.multisig_address,
                 channel_event_id: channel.event_id,
             }
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKVBody)
-            //console.log('in license kv', JSON.stringify(licenseKVRes))
+            console.log('in license kv', JSON.stringify(licenseKVRes))
             let licenseTotal = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
-           // console.log(licenseTotal)
+            console.log(licenseTotal)
             let channelReq = {
                 licenseSUIPrice: licenseCreatedData.price as number / SUI_MIST,
                 licenseUSDPrice: licenseCreatedData.price as number / SUI_MIST * suiPrice,
@@ -152,8 +152,8 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
 
             let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
            // console.log(licenseChannelTotal)
-
-            window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)
+        
+           // window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)
 
         } else {
             const { message } = await verifyRes.json();
