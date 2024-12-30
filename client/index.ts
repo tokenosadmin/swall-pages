@@ -3,7 +3,7 @@ import { API_HOST } from 'lib/api/move';
 import * as multisig from './multisig'
 import { CAMPAIGN_GET_KV_API_ROUTE, CAMPAIGN_STATS_GET_KV_API_ROUTE, CAMPAIGN_STATS_TOTAL_AD_IMPRESSIONS_MUTATE_KV_API_ROUTE, CAMPAIGN_STATS_TOTAL_CLICKS_MUTATE_KV_API_ROUTE, CAMPAIGN_STATS_TOTAL_IMPRESSIONS_MUTATE_KV_API_ROUTE, CAMPAIGN_STATS_TOTAL_SHARES_MUTATE_KV_API_ROUTE, CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHANNEL_RETRIEVE_KV_API_ROUTE, CHANNEL_ROLE_CHECK, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, 
     LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, 
-    LICENSE_GET_BY_CHANNEL_API_ROUTE,LICENSE_GET_BY_EVENT_ID_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, 
+    LICENSE_GET_BY_CHANNEL_API_ROUTE,LICENSE_GET_BY_EVENT_ID_API_ROUTE, LICENSE_RETRIEVE_KV_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, 
     MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, 
     MEMBER_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, 
     POST_GET_BY_EVENT_ID_API_ROUTE, 
@@ -64,6 +64,20 @@ export const getChannelKV = async (current_address: string, channel_event_id: st
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({ multisig: current_address, eventID: channel_event_id }),
+    });
+    //console.log('in getChannelKV response ' + response.ok)
+    const result = await response.json();
+    //console.log('get Channel KV ' +  current_address + ' ' +  JSON.stringify(result))
+    return result
+}
+
+    export const getLicenseKV = async (current_address: string, channel_evnet_id: string) => {
+    const response = await fetch(`${API_HOST}${LICENSE_RETRIEVE_KV_API_ROUTE}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ myAddress: current_address, eventID: channel_evnet_id }),
     });
     //console.log('in getChannelKV response ' + response.ok)
     const result = await response.json();

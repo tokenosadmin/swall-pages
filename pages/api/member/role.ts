@@ -12,7 +12,7 @@ export default async function handler(
  
   const channel = await kvclient.get(`${request.body.owner}:${request.body.channel_event_id}:${MEMBER_SUFFIX}`);
  
-
+  //console.log('in member role', channel)
  
   return response.status(200).json(channel);
 }

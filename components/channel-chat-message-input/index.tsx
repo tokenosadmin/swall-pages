@@ -32,8 +32,8 @@ const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChan
     );
 };
 
-export default function DMMessageInput ({channel, currentAddress, multisigAddress, nostr}
-    : {channel: any, currentAddress: string, multisigAddress: string, nostr: any}) {
+export default function ChannelChatMessageInput ({channel, user, myProfile}
+    : {channel: any, user: any, myProfile: any }) {
     const [message, setMessage] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [image, setImage] = useState<any>([]);
@@ -57,10 +57,10 @@ export default function DMMessageInput ({channel, currentAddress, multisigAddres
         let event = await raven!.sendCommunityMessage(targetChannel, content)
         console.log('event id is ' + event.id)
         let chatMessage = {
-            pubkey: nostr.pub,
+            pubkey: myProfile.pubkey,
             event_id : event.id,
-            current_address: currentAddress,
-            multisig_address: multisigAddress,
+            current_address: user.wallet,
+            multisig_address: myProfile.multisig_address,
             channel_event_id: channel.event_id,
             last_content: content,
             created_at : new Date(),
@@ -93,10 +93,10 @@ export default function DMMessageInput ({channel, currentAddress, multisigAddres
             let event = await raven!.sendCommunityMessage(targetChannel, content)
             console.log('event id is ' + event.id)
             let chatMessage = {
-                pubkey: nostr.pub,
+                pubkey: myProfile.pubkey,
                 event_id : event.id,
-                current_address: currentAddress,
-                multisig_address: multisigAddress,
+                current_address: user.wallet,
+                multisig_address: myProfile.multisig_address,
                 channel_event_id: channel.event_id,
                 last_content: content,
                 created_at : new Date(),

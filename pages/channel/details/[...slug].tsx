@@ -55,19 +55,22 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let isCreator = false
     let isLicenseHolder = false
     if (myAddress) {
-        isMember = await checkMemberRole(channel_id, myAddress)
-        if (isMember) {
+        let memberExists = await checkMemberRole(channel_id, myAddress)
+        if (memberExists) {
             isMember = true
         }
-        isCreator = await checkCreatorRole(channel_id, owner)
-        if (isCreator) {
+        let creatorExists = await checkCreatorRole(channel_id, myAddress)
+        if (creatorExists) {
             isCreator = true
         }
-        isLicenseHolder = await checkLicenseHolderRole(channel_id, myAddress)
-        if (isLicenseHolder) {
+        let licenseHolderExists = await checkLicenseHolderRole(channel_id, myAddress)
+        if (licenseHolderExists) {
             isLicenseHolder = true
         }
     }
+    //console.log('in details isMember', isMember)
+    //console.log('in details isLicenseHolder', isLicenseHolder)
+    //console.log('in details isCreator', isCreator)
     if (licenseByChannel && licenseByChannel.length > 0) {
         license= licenseByChannel[0]
     }
@@ -81,12 +84,16 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 export default withZkLoginSessionRequired( ({session, channel, memberTotal, licenseTotal, license, 
     isMember, isLicenseHolder, isCreator, myProfile} 
     : {session: any, channel: any, memberTotal: any, licenseTotal: any, 
-        license: any, isMember: any, isLicenseHolder: any, isCreator: any, myProfile: any}) => {
+        license: any, isMember: boolean, isLicenseHolder: boolean, isCreator: boolean, myProfile: any}) => {
         const { user, localSession } = session
         const [shareOpen, setShareOpen] = useState(false)
         const [loading, setLoading] = useState(true)
         const [link, setLink] = useState<string>('')
         const router = useRouter()
+
+        console.log('in channel actions details isMember', isMember)
+        console.log('in channel actions details isCreator', isCreator)
+        console.log('in channel actions details isLicenseHolder', isLicenseHolder)
 
         useEffect(() => {
             const getData = async () => {

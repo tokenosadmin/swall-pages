@@ -53,9 +53,9 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
         // Source code for this example Move function:
         // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
         txb.moveCall({
-            target: `${SWALL_CHANNEL_PACKAGE_ID}::channel::buy_license`,
+            target: `${body.channel_package_object_id}::channel::buy_license`,
             arguments: [
-                txb.pure.address(body.protocol_destination),
+                txb.object(body.channel_fee_object_id),
                 txb.object(coindata.data[0].coinObjectId),
                 txb.object(body.channel_pool_id),
                 txb.object('0x6'),

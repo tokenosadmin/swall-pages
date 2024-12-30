@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import { sui } from "lib/api/shinami";
 import ChannelFeeStructure from "components/channel-fee-structure";
+import BottomNav from "components/nav/BottomNav";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -75,6 +76,7 @@ export default withZkLoginSessionRequired( ({ owner, channel }
 
 
     return (
+    <>
         <div className="w-screen h-auto pb-20">
             <div className="flex justify-between items-center px-2 py-2">
                 <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="text-sky w-5 h-5 ">
@@ -124,6 +126,9 @@ export default withZkLoginSessionRequired( ({ owner, channel }
                     <div className="text-violet-950 text-sm font-normal font-default">2.2 SUI</div>
                 </div>
             </div> */}
+            
         </div>
+        <BottomNav index={1} user={null} />
+    </>
     )
 })

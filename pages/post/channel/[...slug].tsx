@@ -74,16 +74,16 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let isMember = false
     let isLicenseHolder = false
     if (myAddress) {
-        isCreator = await checkCreatorRole(channel_id, owner)
-        if (isCreator) {
+        let creatorExists = await checkCreatorRole(channel_id, myAddress)
+        if (creatorExists) {
             isCreator = true
         }
-        isMember = await checkMemberRole(channel_id, myAddress)
-        if (isMember) {
+        let memberExists = await checkMemberRole(channel_id, myAddress)
+        if (memberExists) {
             isMember = true
         }
-        isLicenseHolder = await checkLicenseHolderRole(channel_id, myAddress)
-        if (isLicenseHolder) {
+        let licenseHolderExists = await checkLicenseHolderRole(channel_id, myAddress)
+        if (licenseHolderExists) {
             isLicenseHolder = true
         }
     }

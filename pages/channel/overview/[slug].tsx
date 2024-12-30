@@ -59,6 +59,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
     const [myLoading, setMyLoading] = useState(true);
     const [exploreLoading, setExploreLoading] = useState(true);
     const [activeIndex, setActiveIndex] = useState(0);
+    const [channelActiveIndex, setChannelActiveIndex] = useState(0);
     const [myChannel, setMyChannel] = useState(false)
     const router = useRouter()
 
@@ -112,8 +113,8 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                     </div>
                     <div className="flex justify-center col-span-3">
                         <div className="text-sky text-lg font-bold font-default leading-snug">
-                            {activeIndex == 0 && 'My Channels'}
-                            {activeIndex == 1 && 'Explore Channels'}
+                            {channelActiveIndex == 0 && 'My Channels'}
+                            {channelActiveIndex == 1 && 'Explore Channels'}
                         </div>
                     </div>
                     <div className="flex justify-end gap-x-2 col-span-1">
@@ -121,7 +122,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                         <LuPlus  onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="w-6 h-6 text-sky hover:text-sky/50"/>  
                     </div>
                 </div>
-                <TabGroup defaultIndex={activeIndex}>
+                <TabGroup defaultIndex={channelActiveIndex}>
                     <div className="w-full px-2">
                         <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>
                             {channelTabs.map((tab) => (
@@ -130,7 +131,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                     <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
                                         : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
                                         onClick={() => {
-                                            setActiveIndex(tab.id)
+                                            setChannelActiveIndex(tab.id)
                                         }}
                                     >
                                     {tab.name}

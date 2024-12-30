@@ -5,7 +5,7 @@ import ChannelChatMessageInput from "components/channel-chat-message-input";
 import * as Popover from '@radix-ui/react-popover';
 import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
-import { fetchPost, getLicenseTotalKV, getMemberTotalKV, getProfileKV } from "client";
+import { checkCreatorRole, checkLicenseHolderRole, checkMemberRole, fetchPost, getLicenseTotalKV, getMemberTotalKV, getProfileKV, nostr } from "client";
 import { getChannelKV } from "client";
 import { getMultisigKV } from "client/multisig";
 import { useEffect, useState } from "react";
@@ -22,9 +22,45 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 
     let channel_id = slug[0]
     let owner = slug[1]
+    let myAddress = slug[2]
     //console.log('in channel details ' + channel_id + ' ' + owner)
 
     let channel = await getChannelKV(owner, channel_id)
+    if (!channel) {
+        return { 
+            redirect: {
+                destination: '/channelNotFound',
+                permanent: false,
+            },
+        }
+    }
+
+    let myProfile = await getProfileKV(myAddress)
+    // if (!profile) {
+    //     return { 
+    //         redirect: {
+    //             destination: '/addressNotFound',
+    //             permanent: false,
+    //         },
+    //     }
+    // }
+    let isCreator = false
+    let isMember = false
+    let isLicenseHolder = false
+    if (myAddress) {
+        let creatorExists = await checkCreatorRole(channel_id, myAddress)
+        if (creatorExists) {
+            isCreator = true
+        }
+        let memberExists = await checkMemberRole(channel_id, myAddress)
+        if (memberExists) {
+            isMember = true
+        }
+        let licenseHolderExists = await checkLicenseHolderRole(channel_id, myAddress)
+        if (licenseHolderExists) {
+            isLicenseHolder = true
+        }
+    }
 
     let memberTotal = await getMemberTotalKV(channel_id)
     let licenseTotal = await getLicenseTotalKV(channel_id)
@@ -35,34 +71,35 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 
 
 export default withZkLoginSessionRequired(
-    ({session, channel, memberTotal, licenseTotal }
-        : {session: any, nostr: any, channel: any, profile: any, role: any, memberTotal: any, licenseTotal: any}) => {
+    ({session, channel, memberTotal, licenseTotal, myProfile, isMember, isLicenseHolder, isCreator }
+        : {session: any, nostr: any, channel: any, profile: any, 
+            memberTotal: any, licenseTotal: any, myProfile: any, isMember: any, isLicenseHolder: any, isCreator: any}) => {
 
         const { user } = session
-        const [multisigAddress, setMultisigAddress] = useState<string>('')
-        const [myProfile, setMyProfile] = useState<any>(null)
+        //const [multisigAddress, setMultisigAddress] = useState<string>('')
+        //const [myProfile, setMyProfile] = useState<any>(null)
         const [loading, setLoading] = useState<boolean>(true)
-        const [nostr, setNostr] = useState<any>(null)
-        const [isCreator, setIsCreator] = useState<boolean>(false)
-        const [isLicenseHolder, setIsLicenseHolder] = useState<boolean>(false)
-        const [isMember, setIsMember] = useState<boolean>(false)
+        // const [nostr, setNostr] = useState<any>(null)
+        // const [isCreator, setIsCreator] = useState<boolean>(false)
+        // const [isLicenseHolder, setIsLicenseHolder] = useState<boolean>(false)
+        // const [isMember, setIsMember] = useState<boolean>(false)
         
         useEffect(() => {
             const getData = async () => {
                 try {   
                     if (user.wallet) {
-                        let multisigAddress = await getMultisigKV(user.wallet)
-                        if (multisigAddress) {
-                            setMultisigAddress(multisigAddress)
-                        }
-                        let nostr = await getNostrKV(multisigAddress)
-                        if (nostr) {
-                            setNostr(nostr)
-                        }
-                        let myProfile = await getProfileKV(multisigAddress)
-                        if (myProfile) {
-                            setMyProfile(myProfile)
-                        }
+                        // let multisigAddress = await getMultisigKV(user.wallet)
+                        // if (multisigAddress) {
+                        //     setMultisigAddress(multisigAddress)
+                        // }
+                        // let nostr = await getNostrKV(multisigAddress)
+                        // if (nostr) {
+                        //     setNostr(nostr)
+                        // }
+                        // let myProfile = await getProfileKV(multisigAddress)
+                        // if (myProfile) {
+                        //     setMyProfile(myProfile)
+                        // }
                         // let checkRoleRes = await checkRole(channel.event_id, multisigAddress)
                         // //console.log('in channel details ' + JSON.stringify(checkRoleRes))
                         // let role = {
@@ -72,18 +109,18 @@ export default withZkLoginSessionRequired(
                         // }
                         // setRole(role)
 
-                        let isCreator = await fetchPost(CHECK_CREATOR_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                        if (isCreator) {
-                            setIsCreator(true)
-                        }
-                        let isLicenseHolder = await fetchPost(CHECK_LICENSE_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                        if (isLicenseHolder) {
-                            setIsLicenseHolder(true)
-                        }
-                        let isMember = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                        if (isMember) {
-                            setIsMember(true)
-                        }
+                        // let isCreator = await fetchPost(CHECK_CREATOR_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        // if (isCreator) {
+                        //     setIsCreator(true)
+                        // }
+                        // let isLicenseHolder = await fetchPost(CHECK_LICENSE_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        // if (isLicenseHolder) {
+                        //     setIsLicenseHolder(true)
+                        // }
+                        // let isMember = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        // if (isMember) {
+                        //     setIsMember(true)
+                        // }
                     }
                 } catch (error) {
                     console.log('error in getData ' + error)
@@ -159,10 +196,10 @@ export default withZkLoginSessionRequired(
                 <ChannelChatMessagesList myProfile={myProfile} channel={channel}/>
                 {!isCreator && isMember && isLicenseHolder && 
                     <div className="w-screen fixed bottom-0 p-2 bg-white">
-                        <ChannelChatMessageInput channel={channel} currentAddress={user.wallet} multisigAddress={multisigAddress} nostr={nostr}/>
+                        <ChannelChatMessageInput channel={channel} user={user} myProfile={myProfile}/>
                     </div>}
                 {isCreator && <div className="w-screen fixed bottom-0 p-2 bg-white">
-                    <ChannelChatMessageInput channel={channel} currentAddress={user.wallet} multisigAddress={multisigAddress} nostr={nostr}/>
+                    <ChannelChatMessageInput channel={channel} user={user} myProfile={myProfile}/>
                 </div>}
             </div>
         )

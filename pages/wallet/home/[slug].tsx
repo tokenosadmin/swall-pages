@@ -21,7 +21,7 @@ import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_AP
      LOGIN_ROUTE, 
      PROTOCOL_DESTINATION, 
      SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
-import { fetchPost, getChannelKV, getLicenseByEventId } from "client";
+import { fetchPost, getChannelKV, getLicenseByEventId, getLicenseKV, getProfileKV } from "client";
 import { API_HOST, INTERVAL_OBJECT_ID, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import BottomNav from "components/nav/BottomNav";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
@@ -37,6 +37,7 @@ import { getNostrKV } from "client/nostr";
 import { Kind } from "nostr-tools";
 import WalletLicenseSingle from "components/wallet-licnse-single";
 import Loading from "components/loading";
+import { m } from "framer-motion";
 
 const tabs = [
     {id: 0, name: 'Tokens'},
@@ -55,26 +56,34 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     // const { slug, licenseEventId } = context.params as { slug: string, licenseEventId: string };
 
     const { slug } = context.params as { slug: string };
-    let multisigAddress = slug
+    let myAddress = slug
     let license_event_id = null
     let channel_event_id = null
     let licenseToBeSold: any = null
     let channel: any = null
-    let nostr = await getNostrKV(multisigAddress)
-    if (context.query.license_event_id) {
-        license_event_id = context.query.license_event_id
-        licenseToBeSold = await getLicenseByEventId(license_event_id)
-        //console.log('licenseToBeSold ' + JSON.stringify(licenseToBeSold))
-        if (licenseToBeSold) {
-            channel_event_id = licenseToBeSold.channel_event_id
-            let result = await getChannelKV(multisigAddress, channel_event_id)
-            if (result) {
-                channel = result
-            }
-        }
-    }
+    let myProfile = await getProfileKV(myAddress)
+    // if (context.query.license_event_id) {
+    //     license_event_id = context.query.license_event_id
+    //     licenseToBeSold = await getLicenseByEventId(license_event_id)
+    //     //console.log('licenseToBeSold ' + JSON.stringify(licenseToBeSold))
+    //     if (licenseToBeSold) {
+    //         channel_event_id = licenseToBeSold.channel_event_id
+    //         let result = await getChannelKV(multisigAddress, channel_event_id)
+    //         if (result) {
+    //             channel = result
+    //         }
+    //     }
+    // }
     if (context.query.channel_event_id) {
         channel_event_id = context.query.channel_event_id
+        let license = await getLicenseKV(myAddress, channel_event_id)
+        if (license) {
+            licenseToBeSold = license
+        }
+        let channelRes = await getChannelKV(myAddress, channel_event_id)
+        if (channelRes) {
+            channel = channelRes
+        }
     }
     
     let defaultIndex = 0
@@ -82,12 +91,12 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
         defaultIndex = context.query.activeIndex as number
     }
 
-    return { props: { multisigAddress: multisigAddress, defaultIndex: defaultIndex, 
-        licenseToBeSold: licenseToBeSold, channel: channel, nostr: nostr } };
+    return { props: { myProfile: myProfile, defaultIndex: defaultIndex, 
+        licenseToBeSold: licenseToBeSold, channel: channel } };
 }
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIndex, licenseToBeSold, nostr} 
-    : {session: any, multisigAddress: string, defaultIndex: number, licenseToBeSold: any, channel: any, nostr: any}) => {
+export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, licenseToBeSold, channel } 
+    : {session: any, myProfile: any, defaultIndex: number, licenseToBeSold: any, channel: any}) => {
     const { user, localSession , isLoading } : { user: any, isLoading: boolean, localSession: any } = session;
     const [activeIndex, setActiveIndex] = useState(defaultIndex);
     const [ckbCopy, setCkbCopy] = useState(false)
@@ -106,7 +115,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
     const [raven] = useAtom(ravenAtom)
     const [licenseSelected, setLicenseSelected] = useState<any>(null)
     const [suiUSDMIST, setSuiUSDMIST] = useState(0)
-    const [channel, setChannel] = useState<any>(null)
+   // const [channel, setChannel] = useState<any>(null)
 
     useEffect(() => {
         const getPrice = async () => {
@@ -131,7 +140,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
             setSuiUSDMIST(suiUSDMIST)
             
-            let balance = await sui.getBalance({owner: multisigAddress})
+            let balance = await sui.getBalance({owner: myProfile.multisig_address})
             if (balance) {
                 //console.log('balance', balance.totalBalance)
                 setBalance(Number(balance.totalBalance))
@@ -144,15 +153,15 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
         if (licenseSelected) { 
             const getData = async () => {
                 //console.log(JSON.stringify(license))
-            axios
-              .post(CHANNEL_GET_BY_EVENT_ID_API_ROUTE, { event_id: licenseSelected.channel_event_id })
-              .then((res) => {
-                if (res.data) {
-                    //console.log('channel ' + JSON.stringify(res.data))
-                    setChannel(res.data)
-                }
-              })
-                .catch((err) => console.log(err))
+            // axios
+            //   .post(CHANNEL_GET_BY_EVENT_ID_API_ROUTE, { event_id: licenseSelected.channel_event_id })
+            //   .then((res) => {
+            //     if (res.data) {
+            //         //console.log('channel ' + JSON.stringify(res.data))
+            //         setChannel(res.data)
+            //     }
+            //   })
+            //     .catch((err) => console.log(err))
             }
             getData()
         }
@@ -165,7 +174,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
         //const recipient = '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'
         //const res = await requestSuiFromFaucetV1({ host, recipient });
        //const balance = await sui.getBalance({ owner : '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'})
-        let recipient = multisigAddress
+        let recipient = myProfile.multisig_address
         let res = await fetchPost("/api/faucet", {host, recipient})
         console.log('in test ' + JSON.stringify(res))
         if (res.error) {
@@ -197,8 +206,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
         });
         if (verifyRes.ok) {
             let tx = await sellLicense({
-                multisigAddress: multisigAddress,
-                protocol_destination: PROTOCOL_DESTINATION,
+                multisigAddress: myProfile.multisig_address,
+                channel_package_object_id: channel.package_id,
+                channel_fee_object_id: channel.channel_fee_id,
+                channel_interval_object_id: channel.interval_id,
                 channel_pool_id: channel.channel_pool_id,
                 keyPair: localSession.ephemeralKeyPair,
             })
@@ -209,21 +220,21 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             }
             let license = {
                 channel_event_id: channel.event_id,
-                owner: multisigAddress,
+                owner: myProfile.multisig_address,
                 timestamp_ms: new Date().getTime(),
             }
             let licenseEventTags = []
             licenseEventTags.push(['tx_hash', tx.txDigest])
-            licenseEventTags.push(['owner', multisigAddress])
+            licenseEventTags.push(['owner', myProfile.multisig_address])
             licenseEventTags.push(['license_id', tx.license.license_id])
             let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
             let licenseSoldData = tx.license
             let licenseBody = { 
-                pubkey: nostr.pub,
+                pubkey: myProfile.pubkey,
                 digest: tx.txDigest,
                 channel_digest: channel.digest,
                 current_address: user.wallet,
-                owner: multisigAddress,
+                owner: myProfile.multisig_address,
                 event_id: licenseEvent.id,
                 channel_event_id: channel.event_id,
                 license_id: licenseSoldData.license_id,
@@ -243,7 +254,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             console.log(licenseDbRes)
 
             let licenseKV = {
-                multisigAddress: multisigAddress,
+                multisigAddress: myProfile.multisig_address,
                 channel_event_id: channel.event_id,
             }
             //console.log('in license kv', JSON.stringify(licenseKV))
@@ -251,7 +262,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
             //console.log('in license kv', JSON.stringify(licenseKVRes))
             
             let totalRes = {
-                multisigAddress: multisigAddress
+                multisigAddress: myProfile.multisig_address
             }
             let licenseTotal = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE}`, totalRes)
             console.log(licenseTotal)
@@ -263,7 +274,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
 
             let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE}`, channelReq)
             console.log(licenseChannelTotal)
-            window.location.replace(`${API_HOST}${WALLET_HOME_ROUTE}/${multisigAddress}?activeIndex=2`)
+            window.location.replace(`${API_HOST}${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?activeIndex=2`)
 
         } else {
             const { message } = await verifyRes.json();
@@ -339,10 +350,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                             setDepositOpen(false)
                             console.log('deposit cancel')
                         }} 
-                        multisigAddress={multisigAddress}
+                        multisigAddress={myProfile.multisig_address}
                     />
                     <div className="flex flex-col items-center">
-                        <div onClick={() => window.location.replace(`${WALLET_WITHDRAW_ROUTE}/${multisigAddress}`)} className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
+                        <div onClick={() => window.location.replace(`${WALLET_WITHDRAW_ROUTE}/${myProfile.multisig_address}`)} className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
                             <IoMdRemove className="w-5 h-5 text-white"/>
                         </div>
                         <div className='text-sky text-sm font-normal font-default'>Withdraw</div>
@@ -356,7 +367,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                     <WalletBuyDrawer 
                         isOpen={buyOpen}
                         onCancel={() => setBuyOpen(false)}
-                        multisigAddress={multisigAddress}
+                        multisigAddress={myProfile.multisig_address}
                     />
                 </div>)}
                 {activeIndex == 1 && (
@@ -431,13 +442,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                         }
                         {activeIndex == 1 && (
                             <div className="px-2">
-                                <WalletChannelList multisigAddress={multisigAddress}/>
+                                <WalletChannelList multisigAddress={myProfile.multisig_address}/>
                             </div>
                         )}
                         {activeIndex == 2 && (
                             <div className="px-2 mt-2">
                                 { licenseToBeSold && (
-                                    <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${multisigAddress}?activeIndex=2`)} className="flex items-center border border-sky rounded-lg px-2 py-1 w-fit gap-x-2">
+                                    <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?activeIndex=2`)} className="flex items-center border border-sky rounded-lg px-2 py-1 w-fit gap-x-2">
                                         <div className="text-sm text-sky font-bold font-default ">
                                             {truncateMiddle(licenseToBeSold.event_id, 18, '.....')}
                                         </div>
@@ -450,7 +461,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, defaultIn
                                     </div>
                                 ) : (
                                     <div className="mt-4 pb-20">
-                                        <WalletLicenseList multisigAddress={multisigAddress} licenseSelected={licenseSelected} onLicenseSelect={handleLicenseSelect} price={(suiUSDMIST/ SUI_MIST)}/>
+                                        <WalletLicenseList multisigAddress={myProfile.multisig_address} licenseSelected={licenseSelected} onLicenseSelect={handleLicenseSelect} price={(suiUSDMIST/ SUI_MIST)}/>
                                     </div>
                                 )}
                             </div>

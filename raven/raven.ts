@@ -543,7 +543,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
     // }
     public async follow(tags: any[]) {
         //const tags = [['p', follower, relay, petname]];
-        console.log('in raven follow ' + tags)
+        //console.log('in raven follow ' + tags)
         return this.publish(Kind.Contacts, tags, 'follow');
     }
 

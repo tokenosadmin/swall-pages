@@ -24,6 +24,8 @@ import BuyLicenseCountdownDrawer from "components/buy-license-countdown-drawer";
 import { sui } from "lib/api/shinami";
 import { useLicenseBuyMutation } from "lib/hooks/api";
 import { Kind } from "nostr-tools";
+import JoinDrawer from "components/join-drawer";
+import ExitDrawer from "components/exit-drawer";
 
 
 export default function ChannelActions ({isCreator, isLicenseHolder, isMember, channel, session, license, myProfile, onLoadingChange } 
@@ -35,7 +37,17 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
     const [inbalance, setInbalance] = useState(false)
     const [error, setError] = useState("")
     const [challenge, setChallenge] = useState("");
+    const [joinOpen, setJoinOpen] = useState(false)
+    const [exitOpen, setExitOpen] = useState(false)
     const {mutateAsync: buyLicense, isPending: isBuying } = useLicenseBuyMutation(setError)
+
+    const onJoinOpenChange = (open: boolean) => {
+        setJoinOpen(open)
+    }
+
+    const onExitOpenChange = (open: boolean) => {
+        setExitOpen(open)
+    }
 
 
     const handleBuyConfirm = async (suiPrice: number) => {
@@ -79,7 +91,8 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
             onLoadingChange(true)
             let tx = await buyLicense({
                 multisigAddress: myProfile.multisig_address,
-                protocol_destination: PROTOCOL_DESTINATION,
+                channel_package_object_id: channel.package_id,
+                channel_fee_object_id: channel.channel_fee_id,
                 channel_pool_id: channel.channel_pool_id,
                 coin_count: balance.coinObjectCount.toString(),
                 keyPair: localSession.ephemeralKeyPair
@@ -223,12 +236,17 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
     return (
         <>
             {!isCreator && !isMember && !isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
-                    <div onClick={onJoin} className="group flex flex-col items-center">
+                    <div onClick={() => setJoinOpen(true)} className="group flex flex-col items-center">
                         <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                             <MdOutlineGroupAdd className="h-6 w-6 text-white"/>
                         </div>
                         <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Join</div>
                     </div>
+                    <JoinDrawer
+                        joinOpen={joinOpen}
+                        onJoinOpenChange={onJoinOpenChange}
+                        onJoinConfirm={onJoin}
+                    />
                 </div>}
             {!isCreator && isMember && isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="group flex flex-col items-center">
@@ -237,7 +255,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
                             </div>
-                            <div onClick={() => window.location.replace (`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?license_event_id=${license.event_id}&activeIndex=2`)} className="group flex flex-col items-center">
+                            <div onClick={() => window.location.replace (`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?channel_event_id=${channel.event_id}&activeIndex=2`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <LuBookMinus className="h-6 w-6 text-white"/>
                                 </div>
@@ -245,12 +263,17 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                             </div>
                         </div>}
             {!isCreator && isMember && !isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
-                            <div onClick={onExit} className="group flex flex-col items-center">
+                            <div onClick={() => setExitOpen(true)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <MdOutlineGroupRemove className="h-6 w-6 text-white"/>
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
                             </div>
+                            <ExitDrawer
+                                exitOpen={exitOpen}
+                                onExitOpenChange={onExitOpenChange}
+                                onExitConfirm={onExit}
+                            />
                             <div onClick={handleBuyLicense}  className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <LuBookPlus className="h-6 w-6 text-white"/>

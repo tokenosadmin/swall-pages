@@ -91,7 +91,8 @@ export type LicenseResponse = Infer<typeof LicenseResponse>
 
 export const BuyLicenseRequest = object({
   multisigAddress: string(),
-  protocol_destination: string(),
+  channel_package_object_id: string(),
+  channel_fee_object_id: string(),
   coin_count: string(),
   channel_pool_id: string(),
 })
@@ -99,7 +100,9 @@ export type BuyLicenseRequest = Infer<typeof BuyLicenseRequest>
 
 export const SellLicenseRequest = object({
   multisigAddress: string(),
-  protocol_destination: string(),
+  channel_package_object_id: string(),
+  channel_fee_object_id: string(),
+  channel_interval_object_id: string(),
   channel_pool_id: string(),
 })
 export type SellLicenseRequest = Infer<typeof SellLicenseRequest>

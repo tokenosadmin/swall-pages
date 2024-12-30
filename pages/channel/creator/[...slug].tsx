@@ -31,6 +31,8 @@ import { getMultisigKV } from "client/multisig";
 import { API_HOST } from "lib/api/move";
 import { SHARE_HOST } from "lib/api/move";
 import ShareDrawer from "components/share-drawer";
+import FollowDrawer from "components/follow-drawer";
+import UnfollowDrawer from "components/unfollow-drawer";
 
 const tabs = [
     {id: 0, name: 'Posts'},
@@ -42,39 +44,50 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     
     let channel_id = slug[0]
     let owner = slug[1]
+    let follower_address = slug[2]
     let isMember = false
     let isFollowing = false
-    // console.log('in creator bio ' + channel_id)
-    // console.log('in creator bio ' + multisigAddress)
-    let nostr = await getNostrKV(owner)
+
     let channel = await getChannelKV(owner, channel_id)
+    if (!channel) {
+        return {
+            redirect: {
+                destination: '/channelNotFound',
+                permanent: false,
+            }
+        }
+    }
     let creator = await getProfileKV(owner)
+
+    let followerProfile = await getProfileKV(follower_address)
 
     let memberTotal = await getMemberTotalKV(channel_id)
     let licenseTotal = await getLicenseTotalKV(channel_id)
 
-    return { props: { owner: owner, channel: channel, 
+    return { props: { channel: channel, followerProfile: followerProfile,
         creator: creator, memberTotal: memberTotal, licenseTotal: licenseTotal, } };
 }
 
 
 
-export default withZkLoginSessionRequired( ({session, owner, channel, creator,
+export default withZkLoginSessionRequired( ({session, channel, creator, followerProfile,
      memberTotal, licenseTotal} 
-    : {session: any, owner: string, channel: any, creator: any, 
+    : {session: any, channel: any, creator: any, followerProfile: any, 
         memberTotal: any, licenseTotal: any }) => {
         const { user, localSession } = session
         const [pubCopy, setPubCopy] = useState(false)
         const [loading, setLoading] = useState(true)
         const [raven] = useAtom(ravenAtom);
         const [following, setFollowing] = useState(false)
-        const [follower_address, setFollowerAddress] = useState<string>('')
-        const [follower_profile, setFollowerProfile] = useState<any>(null)
-        const [nostr, setNostr] = useState<any>(null)
+        // const [follower_address, setFollowerAddress] = useState<string>('')
+        // const [follower_profile, setFollowerProfile] = useState<any>(null)
+        // const [nostr, setNostr] = useState<any>(null)
         const router = useRouter();
         const [activeIndex, setActiveIndex] = useState(0)
         const [link, setLink] = useState<string>('')
         const [shareOpen, setShareOpen] = useState(false)
+        const [followOpen, setFollowOpen] = useState(false)
+        const [unfollowOpen, setUnfollowOpen] = useState(false)
        // console.log('in channel details ' + JSON.stringify(memberTotal) + ' ' + JSON.stringify(licenseTotal))
 
         let pub = ''
@@ -83,20 +96,20 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
         useEffect(() => {
             const getData = async () => {
                 if (user.wallet) {
-                    let multisigAddress = await getMultisigKV(user.wallet)
-                    if (multisigAddress) {
-                        setFollowerAddress(multisigAddress)
-                    }
-                    let nostr = await getNostrKV(multisigAddress)
-                    //console.log('nostr', nostr)
-                    if (nostr) {
-                        setNostr(nostr)
-                    }
-                    let myProfile = await getProfileKV(multisigAddress)
-                    if (myProfile) {
-                        setFollowerProfile(myProfile)
-                    }
-                    let contact = await getContactByAddressIdentifier(multisigAddress, owner)
+                    // let multisigAddress = await getMultisigKV(user.wallet)
+                    // if (multisigAddress) {
+                    //     setFollowerAddress(multisigAddress)
+                    // }
+                    // let nostr = await getNostrKV(multisigAddress)
+                    // //console.log('nostr', nostr)
+                    // if (nostr) {
+                    //     setNostr(nostr)
+                    // }
+                    // let myProfile = await getProfileKV(multisigAddress)
+                    // if (myProfile) {
+                    //     setFollowerProfile(myProfile)
+                    // }
+                    let contact = await getContactByAddressIdentifier(followerProfile.multisig_address, channel.owner)
                     //console.log('contact', contact)
                     if (contact) {
                         setFollowing(true)
@@ -120,7 +133,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
               });
         };
 
-        const handleUnFollowClick = async () => {
+        const handleUnfollowClick = async () => {
             console.log('in handle unfollow click')
             // get follower list
             let followers_list = await fetchPost(`${CONTACT_GET_FOLLOWERS_LIST_API_ROUTE}`, {
@@ -128,11 +141,11 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
             })
 
             console.log(followers_list)
-            let new_followers_list = followers_list.filter((item: any) => item.follower_pubkey !== follower_profile.pubkey)
+            let new_followers_list = followers_list.filter((item: any) => item.follower_pubkey !== followerProfile.pubkey)
             console.log('new followers list', new_followers_list)
             let tags = []
             for (let i = 0; i < new_followers_list.length; i++) {
-                let tag = ['p', new_followers_list[i].follower_pubkey, 'wss://balancer.swall.xyz', follower_profile.full_name]
+                let tag = ['p', new_followers_list[i].follower_pubkey, 'wss://balancer.swall.xyz', followerProfile.full_name]
                 tags.push(tag)
             }
             // create follow event
@@ -143,8 +156,8 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
             let contact = {
                 following_multisig_address: following_address,
                 following_pubkey: creator.pubkey,
-                follower_pubkey: nostr.pub,
-                follower_multisig_address: follower_address,
+                follower_pubkey: followerProfile.pubkey,
+                follower_multisig_address: followerProfile.multisig_address,
                 follower_current_address: user.wallet,
                 event_id: event?.id,
                 status: 'INACTIVE',
@@ -153,6 +166,8 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
             let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
             console.log(contactRes)
             setFollowing(false)
+            setUnfollowOpen(false)
+            setFollowOpen(false)
         }
 
         const handleFollowClick = async () => {
@@ -162,11 +177,11 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                 multisigAddress: following_address
             })
             //console.log('followers list', followers_list)
-            tags.push(['p', follower_profile.pubkey, 'wss://balancer.swall.xyz', follower_profile.full_name])
+            tags.push(['p', followerProfile.pubkey, 'wss://balancer.swall.xyz', followerProfile.full_name])
             for (let i = 0; i < followers_list.length; i++) {
                 let follower_pubkey = followers_list[i]
-                console.log('following pubkey', follower_pubkey)
-                let tag = ['p', follower_pubkey.follower_pubkey, 'wss://balancer.swall.xyz', follower_profile.full_name]
+               // console.log('following pubkey', follower_pubkey)
+                let tag = ['p', follower_pubkey.follower_pubkey, 'wss://balancer.swall.xyz', followerProfile.full_name]
                 tags.push(tag)
                 
             }
@@ -175,8 +190,8 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
             let contact = {
                 following_multisig_address: following_address,
                 following_pubkey: creator.pubkey,
-                follower_pubkey: nostr.pub,
-                follower_multisig_address: follower_address,
+                follower_pubkey: followerProfile.pubkey,
+                follower_multisig_address: followerProfile.multisig_address,
                 follower_current_address: user.wallet,
                 event_id: event?.id,
                 status: 'ACTIVE',
@@ -185,14 +200,16 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
             }
             let contactRes = await fetchPost(`${CONTACT_FOLLOW_API_ROUTE}`, contact)
             setFollowing(true)
+            setFollowOpen(false)
+            setUnfollowOpen(false)
         }
     
         const handleShareClick = async () => {
             // console.log('in handle share click')
-             let keyExists = await checkShareKeyExistsKV(follower_address, channel.event_id)
+             let keyExists = await checkShareKeyExistsKV(followerProfile.multisig_address, channel.event_id)
              if (keyExists && keyExists.length > 0) {
                  let key = keyExists[0]
-                 console.log('key', key)
+                // console.log('key', key)
                  if (key) {
                      let code = key.split(':')[2]
                      let sharedLink = `${SHARE_HOST}/${code}`
@@ -206,23 +223,31 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                  )
                  let shareID = nanoid()
                  let sharedLink = `${SHARE_HOST}/${shareID}`
-                 let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${follower_address}`
-                 let result = await createShareKV(follower_address, channel.event_id, shareID, originalLink)
+                 let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${followerProfile.multisig_address}`
+                 let result = await createShareKV(followerProfile.multisig_address, channel.event_id, shareID, originalLink)
                  console.log('result', result)
                  setLink(sharedLink)
                  setShareOpen(true)
              }
-         }
+        }
+
+        const onFollowOpenChange = (open: boolean) => {
+            setFollowOpen(open)
+        }
+
+        const onUnfollowOpenChange = (open: boolean) => {
+            setUnfollowOpen(open)
+        }
 
         return (
             <div className="w-screen h-auto">
-                <div className="grid grid-cols-3 p-2">
-                    <div onClick={() => router.back()} className="text-white text-sm font-bold font-default leading-snug grid-cols-1">
+                <div className="grid grid-cols-5 p-2">
+                    <div onClick={() => router.back()} className="text-white text-sm font-bold font-default leading-tight col-span-1">
                         <ArrowLeftIcon className="w-6 h-6 text-sky"/>
                     </div>
-                    <div className="text-sky text-lg font-bold font-default leading-snug grid-cols-1">{channel.channel_name}</div>
+                    <div className="text-sky text-lg font-bold font-default leading-tight col-span-3 flex justify-center items-center">{channel.channel_name}</div>
                     <div className="flex justify-end items-center">
-                        <div className="flex gap-x-2 items-center grid-cols-1">
+                        <div className="flex gap-x-1 items-center col-span-1">
                             <div onClick={() => router.push(CHANNEL_CREATE_ROUTE)} className="flex">
                                 <AiOutlinePlus className="w-6 h-6 text-sky"/>  
                             </div>
@@ -240,10 +265,9 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                                             <MagnifyingGlassIcon className="w-4 h-4 text-white"/>
                                             <div className="text-white font-default font-semibold text-base px-2 py-1">Search</div>
                                         </div>
-                                        <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)} className="border-b border-white">
+                                        <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${followerProfile.multisig_address}`)} className="border-b border-white">
                                             <div className="text-white font-default font-semibold text-base p-2">About Channel</div>
                                         </div>
-                                        {/* <div className="text-white font-default font-semibold text-base px-2 py-1">Creator Bio</div> */}
                                     </Popover.Content>
                                 </Popover.Portal>
                             </Popover.Root>  
@@ -280,7 +304,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                 <div className="h-fit bg-white relative">
                     <div className="flex flex-col justify-center items-center gap-y-2">
                         <div className="w-20 h-20 rounded-full bg-gray-200 mt-4">
-                            {follower_profile ? <Image src={creator.avatar} width={500} height={500}  className="rounded-full" alt="profile"/> 
+                            {creator ? <Image src={creator.avatar} width={500} height={500}  className="rounded-full" alt="profile"/> 
                                 : 
                             <Image src={DEFAULT_PICTURE} width={500} height={500}  className="rounded-full" alt="profile"/>
                             }
@@ -322,29 +346,35 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                         </div>
                         <div className="w-screen px-4 flex justify-evenly items-center my-2">
                             <div onClick={() => window.location.replace(`${CHAT_DM_ROUTE}/${creator.pubkey}/${creator.multisig_address}`)} className="flex flex-col items-center group">
-                                <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center group-hover:bg-sky">
+                                <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center group-hover:bg-sky/80">
                                     <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
                                 </div>
-                                <div className="text-white text-xs font-normal font-default group-hover:text-sky">Chat</div>
+                                <div className="text-xs font-normal font-default text-sky group-hover:text-sky/80">Chat</div>
                             </div>
                             {following ? (
-                                <div onClick={handleUnFollowClick}  className="group flex flex-col items-center">
-                                    <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                        <SlUserUnfollow className="h-6 w-6 text-white"/>
+                                <>
+                                    <div onClick={() => setUnfollowOpen(true)}  className="group flex flex-col items-center">
+                                        <div className="bg-sky group-hover:bg-sky/80 rounded-full h-10 w-10 flex justify-center items-center">
+                                            <SlUserUnfollow className="h-6 w-6 text-white"/>
+                                        </div>
+                                        <div className="text-sky text-xs font-normal font-default group-hover:text-sky/80">
+                                            UnFollow
+                                        </div>
                                     </div>
-                                    <div className="text-white group-hover:text-sky text-xs font-normal font-default">
-                                        UnFollow
-                                    </div>
-                                </div>
+                                    <UnfollowDrawer unfollowOpen={unfollowOpen} onUnfollowOpenChange={onUnfollowOpenChange} onUnfollowConfirm={handleUnfollowClick}/>
+                                </>
                             ) : (
-                                <div onClick={handleFollowClick}  className="group flex flex-col items-center">
-                                    <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                        <SlUserFollow className="h-6 w-6 text-white"/>
+                                <>
+                                    <div onClick={() => setFollowOpen(true)}  className="group flex flex-col items-center">
+                                        <div className="bg-sky group-hover:bg-sky/80 rounded-full h-10 w-10 flex justify-center items-center">
+                                            <SlUserFollow className="h-6 w-6 text-white"/>
+                                        </div>
+                                        <div className="text-sky text-xs font-normal font-default group-hover:text-sky/80">
+                                            Follow
+                                        </div>
                                     </div>
-                                    <div className="text-white group-hover:text-sky text-xs font-normal font-default">
-                                        Follow
-                                    </div>
-                                </div>
+                                    <FollowDrawer followOpen={followOpen} onFollowOpenChange={onFollowOpenChange} onFollowConfirm={handleFollowClick}/>
+                                </>
                             )}
                         </div>
                     </div>
@@ -378,12 +408,12 @@ export default withZkLoginSessionRequired( ({session, owner, channel, creator,
                                 <TabPanel key={tab.id}>
                                     {tab.id == 0 && 
                                         <div>
-                                            <ContactPostsList multisigAddress={owner} />
+                                            <ContactPostsList multisigAddress={channel.owner} />
                                         </div>
                                     }
                                     {tab.id == 1 && (
                                         <div>
-                                            <ContactChannelsList multisigAddress={owner} />
+                                            <ContactChannelsList multisigAddress={channel.owner} />
                                         </div>
                                     )}
                                 </TabPanel>
