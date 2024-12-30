@@ -10,7 +10,7 @@ export default function NotFound() {
                 Campaign Not Found
             </div>
             <Link href={`${CAMPAIGN_MY_CAMPAIGNS_ROUTE}`}>
-                <button className="bg-sky text-white px-4 py-2 rounded-md">
+                <button className="bg-sky text-white px-4 py-2 rounded-md mt-5">
                     Go to My Campaigns
                 </button>
             </Link>

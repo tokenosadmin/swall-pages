@@ -14,7 +14,8 @@ import { CHANNEL_DETAILS_ROUTE, LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE,
     MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, POST_CHANNEL_ROUTE, 
     PROTOCOL_DESTINATION, SUI_MIST, WALLET_HOME_ROUTE, MEMBER_STATUS,MEMBER_EXIT_API_ROUTE, MEMBER_JOIN_API_ROUTE,
     MEMBER_MUTATEKV_API_ROUTE,
-    MEMBER_REMOVEKV_API_ROUTE} from "const";
+    MEMBER_REMOVEKV_API_ROUTE,
+    CHAT_CHANNEL_ROUTE} from "const";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { use, useEffect, useState } from "react";
@@ -25,8 +26,8 @@ import { useLicenseBuyMutation } from "lib/hooks/api";
 import { Kind } from "nostr-tools";
 
 
-export default function ChannelActions ({isCreator, isLicenseHolder, isMember, channel, nostr, multisigAddress, session, license, owner, onLoadingChange } 
-    : {isCreator: boolean, isLicenseHolder: boolean, isMember: boolean, channel: any, nostr: any, multisigAddress: any, session: any, license: any, owner: any, onLoadingChange: any }) {
+export default function ChannelActions ({isCreator, isLicenseHolder, isMember, channel, session, license, myProfile, onLoadingChange } 
+    : {isCreator: boolean, isLicenseHolder: boolean, isMember: boolean, channel: any, session: any, license: any, myProfile: any, onLoadingChange: any }) {
     let { user, localSession } = session
     //let { isCreator, isLicenseHolder, isMember } = role
     const [raven] = useAtom(ravenAtom)
@@ -35,40 +36,11 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
     const [error, setError] = useState("")
     const [challenge, setChallenge] = useState("");
     const {mutateAsync: buyLicense, isPending: isBuying } = useLicenseBuyMutation(setError)
-    const [loading, setLoading] = useState(true)
-    const router = useRouter()
-
-    // useEffect(() => {
-    //     if (role) {
-    //         setLoading(false)
-    //         //console.log('in channel actions role', JSON.stringify(role))
-    //     }
-    // }, [isCreator, isLicenseHolder, isMember])
-
-    // useEffect(() => {
-    //     const getPrice = async () => {
-    //         if (multisigAddress) {
-    //             console.log('in get price ', multisigAddress)
-    //             let balance = await sui.getBalance({owner: multisigAddress})
-    //             console.log('in balance', balance.totalBalance)
-    //             let channelPool: any = await sui.getObject({
-    //                 id: channel.channel_pool_id,
-    //                 options: {
-    //                     showContent: true
-    //                 }
-    //             })
-    //             let price = channelPool.data?.content?.fields?.price
-    //             console.log('required balance', price)
-    //             console.log(parseInt(balance.totalBalance) < price)
-    //         }
-    //     }
-    //     getPrice()
-    // }, [multisigAddress])
 
 
     const handleBuyConfirm = async (suiPrice: number) => {
         setInbalance(false)
-        let balance = await sui.getBalance({owner: multisigAddress})
+        let balance = await sui.getBalance({owner: myProfile.multisig_address})
         // Get license price from channel pool
         let channelPool: any = await sui.getObject({
             id: channel.channel_pool_id,
@@ -106,7 +78,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
         if (verifyRes.ok) {
             onLoadingChange(true)
             let tx = await buyLicense({
-                multisigAddress: multisigAddress,
+                multisigAddress: myProfile.multisig_address,
                 protocol_destination: PROTOCOL_DESTINATION,
                 channel_pool_id: channel.channel_pool_id,
                 coin_count: balance.coinObjectCount.toString(),
@@ -114,21 +86,21 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
             })
             let license = {
                 channel_event_id: channel.event_id,
-                owner: multisigAddress,
+                owner: myProfile.multisig_address,
                 timestamp_ms: new Date().getTime(),
             }
             let licenseEventTags = []
             licenseEventTags.push(['tx_hash', tx.txDigest])
-            licenseEventTags.push(['owner', multisigAddress])
+            licenseEventTags.push(['owner', myProfile.multisig_address])
             licenseEventTags.push(['license_id', tx.license.license_id])
             let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
             let licenseCreatedData = tx.license
             let licenseBody = { 
-                pubkey: nostr.pub,
+                pubkey: myProfile.pubkey,
                 channel_digest: channel.digest,
                 digest: tx.txDigest,
                 current_address: user.wallet,
-                owner: multisigAddress,
+                owner: myProfile.multisig_address,
                 event_id: licenseEvent.id || '',
                 channel_event_id: channel.event_id,
                 license_id: licenseCreatedData.license_id,
@@ -148,11 +120,11 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
             let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_BUY_MUTATEDB_API_ROUTE}`, licenseBody)
             //console.log(licenseDbRes)
             let totalRes = {
-                multisigAddress: multisigAddress
+                multisigAddress: myProfile.multisig_address
             }
             let licenseKVBody = {
                 license: licenseDbRes,
-                multisigAddress: multisigAddress,
+                multisigAddress: myProfile.multisig_address,
                 channel_event_id: channel.event_id,
             }
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKVBody)
@@ -168,7 +140,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
             let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
            // console.log(licenseChannelTotal)
 
-            window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)
+            window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)
 
         } else {
             const { message } = await verifyRes.json();
@@ -180,9 +152,9 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
 
     const onExit = async () => {
         let result = await fetchPost(MEMBER_EXIT_API_ROUTE, {
-            pubkey: nostr.pub,
+            pubkey: myProfile.pubkey,
             current_address: user.wallet,
-            multisig_address: multisigAddress,
+            multisig_address: myProfile.multisig_address,
             channel_event_id: channel.event_id,
             status: MEMBER_STATUS.INACTIVE,
             created_at: new Date(),
@@ -191,7 +163,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
         console.log('total', result)
 
         let memberKVBody = {
-            multisigAddress: multisigAddress,
+            multisigAddress: myProfile.multisig_address,
             channel_event_id: channel.event_id,
         }
         let memberKVRes = await fetchPost(`${API_HOST}${MEMBER_REMOVEKV_API_ROUTE}`, memberKVBody)
@@ -200,19 +172,19 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
 
         // modify overview member total kv
         let memberResult = await fetchPost(MEMBER_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, {
-            multisigAddress: multisigAddress
+            multisigAddress: myProfile.multisig_address
         })
         console.log('memberResult', memberResult)
 
-        
-        window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)
+        window.location.reload()
+       // window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myAddress}`)
     }
 
     const onJoin = async () => {
         let result = await fetchPost(MEMBER_JOIN_API_ROUTE, {
-            pubkey: nostr.pub,
+            pubkey: myProfile.pubkey,
             current_address: user.wallet,
-            multisig_address: multisigAddress,
+            multisig_address: myProfile.multisig_address,
             channel_event_id: channel.event_id,
             status: MEMBER_STATUS.ACTIVE,
             created_at: new Date(),
@@ -222,7 +194,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
 
         let memberKVBody = {
             member: result,
-            multisigAddress: multisigAddress,
+            multisigAddress: myProfile.multisig_address,
             channel_event_id: channel.event_id,
         }
         let memberKVRes = await fetchPost(`${API_HOST}${MEMBER_MUTATEKV_API_ROUTE}`, memberKVBody)
@@ -231,11 +203,11 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
 
         // modify overview member total kv
         let memberResult = await fetchPost(MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, {
-            multisigAddress: multisigAddress
+            multisigAddress: myProfile.multisig_address
         })
         console.log('memberResult', memberResult)
         
-        window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)
+        window.location.reload()
     }
 
     const handleBuyLicense = () => {
@@ -259,13 +231,13 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                     </div>
                 </div>}
             {!isCreator && isMember && isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
-                            <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
+                            <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <IoChatboxOutline className="h-6 w-6 text-white"/>
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
                             </div>
-                            <div onClick={() => window.location.replace (`${WALLET_HOME_ROUTE}/${multisigAddress}?license_event_id=${license.event_id}&activeIndex=2`)} className="group flex flex-col items-center">
+                            <div onClick={() => window.location.replace (`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?license_event_id=${license.event_id}&activeIndex=2`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <LuBookMinus className="h-6 w-6 text-white"/>
                                 </div>
@@ -323,19 +295,19 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                         />
                     </div>}
                 {isCreator && isMember && isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
-                            <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
+                            <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <IoIosSend className="h-6 w-6 text-white"/>
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Post</div>
                             </div>
-                            <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
+                            <div onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <IoChatboxOutline className="h-6 w-6 text-white"/>
                                 </div>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
                             </div>
-                            <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${multisigAddress}?license_event_id=${license.event_id}&activeIndex=2&channel_event_id=${channel.event_id}`)} 
+                            <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?license_event_id=${license.event_id}&activeIndex=2&channel_event_id=${channel.event_id}`)} 
                             className="group flex flex-col items-center">
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <LuBookMinus className="h-6 w-6 text-white"/>

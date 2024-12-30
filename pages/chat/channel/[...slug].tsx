@@ -1,12 +1,11 @@
 import { ArrowLeftIcon, EllipsisVerticalIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import ChannelChatMessagesList from "components/channel-chat-message-list"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
-import { LuChevronRight } from "react-icons/lu"
 import ChannelChatMessageInput from "components/channel-chat-message-input";
 import * as Popover from '@radix-ui/react-popover';
 import { GetServerSideProps } from "next";
 import { getNostrKV } from "client/nostr";
-import { checkRole, fetchPost, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
+import { fetchPost, getLicenseTotalKV, getMemberTotalKV, getProfileKV } from "client";
 import { getChannelKV } from "client";
 import { getMultisigKV } from "client/multisig";
 import { useEffect, useState } from "react";
@@ -100,25 +99,26 @@ export default withZkLoginSessionRequired(
         
         return (
             <div className="w-screen h-auto">
-                <div className="flex justify-between items-center px-2 py-2">
-                    <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="text-sky text-sm font-bold font-default leading-snug">
+                <div className="grid grid-cols-5 px-2 py-2">
+                    <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} 
+                        className="text-sky text-sm font-bold font-default leading-snug col-span-1">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
-                    <div className="text-sky text-lg font-bold font-default leading-snug flex items-center gap-x-2">
-                        <div>{truncate(channel.channel_name, 15)}</div>
+                    <div className="col-span-3 text-sky text-lg font-bold font-default leading-tight flex items-center justify-center">
+                        <div>{truncate(channel.channel_name, 40)}</div>
                     </div>
-                    <div className="text-sky flex gap-x-2">
-                        <MagnifyingGlassIcon className="w-6 h-6 hover:text-sky/60"/>
+                    <div className="col-span-1 flex justify-end gap-x-2">
+                        <MagnifyingGlassIcon className="w-6 h-6 hover:text-sky/80 text-sky"/>
                         <Popover.Root>
                             <Popover.Trigger asChild>
-                                <EllipsisVerticalIcon className="w-6 h-6 hover:text-sky/60"/>
+                                <EllipsisVerticalIcon className="w-6 h-6 hover:text-sky/80 text-sky"/>
                             </Popover.Trigger>
                             <Popover.Portal>
                                 <Popover.Content className="bg-sky rounded-md focus:outline-none" side='left' align='start' alignOffset={30}>
-                                    <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}`)} className="border-b border-white">
+                                    <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="border-b border-white">
                                         <div className="text-white font-default font-semibold text-base px-2 py-1">About Channel</div>
                                     </div>
-                                    <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${channel.owner}`)} className="text-white font-default font-semibold text-base p-2">
+                                    <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="text-white font-default font-semibold text-base p-2">
                                         Creator Bio
                                     </div>
                                 </Popover.Content>
@@ -158,10 +158,10 @@ export default withZkLoginSessionRequired(
                 </div>
                 <ChannelChatMessagesList myProfile={myProfile} channel={channel}/>
                 {!isCreator && isMember && isLicenseHolder && 
-                    <div className="w-screen fixed bottom-0 px-2 bg-white">
+                    <div className="w-screen fixed bottom-0 p-2 bg-white">
                         <ChannelChatMessageInput channel={channel} currentAddress={user.wallet} multisigAddress={multisigAddress} nostr={nostr}/>
                     </div>}
-                {isCreator && <div className="w-screen fixed bottom-0 px-2 bg-white">
+                {isCreator && <div className="w-screen fixed bottom-0 p-2 bg-white">
                     <ChannelChatMessageInput channel={channel} currentAddress={user.wallet} multisigAddress={multisigAddress} nostr={nostr}/>
                 </div>}
             </div>

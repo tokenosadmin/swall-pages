@@ -6,7 +6,9 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { TbLicense } from "react-icons/tb";
 import { HiMiniUserGroup } from "react-icons/hi2";
-import { CHANNEL_ROLE_CHECK, LICENSE_CAHNNEL_TOTAL_API_ROUTE, LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
+import { CHANNEL_DETAILS_ROUTE, CHANNEL_ROLE_CHECK, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
+import { truncate } from "utils/truncate";
+import { checkMemberRole } from "client";
 
 
 export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: any, channel: any}) {
@@ -37,10 +39,14 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
               .catch((err) => console.log(err))
 
             axios
-              .post(CHANNEL_ROLE_CHECK, { channel_event_id: channel.channel_event_id, owner: myAddress })
+              .post(CHECK_MEMBER_ROLE_API_ROUTE, { channel_event_id: channel.channel_event_id, owner: myAddress })
               .then((res) => {
                 //console.log(res.data)
-                setRole(res.data)
+                if (res.data) {
+                    setIsMember(true)
+                } else {
+                    setIsMember(false)
+                }
               })
               .catch((err) => console.log(err))
 
@@ -48,20 +54,20 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
         getData()
     }, [myAddress, channel.channel_event_id]);
 
-    useEffect(() => {
-        if (role && role.isMember) {
-            //console.log(role)
-            setIsMember(true)
-        }
-    }, [role])
+    // useEffect(() => {
+    //     if (role && role.isMember) {
+    //         //console.log(role)
+    //         setIsMember(true)
+    //     }
+    // }, [role])
 
     return (
-    <div onClick={() => router.push(`${POST_CHANNEL_ROUTE}/${channel.channel_event_id}/${channel.owner}`)} key={channel.id} className='w-auto h-auto mx-6 shadow-2xl rounded-2xl p-2 mb-4 bg-white'>
+    <div onClick={() => router.push(`${CHANNEL_DETAILS_ROUTE}/${channel.channel_event_id}/${channel.owner}/${myAddress}`)} key={channel.id} 
+    className='w-auto h-auto mx-6 rounded-2xl p-2 mb-4 bg-white hover:cursor-pointer'>
         {/* <div className='bg-sky w-full h-40 rounded-2xl'></div> */}
         <img src={channel.banner} className="w-full h-40 rounded-xl"></img>
         <div className="flex justify-between items-center mt-2">
-            <div className="text-lg font-bold font-default text-purpple">{channel.channel_name}</div>
-            {/* {role.isMember} */}
+            <div className="text-lg font-bold font-default text-purpple">{ channel.channel_name && truncate(channel.channel_name, 30)}</div>
             {isMember && (
                 <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                     <FaBookmark  className="w-4 h-4 text-white"/>

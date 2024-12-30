@@ -4,7 +4,7 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 export default async function handler(
     req: NextApiRequest,
     res: NextApiResponse) {
-        console.log('in get posts by address and channel ' + JSON.stringify(req.body))
+        //console.log('in get posts by address and channel ' + JSON.stringify(req.body))
         let pageSize = req.body.pageSize;
         let pageNumber = req.body.currentPage - 1;
         let offset = pageNumber * pageSize;

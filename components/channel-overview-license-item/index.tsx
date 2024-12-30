@@ -30,7 +30,7 @@ export default function ChannelOverViewLicenseItem({licenseOverviewKey} : {licen
                 {license?.todayLicenseDecrease}
             </td>
             <td className="p-2 text-sm font-default text-violet-950">
-                {license?.todayLicenseDecrease}
+                {license?.licenseTotal}
             </td>
         </>
     )

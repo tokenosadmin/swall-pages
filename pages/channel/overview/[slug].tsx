@@ -9,15 +9,16 @@ import { LuPlus, LuTv } from "react-icons/lu";
 import BottomNav from 'components/nav/BottomNav';
 import { useRouter } from "next/router";
 import { useEffect, useState, Fragment } from "react";
-import axios from "axios";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
-import MyChatsReplyList from "components/my-chats-reply-list";
 import { fetchPost } from "client";
 import ChannelOverviewMemberList from "components/channel-overview-member-list";
 import ChannelOverviewLicenseList from "components/channel-overview-license-list";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
 import Link from "next/link";
 import Loading from "components/loading";
+import ExploreChannelsList from "components/explore-channels-list";
+import axios from "axios";
+import MyChannelsList from "components/my-channels-list";
 
 const responsive = {
     mobile: {
@@ -44,128 +45,256 @@ const tabs = [
     {id: 1, name: 'Licenses'},
 ]
 
+const channelTabs = [
+    {id: 0, name: 'My Channels'},
+    {id: 1, name: 'Explore Channels'},
+]
+
 export default withZkLoginSessionRequired( ({ session, myAddress } : {session: any, myAddress: string}) => {
     const {localSession, user} = session
-    const [items, setItems] = useState([])
+    const [myItems, setMyItems] = useState([])
+    const [exploreItems, setExploreItems] = useState([])
     const [members, setMembers] = useState([])
     const [licenses, setLicenses] = useState([])
-    const [loading, setLoading] = useState(true);
+    const [myLoading, setMyLoading] = useState(true);
+    const [exploreLoading, setExploreLoading] = useState(true);
     const [activeIndex, setActiveIndex] = useState(0);
+    const [myChannel, setMyChannel] = useState(false)
     const router = useRouter()
 
     useEffect(() => {
         const getData = async () => {
             try {
-                // let memberRole = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: multisigAddress, owner: multisigAddress})
-                // console.log('member role ' + JSON.stringify(memberRole))
-                // if (memberRole) {
-                //     setIsMember(true)
-                // }
                 let items = await fetchPost(CHANNEL_MYCHANNELS_API_ROUTE, { myAddress: myAddress,  currentPage: 1, pageSize: 5 })
                 if (items) {
-                    setItems(items)
+                    setMyItems(items)
                 }
             } catch(err) {
                 console.log(err)
+            } finally {
+                setMyLoading(false)
             }
         }
         getData();
-        setLoading(false)
     }, [myAddress]);
 
-    if (loading) {
+    useEffect(() => {
+        const getData = async () => {
+          //console.log('in my transaction ' + currentPage)
+            axios
+              .post(CHANNEL_EXPLORE_API_ROUTE, { myAddress: myAddress,  currentPage: 1, pageSize: 5 })
+              .then((res) => {
+                // if (res.data.length === 0) {
+                //   setHasMore(false);
+                // }  else {
+                //     setChannels(res.data.channels);
+                // }
+                setExploreItems(res.data)
+              })
+              .catch((err) => console.log(err))
+              .finally ( () => {
+                setExploreLoading(false)
+              })   
+        }
+        getData();
+    }, [myAddress]);
+
+    if (myLoading || exploreLoading) {
         return <Loading text="Loading channels..." />
     }
     
     return (
         <div>
             <div className="bg-white w-screen h-auto">
-                <div className="grid grid-cols-3 p-2">
-                    <div className="text-white text-sm font-bold font-default leading-snug">
+                <div className="grid grid-cols-5 p-2">
+                    <div className="text-white text-sm font-bold font-default leading-snug col-span-1">
                         {/* <ArrowLeftIcon className="w-6 h-6"/> */}
                     </div>
-                    <div className="flex justify-center">
-                        <div className="text-sky text-lg font-bold font-default leading-snug">My Channels</div>
+                    <div className="flex justify-center col-span-3">
+                        <div className="text-sky text-lg font-bold font-default leading-snug">
+                            {activeIndex == 0 && 'My Channels'}
+                            {activeIndex == 1 && 'Explore Channels'}
+                        </div>
                     </div>
-                    <div className="flex justify-end gap-x-2">
-                        <MagnifyingGlassIcon className="w-6 h-6 text-sky hover:text-sky/50"/>
+                    <div className="flex justify-end gap-x-2 col-span-1">
+                        <MagnifyingGlassIcon className="w-6 h-6 text-sky hover:text-sky/80"/>
                         <LuPlus  onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="w-6 h-6 text-sky hover:text-sky/50"/>  
                     </div>
                 </div>
-                <div className="px-10 w-screen">
-                    <button onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}`)} className="bg-sky hover:bg-sky/50 py-2 w-full rounded-xl my-4 text-white text-base font-bold font-default">
-                        <div className="flex justify-center items-center gap-x-2">
-                            Explore Channels
-                            <LuTv className="w-5 h-5 text-white"/>
-                        </div>
-                    </button>
-                </div>
-                {items && items.length > 0 ? 
-                <div className='pb-8 relative px-2 w-screen h-80 bg-yellow '>
-                    <div onClick={() => window.location.replace(`${CHANNEL_MYCHANNELS_ROUTE}`)} className="flex justify-end items-center gap-x-1 py-2">
-                        <Link href={CHANNEL_MYCHANNELS_ROUTE} className="text-sky hover:text-sky/50 text-base font-default">View All</Link>
-                        <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
+                <TabGroup defaultIndex={activeIndex}>
+                    <div className="w-full px-2">
+                        <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>
+                            {channelTabs.map((tab) => (
+                            <Tab as={Fragment} key={tab.id}>
+                                {({ selected }) =>                         
+                                    <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
+                                        : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
+                                        onClick={() => {
+                                            setActiveIndex(tab.id)
+                                        }}
+                                    >
+                                    {tab.name}
+                                    </button>
+                                }
+                            </Tab>
+                            ))}
+                        </TabList>
                     </div>
-                    <Carousel responsive={responsive} renderDotsOutside={true}
-                        showDots={true} swipeable
-                        itemClass="">
-                        {items && items.length > 0 && items.map((i: any) => (
-                            <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
-                        ))}
-                    </Carousel>
-                </div>
-                : 
-                <div className='pb-8 relative px-2 w-screen mt-2 h-48 bg-yellow'>
-                    <div className="flex flex-col justify-center items-center h-full">
-                        <div className='text-center text-violet-950 text-base font-bold font-default'>No channels yet...</div>
-                        <div className='text-violet-950 text-base font-normal font-default px-8 text-center'>Create a channel to share memes and chat with the community.</div>
-                        <div className='flex justify-center px-4 mt-4'>
-                            <button onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className='flex flex-col justify-center items-center'>
-                                <div className="bg-sky rounded-full w-10 h-10 flex justify-center items-center">
-                                    <LuTv className="w-6 h-6 text-white"/>
-                                </div>
-                                <div className='text-sky font-normal font-default text-sm'>Add a Channel</div>
-                            </button>
-                        </div>
-                    </div>
-                </div>}
-            </div>
-            <TabGroup defaultIndex={activeIndex}>
-                <div className="w-full px-2">
-                    <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>
+                    <TabPanels className='pt-2'>
                         {tabs.map((tab) => (
-                        <Tab as={Fragment} key={tab.id}>
-                            {({ selected }) =>                         
-                                <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
-                                    : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
-                                    onClick={() => {
-                                        setActiveIndex(tab.id)
-                                    }}
-                                >
-                                {tab.name}
-                                </button>
-                            }
-                        </Tab>
+                            <TabPanel key={tab.id}>
+                                {tab.id == 0 && (
+                                <>
+                                    {!myChannel && <div className="flex flex-col h-auto overflow-scroll pb-20">
+                                        {myItems && myItems.length > 0 ? 
+                                            <div className='pb-8 relative px-2 w-screen h-80 bg-yellow'>
+                                                {myItems && myItems.length > 1 && <div onClick={() => setMyChannel(true)} 
+                                                className="flex justify-between items-center gap-x-1 p-2">
+                                                    <div>
+                                                        <div className="text-base font-default text-violet-950">Recent</div>
+                                                    </div>
+                                                    <>
+                                                        <Link href={CHANNEL_MYCHANNELS_ROUTE} className="text-sky hover:text-sky/50 text-base font-default">View All</Link>
+                                                        <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
+                                                    </>
+                                                </div>}
+                                                <div className="py-6">
+                                                    <Carousel responsive={responsive} renderDotsOutside={true}
+                                                        showDots={true} swipeable
+                                                        itemClass="">
+                                                        {myItems && myItems.length > 0 && myItems.map((i: any) => (
+                                                            <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
+                                                        ))}
+                                                    </Carousel>
+
+                                                </div>
+                                            </div>
+                                            : 
+                                            <div className='pb-8 relative px-2 w-screen mt-2 bg-yellow'>
+                                                <div className="flex flex-col justify-center items-center h-full">
+                                                    <div className='text-center text-violet-950 text-base font-bold font-default'>No channels yet...</div>
+                                                    <div className='text-violet-950 text-base font-normal font-default px-8 text-center'>Create a channel to share memes and chat with the community.</div>
+                                                    <div className='flex justify-center px-4 mt-4'>
+                                                        <button onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className='flex flex-col justify-center items-center'>
+                                                            <div className="bg-sky rounded-full w-10 h-10 flex justify-center items-center">
+                                                                <LuTv className="w-6 h-6 text-white"/>
+                                                            </div>
+                                                            <div className='text-sky font-normal font-default text-sm'>Add a Channel</div>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        <TabGroup defaultIndex={activeIndex}>
+                                            <div className="w-full px-2">
+                                                <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>
+                                                    {tabs.map((tab) => (
+                                                    <Tab as={Fragment} key={tab.id}>
+                                                        {({ selected }) =>                         
+                                                            <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
+                                                                : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
+                                                                onClick={() => {
+                                                                    setActiveIndex(tab.id)
+                                                                }}
+                                                            >
+                                                            {tab.name}
+                                                            </button>
+                                                        }
+                                                    </Tab>
+                                                    ))}
+                                                </TabList>
+                                            </div>
+                                            <TabPanels className='pt-2'>
+                                                {tabs.map((tab) => (
+                                                    <TabPanel key={tab.id}>
+                                                        {tab.id == 0 && (
+                                                            <div className="flex flex-col h-auto overflow-auto">
+                                                                <ChannelOverviewMemberList myAddress={myAddress}/>
+                                                            </div>)
+                                                        }
+                                                        {tab.id == 1 && (
+                                                            <div className="flex flex-col h-auto px-2 overflow-auto">
+                                                                <ChannelOverviewLicenseList myAddress={myAddress}/>
+                                                            </div>
+                                                        )}
+                                                    </TabPanel>
+                                                ))}
+                                            </TabPanels>
+                                        </TabGroup>
+                                        {/* <div className="text-violet-950 text-base font-bold font-default px-4 mt-4">Members(Last 30 Days)</div>
+                                        <div className="flex flex-col h-auto px-2 overflow-scroll">
+                                            <ChannelOverviewMemberList myAddress={myAddress}/>
+                                        </div>
+                                        <div className="text-violet-950 text-base font-bold font-default px-4 mt-4">Licenses(Last 30 Days)</div>
+                                        <div className="flex flex-col h-auto px-2 overflow-scroll">
+                                            <ChannelOverviewLicenseList myAddress={myAddress}/>
+                                        </div> */}
+                                    </div>}
+                                    {myChannel && <div className="pb-20">
+                                        <MyChannelsList myAddress={myAddress}/>
+                                    </div>}
+                                </>)
+                                }
+                                {tab.id == 1 && (
+                                    <div className="flex flex-col h-auto px-2 overflow-auto pb-20">
+                                        {/* <div className='pb-8 relative px-2 w-screen mt-2 bg-yellow'>
+                                            <Carousel responsive={responsive} renderDotsOutside={true} 
+                                                showDots={true} swipeable
+                                                itemClass="">
+                                                {items && items.length > 0 && items.map((i: any) => (
+                                                    <ChannelCarouselGrid key={i.id} channel={i} myAddress={myAddress}/>
+                                                ))}
+                                            </Carousel>
+                                        </div> */}
+                                        {exploreItems && exploreItems.length > 0 ? 
+                                            <div className='pb-8 relative px-2 w-screen h-80 bg-yellow'>
+                                                {exploreItems && exploreItems.length > 1 && <div onClick={() => window.location.replace(`${CHANNEL_MYCHANNELS_ROUTE}`)} 
+                                                className="flex justify-between items-center gap-x-1 p-2">
+                                                    {/* <div>
+                                                        <div className="text-base font-default text-violet-950">Recent</div>
+                                                    </div> */}
+                                                    {/* <>
+                                                        <Link href={CHANNEL_MYCHANNELS_ROUTE} className="text-sky hover:text-sky/50 text-base font-default">View All</Link>
+                                                        <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
+                                                    </> */}
+                                                </div>}
+                                                <div className="py-6">
+                                                    <Carousel responsive={responsive} renderDotsOutside={true}
+                                                        showDots={true} swipeable
+                                                        itemClass="">
+                                                        {exploreItems && exploreItems.length > 0 && exploreItems.map((i: any) => (
+                                                            <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
+                                                        ))}
+                                                    </Carousel>
+
+                                                </div>
+                                            </div>
+                                            : 
+                                            <div className='pb-8 relative px-2 w-screen mt-2 bg-yellow'>
+                                                <div className="flex flex-col justify-center items-center h-full py-10">
+                                                    <div className='text-center text-violet-950 text-base font-bold font-default'>No channels yet...</div>
+                                                    <div className='text-violet-950 text-base font-normal font-default px-8 text-center'>Create a channel to share memes and chat with the community.</div>
+                                                    <div className='flex justify-center px-4 mt-4'>
+                                                        <button onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className='flex flex-col justify-center items-center'>
+                                                            <div className="bg-sky rounded-full w-10 h-10 flex justify-center items-center">
+                                                                <LuTv className="w-6 h-6 text-white"/>
+                                                            </div>
+                                                            <div className='text-sky font-normal font-default text-sm'>Add a Channel</div>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        <div className='text-purpple text-sm font-bold font-default p-2'>All Channels</div>
+                                        <div className='pb-20'>
+                                            <ExploreChannelsList myAddress={myAddress}/>
+                                        </div>
+                                    </div>)}
+                            </TabPanel>
                         ))}
-                    </TabList>
-                </div>
-                <TabPanels className='pt-2'>
-                    {tabs.map((tab) => (
-                        <TabPanel key={tab.id}>
-                            {tab.id == 0 && (
-                                <div className="flex flex-col h-auto overflow-auto">
-                                    <ChannelOverviewMemberList myAddress={myAddress}/>
-                                </div>)
-                            }
-                            {tab.id == 1 && (
-                                <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    <ChannelOverviewLicenseList myAddress={myAddress}/>
-                                </div>
-                            )}
-                        </TabPanel>
-                    ))}
-                </TabPanels>
-            </TabGroup>
+                    </TabPanels>
+                </TabGroup>
+            </div>
             <BottomNav index={2} user={null}/>
         </div>
     )

@@ -255,7 +255,7 @@ export const checkMemberRole = async (channel_event_id: string, owner: string) =
     return data
 }
 
-export const checkLicenseRole = async (channel_event_id: string, owner: string) => {
+export const checkLicenseHolderRole = async (channel_event_id: string, owner: string) => {
     // console.log('in check role ' + channel_event_id)
     // console.log('in check role ' + owner)
     const result = await fetch(`${API_HOST}${CHECK_LICENSE_ROLE_API_ROUTE}`, {

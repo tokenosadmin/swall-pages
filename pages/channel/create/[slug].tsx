@@ -69,7 +69,7 @@ const ImageUploadingButton = ({ value, onChange, types, maxSize, image,  ...prop
                 
             </button>
             <div className="text-violet-950 text-sm font-normal font-default leading-tight mt-4 px-2">Upload Channel Banner(Max. 1200x1200px) <span className="text-red-600">*</span> </div>
-            <div className="text-base font-normal font-default leading-none text-zinc-500 px-2">Supported formats: SVG, PNG, or JPG (Max. 2 MB)</div>
+            <div className="text-xs font-normal font-default leading-none text-zinc-500 px-2 mt-1">Supported formats: SVG, PNG, or JPG (Max. 2 MB)</div>
         </div>
         )}
       </ImageUploading>
@@ -206,21 +206,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
     // }, [])
 
 
-    // useEffect(() => {
-    //     if (confirmOpen) {
-    //         const countdownInterval = setInterval(() => {
-    //             setCountdown(prevCountdown => {
-    //                 if (prevCountdown <= 1) {
-    //                     clearInterval(countdownInterval);
-    //                     return 0;
-    //                 }
-    //                 return prevCountdown - 1;
-    //             });
-    //         }, 1000);
-
-    //         return () => clearInterval(countdownInterval);
-    //     }
-    // }, [confirmOpen]);
 
 
     const resetError = () => {
@@ -459,7 +444,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                 channel_event_id: channelEvent.id,
             }
             let licenseKVRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEKV_API_ROUTE}`, licenseKVBody)
-            //console.log('in license kv', JSON.stringify(licenseKVRes))
+            console.log('in license kv', JSON.stringify(licenseKVRes))
 
             // member
             let memberBody = {
@@ -484,20 +469,18 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
             let totalRes = {
                 multisigAddress: myAddress
             }
-            let memberTotal = await fetchPost(`${MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
-            console.log(memberTotal)
+            let memberAddressStats = await fetchPost(`${MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
+            console.log(memberAddressStats)
 
-            let licenseTotal = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
-            console.log(licenseTotal)
+            let licenseAddressStats = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
+            console.log(licenseAddressStats)
             let channelReq = {
                 licenseSUIPrice: 0,
                 licenseUSDPrice: 0,
                 channel: channelEvent.id
             }
-            let memberChannelTotal = await fetchPost(`${MEMBER_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
-            console.log(memberChannelTotal)
-
-            let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
+            let licenseChannelStats = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
+            console.log(licenseChannelStats)
             window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${channelEvent?.id}/${myAddress}`)
         } else {
             const { message } = await verifyRes.json();
@@ -580,57 +563,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                     onConfirm={handleConfirm}
                     initialCountdown={10} // Set initial countdown time
                 />
-                {/* <Drawer.Root dismissible={false} open={confirmOpen}>
-                    <Drawer.Trigger>
-                        <div onClick={onSubmit} className="bg-sky rounded-xl py-3 w-full">
-                            <span className="text-white font-bold">Create</span>
-                        </div>
-                    </Drawer.Trigger>
-                    <Drawer.Portal>
-                        <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
-                        <Drawer.Title className="text-white">Payment</Drawer.Title>
-                        <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0 px-5">
-                            <div className="text-white text-xl font-bold font-default py-2">Payment confirm</div>
-                            <div className="text-white text-base font-normal font-default">
-                                Before proceeding, review the information to ensure everything is correct.
-                            </div>
-                            <div className="shadow-lg rounded-xl bg-white mt-4 px-4">
-                                <div className="flex justify-between py-2 border-b border-zinc-500">
-                                    <div className="text-zinc-500 text-sm font-normal font-default">Channel Name</div>
-                                    <div className="text-violet-950 text-sm font-normal font-default">{channelName}</div>
-                                </div>
-                                <div className="flex justify-between py-2">
-                                    <div className="text-zinc-500 text-sm font-normal font-default">Channel Price ≈ { Math.round(price * 2 * 100) / 100} USD</div>
-                                    <div className="text-violet-950 text-sm font-normal font-default">2 SUI</div>
-                                </div>
-                                <div className="flex justify-between py-2">
-                                    <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
-                                    <div className="text-violet-950 text-sm font-normal font-default">0.1 SUI</div>
-                                </div>
-                                <div className="flex justify-between py-2">
-                                    <div className="text-zinc-500 text-sm font-normal font-default">Gas Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
-                                    <div className="text-violet-950 text-sm font-normal font-default">0.1 SUI</div>
-                                </div>
-                                <div className="flex justify-between py-2">
-                                    <div className="text-zinc-500 text-sm font-bold font-default">Total Amount ≈ { Math.round(price *  2.2 * 100) / 100} USD</div>
-                                    <div className="text-violet-950 text-sm font-normal font-default">2.2 SUI</div>
-                                </div>
-                            </div>
-                            <div className="text-white text-lg font-bold mt-4">
-                                Time remaining: {countdown} seconds
-                            </div>
-                            <div className="flex justify-between mt-4">
-                                <button onClick={handleConfirm} className="bg-sky py-3 rounded-xl">
-                                    <span className="font-bold text-white px-10">Confirm</span>
-                                </button>
-                                <button onClick={handleCancel} className="bg-white py-3 rounded-xl">
-                                    <span className="font-bold text-purpple px-10">Cancel</span>
-                                </button>
-                            </div>
-                        </Drawer.Content>
-                    </Drawer.Portal>
-                </Drawer.Root> */}
-                
                 <button onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="bg-white py-3 rounded-xl">
                     <span className="font-bold text-purpple px-10">Cancel</span>
                 </button>

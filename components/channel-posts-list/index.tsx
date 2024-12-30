@@ -86,7 +86,7 @@ const ChannelPostsList = ({ owner, multisigAddress, channel, profile}:
                 :
                 <div className="mt-10">
                     <div className='ext-purpple text-center text-base font-bold font-default'>No posts yet...</div>
-                    <div className='text-purpple text-base font-normal font-default px-8 text-center'>Create a post to share memes and chat with the community.</div>
+                    <div className='text-purpple text-base font-normal font-default px-8 text-center'>Create a channel to start sharing your memes and showcase them on your channel page!</div>
                 </div>
             }
             </div>

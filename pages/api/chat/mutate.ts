@@ -1,4 +1,5 @@
 
+import { CHAT_STATUS } from "const";
 import prisma from "lib/prisma";
 import type { NextApiRequest, NextApiResponse } from 'next'
 
@@ -19,12 +20,11 @@ export default async function handler(
                 channel_event_id, 
                 current_address,
                 multisig_address,
-                last_content,
-                status,    
+                last_content,   
                 created_at,    
                 updated_at 
             } = req.body;
-           // console.log('in access save or update ' + JSON.stringify(req.body))
+           console.log('in chat mutate ' + JSON.stringify(req.body))
         
             try {
               const tx = await prisma.chats.upsert({
@@ -32,7 +32,7 @@ export default async function handler(
                   // Use your @@unique fields here as a composite identifier
                   address_channel_status: {
                     channel_event_id: channel_event_id,
-                    status: status,
+                    status: CHAT_STATUS.ACTIVE,
                     multisig_address: multisig_address
                   }
                 },
@@ -44,18 +44,17 @@ export default async function handler(
                     current_address,
                     multisig_address,
                     last_content,
-                    status,  
+                    status: CHAT_STATUS.ACTIVE,  
                     updated_at
                 },
                 create: {
-                  // Fields to create a new account if it doesn't exist
                     pubkey,
                     current_address,
                     multisig_address,
                     last_content,
                     event_id,   
                     channel_event_id,
-                    status,    
+                    status: CHAT_STATUS.ACTIVE,    
                     created_at,    
                     updated_at 
                 },

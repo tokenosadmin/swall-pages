@@ -1,5 +1,5 @@
 import React,{ Fragment, useEffect, useState } from "react";
-import { checkRole, checkShareKeyExistsKV, createShareKV, fetchPost, getChannelKV, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV, getShareKV } from "client";
+import { checkCreatorRole, checkLicenseHolderRole, checkMemberRole, checkRole, checkShareKeyExistsKV, createShareKV, fetchPost, getChannelKV, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV, getShareKV } from "client";
 import { getNostrKV } from "client/nostr";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { ArrowLeftIcon, EllipsisVerticalIcon, MagnifyingGlassIcon} from "@heroicons/react/24/outline";
@@ -21,76 +21,102 @@ import Loading from "components/loading";
 import ShareDrawer from "components/share-drawer";
 import { customAlphabet } from 'nanoid'
 import { API_HOST, SHARE_HOST } from "lib/api/move";
+import { truncate } from "utils/truncate";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
     let channel_id = slug[0]
     let owner = slug[1]
+    let myAddress = slug[2]
 
     let license = null
     let channel = await getChannelKV(owner, channel_id)
+    if (!channel) {
+        return { 
+            redirect: {
+                destination: '/channelNotFound',
+                permanent: false,
+            },
+        }
+    }
+    let myProfile = await getProfileKV(myAddress)
+    // if (!profile) {
+    //     return { 
+    //         redirect: {
+    //             destination: '/addressNotFound',
+    //             permanent: false,
+    //         },
+    //     }
+    // }
     let memberTotal = await getMemberTotalKV(channel_id)
     let licenseTotal = await getLicenseTotalKV(channel_id)
     let licenseByChannel = await getLicenseByChannel(owner, channel_id)
-   // console.log('in channel details ' + JSON.stringify(licenseByChannel))
+    let isMember = false    
+    let isCreator = false
+    let isLicenseHolder = false
+    if (myAddress) {
+        isMember = await checkMemberRole(channel_id, myAddress)
+        if (isMember) {
+            isMember = true
+        }
+        isCreator = await checkCreatorRole(channel_id, owner)
+        if (isCreator) {
+            isCreator = true
+        }
+        isLicenseHolder = await checkLicenseHolderRole(channel_id, myAddress)
+        if (isLicenseHolder) {
+            isLicenseHolder = true
+        }
+    }
     if (licenseByChannel && licenseByChannel.length > 0) {
         license= licenseByChannel[0]
     }
 
-    return { props: { owner: owner, channel: channel, memberTotal: memberTotal, 
-        licenseTotal: licenseTotal, license: license } };
+    return { props: { channel: channel, memberTotal: memberTotal, 
+        licenseTotal: licenseTotal, license: license, isMember: isMember, isLicenseHolder: isLicenseHolder, 
+        isCreator: isCreator, myProfile: myProfile } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, owner, channel, memberTotal, licenseTotal, license} 
-    : {session: any, owner: string, channel: any, memberTotal: any, licenseTotal: any, license: any}) => {
+export default withZkLoginSessionRequired( ({session, channel, memberTotal, licenseTotal, license, 
+    isMember, isLicenseHolder, isCreator, myProfile} 
+    : {session: any, channel: any, memberTotal: any, licenseTotal: any, 
+        license: any, isMember: any, isLicenseHolder: any, isCreator: any, myProfile: any}) => {
         const { user, localSession } = session
         const [shareOpen, setShareOpen] = useState(false)
         const [loading, setLoading] = useState(true)
-        const [open, setOpen] = useState(false)
-        const [licensePrices, setLicensePrices] = useState<any[]>([])
-        const [raven] = useAtom(ravenAtom);
-        const [following, setFollowing] = useState(false)
-        const [contact, setContact] = useState<any>(null)
-        const [myAddress, setMyAddress] = useState<string>('')
-        const [nostr, setNostr] = useState<any>(null)
-        const [myProfile, setMyProfile] = useState<any>(null)
-        const [isCreator, setIsCreator] = useState(false)
-        const [isLicenseHolder, setIsLicenseHolder] = useState(false)
-        const [isMember, setIsMember] = useState(false)
         const [link, setLink] = useState<string>('')
-        const router = useRouter();
+        const router = useRouter()
 
         useEffect(() => {
             const getData = async () => {
                 console.log('in getData ' + JSON.stringify(user))
-                console.log('in getData ' + JSON.stringify(nostr))
                 try {
                     if (user.wallet) {
-                        let multisigAddress = await getMultisigKV(user.wallet)
-                        if (multisigAddress) {
-                            setMyAddress(multisigAddress)
-                        }
-                        let nostr = await getNostrKV(multisigAddress)
-                        if (nostr) {
-                            setNostr(nostr)
-                        }
-                        let myProfile = await getProfileKV(multisigAddress)
-                        if (myProfile) {
-                            setMyProfile(myProfile)
-                        }
-                        let isCreator = await fetchPost(CHECK_CREATOR_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                        if (isCreator) {
-                            setIsCreator(true)
-                        }
-                        let isLicenseHolder = await fetchPost(CHECK_LICENSE_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                        if (isLicenseHolder) {
-                            setIsLicenseHolder(true)
-                        }
-                        let isMember = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                        if (isMember) {
-                            setIsMember(true)
-                        }
+                        // let multisigAddress = await getMultisigKV(user.wallet)
+                        // if (multisigAddress) {
+                        //     setMyAddress(multisigAddress)
+                        // }
+                        // let nostr = await getNostrKV(multisigAddress)
+                        // if (nostr) {
+                        //     setNostr(nostr)
+                        // }
+                        // let myProfile = await getProfileKV(multisigAddress)
+                        // if (myProfile) {
+                        //     setMyProfile(myProfile)
+                        // }
+                        // let isCreator = await fetchPost(CHECK_CREATOR_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        // if (isCreator) {
+                        //     setIsCreator(true)
+                        // }
+                        // let isLicenseHolder = await fetchPost(CHECK_LICENSE_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        // if (isLicenseHolder) {
+                        //     setIsLicenseHolder(true)
+                        // }
+                        // let isMember = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                        // if (isMember) {
+                        //     setIsMember(true)
+                        // }
                     }
                 } catch(err) {
                     console.log(err)
@@ -103,7 +129,7 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
 
         const handleShareClick = async () => {
            // console.log('in handle share click')
-            let keyExists = await checkShareKeyExistsKV(myAddress, channel.event_id)
+            let keyExists = await checkShareKeyExistsKV(myProfile.multisig_address, channel.event_id)
             if (keyExists && keyExists.length > 0) {
                 let key = keyExists[0]
                 console.log('key', key)
@@ -120,8 +146,8 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
                 )
                 let shareID = nanoid()
                 let sharedLink = `${SHARE_HOST}/${shareID}`
-                let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${myAddress}`
-                let result = await createShareKV(myAddress, channel.event_id, shareID, originalLink)
+                let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${myProfile.multisig_address}`
+                let result = await createShareKV(myProfile.multisig_address, channel.event_id, shareID, originalLink)
                 console.log('result', result)
                 setLink(sharedLink)
                 setShareOpen(true)
@@ -136,20 +162,21 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
 
         return (
             <div className="w-screen h-auto">
-                <div className="grid grid-cols-3 p-2">
-                    <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="text-white text-sm font-bold font-default leading-snug grid-cols-1">
+                <div className="grid grid-cols-5 p-2">
+                    <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} 
+                    className="text-white text-sm font-bold font-default leading-snug col-span-1">
                         <ArrowLeftIcon className="w-6 h-6 text-sky"/>
                     </div>
-                    <div className="flex justify-center items-center">
-                        <div className="text-sky text-lg font-bold font-default leading-snug grid-cols-1">{channel.channel_name}</div>
+                    <div className="col-span-3 flex justify-center items-center ">
+                        <div className="text-sky text-lg font-bold font-default leading-snug grid-cols-1">{channel?.channel_name && truncate(channel?.channel_name, 30)}</div>
                     </div>
-                    <div className="flex justify-end items-center">
-                        <div className="flex gap-x-2 items-center grid-cols-1">
+                    <div className="col-span-1 flex justify-end items-center gap-x-1">
+                        <div className="flex items-center">
                             <div onClick={() => router.push(CHANNEL_CREATE_ROUTE)} className="flex">
                                 <AiOutlinePlus className="w-6 h-6 text-sky"/>  
                             </div>
                             <div onClick={handleShareClick} className="flex">
-                                <IoShareSocialOutline  className="w-6 h-6 text-sky"/>  
+                                <IoShareSocialOutline  className="w-5 h-5 text-sky"/>  
                             </div>
                             <ShareDrawer shareOpen={shareOpen} onShareOpenChange={setShareOpen} link={link}/>
                             <Popover.Root>
@@ -162,19 +189,14 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
                                             <MagnifyingGlassIcon className="w-4 h-4 text-white"/>
                                             <div className="text-white font-default font-semibold text-base px-2 py-1">Search</div>
                                         </div>
-                                        {/* <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${multisigAddress}`)} className="border-b border-white">
-                                            <div className="text-white font-default font-semibold text-base px-2 py-1">About Channel</div>
-                                        </div> */}
-                                        <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${channel.owner}`)} className="text-white font-default font-semibold text-base p-2">Creator Bio</div>
+                                        <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="text-white font-default font-semibold text-base p-2">Creator Bio</div>
                                     </Popover.Content>
                                 </Popover.Portal>
                             </Popover.Root>  
                         </div>
                     </div>
                 </div>
-                {/* <div className="bg-yellow h-40 w-full"> */}
-                    <img src={channel.banner} className="h-40 w-full"/>
-                {/* </div> */}
+                <img src={channel.banner} className="h-40 w-full"/>
                 <div>
                     <div className="flex flex-col h-auto px-2 overflow-aut0 bg-yellow">
                         {/* <div className="flex justify-between items-center">
@@ -215,8 +237,8 @@ export default withZkLoginSessionRequired( ({session, owner, channel, memberTota
                                 <div className="text-violet-950 text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
                             </div>
                         </div>
-                        <ChannelActions isCreator={isCreator} isLicenseHolder={isLicenseHolder} isMember={isMember} channel={channel} nostr={nostr} 
-                        multisigAddress={myAddress} session={session} license={license} owner={owner} onLoadingChange={setLoading}/>
+                        <ChannelActions isCreator={isCreator} isLicenseHolder={isLicenseHolder} isMember={isMember} channel={channel}
+                        myProfile={myProfile} session={session} license={license} onLoadingChange={setLoading}/>
                     </div>
                     <div className="text-sm font-bold font-default bg-white px-2">Description</div>
                     <div className="text-sky text-xs font-normal font-default px-2 mt-2 h-40">

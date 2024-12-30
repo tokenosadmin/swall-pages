@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, PlusCircleIcon, EllipsisVerticalIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, EllipsisVerticalIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import * as Popover from '@radix-ui/react-popover';
 import { useRouter } from "next/router";
@@ -11,30 +11,28 @@ import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUT
 import { useEffect, useState } from "react";
 import { CHANNEL_CREATE_ROUTE } from "const";
 import { GetServerSideProps } from "next";
-import { getNostrKV } from "client/nostr";
-import { getProfileKV, checkRole, getLicenseTotalKV, getMemberTotalKV, fetchPost } from "client";
+import { getProfileKV, checkRole, getLicenseTotalKV, getMemberTotalKV, fetchPost, checkLicenseHolderRole, checkCreatorRole, checkMemberRole } from "client";
 import { getChannelKV } from "client";
-import { IoMdSend } from "react-icons/io";
+import { IoIosCloseCircle, IoMdSend } from "react-icons/io";
 import { useAtom } from "jotai";
 import { ravenAtom } from "atoms";
 import ChannelPostsList from "components/channel-posts-list";
 import { HiMiniUserGroup } from "react-icons/hi2";
 import { TbLicense } from "react-icons/tb";
 import { FaBookmark } from "react-icons/fa";
-import { truncate, truncateMiddle } from "utils/truncate";
-import { getMultisigKV } from "client/multisig";
+import { truncate } from "utils/truncate";
 import Loading from "components/loading";
 
 const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
     return (
       <ImageUploading value={value} onChange={onChange}>
         {({ onImageUpload, onImageUpdate }) => (
-            <div className="w-screen px-6"
+            <div className="w-screen px-6 bg-white py-4"
             onClick={value ? onImageUpload : () => onImageUpdate(0)}
             {...props}
             >
-                <div className=" bg-sky w-full px-5 flex justify-center items-center gap-x-2 py-2 rounded-2xl">
-                    <PlusIcon className="h-6 w-6 text-xl font-extrabold text-white"/>
+                <div className=" bg-sky w-full px-5 flex justify-center items-center gap-x-2 py-4 rounded-xl">
+                    {/* <PlusIcon className="h-6 w-6 text-xl font-extrabold text-white"/> */}
                     <div className="text-xl font-extrabold font-default leading-none text-white">Create Post</div>
                 </div>
             </div>
@@ -47,44 +45,75 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
     let channel_id = slug[0]
     let owner = slug[1]
-    //console.log('in channel details ' + channel_id + ' ' + owner)
-    let nostr = await getNostrKV(owner)
+    let myAddress = slug[2]
 
     let license = null
     let channel = await getChannelKV(owner, channel_id)
+    if (!channel) {
+        return { 
+            redirect: {
+                destination: '/channelNotFound',
+                permanent: false,
+            },
+        }
+    }
     let profile = await getProfileKV(owner)
+
+    console.log('in post channel ' + JSON.stringify(profile))
+
+    let myProfile = await getProfileKV(myAddress)
+    // if (!profile) {
+    //     return { 
+    //         redirect: {
+    //             destination: '/addressNotFound',
+    //             permanent: false,
+    //         },
+    //     }
+    // }
+    let isCreator = false
+    let isMember = false
+    let isLicenseHolder = false
+    if (myAddress) {
+        isCreator = await checkCreatorRole(channel_id, owner)
+        if (isCreator) {
+            isCreator = true
+        }
+        isMember = await checkMemberRole(channel_id, myAddress)
+        if (isMember) {
+            isMember = true
+        }
+        isLicenseHolder = await checkLicenseHolderRole(channel_id, myAddress)
+        if (isLicenseHolder) {
+            isLicenseHolder = true
+        }
+    }
 
     let memberTotal = await getMemberTotalKV(channel_id)
     let licenseTotal = await getLicenseTotalKV(channel_id)
-    //console.log('in post channel details ' + JSON.stringify(profile))
 
-
-    return { props: { owner: owner, channel: channel, 
-        profile: profile,license: license, memberTotal: memberTotal, licenseTotal: licenseTotal } };
+    return { props: { channel: channel, 
+        profile: profile, license: license, memberTotal: memberTotal, licenseTotal: licenseTotal, 
+        isCreator: isCreator, isMember: isMember, isLicenseHolder: isLicenseHolder, myProfile: myProfile } };
 }
-
+    
 
 export default withZkLoginSessionRequired(
-    ({session, owner, channel, profile, memberTotal, licenseTotal} 
-    : {session: any, owner: string, nostr: any, channel: any, profile: any, memberTotal: number, licenseTotal: number}) => {
+    ({session, channel, profile, memberTotal, licenseTotal, isCreator, isMember, isLicenseHolder, myProfile} 
+    : {session: any, channel: any, profile: any, memberTotal: number, licenseTotal: number, 
+        isCreator: boolean, isMember: boolean, isLicenseHolder: boolean, myProfile: any}) => {
         const { user } = session      
-        const router = useRouter();
         const [dialogOpen, setDialogOpen] = useState<boolean>(false);
         const [image, setImage] = useState<any>([]);
         const [message, setMessage] = useState<string>('');
-        const [multisigAddress, setMultisigAddress] = useState<string>('')
-        const [nostr, setNostr] = useState<any>(null)
-        const [myProfile, setMyProfile] = useState<any>(null)
         const [loading, setLoading] = useState(true)
-        const [isCreator, setIsCreator] = useState(false)
-        const [isLicenseHolder, setIsLicenseHolder] = useState(false)
-        const [isMember, setIsMember] = useState(false)
+        const [creatingPost, setCreatingPost] = useState(false)
 
         const [raven] = useAtom(ravenAtom)
 
 
         const onSubmit = async () => {
             const file = image[0].file;
+            setCreatingPost(true)
             try {
                 let uploaded = await fetch('/api/upload', {
                     method: 'POST',
@@ -104,9 +133,9 @@ export default withZkLoginSessionRequired(
                         'Content-Type': 'application/json',
                         },
                     body: JSON.stringify({
-                        pubkey: nostr!.pub,
+                        pubkey: myProfile.pubkey,
                         current_address: user.wallet,
-                        multisig_address: multisigAddress,
+                        multisig_address: myProfile.multisig_address,
                         event_id: event.id,
                         channel_event_id: channel.event_id,
                         content: data,
@@ -117,9 +146,11 @@ export default withZkLoginSessionRequired(
                 })
                 let post = await posts.json()
                 //console.log('post ' + JSON.stringify(post))
-                window.location.href = `${POST_CHANNEL_ROUTE}/${channel.event_id}/${owner}`
+                //window.location.href = `${POST_CHANNEL_ROUTE}/${channel.event_id}/${owner}`
+                window.location.reload()
             } catch (err) {
                 console.error(err)
+                setCreatingPost(false)
                 //alert(err)
             }
         }
@@ -127,31 +158,31 @@ export default withZkLoginSessionRequired(
         useEffect(() => {
             const getData = async () => {
                 if (user.wallet) {
-                    let multisigAddress = await getMultisigKV(user.wallet)
-                    if (multisigAddress) {
-                        setMultisigAddress(multisigAddress)
-                    }
-                    let nostr = await getNostrKV(multisigAddress)
-                    if (nostr) {
-                        setNostr(nostr)
-                    }
-                    let myProfile = await getProfileKV(multisigAddress)
-                    if (myProfile) {
-                        setMyProfile(myProfile)
-                    }
+                    // let multisigAddress = await getMultisigKV(user.wallet)
+                    // if (multisigAddress) {
+                    //     setMultisigAddress(multisigAddress)
+                    // }
+                    // let nostr = await getNostrKV(multisigAddress)
+                    // if (nostr) {
+                    //     setNostr(nostr)
+                    // }
+                    // let myProfile = await getProfileKV(multisigAddress)
+                    // if (myProfile) {
+                    //     setMyProfile(myProfile)
+                    // }
 
-                    let isCreator = await fetchPost(CHECK_CREATOR_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                    if (isCreator) {
-                        setIsCreator(true)
-                    }
-                    let isLicenseHolder = await fetchPost(CHECK_LICENSE_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                    if (isLicenseHolder) {
-                        setIsLicenseHolder(true)
-                    }
-                    let isMember = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                    if (isMember) {
-                        setIsMember(true)
-                    }
+                    // let isCreator = await fetchPost(CHECK_CREATOR_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                    // if (isCreator) {
+                    //     setIsCreator(true)
+                    // }
+                    // let isLicenseHolder = await fetchPost(CHECK_LICENSE_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                    // if (isLicenseHolder) {
+                    //     setIsLicenseHolder(true)
+                    // }
+                    // let isMember = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
+                    // if (isMember) {
+                    //     setIsMember(true)
+                    // }
                 }
             }
             getData()
@@ -161,18 +192,22 @@ export default withZkLoginSessionRequired(
         if (loading) {
             return <Loading text="Loading..."/>
         }
+
+        if (creatingPost) {
+            return <Loading text="Creating post..."/>
+        }
         
         return (
             <div className="w-screen h-auto relative">
-                <div className="grid grid-cols-3 p-2">
-                    <div onClick={() => {window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)}} className="text-sky text-sm font-bold font-default leading-snug">
+                <div className="grid grid-cols-5 p-2">
+                    <div onClick={() => {window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)}} className="text-sky text-sm font-bold font-default leading-snug col-span-1">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
-                    <div className="flex justify-center gap-x-2 items-center">
-                        <div className="text-sky text-lg font-bold font-default leading-snug">{truncate(channel?.channel_name, 15)}</div>
+                    <div className="col-span-3 flex justify-center gap-x-2 items-center">
+                        <div className="text-sky text-lg font-bold font-default leading-snug">{channel?.channel_name && truncate(channel?.channel_name, 40)}</div>
                     </div>
-                    <div className="flex justify-end gap-x-2">
-                        <IoChatboxEllipsesOutline onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="w-6 h-6 text-sky hover:text-sky/60"/>
+                    <div className="flex justify-end gap-x-2 col-span-1">
+                        <IoChatboxEllipsesOutline onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="w-6 h-6 text-sky hover:text-sky/80"/>
                         <LuPlus onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="w-6 h-6 text-sky hover:text-sky/60"/>
                         <Popover.Root>
                             <Popover.Trigger asChild>
@@ -184,10 +219,10 @@ export default withZkLoginSessionRequired(
                                         <MagnifyingGlassIcon className="w-5 h-5 text-white"/>
                                         <div className="text-white font-default font-semibold text-base px-2 py-1">Search</div>
                                     </div>
-                                    <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${owner}`)} className="border-b border-white">
+                                    <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="border-b border-white">
                                         <div className="text-white font-default font-semibold text-base px-2 py-1">About Channel</div>
                                     </div>
-                                    <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${owner}`)} className="text-white font-default font-semibold text-base px-2 py-1">Creator Bio</div>
+                                    <div onClick={() => window.location.replace(`${CHANNEL_CREATOR_BIO_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="text-white font-default font-semibold text-base px-2 py-1">Creator Bio</div>
                                 </Popover.Content>
                             </Popover.Portal>
                         </Popover.Root>  
@@ -210,7 +245,7 @@ export default withZkLoginSessionRequired(
                         <FaBookmark  className="w-4 h-4 text-white"/>
                     </div>
                 </div>
-                <ChannelPostsList owner={owner} multisigAddress={multisigAddress} channel={channel} profile={profile}/>
+                <ChannelPostsList owner={channel.owner} multisigAddress={myProfile.multisig_address} channel={channel} profile={profile}/>
                 {isCreator && <div className="w-full fixed bottom-0 px-2 bg-white flex justify-center">
                     <div className="flex w-full items-center justify-center">
                         <Dialog.Root open={dialogOpen} onOpenChange={dialogOpen => setDialogOpen(!dialogOpen)}>
@@ -237,10 +272,10 @@ export default withZkLoginSessionRequired(
                                             <div>
                                                 <div className="flex justify-end mt-2">
                                                     <button onClick={() => setDialogOpen(false)}>
-                                                        <XCircleIcon className="w-8 h-8 text-purpple"/>
+                                                        <IoIosCloseCircle className="w-10 h-10 text-sky"/>
                                                     </button>
                                                 </div>
-                                                {image[0] && <img src={image[0].dataURL} alt="Preview" className="w-full h-60"/>}
+                                                {image[0] && <img src={image[0].dataURL} alt="Preview" className="w-full h-60 mt-2"/>}
                                             </div>
                                             <div className="flex w-full items-center fixed bottom-5 left-0 px-2">
                                                 <input value={message} onChange={(e) => setMessage(e.target.value)} className="rounded-3xl w-full bg-gray-100 py-2 px-4 focus:outline-none" placeholder="Add a caption">
@@ -251,15 +286,6 @@ export default withZkLoginSessionRequired(
                                             </div>
                                         </div>
                                     </Dialog.Description>
-                                    {/* <Dialog.Close asChild className="text-purpple w-10 h-10" onClick={() => setDialogOpen(false)}>XXXX</Dialog.Close> */}
-                                    {/* <Dialog.Close asChild>
-                                        <button
-                                            className="text-violet11 hover:bg-violet4 focus:shadow-violet7 absolute top-[10px] right-[10px] inline-flex h-[25px] w-[25px] appearance-none items-center justify-center rounded-full focus:shadow-[0_0_0_2px] focus:outline-none"
-                                            aria-label="Close"
-                                        >
-                                            <Cross2Icon />
-                                        </button>
-                                    </Dialog.Close> */}
                                 </Dialog.Content>
                             </Dialog.Portal>
                         </Dialog.Root>
