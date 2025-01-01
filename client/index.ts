@@ -437,18 +437,18 @@ export const getLicenseByChannel = async (multisigAddress: string, channel_event
     return data
 }
 
-export const getLicenseByEventId = async (event_id: string) => {
-    const result = await fetch(`${API_HOST}${LICENSE_GET_BY_EVENT_ID_API_ROUTE}`, {
-        method: "POST",
-        body: JSON.stringify({event_id: event_id}),
-        headers: {
-          "Content-Type": "application/json",
-        },
-    });
-    const data = await result.json();
-   // console.log('license total', data);
-    return data
-}
+// export const getLicenseByEventId = async (event_id: string) => {
+//     const result = await fetch(`${API_HOST}${LICENSE_GET_BY_EVENT_ID_API_ROUTE}`, {
+//         method: "POST",
+//         body: JSON.stringify({event_id: event_id}),
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//     });
+//     const data = await result.json();
+//    // console.log('license total', data);
+//     return data
+// }
 
 export const getPostByEventId = async (event_id: string) => {
     const result = await fetch(`${API_HOST}${POST_GET_BY_EVENT_ID_API_ROUTE}`, {

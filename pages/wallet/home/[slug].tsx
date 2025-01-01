@@ -12,16 +12,14 @@ import { useRouter } from "next/router";
 import { ApiError, withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
 import { get } from "@github/webauthn-json";
-import axios from "axios";
 import { sui } from "lib/api/shinami";
-import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE,
+import { LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE,
      LICENSE_MUTATEKV_API_ROUTE,
      LICENSE_REMOVEKV_API_ROUTE,
      LICENSE_SELL_MUTATEDB_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, 
      LOGIN_ROUTE, 
-     PROTOCOL_DESTINATION, 
      SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
-import { fetchPost, getChannelKV, getLicenseByEventId, getLicenseKV, getProfileKV } from "client";
+import { fetchPost, getChannelKV, getLicenseKV, getProfileKV } from "client";
 import { API_HOST, INTERVAL_OBJECT_ID, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import BottomNav from "components/nav/BottomNav";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";

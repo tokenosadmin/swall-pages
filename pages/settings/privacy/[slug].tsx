@@ -283,7 +283,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingPasskey
                         </div>
                     </div>
                 </div>
-                <div onClick={handleRecoveryOpen} className="col-span-1 flex flex-col items-center justify-center">
+                <div onClick={() => handleRecoveryOpen(true)} className="col-span-1 flex flex-col items-center justify-center">
                     <div className="h-9 w-9 rounded-full bg-sky flex justify-center items-center">
                         <IoShieldOutline className="w-5 h-5 text-white"/>
                     </div>
