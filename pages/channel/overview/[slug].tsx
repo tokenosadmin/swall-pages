@@ -173,7 +173,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                                 </div>
                                             </div>
                                             : 
-                                            <div className='pb-8 relative px-2 w-screen mt-2 bg-yellow'>
+                                            <div className='py-8 relative px-2 w-screen mt-2 bg-yellow'>
                                                 <div className="flex flex-col justify-center items-center h-full">
                                                     <div className='text-center text-violet-950 text-base font-bold font-default'>No channels yet...</div>
                                                     <div className='text-violet-950 text-base font-normal font-default px-8 text-center'>Create a channel to share memes and chat with the community.</div>

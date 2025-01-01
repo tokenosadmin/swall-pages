@@ -3,7 +3,7 @@ import { OtpInput } from 'reactjs-otp-input';
 
 import { LockClosedIcon } from "@heroicons/react/24/outline"
 import { decryptSymmetric, encryptSymmetric } from "utils/crypto";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createNostrKV } from "client/nostr";
 
 const RegenerateRecoveryPinDrawer = ({recoveryOpen, onRecoveryOpenChange, existingKeys, myAddress} 
@@ -15,6 +15,15 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onRecoveryOpenChange, existi
     const [doubleOtp, setDoubleOtp] = useState('')
     const [newPinOpen, setNewPinOpen] = useState(false)
     const [decryptedPrivateKey, setDecryptedPrivateKey] = useState('')
+
+    const otpInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        // Manually control focus if needed
+        if (otpInputRef.current) {
+          otpInputRef.current.blur(); // Ensure it is not focused on load
+        }
+      }, []);
     
     const decrypt = async () => {
         if (!existingKeys) {
@@ -107,10 +116,10 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onRecoveryOpenChange, existi
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Title className="text-white">Recovery PIN</Drawer.Title>
-            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[80%] fixed bottom-0 left-0 right-0">
+            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[50%] fixed bottom-0 left-0 right-0">
                 {!newPinOpen &&  
                 <div>
-                    <div className="text-white text-xl font-bold font-default p-5">Your Existing PIN</div>
+                    <div className="text-white text-xl font-bold font-default p-5">Enter Your Existing PIN</div>
                     <div className="flex justify-center mt-4">
                         <OtpInput
                             inputStyle={{
@@ -124,7 +133,7 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onRecoveryOpenChange, existi
                             }}
                             value={existingPin}
                             onChange={(pin) => setExistingPin(pin)}
-                            shouldAutoFocus={true}
+                            shouldAutoFocus={false}
                             isInputNum={true}
                             isInputSecure={true}
                             numInputs={6}
@@ -144,7 +153,7 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onRecoveryOpenChange, existi
                 {newPinOpen && 
                 <div>
                     <div className="text-white text-xl font-bold font-default p-5">Create Your 6-Digit Pin</div>
-                    <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">This PIN will be required to safeguard your private key and keep your interactions secure.</div>
+                    <div className="text-white text-sm font-normal font-default px-5 mt-2 break-all">Your PIN cannot be recovered if forgotten. However, you can reset it anytime in the settings. Please ensure you remember your new PIN for future use.</div>
                     <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Enter your new PIN to continue.</div>
                     <div className="flex justify-center mt-4">
                     <OtpInput
@@ -159,7 +168,7 @@ const RegenerateRecoveryPinDrawer = ({recoveryOpen, onRecoveryOpenChange, existi
                         }}
                         value={otp}
                         onChange={(otp) => setOtp(otp)}
-                        shouldAutoFocus={true}
+                        shouldAutoFocus={false}
                         isInputNum={true}
                         isInputSecure={true}
                         numInputs={6}

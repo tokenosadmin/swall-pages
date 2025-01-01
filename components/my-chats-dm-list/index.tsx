@@ -4,6 +4,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
 import { useRouter } from "next/router";
 import { RiContactsFill } from "react-icons/ri";
+import { RiGroupLine } from "react-icons/ri";
 import { GrChannel } from "react-icons/gr";
 import MyContactGrid from "components/my-contact-grid";
 import { CHANNEL_EXPLORE_ROUTE, CHAT_GET_MY_DMs_API_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE } from "const";
@@ -92,17 +93,30 @@ const MyDMs = ( { myAddress, existingProfile }: { myAddress: string, existingPro
                     to discover new people and interesting content. Begin chatting and make your first connection with just a tap!
                     </div>
                     <div  className="flex justify-center items-center mt-2 gap-x-6">
-                        <div onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}>
+                        {/* <div onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}>
                             <div className="flex justify-center items-center mt-2 text-sky">
                                 <RiContactsFill className="w-8 h-8"/>
                             </div>
                             <div  className="text-sky text-sm font-normal font-default mt-2 text-center">
                                 Explore Contacts
                             </div>
-                        </div>
+                        </div> */}
+                        <div onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}>
+                          <div className="flex justify-center items-center mt-2">
+                              <div className=" bg-sky rounded-full p-2">
+                                  <RiGroupLine className="w-6 h-6 text-white"/>
+                              </div>
+                          </div>
+                          <div  className="text-sky text-base font-normal font-default text-center">
+                              Explore Contacts
+                          </div>
+                      </div>
+
                         <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}`)}>
-                            <div className="flex justify-center items-center mt-2 text-sky">
-                                <GrChannel className="w-8 h-8"/>
+                            <div className="flex justify-center items-center mt-2">
+                              <div className=" bg-sky rounded-full p-2">
+                                <GrChannel className="w-6 h-6 text-white"/>
+                              </div>
                             </div>
                             <div  className="text-sky text-sm font-normal font-default mt-2 text-center">
                                 Explore Channels

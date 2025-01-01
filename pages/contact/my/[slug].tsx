@@ -8,7 +8,7 @@ import { useEffect } from "react"
 import { useRouter } from "next/router"
 import { CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE } from "const"
 import MyContacts from "components/my-contacts"
-import { RiContactsLine } from "react-icons/ri";
+import { RiContactsLine, RiGroupLine } from "react-icons/ri";
 import { getNostrKV } from "client/nostr"
 
 
@@ -57,10 +57,10 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile}
     
         return (
             <div className="w-screen h-auto px-2">
-                <div className="grid grid-cols-3">
+                <div className="grid grid-cols-5 py-2">
                     <div className="col-span-1">
                     </div>
-                    <div className="col-span-1">
+                    <div className="col-span-3">
                         <div className="flex justify-center items-center">
                             <div className="text-sky text-lg font-bold font-default leading-snug">My Contacts</div>
                         </div>
@@ -72,7 +72,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile}
                                     <MagnifyingGlassIcon className="w-6 h-6"/>
                                 </div>
                                 <div onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}  className="text-sky">
-                                    <RiContactsLine className="w-5 h-5"/>
+                                    <RiGroupLine className="w-5 h-5"/>
                                 </div>
                             </div>
                         </div>

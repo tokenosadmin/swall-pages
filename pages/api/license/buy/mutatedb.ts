@@ -17,8 +17,8 @@ async function handler(
                     pubkey,
                     current_address,
                     owner,
-                    event_id,
                     channel_event_id,
+                    channel_owner,
                     license_id,
                     channel_pool_id,
                     price,
@@ -56,8 +56,8 @@ async function handler(
                             pubkey,
                             current_address,
                             owner,
-                            event_id,
                             channel_event_id,
+                            channel_owner,
                             license_id,
                             channel_pool_id,
                             price,
@@ -77,7 +77,7 @@ async function handler(
                     })
                 ])
                 console.log('in buy license tx ' + JSON.stringify(tx))
-                  res.status(200).json(tx);
+                  res.status(200).json(tx[1]);
                 } catch (error) {
                   console.error("Failed to sell license:", error);
                   res.status(500).json({ error: "Failed to buy license" });

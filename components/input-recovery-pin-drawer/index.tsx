@@ -1,11 +1,20 @@
 import { Drawer } from "vaul";
 import { OtpInput } from 'reactjs-otp-input';
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { decryptSymmetric } from "utils/crypto";
 
 const InputRecoveryPinDrawer = ({recoveryOpen, onPinModelChange, existingKeys, onKeysChange}
     : {recoveryOpen: boolean, onPinModelChange: (open: boolean) => void , existingKeys: any, onKeysChange: (keys: any) => void}) => {
     const [existingPin, setExistingPin] = useState('');
+
+    const otpInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        // Manually control focus if needed
+        if (otpInputRef.current) {
+          otpInputRef.current.blur(); // Ensure it is not focused on load
+        }
+      }, []);
 
     const onConfirm = async () => {
         if (!existingKeys) {
@@ -49,7 +58,7 @@ const InputRecoveryPinDrawer = ({recoveryOpen, onPinModelChange, existingKeys, o
             <Drawer.Title className="text-white">Recovery PIN</Drawer.Title>
             <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0"> 
                 <div>
-                    <div className="text-white text-xl font-bold font-default p-5">Your Existing PIN</div>
+                    <div className="text-white text-xl font-bold font-default p-5">EnterYour Existing PIN</div>
                     <div className="flex justify-center mt-4">
                         <OtpInput
                             inputStyle={{

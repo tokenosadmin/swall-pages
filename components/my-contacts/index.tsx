@@ -4,6 +4,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
 import { useRouter } from "next/router";
 import { RiContactsFill } from "react-icons/ri";
+import { RiGroupLine } from "react-icons/ri";
 import MyContactGrid from "components/my-contact-grid";
 import { CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE } from "const";
 import Loading from "components/loading";
@@ -80,14 +81,17 @@ const MyContacts = ( { myAddress, myProfile, user }: { myAddress: string, myProf
                     <div className="text-center text-zinc-500 text-base font-bold font-default">
                         Let’s Get Connected!
                     </div>
-                    <div className="text-center text-violet-950 text-base font-normal font-default w-full break-words mt-2">
-                    It looks like you haven’t connected with anyone yet! Start exploring the community by discovering and adding contacts. Tap on <a className="font-bold text-sky" onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}>Explore Contacts</a> to find and connect with people. The more you connect, the richer your experience will be!
+                    <div className="text-center text-violet-950 text-base font-normal font-default w-full break-words mt-2 px-4">
+                    It looks like you haven’t connected with anyone yet! Start exploring the community by discovering and adding contacts. Tap on 
+                    <a className="font-bold text-sky hover:cursor-pointer" onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}> Explore Contacts</a> to find and connect with people. The more you connect, the richer your experience will be!
                     </div>
                     <div onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}>
-                        <div className="flex justify-center items-center mt-2 text-sky">
-                            <RiContactsFill className="w-8 h-8"/>
+                        <div className="flex justify-center items-center mt-2">
+                            <div className=" bg-sky rounded-full p-2">
+                                <RiGroupLine className="w-6 h-6 text-white"/>
+                            </div>
                         </div>
-                        <div  className="text-sky text-base font-normal font-default mt-2 text-center">
+                        <div  className="text-sky text-base font-normal font-default text-center">
                             Explore Contacts
                         </div>
                     </div>

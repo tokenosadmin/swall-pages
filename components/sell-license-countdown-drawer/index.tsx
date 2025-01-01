@@ -106,7 +106,7 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Review license Sale</Drawer.Title>
                 <Drawer.Content className="bg-purpple rounded-t-[10px] h-[70%] fixed bottom-0 left-0 right-0 px-5">
-                    <div className="text-white text-xl font-bold font-default py-2">Review license Sale</div>
+                    <div className="text-white text-xl font-bold font-default py-2">Review License Sale</div>
                     <div className="text-white text-base font-normal font-default">
                         Before proceeding, review the information to ensure everything is correct.
                     </div>
@@ -120,7 +120,7 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                             <div className="text-zinc-500 text-sm font-normal font-default">License Price ≈ $ { Math.round(price * toBeSoldPrice / SUI_MIST * 100) / 100} </div>
                             <div className="text-violet-950 text-sm font-normal font-default">{toBeSoldPrice / SUI_MIST} SUI</div>
                         </div>
-                        <div className="text-red-500 text-xs font-normal font-default">
+                        <div className="text-sky text-xs font-normal font-default">
                             Price auto-refresh {countdown} seconds
                         </div>
                         <div className="flex justify-between mt-2">
@@ -140,23 +140,11 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                             <div className="text-zinc-500 text-sm font-bold font-default">Net Amount (USD) ≈ $ { Math.round((toBeSoldPrice * price * (1 - sellProtocolFee / 100 - subjectFee / 100) / SUI_MIST) * 10000) / 10000} </div>
                             <div className="text-violet-950 text-sm font-normal font-default">{ Math.round((toBeSoldPrice * (1 - sellProtocolFee / 100 - subjectFee / 100) / SUI_MIST) * 10000) / 10000} SUI</div>
                         </div>
-                        {/* <div className="flex justify-between mt-2 pb-2">
-                            <div className="text-zinc-500 text-sm font-bold font-default">Total Deposit(SUI) </div>
-                            <div className="text-violet-950 text-sm font-normal font-default">{ Math.round((toBeSoldPrice * (1 - SELL_PROTOCOL_FEE - subjectFee) / SUI_MIST) * 10000) / 10000} SUI</div>
-                        </div> */}
-                        {/* <div className="flex justify-between mt-2">
-                            <div className="text-zinc-500 text-sm font-bold font-default">
-                                Net Amount
-                            </div>
-                            <div className="text-violet-950 text-sm font-normal font-default">
-                                { Math.round((toBeSoldPrice * (1 - SELL_PROTOCOL_FEE - MAXIMUM_SUBJECT_FEE) / SUI_MIST) * 100) / 100} - { Math.round((toBeSoldPrice * (1 - SELL_PROTOCOL_FEE - MINIMUM_SUBJECT_FEE) / SUI_MIST) * 100) / 100} SUI
-                            </div>
-                        </div>
-                        <div className="flex justify-between pb-2">
-                            <div className="text-sky text-xs font-normal font-default">
-                                ≈ { Math.round(( price * toBeSoldPrice * (1 - SELL_PROTOCOL_FEE - MAXIMUM_SUBJECT_FEE) / SUI_MIST) * 100) / 100} - { Math.round((price * toBeSoldPrice * (1 - SELL_PROTOCOL_FEE - MINIMUM_SUBJECT_FEE) / SUI_MIST) * 100) / 100} USD
-                            </div>
-                        </div> */}
+                    </div>
+                    <div className="flex flex-col gap-y-2 mt-4">
+                        <div className="text-violet-950 text-xs font-normal font-default">Note:</div>
+                        <div className="text-violet-950 text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
+                        <div className="text-violet-950 text-xs font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
                     </div>
                     <div className="flex justify-between mt-4">
                         <button className="bg-sky py-3 rounded-xl" onClick={() => onConfirm(price)}>

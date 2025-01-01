@@ -227,8 +227,8 @@ CREATE TABLE "licenses" (
     "channel_digest" TEXT NOT NULL,
     "current_address" TEXT NOT NULL,
     "owner" TEXT NOT NULL,
-    "event_id" TEXT NOT NULL,
     "channel_event_id" TEXT NOT NULL,
+    "channel_owner" TEXT NOT NULL,
     "license_id" TEXT NOT NULL,
     "channel_pool_id" TEXT NOT NULL,
     "price" TEXT NOT NULL,
@@ -448,9 +448,6 @@ CREATE UNIQUE INDEX "members_multisig_address_channel_event_id_status_key" ON "m
 
 -- CreateIndex
 CREATE UNIQUE INDEX "licenses_digest_key" ON "licenses"("digest");
-
--- CreateIndex
-CREATE UNIQUE INDEX "licenses_event_id_key" ON "licenses"("event_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "contacts_event_id_key" ON "contacts"("event_id");

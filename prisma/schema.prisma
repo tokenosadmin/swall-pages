@@ -213,8 +213,8 @@ model licenses {
   channel_digest      String
   current_address     String
   owner               String
-	event_id            String  @unique
   channel_event_id    String
+  channel_owner       String
   license_id          String  
   channel_pool_id     String
   price               String

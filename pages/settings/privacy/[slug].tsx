@@ -1,4 +1,5 @@
 import { ArrowLeftIcon, LockClosedIcon } from "@heroicons/react/24/outline"
+import { IoShieldOutline } from "react-icons/io5";
 import { DEFAULT_AVATAR, SETTINGS_PRIVACY_ROUTE, SETTINGS_ROUTE } from "const"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { useEffect, useState } from "react"
@@ -6,15 +7,12 @@ import { Drawer } from "vaul"
 import { OtpInput } from 'reactjs-otp-input';
 import { GetServerSideProps } from "next"
 import { RPID } from "lib/api/move";
-import { createNostrKV, getNostrKV } from "client/nostr"
-import { createPasskeyKV, createPasskeyRecord, getPasskeyKV } from "client/passkey"
+import { getNostrKV } from "client/nostr"
+import { getPasskeyKV } from "client/passkey"
 import { supported, create } from "@github/webauthn-json";
 import { nip19, nip21 } from "nostr-tools"
-import { customAlphabet } from 'nanoid'
-import moment from "moment"
 import { generateChallenge } from "lib/passkey"
 import RegeneratePasskeyDrawer from "components/regenerate-passkey-drawer"
-import { decryptSymmetric, encryptSymmetric } from "utils/crypto"
 import RegenerateRecoveryPinDrawer from "components/regenerate-recovery-pin-drawer"
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -186,8 +184,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingPasskey
         // setDecryptedPrivateKey('')
     }
 
-    const handleRecoveryOpen = () => {
-        setRecoveryOpen(true)
+    const handleRecoveryOpen = (state: boolean) => {
+        setRecoveryOpen(state)
         setNewPinOpen(false)
         setExistingPin('')
         setDecryptedPrivateKey('')
@@ -237,7 +235,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingPasskey
                 </div>
                 <div onClick={() => handlePasskeyOpen(true)} className="col-span-1 flex flex-col items-center    justify-center">
                     <div className="h-9 w-9 rounded-full bg-sky flex justify-center items-center">
-                        <LockClosedIcon className="w-5 h-5 text-white"/>
+                        <IoShieldOutline className="w-5 h-5 text-white"/>
                     </div>
                     <div className="text-center text-sky text-xs font-normal font-default"> Regenerate </div>
                     <div className="text-center text-sky text-xs font-normal font-default">  passkey </div>
@@ -287,7 +285,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingPasskey
                 </div>
                 <div onClick={handleRecoveryOpen} className="col-span-1 flex flex-col items-center justify-center">
                     <div className="h-9 w-9 rounded-full bg-sky flex justify-center items-center">
-                        <LockClosedIcon className="w-5 h-5 text-white"/>
+                        <IoShieldOutline className="w-5 h-5 text-white"/>
                     </div>
                     <div className="text-center text-sky text-xs font-normal font-default">Regenerate </div>
                     <div className="text-center text-sky text-xs font-normal font-default">PIN</div>

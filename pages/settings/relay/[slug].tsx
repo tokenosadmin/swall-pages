@@ -2,7 +2,7 @@ import { ArrowLeftIcon, MinusCircleIcon, PlusCircleIcon } from "@heroicons/react
 import { relaysInUseAtom, relaysRecommendedAtom } from "atoms";
 import { getInUseRelaysKV, getRecommendedRelaysKV, mutateInUseRelaysKV, mutateRecommendedRelaysKV } from "client";
 import Loading from "components/loading";
-import { DEFAULT_RELAYS } from "const";
+import { DEFAULT_RELAYS, SETTINGS_ROUTE } from "const";
 import { useAtom } from "jotai";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { storeRelays } from "local-storage";
@@ -157,7 +157,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : { session: 
     return(
         <div className="w-screen px-4">
             <div className='flex justify-between items-center mt-2'>
-                <div onClick={() => window.location.href = '/profile'} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
+                <div onClick={() => window.location.replace(`${SETTINGS_ROUTE}`)} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
                 <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Network</div>
                 <div></div>
             </div>
@@ -204,9 +204,9 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : { session: 
                                  <div  onClick={() => handleAddInUseRelay(relay)} className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
                                     <PlusCircleIcon className="w-6 h-6 text-white"/>
                                 </div> 
-                                <div onClick={() => handleRemoveRecommendedRelay(relay)} className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
+                                {/* <div onClick={() => handleRemoveRecommendedRelay(relay)} className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
                                     <MinusCircleIcon className="w-6 h-6 text-white"/>
-                                </div> 
+                                </div>  */}
                             </div>
 
                         </div>

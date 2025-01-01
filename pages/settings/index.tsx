@@ -70,26 +70,26 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
                     <WalletIcon className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Wallet</div>
                 </div>
-                <div className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
+                {/* <div className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
                     <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Notifications</div>
-                </div>
+                </div> */}
                 <div onClick={() => router.replace(`${SETTINGS_RELAY_ROUTE}`)} className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
                     <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
-                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Nework</div>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Network</div>
                 </div>
                 <div onClick={() => router.replace(`${SETTINGS_PRIVACY_ROUTE}`)} className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
                     <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
-                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Privacy</div>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Privacy & Security</div>
                 </div>
-                <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
+                {/* <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
                     <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Dark Mode</div>
-                </div>
-                <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
+                </div> */}
+                {/* <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
                     <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Report</div>
-                </div>
+                </div> */}
                 <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
                     <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">About App</div>
@@ -107,7 +107,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
                     <Dialog.Trigger asChild className="">
                         <div className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
                             <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
-                            <div className="text-sky text-base font-bold font-default group-hover:text-white">Logut</div>
+                            <div className="text-sky text-base font-bold font-default group-hover:text-white">Logout</div>
                         </div>
                     </Dialog.Trigger>
                     <Dialog.Portal>

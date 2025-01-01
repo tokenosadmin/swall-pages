@@ -22,7 +22,7 @@ export default async function handler(
     let licenseUSDPrice = request.body.licenseUSDPrice
     
     let channel = request.body.channel
-    
+    //console.log('in overviewKV channel ' + JSON.stringify(channel))
     let todayValue: any = await kvclient.get(`${todayStr}:${channel}:license:total`);
     let yesterdayValue: any = await kvclient.get(`${yesterdayStr}:${channel}:license:total`);
     //console.log('in overviewKV today ' + JSON.stringify(todayValue))
@@ -54,8 +54,8 @@ export default async function handler(
             todayMemberDecrease = yesterdayValue.todayMemberDecrease
         } 
     }
-
-        await kvclient.set(`${todayStr}:${channel}:license:total`, {licenseTotal, licenseSUIPrice, licenseUSDPrice, todayLicenseIncrease, todayLicenseDecrease});
+    //console.log('in overviewKV licenseTotal ' + licenseTotal)
+    await kvclient.set(`${todayStr}:${channel}:license:total`, {licenseTotal, licenseSUIPrice, licenseUSDPrice, todayLicenseIncrease, todayLicenseDecrease});
  
     return response.status(200).json({licenseTotal, licenseSUIPrice, licenseUSDPrice, todayLicenseIncrease, todayLicenseDecrease });
 }

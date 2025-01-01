@@ -1,5 +1,5 @@
 import { LockClosedIcon } from "@heroicons/react/24/outline";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Drawer } from "vaul"
 import { OtpInput } from 'reactjs-otp-input';
 import moment from "moment"
@@ -18,6 +18,15 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, onPasskeyOpenChange, newPasskeyNa
     const [decryptedPrivateKey, setDecryptedPrivateKey] = useState('');
     const [passkeyPinOpen, setPasskeyPinOpen] = useState(true)
     const [existingPin, setExistingPin] = useState('')
+
+    const otpInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        // Manually control focus if needed
+        if (otpInputRef.current) {
+          otpInputRef.current.blur(); // Ensure it is not focused on load
+        }
+      }, []);
 
     const handleCancel = () => {
         setExistingPin('')
@@ -141,7 +150,7 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, onPasskeyOpenChange, newPasskeyNa
                     )}
                     {passkeyPinOpen && (
                         <div>
-                            <div className="text-white text-xl font-bold font-default p-5">Your Existing PIN</div>
+                            <div className="text-white text-xl font-bold font-default p-5">Enter Your Existing PIN</div>
                             <div className="flex justify-center mt-4">
                                 <OtpInput
                                 inputStyle={{
@@ -155,7 +164,7 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, onPasskeyOpenChange, newPasskeyNa
                                 }}
                                 value={existingPin}
                                 onChange={(existingPin) => setExistingPin(existingPin)}
-                                shouldAutoFocus={true}
+                                shouldAutoFocus={false}
                                 isInputNum={true}
                                 isInputSecure={true}
                                 numInputs={6}

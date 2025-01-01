@@ -17,8 +17,8 @@ import ExploreContactInswallList from "components/explore-contact-inswall-list"
 import Loading from "components/loading"
 
 const tabs = [
-    {id: 0, name: 'In Swall'},
-    {id: 1, name: 'Not In Swall'}
+    {id: 0, name: 'Swall Network'},
+    {id: 1, name: 'Other Networks'}
 ]
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -70,6 +70,12 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile}
                     <div className="text-sky text-sm font-bold font-default leading-snug">
                         <MagnifyingGlassIcon className="w-6 h-6"/>
                      </div>
+                </div>
+                <div className="font-bold font-default text-base text-center text-violet-950">
+                    Welcome to the Nostr Community!
+                </div>
+                <div className="font-normal font-default text-base text-violet-950 px-4 break-words text-center mt-2">
+                    Join a vibrant community of over 2.5 million accounts and connect with like-minded individuals, discover new contacts, and be part of the future of social networking!
                 </div>
                 <TabGroup defaultIndex={activeIndex}>
                     <div className="w-full px-2">

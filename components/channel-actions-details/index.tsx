@@ -102,11 +102,11 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 owner: myProfile.multisig_address,
                 timestamp_ms: new Date().getTime(),
             }
-            let licenseEventTags = []
-            licenseEventTags.push(['tx_hash', tx.txDigest])
-            licenseEventTags.push(['owner', myProfile.multisig_address])
-            licenseEventTags.push(['license_id', tx.license.license_id])
-            let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
+            // let licenseEventTags = []
+            // licenseEventTags.push(['tx_hash', tx.txDigest])
+            // licenseEventTags.push(['owner', myProfile.multisig_address])
+            // licenseEventTags.push(['license_id', tx.license.license_id])
+            // let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
             let licenseCreatedData = tx.license
             let licenseBody = { 
                 pubkey: myProfile.pubkey,
@@ -114,8 +114,8 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 digest: tx.txDigest,
                 current_address: user.wallet,
                 owner: myProfile.multisig_address,
-                event_id: licenseEvent.id || '',
                 channel_event_id: channel.event_id,
+                channel_owner: channel.owner,
                 license_id: licenseCreatedData.license_id,
                 channel_pool_id: licenseCreatedData.channel_pool_id,
                 price: licenseCreatedData.price,
@@ -136,7 +136,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 multisigAddress: myProfile.multisig_address
             }
             let licenseKVBody = {
-                license: licenseDbRes && licenseDbRes.length > 1 ? licenseDbRes[1] : null,
+                license: licenseDbRes,
                 multisigAddress: myProfile.multisig_address,
                 channel_event_id: channel.event_id,
             }
@@ -152,7 +152,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
 
             let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
            // console.log(licenseChannelTotal)
-        
+            window.location.reload()
            // window.location.replace(`${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)
 
         } else {
@@ -259,7 +259,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                                 <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                     <LuBookMinus className="h-6 w-6 text-white"/>
                                 </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Sell License</div>
+                                <div className="text-sky group-hover:text-sky text-sm font-normal font-default">Sell License</div>
                             </div>
                         </div>}
             {!isCreator && isMember && !isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">

@@ -40,7 +40,7 @@ export default function ExploreContactItem( {user, myAddress, myProfile}
         let event =await raven?.sendDirectMessage(exploredProfile.creator, text)
         console.log(event)
         setInviteSent(true)
-        setInviteDrawerOpen(false)
+        //setInviteDrawerOpen(false)
     }
 
     const handleInvite = () => {
@@ -49,8 +49,7 @@ export default function ExploreContactItem( {user, myAddress, myProfile}
 
     return (
         <div className="border-b border-gray-100 pb-2">
-            <div onClick={() => {
-                router.replace(`${CONTACT_OUT_SWALL_DETAILS_ROUTE}/${exploredProfile.pubkey}`)}}  key={exploredProfile?.id} 
+            <div key={exploredProfile?.id} 
                 className="group flex justify-between px-2 gap-x-2 my-2">
                 {exploredProfile?.picture ? (
                     <div className="w-12 h-12 rounded-full">
@@ -87,6 +86,8 @@ export default function ExploreContactItem( {user, myAddress, myProfile}
                 isOpen={inviteDrawerOpen} 
                 onClose={() => setInviteDrawerOpen(false)} 
                 onConfirm={(text) => handleSendDirectMessage(text)} 
+                myProfile={myProfile}
+                inviteSent={inviteSent}
             />
         </div>)
 }   

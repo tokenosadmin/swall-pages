@@ -4,10 +4,12 @@ import { MEMBER_SUFFIX } from "const";
 import { useState , useEffect} from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { sui } from "lib/api/shinami";
+import { truncateMiddle } from "utils/truncate";
+import { getChannelKV } from "client";
 
 
-export default function WalletLicenseItem({ multisigAddress, license, price }
-    : {multisigAddress: string, license: any, price: number }) {
+export default function WalletLicenseItem({ myAddress, license, price }
+    : {myAddress: string, license: any, price: number }) {
 
     const [channel, setChannel] = useState<any>(null)
     const [currentPrice, setCurrentPrice] = useState(0)
@@ -15,20 +17,25 @@ export default function WalletLicenseItem({ multisigAddress, license, price }
     useEffect(() => {
         const getData = async () => {
             //console.log(JSON.stringify(license))
-            axios
-              .post(CHANNEL_GET_BY_EVENT_ID_API_ROUTE, { event_id: license.channel_event_id })
-              .then((res) => {
-                if (res.data) {
-                    setChannel(res.data)
-                }
-              })
-              .catch((err) => console.log(err))
+            // axios
+            //   .post(CHANNEL_GET_BY_EVENT_ID_API_ROUTE, { event_id: license.channel_event_id })
+            //   .then((res) => {
+            //     if (res.data) {
+            //         setChannel(res.data)
+            //     }
+            //   })
+            //   .catch((err) => console.log(err))
+            let channelRes = await getChannelKV(license.channel_owner, license.channel_event_id)
+            if (channelRes) {
+                setChannel(channelRes)
+            }
         }
         getData()
     }, [license]);
 
     useEffect(() => {
         const getChannelPool = async () => {
+           // console.log('in get channel pool ' + JSON.stringify(channel))
             if (channel) {
                 let channelPool: any = await sui.getObject({
                     id: channel.channel_pool_id,
@@ -41,13 +48,13 @@ export default function WalletLicenseItem({ multisigAddress, license, price }
     }, [channel])
 
     return (
-            <div key={license.event_id} className="w-44 h-auto shadow-lg">
+            <div key={license.id} className="w-44 h-auto shadow-lg">
                 <div className="w-44 h-32">
                     <img src={channel?.banner} alt="avatar" className="w-full h-full object-cover" />
                 </div>
                 <div className="flex justify-between px-2 items-center">
                     <div>
-                        <div className="text-base font-semibold font-default text-purpple">{channel?.channel_name}</div>
+                        <div className="text-base font-semibold font-default text-purpple">{ channel?.channel_name && truncateMiddle(channel?.channel_name, 18, '...')}</div>
                         <div className="text-sm font-normal font-default text-purpple">$ {Math.round(currentPrice/ SUI_MIST * price * 100) / 100} Current Price</div>
                         <div className="text-sm font-normal font-default text-purppl">$ {Math.round(license.price/ SUI_MIST * price * 100) / 100 } Bought Price</div>
                     </div>

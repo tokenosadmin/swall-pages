@@ -93,28 +93,6 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                     <div className="text-white text-base font-normal font-default">
                         Before proceeding, review the information to ensure everything is correct.
                     </div>
-                    {/* <div className="shadow-lg rounded-xl bg-white mt-4 px-4">
-                        <div className="flex justify-between py-2 border-b border-zinc-500">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Channel Name</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">{channelName}</div>
-                        </div>
-                        <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Channel Price ≈ { Math.round(price * 2 * 100) / 100} USD</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">2 SUI</div>
-                        </div>
-                        <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">0.1 SUI</div>
-                        </div>
-                        <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-normal font-default">Gas Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">0.1 SUI</div>
-                        </div>
-                        <div className="flex justify-between py-2">
-                            <div className="text-zinc-500 text-sm font-bold font-default">Total Amount ≈ { Math.round(price *  2.2 * 100) / 100} USD</div>
-                            <div className="text-violet-950 text-sm font-normal font-default">2.2 SUI</div>
-                        </div>
-                    </div> */}
                     <div className="shadow-lg rounded-xl bg-white mt-2 px-4">
                         <div className="flex justify-between py-2 border-b border-zinc-500">
                             <div className="text-zinc-500 text-sm font-normal font-default">Channel Name</div>
@@ -124,7 +102,7 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                             <div className="text-zinc-500 text-sm font-normal font-default">License Price ≈ $ { Math.round(price * toBeBoughtPrice / SUI_MIST * 100) / 100} </div>
                             <div className="text-violet-950 text-sm font-normal font-default">{toBeBoughtPrice / SUI_MIST} SUI</div>
                         </div>
-                        <div className="text-red-500 text-xs font-normal font-default">
+                        <div className="text-sky text-xs font-normal font-default">
                             Price auto-refresh {countdown} seconds
                         </div>
                         <div className="flex justify-between mt-2">
@@ -140,9 +118,11 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                             <div className="text-violet-950 text-sm font-normal font-default">{ Math.round((toBeBoughtPrice * (1 - buyProtocolFee / 100 - subjectFee / 100) / SUI_MIST) * 10000) / 10000} SUI</div>
                         </div>
                     </div>
-                    {/* <div className="text-white text-lg font-bold mt-4">
-                        Time remaining: {countdown} seconds
-                    </div> */}
+                    <div className="flex flex-col gap-y-2 mt-4">
+                        <div className="text-violet-950 text-xs font-normal font-default">Note:</div>
+                        <div className="text-violet-950 text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
+                        <div className="text-violet-950 text-xs font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
+                    </div>
                     {inbalance && <div>
                         <div className="text-red-600">Insufficient balance</div>
                         </div>}

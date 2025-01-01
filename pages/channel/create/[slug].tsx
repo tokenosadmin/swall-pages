@@ -408,11 +408,11 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                 owner: myAddress,
                 timestamp_ms: new Date().getTime(),
             }
-            let licenseEventTags = []
-            licenseEventTags.push(['tx_hash', tx.txDigest])
-            licenseEventTags.push(['owner', myAddress])
-            licenseEventTags.push(['license_id', tx.license.license_id])
-            let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
+            // let licenseEventTags = []
+            // licenseEventTags.push(['tx_hash', tx.txDigest])
+            // licenseEventTags.push(['owner', myAddress])
+            // licenseEventTags.push(['license_id', tx.license.license_id])
+            // let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
             let licenseCreatedData = tx.license
             let licenseBody = { 
                 pubkey: nostr.pub,
@@ -420,8 +420,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                 channel_digest: tx.txDigest,
                 current_address: user.wallet,
                 owner: myAddress,
-                event_id: licenseEvent.id || '',
                 channel_event_id: channelEvent.id,
+                channel_owner: myAddress,
                 license_id: licenseCreatedData.license_id,
                 channel_pool_id: licenseCreatedData.channel_pool_id,
                 license_meta_id: licenseCreatedData.license_meta_id,
@@ -439,7 +439,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
             }
             let licenseDbRes = await fetchPost(`${API_HOST}${LICENSE_BUY_MUTATEDB_API_ROUTE}`, licenseBody)
             let licenseKVBody = {
-                license: licenseDbRes && licenseDbRes.length > 1 ? licenseDbRes[1] : null,
+                license: licenseDbRes,
                 multisigAddress: myAddress,
                 channel_event_id: channelEvent.id,
             }

@@ -1,7 +1,7 @@
 import axios from "axios"
 import { useRouter } from "next/router"
 import { CHANNEL_SUFFIX, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, CONTACT_UNFOLLOW_API_ROUTE, LICENSE_SUFFIX, MEMBER_SUFFIX, PROFILE_GET_BY_EVENT_ID_API_ROUTE, PROFILE_GET_BY_MULTISIG_ADDRESS_API_ROUTE, TOTAL_KV_API_ROUTE } from "const"
-import { useEffect, useState } from "react"
+import { use, useEffect, useState } from "react"
 import { truncate, truncateMiddle } from "utils/truncate"
 import { FaBookmark } from "react-icons/fa"
 import { fetchPost, getContactByAddressIdentifier, getProfileKV } from "client"
@@ -9,17 +9,19 @@ import { FaRegBookmark } from "react-icons/fa"
 import { useAtom } from "jotai"
 import { ravenAtom } from "atoms"
 import { getNostrKV } from "client/nostr"
+import ContactChannelsListItem from "components/contact-channels-item"
+import ContactFollowDrawer from "components/contact-follow-drawer"
+import ContactUnFollowDrawer from "components/contact-unfollow-drawer"
 
 
 export default function ExploreContactInswallItem ({exploredProfile, myAddress, myProfile, user}
     : {exploredProfile: any, myAddress: string, myProfile: any, user: any}) {
 
     const router = useRouter()
-    const [profile, setProfile] = useState<any>(null)
     const [loading, setLoading] = useState<boolean>(false)
     const [following, setFollowing] = useState<any>(null)
-    //const [nostr, setNostr] = useState<any>(null)
-   // const [followerProfile, setFollowerProfile] = useState<any>(null)
+    const [followOpen, setFollowOpen] = useState(false)
+    const [unfollowOpen, setUnfollowOpen] = useState(false)
     const [raven] = useAtom(ravenAtom)
 
     // TODO: add unfollow
@@ -93,6 +95,7 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
         }
         let contactRes = await fetchPost(`${CONTACT_FOLLOW_API_ROUTE}`, contact)
         setFollowing(true)
+        setFollowOpen(false)
     }
 
 
@@ -132,34 +135,15 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
         setLoading(false)
     }, [])
 
+    const onFollowOpenChange = (status: boolean) => {
+        setFollowOpen(status)
+    }
+
+    const onUnfollowOpenChange = (status: boolean) => {
+        setUnfollowOpen(status)
+    }
+
     return (
-        // <div onClick={() => {
-        //     router.replace(`${CONTACT_IN_SWALL_DETAILS_ROUTE}/${exploredProfile.multisig_address}`)}} key={exploredProfile.pubkey} 
-        //     className="group flex justify-between p-2 gap-x-2 my-2 border-b border-gray-200 w-full">
-        //     <div className="w-12 h-12 rounded-full group-hover:bg-zinc-500">
-        //         <img src={exploredProfile.avatar} alt="profile" className="w-full h-full rounded-full" />
-        //     </div>
-        //     <div className="w-4/5">
-        //         <div className="flex justify-between">
-        //             <div className="text-base font-bold font-default">{truncateMiddle(exploredProfile.full_name, 16, '...')}</div>
-        //             <div className="">in swall</div>
-        //         </div>
-        //         <div className="flex justify-between gap-x-4">
-        //             <div>
-        //                 <span className="font-bold text-xs text-purpple font-default pr-1">{channelTotal}</span>
-        //                 <span className="font-normal text-xs text-purpple font-default">channels</span>
-        //             </div>
-        //             <div>
-        //                 <span className="font-bold text-xs text-purpple font-default pr-1">{memberTotal}</span>
-        //                 <span className="font-normal text-xs text-purpple font-default">members</span>
-        //             </div>
-        //             <div>
-        //                 <span className="font-bold text-xs text-purpple font-default pr-1">{licenseTotal}</span>
-        //                 <span className="font-normal text-xs text-purpple font-default">licenses</span>
-        //             </div>
-        //         </div>
-        //     </div>
-        // </div>
         // TODO: add click to show 
     <div className="border-b border-gray-100 pb-2">
         <div onClick={() => {router.replace(`${CONTACT_SWALL_DETAILS_ROUTE}/${exploredProfile.pubkey}/${exploredProfile.multisig_address}`)}} key={exploredProfile.pubkey} 
@@ -184,18 +168,27 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
                 </div>
                 <div className="text-sm text-sky">chat</div>
             </div> */}
-            {!following && <div onClick={handleFollowClick} className="border border-sky rounded-3xl px-2 py-1 flex gap-x-2 items-center">
-                <div className="w-4 h-4 text-sky">
-                    <FaRegBookmark />
+            {!following &&
+            <>
+                <div onClick={() => setFollowOpen(true)} className="border border-sky rounded-3xl px-2 py-1 flex gap-x-2 items-center">
+                    <div className="w-4 h-4 text-sky">
+                        <FaRegBookmark />
+                    </div>
+                    <div className="text-sm text-sky">follow</div>
                 </div>
-                <div className="text-sm text-sky">follow</div>
-            </div>}
-            {following && <div onClick={handleUnFollowClick} className="border border-sky rounded-3xl px-2 py-1 flex gap-x-2 items-center">
-                <div className="w-4 h-4 text-sky">
-                    <FaBookmark />
+                <ContactFollowDrawer followOpen={followOpen} onFollowOpenChange={onFollowOpenChange} onFollowConfirm={handleFollowClick}/>
+            </>}
+            {following && 
+            <>
+                <div onClick={() => setUnfollowOpen(true)} className="border border-sky rounded-3xl px-2 py-1 flex gap-x-2 items-center">
+                    <div className="w-4 h-4 text-sky">
+                        <FaBookmark />
+                    </div>
+                    <div className="text-sm text-sky">unfollow</div>
                 </div>
-                <div className="text-sm text-sky">unfollow</div>
-            </div>}
+                <ContactUnFollowDrawer unfollowOpen={unfollowOpen} onUnfollowChange={onUnfollowOpenChange} onUnfollowConfirm={handleUnFollowClick}/>
+            </>
+            }
         </div>
     </div>
     )

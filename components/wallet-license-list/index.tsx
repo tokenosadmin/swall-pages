@@ -19,8 +19,8 @@ import Loading from "components/loading";
 // ]
 
 
-export default function WalletLicenseList({ multisigAddress, licenseSelected, onLicenseSelect, price }
-    : {multisigAddress: string, licenseSelected: any, onLicenseSelect: (license: any) => void, price: number}) {
+export default function WalletLicenseList({ myAddress, licenseSelected, onLicenseSelect, price }
+    : {myAddress: string, licenseSelected: any, onLicenseSelect: (license: any) => void, price: number}) {
     const [licenses, setLicenses] = useState<any[]>([]);
     const [hasMore, setHasMore] = useState(true);
     const [page, setPage] = useState(2);
@@ -28,7 +28,7 @@ export default function WalletLicenseList({ multisigAddress, licenseSelected, on
   
     const fetchMoreData = () => {
         axios
-            .post(`${WALLET_LICENSES_API_ROUTE}`, { multisigAddress: multisigAddress, currentPage: page, pageSize: 20 })
+            .post(`${WALLET_LICENSES_API_ROUTE}`, { multisigAddress: myAddress, currentPage: page, pageSize: 20 })
             .then((res) => {
           //setItems(res.data)
             if (res.data.length === 0) {
@@ -49,7 +49,7 @@ export default function WalletLicenseList({ multisigAddress, licenseSelected, on
     useEffect(() => {
         const getData = async () => {
             axios
-                .post(`${WALLET_LICENSES_API_ROUTE}`, { multisigAddress: multisigAddress, currentPage: 1, pageSize: 20 })
+                .post(`${WALLET_LICENSES_API_ROUTE}`, { multisigAddress: myAddress, currentPage: 1, pageSize: 20 })
                 .then((res) => {
             //setItems(res.data)
                 if (res.data.length === 0) {
@@ -63,7 +63,7 @@ export default function WalletLicenseList({ multisigAddress, licenseSelected, on
 
         }
         getData();
-    }, [multisigAddress]);
+    }, [myAddress]);
   
     if (loading) {
       return <Loading text="Loading licenses..." />
@@ -85,13 +85,13 @@ export default function WalletLicenseList({ multisigAddress, licenseSelected, on
                 loader={loading && <Loading text="Loading"/>}
                 endMessage={
                     <p style={{ textAlign: 'center' }}>
-                        <b>no more data</b>
+                        {/* <b>no more data</b> */}
                     </p>
                 }
             >
                 <RadioGroup.Root value={licenseSelected} onValueChange={handleLicenseChange} className="grid grid-cols-2 gap-4">
                     {licenses && licenses.map(license => (
-                        <WalletLicenseItem key={license.id} multisigAddress={multisigAddress} license={license} price={price} />
+                        <WalletLicenseItem key={license.id} myAddress={myAddress} license={license} price={price} />
                         )
                     )}
                 </RadioGroup.Root>

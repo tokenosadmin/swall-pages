@@ -66,7 +66,7 @@ const ContactChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
         loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
-            <b>no more data</b>
+            {/* <b>no more data</b> */}
             </p>}
         >
             <div className="grid grid-cols-3 gap-x-2 gap-y-4 mt-4 w-screen">
