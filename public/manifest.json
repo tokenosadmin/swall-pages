@@ -3,13 +3,13 @@
   "short_name": "Swall",
   "icons": [
     {
-      "src": "/images/swall.png",
+      "src": "/images/logo.png",
       "sizes": "512x512",
       "type": "image/png"
     }
   ],
   "theme_color": "#FFFFFF",
-  "background_color": "#FFFFFF",
+  "background_color": "#e5e900",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
