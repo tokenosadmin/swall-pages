@@ -162,7 +162,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                                         <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
                                                     </div>
                                                 </div>}
-                                                <div className="py-2">
+                                                <div className="py-4">
                                                     <Carousel responsive={responsive} renderDotsOutside={true}
                                                         showDots={true} swipeable
                                                         itemClass="">
@@ -224,14 +224,6 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                                 ))}
                                             </TabPanels>
                                         </TabGroup>
-                                        {/* <div className="text-violet-950 text-base font-bold font-default px-4 mt-4">Members(Last 30 Days)</div>
-                                        <div className="flex flex-col h-auto px-2 overflow-scroll">
-                                            <ChannelOverviewMemberList myAddress={myAddress}/>
-                                        </div>
-                                        <div className="text-violet-950 text-base font-bold font-default px-4 mt-4">Licenses(Last 30 Days)</div>
-                                        <div className="flex flex-col h-auto px-2 overflow-scroll">
-                                            <ChannelOverviewLicenseList myAddress={myAddress}/>
-                                        </div> */}
                                     </div>}
                                     {myChannel && <div className="pb-20">
                                         <MyChannelsList myAddress={myAddress}/>
@@ -240,28 +232,19 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                 }
                                 {tab.id == 1 && (
                                     <div className="flex flex-col h-auto px-2 overflow-auto pb-20">
-                                        {/* <div className='pb-8 relative px-2 w-screen mt-2 bg-yellow'>
-                                            <Carousel responsive={responsive} renderDotsOutside={true} 
-                                                showDots={true} swipeable
-                                                itemClass="">
-                                                {items && items.length > 0 && items.map((i: any) => (
-                                                    <ChannelCarouselGrid key={i.id} channel={i} myAddress={myAddress}/>
-                                                ))}
-                                            </Carousel>
-                                        </div> */}
                                         {exploreItems && exploreItems.length > 0 ? 
                                             <div className='pb-8 relative px-2 w-screen h-[340px] bg-yellow'>
-                                                {exploreItems && exploreItems.length > 1 && <div onClick={() => window.location.replace(`${CHANNEL_MYCHANNELS_ROUTE}`)} 
-                                                className="flex justify-between items-center gap-x-1 p-2">
-                                                    {/* <div>
-                                                        <div className="text-base font-default text-violet-950">Recent</div>
-                                                    </div> */}
-                                                    {/* <>
-                                                        <Link href={CHANNEL_MYCHANNELS_ROUTE} className="text-sky hover:text-sky/50 text-base font-default">View All</Link>
+                                                <div
+                                                className="flex justify-between items-center py-1">
+                                                    <div>
+                                                        <div className="text-base font-bold font-default text-violet-950">Recent</div>
+                                                    </div>
+                                                    {/* <div className="flex items-center gap-x-1">
+                                                        <div onClick={() => setMyChannel(true)} className="text-sky hover:text-sky/80 text-base font-default cursor-pointer">View All</div>
                                                         <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
-                                                    </> */}
-                                                </div>}
-                                                <div className="py-6">
+                                                    </div> */}
+                                                </div>
+                                                <div className="py-4">
                                                     <Carousel responsive={responsive} renderDotsOutside={true}
                                                         showDots={true} swipeable
                                                         itemClass="">
@@ -269,7 +252,6 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                                             <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
                                                         ))}
                                                     </Carousel>
-
                                                 </div>
                                             </div>
                                             : 

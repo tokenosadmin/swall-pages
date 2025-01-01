@@ -19,7 +19,7 @@ export default function App({ Component, pageProps }: AppProps) {
                     name="viewport"
                     content="width=device-width,initial-scale=1 viewport-fit=cover"
                     />
-                    <link rel="mask-icon" href="/images/swall.png" color="#FFFFFF" />
+                    <link rel="mask-icon" href="/images/logo.png" color="#e5e900" />
                     <link rel="shortcut icon" href="/favicon.ico" />
                     <meta name="theme-color" content="#ffffff" />
                     <meta name="description" content="User controlled social netowrk" />

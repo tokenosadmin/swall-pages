@@ -11,6 +11,7 @@ import Loading from "components/loading";
 import axios from "axios";
 import moment from "moment-timezone";
 import Link from "next/link";
+import InfiniteScroll from "react-infinite-scroll-component";
 
 export default function Test() {
 
@@ -31,7 +32,10 @@ export default function Test() {
         minutes: 0,
         seconds: 0
     });
-
+    const [cursor, setCursor] = useState<string>('0');
+    const [hasMore, setHasMore] = useState<boolean>(true);
+    const [dms, setDms] = useState<any[]>([]);
+    const [loading, setLoading] = useState<boolean>(false);
    // const NETWORK: NetworkName = 'testnet';
     const msAddress = '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'
 
@@ -165,35 +169,104 @@ export default function Test() {
         setResult(res)
     }
 
+    const fetchMoreData = async () => {
+        console.log('in test fetchMoreData ' + cursor)
+        if (cursor === '0') {
+            return
+        }
+        // axios
+        //   .post("/api/dm/getMyDMsKV", { cursor: cursor, count: 2 })
+        //   .then((res: any) => {
+        //     //setItems(res.data)
+        //     // if (res.data[0] === '0') {
+        //     //   setHasMore(false);
+        //     // }  else {
+        //         console.log('in test fetchMoreData ' + JSON.stringify(res.data[1]))
+        //         setCursor(res.data[0])
+        //         let newDms = []
+        //         if (res.data[1] && res.data[1].length > 0) {
+        //             for (let i = 0; i < res.data[1].length; i++) {
+        //                 let dm = res.data[1][i]
+        //                 newDms.push(dm)
+        //                 console.log('in test fetchMoreData ' + dm)
+        //             }
+        //         }
+        //         console.log('in test fetchMoreData ' + newDms)
+        //         setDms((prevItems) => [...prevItems, ...newDms]);
+        //     //}
+        //   })
+        //   .catch((err) => console.log(err));
+        let res = await fetchPost("/api/dm/getMyDMsKV", { cursor: cursor, count: 2 })
+        console.log('in test fetchMoreData ' + JSON.stringify(res))
+        setCursor(res[0])
+        let newDms = []
+        if (res[1] && res[1].length > 0) {
+            for (let i = 0; i < res[1].length; i++) {
+                let dm = res[1][i]
+                let value = await fetchPost("/api/getValueByKey", { key: dm })
+                newDms.push(value)
+                //console.log('in test useEffect ' + dm)
+            }
+        }
+        setDms((prevItems) => [...prevItems, ...newDms]);
+
+          setLoading(false)
+        // setPage((prevPage) => prevPage + 1);
+      };
+
     useEffect(() => {
         const getData = async () => {
-            let res = await getProfileKV('0xe7501fd1eed001954a5397c43d79cc5ae826ba0c357d03afde2945fd5d93fed8')
-            setProfile(res)
+            let res = await fetchPost("/api/dm/getMyDMsKV", {cursor: '0', count: 4})
+            console.log('in test useEffect ' + JSON.stringify(res))
+            if (res && res.length === 2) {
+                console.log('in test useEffect ' + res[0])
+                console.log('in test useEffect ' + res[1])
+                setCursor(res[0])
+                let newDms = []
+                if (res[1] && res[1].length > 0) {
+                    for (let i = 0; i < res[1].length; i++) {
+                        let dm = res[1][i]
+                        let value = await fetchPost("/api/getValueByKey", { key: dm })
+                        newDms.push(value)
+                        //console.log('in test useEffect ' + dm)
+                    }
+                }
+                setDms((prevItems) => [...prevItems, ...newDms]);
+            }
+            setLoading(false)
         }
         getData()
-    }, [])
+    }, [])  
 
-    useEffect(() => {
-        const calculateCountdown = () => {
-            const futureDate = moment('2024-12-15');
-            const now = moment();
-            setCountdown({
-                days: futureDate.diff(now, 'days'),
-                hours: futureDate.diff(now, 'hours') % 24,
-                minutes: futureDate.diff(now, 'minutes') % 60,
-                seconds: futureDate.diff(now, 'seconds') % 60
-            });
-        };
+    // useEffect(() => {
+    //     const getData = async () => {
+    //         let res = await getProfileKV('0xe7501fd1eed001954a5397c43d79cc5ae826ba0c357d03afde2945fd5d93fed8')
+    //         setProfile(res)
+    //     }
+    //     getData()
+    // }, [])
 
-        // Initial calculation
-        calculateCountdown();
+    // useEffect(() => {
+    //     const calculateCountdown = () => {
+    //         const futureDate = moment('2024-12-15');
+    //         const now = moment();
+    //         setCountdown({
+    //             days: futureDate.diff(now, 'days'),
+    //             hours: futureDate.diff(now, 'hours') % 24,
+    //             minutes: futureDate.diff(now, 'minutes') % 60,
+    //             seconds: futureDate.diff(now, 'seconds') % 60
+    //         });
+    //     };
 
-        // Update every second
-        const interval = setInterval(calculateCountdown, 1000);
+    //     // Initial calculation
+    //     calculateCountdown();
 
-        // Cleanup interval on component unmount
-        return () => clearInterval(interval);
-    }, []);
+    //     // Update every second
+    //     const interval = setInterval(calculateCountdown, 1000);
+
+    //     // Cleanup interval on component unmount
+    //     return () => clearInterval(interval);
+    // }, []);
 
     return <div>
 
@@ -231,6 +304,30 @@ export default function Test() {
             router.push('/navigation')
         }}>Navigation</button>
         <Link href="/navigation" className="mt-4">NavigationLink</Link>
+        {dms && dms.length > 0 ? dms.map(dm => (
+            <div>{dm}</div>
+        )) :<div className="text-center text-purpple mt-2">No dms yet....</div>}
+        {cursor !== '0' && <button onClick={fetchMoreData}>Fetch More</button>}
+
+        {/* <InfiniteScroll
+        dataLength={dms.length}
+        next={fetchMoreData}
+        hasMore={hasMore}
+        loader={loading && <Loading text="Loading"/>}
+        endMessage={
+            <p style={{ textAlign: 'center' }}>
+            <b>no more data</b>
+            </p>}
+        >
+            <div
+                role="list"
+                className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
+            >
+                {dms && dms.length > 0 ? dms.map(dm => (
+                    <div>{dm}</div>
+                )) :<div className="text-center text-purpple mt-2">No channels yet....</div>}
+            </div>
+        </InfiniteScroll> */}
         {/* <div className="mt-4">
             <h3>Timezone Information:</h3>
             <div>Local Timezone: {moment.tz.guess()}</div>

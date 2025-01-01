@@ -128,7 +128,7 @@ export default withZkLoginSessionRequired( ({ owner, channel }
             </div> */}
             
         </div>
-        <BottomNav index={1} user={null} />
+        <BottomNav index={2} user={null} />
     </>
     )
 })
