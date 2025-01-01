@@ -1,5 +1,6 @@
 import { checkMultisigExists } from "client";
 import { getMultisigKV } from "client/multisig";
+import Loading from "components/loading";
 import { CHANNEL_CREATE_ROUTE, CHAT_MY_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
@@ -29,7 +30,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     
     return (
         <div>
-            <h1>Loading Channel</h1>
+            <Loading text="Loading" />
         </div>
     )
 })
