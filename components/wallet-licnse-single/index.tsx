@@ -4,7 +4,7 @@ import { fetchPost, getChannelKV } from "client";
 import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, SUI_MIST } from "const";
 import { sui } from "lib/api/shinami";
 import { useEffect, useState } from "react";
-import { truncateMiddle } from "utils/truncate";
+import { truncate, truncateMiddle } from "utils/truncate";
 
 
 export default function WalletLicenseSingle({ licenseSelected, licenseToBeSold, onLicenseChange, price }
@@ -56,7 +56,7 @@ export default function WalletLicenseSingle({ licenseSelected, licenseToBeSold, 
                 </div>
                 <div className="flex justify-between px-2 items-center">
                     <div>
-                        <div className="text-base font-semibold font-default text-purpple">{channel?.channel_name && truncateMiddle(channel?.channel_name, 18, '...')}</div>
+                        <div className="text-base font-semibold font-default text-purpple">{channel && channel.channel_name && truncate(channel.channel_name, 18)}</div>
                         <div className="text-sm font-normal font-default text-purpple">$ {Math.floor(currentPrice / SUI_MIST * 100 * price) / 100} Current Price</div>
                         <div className="text-sm font-normal font-default text-purppl">$ {Math.floor(licenseToBeSold?.price * 100 * price / SUI_MIST) / 100} Bought Price</div>
                     </div>

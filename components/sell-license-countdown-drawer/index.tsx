@@ -105,7 +105,7 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                 <Drawer.Portal>
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Review license Sale</Drawer.Title>
-                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[70%] fixed bottom-0 left-0 right-0 px-5">
+                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[80%] fixed bottom-0 left-0 right-0 px-5">
                     <div className="text-white text-xl font-bold font-default py-2">Review License Sale</div>
                     <div className="text-white text-base font-normal font-default">
                         Before proceeding, review the information to ensure everything is correct.
@@ -142,9 +142,9 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                         </div>
                     </div>
                     <div className="flex flex-col gap-y-2 mt-4">
-                        <div className="text-violet-950 text-xs font-normal font-default">Note:</div>
-                        <div className="text-violet-950 text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
-                        <div className="text-violet-950 text-xs font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
+                        <div className="text-white text-xs font-normal font-default">Note:</div>
+                        <div className="text-white text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
+                        <div className="text-white text-xs font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
                     </div>
                     <div className="flex justify-between mt-4">
                         <button className="bg-sky py-3 rounded-xl" onClick={() => onConfirm(price)}>

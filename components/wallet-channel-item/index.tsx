@@ -1,6 +1,7 @@
 import axios from "axios";
 import { MEMBER_CHANNEL_TOTAL_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE } from "const";
 import { useEffect, useState } from "react";
+import { truncate } from "utils/truncate";
 
 export default function WalletChannelItem({multisigAddress, channel}
     : {multisigAddress: string, channel: any}) {
@@ -37,7 +38,7 @@ export default function WalletChannelItem({multisigAddress, channel}
                 : <div className="w-full h-full bg-yellow"></div>}
             </div>
 
-            <div className="text-base font-semibold font-default text-purpple">{channel.channel_name}</div>
+            <div className="text-base font-semibold font-default text-purpple">{channel && channel.channel_name && truncate(channel.channel_name, 18)}</div>
             <div className="text-sm font-normal font-default text-purpple">{memberTotal} members</div>
             <div className="text-sm font-normal font-default text-purppl">{licenseTotal} licenses</div>
         </div>
