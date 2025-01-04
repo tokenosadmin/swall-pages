@@ -1,10 +1,13 @@
 import { BellIcon, WalletIcon } from "@heroicons/react/24/outline";
+import { AiOutlineGlobal } from "react-icons/ai";
+import { IoLockClosedOutline, IoFlagOutline, IoCubeOutline, 
+    IoHelpCircleOutline, IoLogOutOutline, IoDocumentTextOutline } from "react-icons/io5";
 import * as Dialog from '@radix-ui/react-dialog';
 import { getProfileKV } from "client";
 import { getMultisigKV } from "client/multisig";
 import Loading from "components/loading";
 import BottomNav from "components/nav/BottomNav";
-import { CONTACT_SWALL_DETAILS_ROUTE, PROFILE_DETAILS_ROUTE, SETTINGS_PRIVACY_ROUTE, SETTINGS_RELAY_ROUTE, WALLET_HOME_ROUTE } from "const";
+import { PROFILE_DETAILS_ROUTE, SETTINGS_PRIVACY_ROUTE, SETTINGS_RELAY_ROUTE, WALLET_HOME_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -15,7 +18,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     const [isOpen, setIsOpen] = useState(false);
     const router = useRouter()
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
-    const [toProfile, setToProfile] = useState<any>(null)
+    const [profile, setProfile] = useState<any>(null)
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
@@ -25,10 +28,10 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
                 let myAddress = await getMultisigKV(user.wallet)
                 let profile = await getProfileKV(myAddress)
                 if (profile) {
-                    setToProfile(profile)
+                    setProfile(profile)
                 }
             }
-            console.log(toProfile)
+            console.log(profile)
             setLoading(false)
         }
         getData()
@@ -48,25 +51,25 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
     return (
         <div className="pb-20">
             <div className="text-center text-sky text-lg font-bold font-default leading-snug mt-2">Settings</div>
-            <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${toProfile?.multisig_address}`)} 
+            <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${profile?.multisig_address}`)} 
                 className="flex items-center justify-between bg-yellow p-2 mt-4">
                 <div className="flex gap-x-4 items-center"> 
                     <div className="w-12 h-12 rounded-full border border-white bg-zinc-200">
-                        <img src={toProfile?.avatar} alt="profile" className="w-full h-full rounded-full" />
+                        <img src={profile?.avatar} alt="profile" className="w-full h-full rounded-full" />
                     </div>
                     <div className="flex flex-col">
                         <div className="text-violet-950 text-base font-bold font-['Roboto'] leading-tight">
-                            {toProfile?.full_name}
+                            {profile?.full_name}
                         </div>
                         <div className="text-violet-950 text-sm font-normal font-default leading-tight">
-                            {toProfile?.status || 'No status'}
+                            {profile?.status || 'No status'}
                         </div>
                     </div>
                 </div>
                 <div className="w-8 h-8 text-violet-950 flex items-center justify-center"><LuChevronRight/></div>  
             </div>
             <div className="flex flex-col gap-y-3 px-4 mt-2">
-                <div onClick={() => window.location.replace(WALLET_HOME_ROUTE)} className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
+                <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${profile?.multisig_address}`)} className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
                     <WalletIcon className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Wallet</div>
                 </div>
@@ -74,12 +77,12 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
                     <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Notifications</div>
                 </div> */}
-                <div onClick={() => router.replace(`${SETTINGS_RELAY_ROUTE}`)} className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
-                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                <div onClick={() => router.replace(`${SETTINGS_RELAY_ROUTE}/${profile?.multisig_address}`)} className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
+                    <AiOutlineGlobal className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Network</div>
                 </div>
-                <div onClick={() => router.replace(`${SETTINGS_PRIVACY_ROUTE}`)} className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
-                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                <div onClick={() => router.replace(`${SETTINGS_PRIVACY_ROUTE}/${profile?.multisig_address}`)} className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
+                    <IoLockClosedOutline className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Privacy & Security</div>
                 </div>
                 {/* <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
@@ -87,46 +90,48 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Dark Mode</div>
                 </div> */}
                 {/* <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
-                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <IoFlagOutline className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Report</div>
                 </div> */}
                 <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
-                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <IoCubeOutline className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">About App</div>
                 </div>
                 <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
-                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <IoHelpCircleOutline className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Help Center</div>
                 </div>
                 <div className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
-                    <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                    <IoDocumentTextOutline className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Terms of Use</div>
                 </div>
                 <Dialog.Root open={isOpen} onOpenChange={setIsOpen} >
-
                     <Dialog.Trigger asChild className="">
                         <div className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
-                            <BellIcon className="h-6 w-6 text-sky group-hover:text-white"/>
+                            <IoLogOutOutline className="h-6 w-6 text-sky group-hover:text-white"/>
                             <div className="text-sky text-base font-bold font-default group-hover:text-white">Logout</div>
                         </div>
                     </Dialog.Trigger>
                     <Dialog.Portal>
                         <Dialog.Overlay className="bg-gray-100 data-[state=open]:animate-overlayShow fixed inset-0" />
                         <Dialog.Content onPointerDownOutside={(event) => event.preventDefault()} className='bg-purpple rounded-2xl data-[state=open]:animate-contentShow fixed right-[20%] left-[20%] top-[30%]'>
-                            <Dialog.Title className="text-center text-white text-lg font-semibold font-default">
+                            <Dialog.Title className="text-center text-white text-lg font-semibold font-default pt-2">
                                 Logout
                             </Dialog.Title>
-                            <Dialog.Description className="text-white text-xs font-normal font-default px-4">
+                            <Dialog.Description className="text-white text-sm font-normal font-default px-4 py-2">
                                 Ready to take a break? Logging out will send you back to the login screen. See you soon! 
                             </Dialog.Description>
-                            <div className="grid grid-cols-2 mt-2 border-t-2 border-white py-4">
-                                <div onClick={logout} className="border-r-2 border-white flex justify-center">
-                                    <button className="text-white text-base font-bold font-default">Confirm</button>
+                            <div className="grid grid-cols-2 mt-2 border border-t border-white">
+                                <div onClick={logout} className="flex justify-center">
+                                    <div className="py-2">
+                                        <button className="text-white text-base font-bold font-default foucus:outline-none">Confirm</button>
+                                    </div>
                                 </div>
-                                <div onClick={() => setIsOpen(false)} className="border-l-2 border-white flex justify-center">
-                                    <button className="text-white text-base font-bold font-default">Cancel</button>
+                                <div className="border-l border-white py-2" onClick={() => setIsOpen(false)} >
+                                    <div className="flex justify-center">
+                                        <button className="text-white text-base font-bold font-default">Cancel</button>
+                                    </div>
                                 </div>
-                                
                             </div>
                         </Dialog.Content>
                     </Dialog.Portal>

@@ -10,6 +10,7 @@ import { GetServerSideProps } from "next";
 import { useEffect, useState } from "react";
 import { PiPlanet } from "react-icons/pi";
 import { RelayDict } from "types";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
 
 
 
@@ -161,68 +162,70 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : { session: 
                 <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Network</div>
                 <div></div>
             </div>
-                <div className="text-violet-950 text-base font-bold font-default mt-2">Relays</div>
-                <div className="text-zinc-500 text-sm font-normal font-default">You haven’t set up any relays yet. We’ve connected you to some default ones. To personalize your experience, select your preferred relays from the list below.</div>
-                {defaultRelays.length > 0 && defaultRelays.map((relay: any) => (
-                    <div key={relay} className="border-b border-violet-200 pb-2 mt-2">
-                        <div className="flex justify-between items-center">
-                            <div className="text-violet-950 text-sm font-default flex items-center gap-2">
-                                <PiPlanet className="w-6 h-6"/>
-                                <div className="text-violet-950 text-base font-default">{relay}</div>
-                            </div>
-                            <div className="text-violet-950 text-base font-default">
-                            
-                            </div>
-
+            <div className="text-violet-950 text-base font-bold font-default mt-2">Relays</div>
+            <div className="text-zinc-500 text-sm font-normal font-default">You haven’t set up any relays yet. We’ve connected you to some default ones. To personalize your experience, select your preferred relays from the list below.</div>
+            {defaultRelays.length > 0 && defaultRelays.map((relay: any) => (
+                <div key={relay} className="border-b border-violet-200 pb-2 mt-2">
+                    <div className="flex justify-between items-center">
+                        <div className="text-violet-950 text-sm font-default flex items-center gap-2">
+                            <PiPlanet className="w-6 h-6"/>
+                            <div className="text-violet-950 text-base font-default">{relay}</div>
                         </div>
-                    </div>
-                ))}
-                {inUseRelays.length > 0 && inUseRelays.map((relay: any) => (
-                    <div key={relay} className="border-b border-violet-200 pb-2 mt-2">
-                        <div className="flex justify-between items-center">
-                            <div className="text-violet-950 text-sm font-default flex items-center gap-2">
-                                <PiPlanet className="w-6 h-6"/>
-                                <div className="text-violet-950 text-base font-default">{relay}</div>
-                            </div>
-                            <div onClick={() => handleRemoveInUseRelay(relay)} className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
-                                <MinusCircleIcon className="w-6 h-6 text-white"/>
-                            </div> 
-
-                        </div>
-                    </div>
-                ))}
-                <div className="text-violet-950 text-base font-bold font-default mt-2">Recommended Relays</div>
-                {relaysRecommended && Object.keys(relaysRecommended).map((relay: any) => (
-                    <div key={relay} className="border-b border-violet-200 pb-2">
+                        <div className="text-violet-950 text-base font-default">
                         
-                        <div className="flex justify-between items-center">
-                            <div className="text-violet-950 text-sm font-default flex items-center gap-2">
-                                <PiPlanet className="w-6 h-6"/>
-                                {relay}
-                            </div>
-                            <div className="flex items-center gap-2">
-                                 <div  onClick={() => handleAddInUseRelay(relay)} className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
-                                    <PlusCircleIcon className="w-6 h-6 text-white"/>
-                                </div> 
-                                {/* <div onClick={() => handleRemoveRecommendedRelay(relay)} className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
-                                    <MinusCircleIcon className="w-6 h-6 text-white"/>
-                                </div>  */}
-                            </div>
-
                         </div>
-                    </div>
-                ))}
-                <div className="mt-4">
-                    <div className="text-violet-950 text-base font-bold font-default">Activate Relay Connection</div>
-                    <div className="mt-2 px-10">
-                        <input value={newRelay} onChange={handleChange} type="text" placeholder="Add a relay" className="w-full px-3.5 py-2.5 bg-zinc-500/30 rounded-lg shadow border p-2 text-violet-950 text-sm font-default" />
-                    </div>
-                    <div onClick={handleConnect} className="mt-2 px-10">
-                        <button className="bg-sky w-full text-white font-bold text-base font-default rounded-lg p-2">
-                            Connect
-                        </button>
+
                     </div>
                 </div>
+            ))}
+            {inUseRelays.length > 0 && inUseRelays.map((relay: any) => (
+                <div key={relay} className="border-b border-violet-200 pb-2 mt-2">
+                    <div className="flex justify-between items-center">
+                        <div className="text-violet-950 text-sm font-default flex items-center gap-2">
+                            <PiPlanet className="w-6 h-6"/>
+                            <div className="text-violet-950 text-base font-default">{relay}</div>
+                        </div>
+                        <div onClick={() => handleRemoveInUseRelay(relay)} className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
+                            <MinusCircleIcon className="w-6 h-6 text-white"/>
+                        </div> 
 
-            </div>)
+                    </div>
+                </div>
+            ))}
+            <div className="text-violet-950 text-base font-bold font-default mt-2">Recommended Relays</div>
+            {relaysRecommended && Object.keys(relaysRecommended).map((relay: any) => (
+                <div key={relay} className="border-b border-violet-200 pb-2">
+                    
+                    <div className="flex justify-between items-center">
+                        <div className="text-violet-950 text-sm font-default flex items-center gap-2">
+                            <PiPlanet className="w-6 h-6"/>
+                            {relay}
+                        </div>
+                        <div className="flex items-center gap-2">
+                                <div  onClick={() => handleAddInUseRelay(relay)} className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
+                                <PlusCircleIcon className="w-6 h-6 text-white"/>
+                            </div> 
+                            {/* <div onClick={() => handleRemoveRecommendedRelay(relay)} className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
+                                <MinusCircleIcon className="w-6 h-6 text-white"/>
+                            </div>  */}
+                        </div>
+
+                    </div>
+                </div>
+            ))}
+            <div className="my-4">
+                <div className="text-violet-950 text-base font-bold font-default">Activate Relay Connection</div>
+                <div className="mt-2 px-4">
+                    <input value={newRelay} onChange={handleChange} type="text" placeholder="Add a relay" className="w-full px-3.5 py-2.5 bg-zinc-500/30 rounded-xl shadow border text-violet-950 text-sm font-default focus:outline-none" />
+                </div>
+                <div className="mt-2 flex justify-center items-center">
+                    <LongPrimaryButton onClick={handleConnect}>
+                        <div className="text-white font-bold text-base font-default">
+                            Connect
+                        </div>
+                    </LongPrimaryButton>
+                </div>
+            </div>
+
+        </div>)
 })

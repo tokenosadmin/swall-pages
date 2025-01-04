@@ -137,26 +137,26 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                             <IconButton onClick={() => window.location.replace(`${CONTACT_MY_ROUTE}/${myAddress}`)}>
                                 <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
                             </IconButton>
-                            <div className="text-white text-sm font-normal font-default">Lest's chat</div>
+                            <div className="text-white text-xs font-normal font-default">Lest's chat</div>
                         </div>
                         
                         <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)} className="group flex flex-col items-center hover:cursor-pointer">
                             <IconButton onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
                                 <UsersIcon className="h-6 w-6 text-white"/>
                             </IconButton>
-                            <div className="text-white text-sm font-normal font-default">Explore Channels</div>
+                            <div className="text-white text-xs font-normal font-default">Explore Channels</div>
                         </div>
                         <div onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}/${myAddress}`)} className="flex flex-col items-center hover:cursor-pointer">
                             <IconButton onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}/${myAddress}`)}>
                                 <LuTv className="w-6 h-6 text-white"/>
                             </IconButton>
-                            <div className="text-white text-sm font-normal font-default">Add Channel</div>
+                            <div className="text-white text-xs font-normal font-default">Add Channel</div>
                         </div>
                         <div onClick={handleInvite} className="flex flex-col items-center hover:cursor-pointer">
                             <IconButton onClick={handleInvite}>
                                 <ShareIcon className="h-6 w-6 text-white"/>
                             </IconButton>
-                            <div className="text-white text-sm font-normal font-default">Invite Friends</div>
+                            <div className="text-white text-xs font-normal font-default">Invite Friends</div>
                         </div>
                         <ContactShareDrawer shareOpen={inviteOpen} onShareOpenChange={setInviteOpen} link={link}/>
                     </div>

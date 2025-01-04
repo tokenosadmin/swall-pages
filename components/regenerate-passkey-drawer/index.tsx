@@ -7,7 +7,16 @@ import { customAlphabet } from 'nanoid'
 import { decryptSymmetric } from "utils/crypto";
 import { createPasskeyKV, createPasskeyRecord } from "client/passkey";
 import { supported, create } from "@github/webauthn-json";
+import {
+    InputOTP,
+    InputOTPGroup,
+    InputOTPSeparator,
+    InputOTPSlot,
+  } from "components/ui/input-otp"
+import { REGEXP_ONLY_DIGITS } from "input-otp"
 import { RPID } from "lib/api/move";
+import ShortPrimaryButton from "../ui/short-primary-button";
+import ShortSecondaryButton from "../ui/short-secondary-button";
 
 const RegeneratePasskeyDrawer = ({passkeyOpen, onPasskeyOpenChange, newPasskeyName, onNewPasskeyNameChange,
     existingKeys, onPasskeyCreating, myAddress, challenge, user} 
@@ -138,20 +147,28 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, onPasskeyOpenChange, newPasskeyNa
                                 </div>
                             </div>
                             <div className="text-white text-sm font-normal font-default px-5 mt-2">Please confirm to begin the process and complete the update.</div>
-                            <div className="flex justify-around mt-20">
+                            {/* <div className="flex justify-center mt-20">
                                 <button onClick={createPasskey} className="bg-sky py-3 rounded-xl">
                                     <span className="font-bold text-white px-10">Confirm</span>
                                 </button>
                                 <button onClick={handleCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
                                     <span className="font-bold text-violet-950 px-10">Cancel</span>
                                 </button>
+                            </div> */}
+                            <div className="flex justify-center gap-x-4 mt-20">
+                                <ShortPrimaryButton onClick={createPasskey}>
+                                    <div className="font-bold text-white px-10">Confirm</div>
+                                </ShortPrimaryButton>
+                                <ShortSecondaryButton onClick={handleCancel}>
+                                    <div className="font-bold text-violet-950">Cancel</div>
+                                </ShortSecondaryButton>
                             </div>
                         </>
                     )}
                     {passkeyPinOpen && (
                         <div>
                             <div className="text-white text-xl font-bold font-default p-5">Enter Your Existing PIN</div>
-                            <div className="flex justify-center mt-4">
+                            {/* <div className="flex justify-center mt-4">
                                 <OtpInput
                                 inputStyle={{
                                     width: '3rem',
@@ -170,14 +187,45 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, onPasskeyOpenChange, newPasskeyNa
                                 numInputs={6}
                                     separator={<span className="mx-1"></span>}
                                 />
+                            </div> */}
+                            <div className="flex justify-center mt-4 gap-x-2">
+                                <InputOTP maxLength={6} value={existingPin} pattern={REGEXP_ONLY_DIGITS}
+                                onChange={(value) => setExistingPin(value)}>
+                                    <InputOTPGroup className="bg-white text-violet-950">
+                                        <InputOTPSlot index={0} />
+                                    </InputOTPGroup>
+                                    <InputOTPGroup className="bg-white text-violet-950">
+                                        <InputOTPSlot index={1} />
+                                    </InputOTPGroup>
+                                    <InputOTPGroup className="bg-white text-violet-950">
+                                        <InputOTPSlot index={2} />
+                                    </InputOTPGroup>
+                                    <InputOTPGroup className="bg-white text-violet-950">
+                                        <InputOTPSlot index={3} />
+                                    </InputOTPGroup>
+                                    <InputOTPGroup className="bg-white text-violet-950">
+                                        <InputOTPSlot index={4} />
+                                    </InputOTPGroup>
+                                    <InputOTPGroup className="bg-white text-violet-950">
+                                        <InputOTPSlot index={5} />
+                                    </InputOTPGroup>
+                                </InputOTP>
                             </div>
-                            <div className="flex justify-around mt-20">
+                            {/* <div className="flex justify-around mt-20">
                                 <button onClick={handleConfirm} className="bg-sky py-3 rounded-xl">
                                     <span className="font-bold text-white px-10">Confirm</span>
                                 </button>
                                 <button onClick={handleCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
                                     <span className="font-bold text-violet-950 px-10">Cancel</span>
                                 </button>
+                            </div> */}
+                            <div className="flex justify-center gap-x-4 mt-20">
+                                <ShortPrimaryButton onClick={handleConfirm}>
+                                    <div className="font-bold text-white">Confirm</div>
+                                </ShortPrimaryButton>
+                                <ShortSecondaryButton onClick={handleCancel}>
+                                    <div className="font-bold text-violet-950">Cancel</div>
+                                </ShortSecondaryButton>
                             </div>
                             {/* {decryptedPrivateKey && <div className="text-white text-xl font-bold font-default p-5">{decryptedPrivateKey}</div>} */}
                         </div>
