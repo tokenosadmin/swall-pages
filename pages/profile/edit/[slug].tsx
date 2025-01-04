@@ -16,6 +16,9 @@ import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
 import { LoadingDots } from "components/icons";
+import ShortSecondaryButton from "~/components/ui/short-secondary-button";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
+import ShortPrimaryButton from "~/components/ui/short-primary-button";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
@@ -220,9 +223,12 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
         </div>
         <div className='bg-yellow w-full h-auto flex flex-col justify-center items-center gap-y-2 px-10 py-2 mt-2'>
             <div className='text-violet-950 text-xs font-normal font-default'>Already have a Nostr account?</div>
-            <div onClick={() => window.location.href = `${NOSTR_IMPORT_ROUTE}`} className="w-full bg-sky h-atuo px-3.5 py-2.5 bg-sky-400 rounded-xl justify-center items-center inline-flex">
+            {/* <div onClick={() => window.location.href = `${NOSTR_IMPORT_ROUTE}`} className="w-full bg-sky h-atuo px-3.5 py-2.5 bg-sky-400 rounded-xl justify-center items-center inline-flex">
                 <div className=" text-white text-base font-bold font-default">Import Nostr Account</div>
-            </div>
+            </div> */}
+            <LongPrimaryButton onClick={() => window.location.replace(`${NOSTR_IMPORT_ROUTE}/${myAddress}`)}>
+                <div className="text-center text-white">Import Nostr Account</div>
+            </LongPrimaryButton>
         </div>
         <div className='flex flex-col justify-center items-center mt-2'>
             <ImageUploading
@@ -298,7 +304,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                 items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter username'>
                 </input>
             </div>
-            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
+            {/* <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
                 <div className='flex gap-x-2'>
                     <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
                         <div className="text-zinc-500 text-xs font-normal font-default">Website</div>
@@ -308,7 +314,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                 className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
                 items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter website'>
                 </input>
-            </div>
+            </div> */}
             <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
                 <div className='flex gap-x-1'>
                     <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
@@ -358,7 +364,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                         width: 300,
                         borderRadius: 3,
                         padding: 1,
-                        backgroundColor: 'rgb(113 113 122 / 0.3)',
+                        backgroundColor: 'rgb(229 231 235)',
                         outline: 'none',
                         '& .MuiInput-underline:before': {
                             borderBottom: 'none'
@@ -416,20 +422,30 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
             <div className='text-red-600'>
                 {errorMessage}
             </div>
-            <div className='flex justify-between w-full mb-5'>
+            <div className='flex justify-center w-full mb-5 gap-x-4'>
                 {isCreating ? (
-                    <button className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/50">
-                        <span className="Label text-center text-white text-base font-bold font-default"><LoadingDots /></span>
-                    </button>
+                    // <button className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/50">
+                    //     <span className="Label text-center text-white text-base font-bold font-default"><LoadingDots /></span>
+                    // </button>
+                    <ShortPrimaryButton onClick={() => {}}>
+                        <div className="text-center text-white"><LoadingDots /></div>
+                    </ShortPrimaryButton>
                 ) : (
-                    <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/50">
-                        <span className="Label text-center text-white text-base font-bold font-default">Save</span>
-                    </button>
+                    // <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/50">
+                    //     <span className="Label text-center text-white text-base font-bold font-default">Save</span>
+                    // </button>
+                    <ShortPrimaryButton onClick={onSubmit}>
+                        <div className="text-center text-base">Save</div>
+                    </ShortPrimaryButton>
                 )}
-                <div className='group'>
-                    <button onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${myAddress}`)} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex group-hover:border-purpple/50">
+                <div className=''>
+                    {/* <button onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${myAddress}`)} className="w-40 h-12 px-4 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex group-hover:border-purpple/50">
                         <div className="Label text-center text-purpple text-base font-bold font-default group-hover:text-purpple/50">Cancel</div>
-                    </button>
+                    </button> */}
+                    <ShortSecondaryButton 
+                    onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${myAddress}`)}>
+                        <div className="text-center">Cancel</div>
+                    </ShortSecondaryButton>
                 </div>
             </div>
         </div>

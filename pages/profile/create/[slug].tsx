@@ -16,6 +16,7 @@ import Autocomplete from '@mui/material/Autocomplete';
 import { useRouter } from "next/router";
 import { LoadingDots } from "components/icons";
 import Loading from "components/loading";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     console.log('in profile create getServerxSideProps ' + JSON.stringify(context.params))
@@ -228,7 +229,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
         <div>
             <div className='flex justify-between items-center px-4 mt-2'>
                 <div onClick={() => window.location.href = '/profile'} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
-                <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Profile</div>
+                <div className='text-center text-sky text-lg font-bold font-default leading-tight'>Profile</div>
                 <img src={avatar} className='h-8 w-8 rounded-full'/>
             </div>
             <div className='flex flex-col justify-center items-center mt-2'>
@@ -300,7 +301,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                     items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter username'>
                     </input>
                 </div>
-                <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
+                {/* <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
                     <div className='flex gap-x-2'>
                         <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
                             <div className="text-zinc-500 text-xs font-normal font-default">Website</div>
@@ -310,7 +311,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                     className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
                     items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter website'>
                     </input>
-                </div>
+                </div> */}
                 <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
                     <div className='flex gap-x-1'>
                         <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
@@ -360,7 +361,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                             width: 300,
                             borderRadius: 3,
                             padding: 1,
-                            backgroundColor: 'rgb(113 113 122 / 0.3)',
+                            backgroundColor: 'rgb(229 231 235)',
                             outline: 'none',
                             '& .MuiInput-underline:before': {
                                 borderBottom: 'none'
@@ -420,17 +421,20 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                 </div>
                 <div className='flex justify-center w-full mb-5'>
                     {isCreating ? (
-                        <button className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
-                            <div className="Label text-center text-white text-base font-bold font-default"><LoadingDots /></div>
-                        </button>
+                        // <button className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
+                        //     <div className="Label text-center text-white text-base font-bold font-default"><LoadingDots /></div>
+                        // </button>
+                        <LongPrimaryButton onClick={() => {}}>
+                            <div className="text-center text-white text-base"><LoadingDots /></div>
+                        </LongPrimaryButton>
                     ) : (
-                        <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
-                            <div className="Label text-center text-white text-base font-bold font-default">Create</div>
-                        </button>
+                        // <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
+                        //     <div className="Label text-center text-white text-base font-bold font-default">Create</div>
+                        // </button>
+                        <LongPrimaryButton onClick={onSubmit}>
+                            <div className="text-center text-white text-base">Create</div>
+                        </LongPrimaryButton>
                     )}
-                    {/* <div onClick={() => window.location.replace(`${PROFILE_DETAILS_ROUTE}/${multisigAddress}`)} className="w-40 h-12 px-4 py-2.5 hover:border-pupple/80 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
-                        <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
-                    </div> */}
                 </div>
             </div>
         </div>

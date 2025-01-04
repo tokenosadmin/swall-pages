@@ -10,6 +10,8 @@ import { GetServerSideProps } from "next";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { encryptSymmetric } from "utils/crypto";
 import CreateRecoveryPinDrawer from "components/create-recovery-pin-drawer";
+import ShortPrimaryButton from "~/components/ui/short-primary-button";
+import ShortSecondaryButton from "~/components/ui/short-secondary-button";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -194,7 +196,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, redirectTo}
             <div className='flex justify-between items-center px-2 mt-2'>
                 <div onClick={() => window.location.href = '/profile'} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
                 <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Import Nostr Account</div>
-                <img src={`${DEFAULT_AVATAR}`} className='h-8 w-8 rounded-full'/>
+                {/* <img src={`${DEFAULT_AVATAR}`} className='h-8 w-8 rounded-full'/> */}
+                <div></div>
             </div>
             <div className="flex-col inline-flex gap-y-2 w-full mt-4 px-5">
                 <div className="items-center gap-2.5 inline-flex">
@@ -208,13 +211,19 @@ export default withZkLoginSessionRequired( ({session, myAddress, redirectTo}
                     {isInvalid && <div className="text-red-600 text-xs font-default font-light">invalid private key</div>}
                 </div>
             </div>
-            <div className='flex justify-between w-full mt-5 px-10'>
-                <div onClick={handleSubmit} className="w-fit h-12 px-10 py-2.5 bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex">
+            <div className='flex justify-center w-full mt-5 gap-x-4'>
+                {/* <div onClick={handleSubmit} className="w-fit h-12 px-10 py-2.5 bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex">
                     <div className="Label text-center text-white text-base font-bold font-['Roboto']">Verify</div>
                 </div>
                 <Link href={`/${PROFILE_EDIT_ROUTE}`} className="w-fit h-12 px-10 py-2.5 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
                     <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
-                </Link>
+                </Link> */}
+                <ShortPrimaryButton onClick={handleSubmit}>
+                    <div className="text-center text-white">Verify</div>
+                </ShortPrimaryButton>
+                <ShortSecondaryButton onClick={() => window.location.replace(`${PROFILE_EDIT_ROUTE}/${myAddress}`)}>
+                    <div className="text-center text-violet-950">Cancel</div>
+                </ShortSecondaryButton>
             </div>
             {confirmOpen && (
             <div className="w-full px-5 mt-4">

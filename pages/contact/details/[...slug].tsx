@@ -34,8 +34,8 @@ const tabs = [
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
-    let following_pubkey = slug[0]
-    let following_address = slug[1]
+    // let following_pubkey = slug[0]
+    let following_address = slug[0]
     //let nostrRes = await getNostrKV(following_address)
     let following_profile = null
     let profileRes = await getProfileKV(following_address)
@@ -286,7 +286,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                 </div>
                 <div className="h-auto bg-white w-screen px-4">
                     <div className="text-purpple text-base font-bold font-default">About Me</div>
-                    <div className="text-sky text-sm font-normal font-default h-24">
+                    <div className="text-sky text-sm font-normal font-default py-4 break-words">
                         {following_profile?.bio}
                     </div>
                     <TabGroup defaultIndex={activeIndex}>

@@ -2,6 +2,8 @@ import { Drawer } from "vaul";
 import { OtpInput } from 'reactjs-otp-input';
 import { useEffect, useRef, useState } from "react";
 import { encryptSymmetric } from "utils/crypto";
+import ShortPrimaryButton from "../ui/short-primary-button";
+import ShortSecondaryButton from "../ui/short-secondary-button";
 
 
 const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
@@ -112,6 +114,7 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
 
     useEffect(() => {
         // Manually control focus if needed
+        
         if (otpInputRef.current) {
           otpInputRef.current.blur(); // Ensure it is not focused on load
         }
@@ -122,7 +125,7 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Title className="text-white">Recovery PIN</Drawer.Title>
-            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[80%] fixed bottom-0 left-0 right-0">
+            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
                 <div className="text-white text-xl font-bold font-default p-5">Create Your 6-Digit Pin</div>
                 <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">This PIN will be required to safeguard your private key and keep your interactions secure.</div>
                 <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Enter your new PIN to continue.</div>
@@ -139,7 +142,7 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
                         }}
                         value={otp}
                         onChange={(otp) => handleOtpChange(otp)}
-                        shouldAutoFocus={false}
+                        // shouldAutoFocus={false}
                         isInputNum={true}
                         isInputSecure={true}
                         numInputs={6}
@@ -161,7 +164,7 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
                         value={doubleOtp}
                         onChange={(doubleOtp) => handleDoubleOtpChange(doubleOtp)}
                         isInputNum={true}
-                        shouldAutoFocus={false}
+                        // shouldAutoFocus={false}
                         isInputSecure={true}
                         numInputs={6}
                         separator={<span className="mx-1"></span>}
@@ -170,13 +173,21 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
                 {error && (
                     <div className="text-red-500 text-center text-sm font-normal font-default mt-2">{error}</div>
                 )}
-                <div className="flex justify-around mt-20">
+                {/* <div className="flex justify-around mt-20">
                     <button onClick={encypt} className="bg-sky py-3 rounded-xl">
                         <span className="font-bold text-white px-10">Confirm</span>
                     </button>
                     <button onClick={() => handleOtpOpenChange(false)} className="border bg-white border-violet-950 py-3 rounded-xl">
                         <span className="font-bold text-violet-950 px-10">Cancel</span>
                     </button>
+                </div> */}
+                <div className='flex justify-center w-full mt-5 gap-x-4'>
+                    <ShortPrimaryButton onClick={encypt}>
+                        <div className="text-center text-white">Confirm</div>
+                    </ShortPrimaryButton>
+                    <ShortSecondaryButton onClick={() => handleOtpOpenChange(false)}>
+                        <div className="text-center text-violet-950">Cancel</div>
+                    </ShortSecondaryButton>
                 </div>
             </Drawer.Content>
         </Drawer.Portal>

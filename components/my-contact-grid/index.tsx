@@ -89,7 +89,7 @@ export default function MyContactGrid( { followingContact, myAddress, myProfile,
 
     return (
         <div className="border-b-2 border-gray-200 pb-2">
-            <div onClick={() => {window.location.replace(`${CONTACT_SWALL_DETAILS_ROUTE}/${followingContact.following_pubkey}/${followingContact.following_multisig_address}`)}} key={followingContact.id} 
+            <div onClick={() => {window.location.replace(`${CONTACT_SWALL_DETAILS_ROUTE}/${followingContact.following_multisig_address}`)}} key={followingContact.id} 
             className="flex justify-between p-2 gap-x-2 my-2w-full">
                 <div className="w-12 h-12 rounded-full">
                     <img src={followingProfile?.avatar} alt="profile" className="w-full h-full rounded-full" />

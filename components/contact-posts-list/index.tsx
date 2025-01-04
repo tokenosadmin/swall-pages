@@ -65,14 +65,19 @@ const ContactPostsList = ({multisigAddress}: {multisigAddress: string}) => {
         loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
-            <b>no more data</b>
+            {/* <b>no more data</b> */}
             </p>}
         >
-            <div className="grid grid-cols-3 gap-x-2 gap-y-4 mt-4">
-                {posts && posts.map(p => (
+            {posts && posts.length > 0 ? <div className="grid grid-cols-3 gap-x-2 gap-y-4 mt-4">
+                {posts.map((p: any) => (
                     <ContactPostsListItem post={p} multisigAddress={multisigAddress} />
                 ))}
             </div>
+            : 
+              <div className="flex flex-col justify-center items-center py-10">
+                  <div className='text-center text-zinc-500 text-sm font-bold font-default'>No posts yet...</div>
+                  <div className='text-zinc-500 text-sm font-normal font-default text-center'>Create a post to share memes and chat with the community.</div>
+              </div>}
         </InfiniteScroll>
   );
 };

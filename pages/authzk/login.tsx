@@ -1,6 +1,5 @@
-import { MinusCircleIcon } from "@heroicons/react/24/outline";
 import AddHomeScreen from "components/add-home-screen";
-import { AUTH_IDENTIFIER, CHANNEL_OVERVIEW_ROUTE, MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER } from "const";
+import { AUTH_IDENTIFIER, MAIN_CHANGE_IDENTIFIER, NEW_EMAIL1_IDENTIFIER, NEW_EMAIL2_IDENTIFIER } from "const";
 import useUserAgent from "hooks/useUserAgent";
 import { sui } from "lib/hooks/sui";
 import {
@@ -9,7 +8,6 @@ import {
   GOOGLE_CLIENT_ID,
   TWITCH_CLIENT_ID,
 } from "lib/shared/openid";
-import { first } from "lib/shared/utils";
 import {
   getAppleAuthUrl,
   getFacebookAuthUrl,
@@ -22,6 +20,11 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { motion } from 'framer-motion'
 import { Drawer } from "vaul";
+import { FcGoogle } from "react-icons/fc";
+import { IoLogoApple } from "react-icons/io5";
+import { FaFacebook, FaTwitch } from "react-icons/fa";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
+import { Button } from "~/components/ui/button";
 
 // This page should be installed at path "/auth/login".
 // If you move it to a different path, remember to update env NEXT_PUBLIC_LOGIN_PAGE_PATH.
@@ -84,87 +87,97 @@ export default withNewZkLoginSession(
                     <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0 px-5">
                         <div className="text-white text-lg font-bold font-default py-5">{newEmail1 ? 'Add 1st Recovery Email' : newEmail2 ? 'Add 2nd Recovery Email' : ' Change Main Email'}</div> 
                         <div className="w-full h-auto bg-white rounded-xl flex-col justify-start items-start gap-6 inline-flex py-5">
-                            {/* <div className="text-zinc-500 text-center text-sm font-bold font-default px-5">Choose an option to create an account or login.</div> */}
                             <div className="flex flex-col gap-y-4 w-full px-5">
                             {GOOGLE_CLIENT_ID && (
-                                <div className="bg-blue-600 rounded-lg justify-center items-center text-center text-white py-2 font-default shadow-md">
-                                    <button className="font-default font-bold text-base text-white"
-                                    onClick={() => {
+                                <Button asChild className="w-80 h-9 text-black/50 bg-white shadow-[0px_2px_3px_0px_rgba(0,0,0,0.17)] hover:bg-white/80
+                                    hover:cursor-pointer font-bold font-default text-base" onClick={() => {
                                         void router.replace(
-                                        getGoogleAuthUrl(
-                                            session,
-                                            GOOGLE_CLIENT_ID!,
-                                            "google", // Update if moved to another path
-                                            redirectTo,
-                                            ['email', 'profile'],
-                                            ['select_account']
-                                        ),
+                                            getGoogleAuthUrl(
+                                                session,
+                                                GOOGLE_CLIENT_ID!,
+                                                "google", // Update if moved to another path
+                                                redirectTo,
+                                                ['email', 'profile'],
+                                                ['select_account']
+                                            ),
                                         );
-                                    }}
-                                    >
-                                    Continue with Google
-                                    </button>
-                                </div>
-                            )}
-                            {FACEBOOK_CLIENT_ID && (
-                                <div className="bg-white rounded-lg justify-start items-center text-center text-slate-800 py-2 shadow-md">
-                                    <button disabled={true} className="font-default font-bold text-base text-slate-800" 
-                                    onClick={() => {
-                                        void router.replace(
-                                        getFacebookAuthUrl(
-                                            session,
-                                            FACEBOOK_CLIENT_ID!,
-                                            "facebook", // Update if moved to another path
-                                            redirectTo,
-                                            ['email'],
-                                        ),
-                                        );
-                                    }}
-                                    >
-                                    Continue with Facebook (Coming Soon)
-                                    </button>
-                                </div>
+                                    }}>
+                                    <div className="flex flex-row items-center justify-center">
+                                        <FcGoogle className="w-6 h-6"/>
+                                        <div className="text-base font-bold font-default">
+                                            Continue with Google
+                                        </div>
+                                    </div>
+                                </Button>
+                                
                             )}
                             {APPLE_CLIENT_ID && (
-                            <div className="bg-black rounded-lg justify-start items-center text-center text-white py-2 shadow-md">
-                                <button className="font-default font-bold text-base text-white"
-                                onClick={() => {
+                            <Button asChild className="w-80 h-9 text-white bg-black shadow-[0px_2px_3px_0px_rgba(0,0,0,0.17)] hover:bg-black/80
+                            hover:cursor-pointer font-bold font-default text-base" onClick={() => {
                                     void router.replace(
-                                    getAppleAuthUrl(
-                                        session,
-                                        APPLE_CLIENT_ID!,
-                                        "apple", // Update if moved to another path
-                                        redirectTo,
-                                        ['email', 'name'],
-                                    ),
+                                        getAppleAuthUrl(
+                                            session,
+                                            APPLE_CLIENT_ID!,
+                                            "apple", // Update if moved to another path
+                                            redirectTo,
+                                            ['email', 'name'],
+                                        ),
                                     );
-                                }}
-                                >
-                                    Continue with Apple
-                                </button>
-                            </div>
+                                }}>
+                                <div className="flex flex-row items-center justify-center">
+                                    <IoLogoApple className="w-6 h-6 mr-1"/>
+                                    <div className="text-base font-bold font-default">
+                                        Continue with Apple
+                                    </div>
+                                </div>
+                            </Button>
                             )}
                             {TWITCH_CLIENT_ID && (
-                                <div className="bg-purple-600 rounded-lg justify-start items-center text-center text-white py-2 shadow-md">
-                                    <button className="font-default font-bold text-base text-white"
-                                onClick={() => {
+                                <Button asChild className="w-80 h-9 text-white bg-violet-500 shadow-[0px_2px_3px_0px_rgba(0,0,0,0.17)] hover:bg-violet-500/80
+                                hover:cursor-pointer font-bold font-default text-base" onClick={() => {
                                     void router.replace(
-                                    getTwitchAuthUrl(
-                                        session,
-                                        TWITCH_CLIENT_ID!,
-                                        "twitch", // Update if moved to another path
-                                        redirectTo,
-                                        ['user:read:email'],
-                                        ['email', 'name', 'picture', 'preferred_username'],
-                                        true
-                                    ),
+                                        getTwitchAuthUrl(
+                                            session,
+                                            TWITCH_CLIENT_ID!,
+                                            "twitch", // Update if moved to another path
+                                            redirectTo,
+                                            ['user:read:email'],
+                                            ['email', 'name', 'picture', 'preferred_username'],
+                                            true
+                                        ),
                                     );
-                                    }}
-                                >
-                                Continue with Twitch
-                                </button>   
+                                }}>
+                                <div className="flex flex-row items-center justify-center">
+                                <FaTwitch className="w-6 h-6 mr-1"/>
+                                    <div className="text-base font-bold font-default text-white">
+                                        Continue with Twitch
+                                    </div>
                                 </div>
-                                )}
+                                </Button>
+                            )}
+                            {FACEBOOK_CLIENT_ID && (
+                                <Button asChild disabled className="w-80 h-9 bg-sky text-white shadow-[0px_2px_3px_0px_rgba(0,0,0,0.17)] hover:bg-sky/80
+                                hover:cursor-pointer font-bold font-default text-base"
+                                    // onClick={() => {
+                                    //     void router.replace(
+                                    //         getFacebookAuthUrl(
+                                    //             session,
+                                    //             FACEBOOK_CLIENT_ID!,
+                                    //             "facebook", // Update if moved to another path
+                                    //             redirectTo,
+                                    //             ['email'],
+                                    //         ),
+                                    //     );
+                                    // }}
+                                    >
+                                    <div className="flex flex-row items-center justify-center">
+                                        <FaFacebook className="w-6 h-6 mr-1"/>
+                                            <div className="text-base font-bold font-default text-white">
+                                                Continue with Facebook (Coming Soon)
+                                            </div>
+                                    </div>
+                                </Button>
+                            )}
                             </div>
                         </div>
                     </Drawer.Content>
@@ -195,83 +208,94 @@ export default withNewZkLoginSession(
                 </div>
                 <div className="flex flex-col gap-y-4 w-full">
                     {GOOGLE_CLIENT_ID && (
-                        <div className="bg-blue-600 rounded-lg justify-center items-center text-center text-white py-2 font-default shadow-md">
-                            <button className="font-default font-bold text-base text-white"
-                            onClick={() => {
+                        <Button asChild className="w-80 h-9 text-black/50 bg-white shadow-[0px_2px_3px_0px_rgba(0,0,0,0.17)] hover:bg-white/80
+                            hover:cursor-pointer font-bold font-default text-base" onClick={() => {
                                 void router.replace(
-                                getGoogleAuthUrl(
-                                    session,
-                                    GOOGLE_CLIENT_ID!,
-                                    "google", // Update if moved to another path
-                                    redirectTo,
-                                    ['email', 'profile'],
-                                    ['select_account']
-                                ),
+                                    getGoogleAuthUrl(
+                                        session,
+                                        GOOGLE_CLIENT_ID!,
+                                        "google", // Update if moved to another path
+                                        redirectTo,
+                                        ['email', 'profile'],
+                                        ['select_account']
+                                    ),
                                 );
-                            }}
-                            >
-                            Continue with Google
-                            </button>
-                        </div>
-                    )}
-                    {FACEBOOK_CLIENT_ID && (
-                        <div className="bg-white rounded-lg justify-start items-center text-center text-slate-800 py-2 shadow-md">
-                            <button disabled={true} className="font-default font-bold text-base text-slate-800" 
-                            onClick={() => {
-                                void router.replace(
-                                getFacebookAuthUrl(
-                                    session,
-                                    FACEBOOK_CLIENT_ID!,
-                                    "facebook", // Update if moved to another path
-                                    redirectTo,
-                                    ['email'],
-                                ),
-                                );
-                            }}
-                            >
-                            Continue with Facebook (Coming Soon)
-                            </button>
-                        </div>
+                            }}>
+                            <div className="flex flex-row items-center justify-center">
+                                <FcGoogle className="w-6 h-6"/>
+                                <div className="text-base font-bold font-default">
+                                    Continue with Google
+                                </div>
+                            </div>
+                        </Button>
+                        
                     )}
                     {APPLE_CLIENT_ID && (
-                    <div className="bg-black rounded-lg justify-start items-center text-center text-white py-2 shadow-md">
-                        <button className="font-default font-bold text-base text-white"
-                        onClick={() => {
+                    <Button asChild className="w-80 h-9 text-white bg-black shadow-[0px_2px_3px_0px_rgba(0,0,0,0.17)] hover:bg-black/80
+                    hover:cursor-pointer font-bold font-default text-base" onClick={() => {
                             void router.replace(
-                            getAppleAuthUrl(
-                                session,
-                                APPLE_CLIENT_ID!,
-                                "apple", // Update if moved to another path
-                                redirectTo,
-                                ['email', 'name'],
-                            ),
+                                getAppleAuthUrl(
+                                    session,
+                                    APPLE_CLIENT_ID!,
+                                    "apple", // Update if moved to another path
+                                    redirectTo,
+                                    ['email', 'name'],
+                                ),
                             );
-                        }}
-                        >
-                            Continue with Apple
-                        </button>
-                    </div>
+                        }}>
+                        <div className="flex flex-row items-center justify-center">
+                            <IoLogoApple className="w-6 h-6 mr-1"/>
+                            <div className="text-base font-bold font-default">
+                                Continue with Apple
+                            </div>
+                        </div>
+                    </Button>
                     )}
                     {TWITCH_CLIENT_ID && (
-                        <div className="bg-purple-600 rounded-lg justify-start items-center text-center text-white py-2 shadow-md">
-                            <button className="font-default font-bold text-base text-white"
-                        onClick={() => {
+                        <Button asChild className="w-80 h-9 text-white bg-violet-500 shadow-[0px_2px_3px_0px_rgba(0,0,0,0.17)] hover:bg-violet-500/80
+                        hover:cursor-pointer font-bold font-default text-base" onClick={() => {
                             void router.replace(
-                            getTwitchAuthUrl(
-                                session,
-                                TWITCH_CLIENT_ID!,
-                                "twitch", // Update if moved to another path
-                                redirectTo,
-                                ['user:read:email'],
-                                ['email', 'name', 'picture', 'preferred_username'],
-                                true
-                            ),
+                                getTwitchAuthUrl(
+                                    session,
+                                    TWITCH_CLIENT_ID!,
+                                    "twitch", // Update if moved to another path
+                                    redirectTo,
+                                    ['user:read:email'],
+                                    ['email', 'name', 'picture', 'preferred_username'],
+                                    true
+                                ),
                             );
-                            }}
-                        >
-                        Continue with Twitch
-                        </button>   
+                        }}>
+                        <div className="flex flex-row items-center justify-center">
+                        <FaTwitch className="w-6 h-6 mr-1"/>
+                            <div className="text-base font-bold font-default text-white">
+                                Continue with Twitch
+                            </div>
                         </div>
+                        </Button>
+                    )}
+                    {FACEBOOK_CLIENT_ID && (
+                        <Button asChild disabled className="w-80 h-9 bg-sky text-white shadow-[0px_2px_3px_0px_rgba(0,0,0,0.17)] hover:bg-sky/80
+                        hover:cursor-pointer font-bold font-default text-base"
+                            // onClick={() => {
+                            //     void router.replace(
+                            //         getFacebookAuthUrl(
+                            //             session,
+                            //             FACEBOOK_CLIENT_ID!,
+                            //             "facebook", // Update if moved to another path
+                            //             redirectTo,
+                            //             ['email'],
+                            //         ),
+                            //     );
+                            // }}
+                            >
+                            <div className="flex flex-row items-center justify-center">
+                                <FaFacebook className="w-6 h-6 mr-1"/>
+                                    <div className="text-base font-bold font-default text-white">
+                                        Continue with Facebook (Coming Soon)
+                                    </div>
+                            </div>
+                        </Button>
                     )}
                 </div>
             </div>)}

@@ -6,27 +6,38 @@ import { ChatBubbleLeftEllipsisIcon, ChevronRightIcon, EyeIcon,
     QrCodeIcon, ShareIcon, UsersIcon, ClipboardDocumentIcon } from "@heroicons/react/24/outline";
 import BottomNav from "components/nav/BottomNav";
 import * as Toast from '@radix-ui/react-toast';
-import { useEffect, useState } from "react";
+import { useEffect, useState, Fragment } from "react";
 import { useRouter } from "next/router";
 import { nip19 } from "nostr-tools";
 import axios from "axios";
 import { truncateMiddle } from "utils/truncate";
 import { GetServerSideProps } from "next";
-import { getProfileKV } from "client";
+import { checkShareKeyExistsKV, createShareKV, getProfileKV } from "client";
 import { getNostrKV } from "client/nostr";
 import Image from 'next/image'
 import MyPostsGallery from "components/posts-gallery";
 import { LuTv } from "react-icons/lu";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_OVERVIEW_ROUTE, CONTACT_MY_ROUTE, POST_CHANNEL_ROUTE, PROFILE_EDIT_ROUTE, PROFILE_INVITE_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_OVERVIEW_ROUTE, CONTACT_MY_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, POST_CHANNEL_ROUTE, PROFILE_EDIT_ROUTE, PROFILE_INVITE_ROUTE } from "const";
 import Loading from "components/loading";
 import moment from "moment-timezone";
+import IconButton from "~/components/ui/icon-button";
+import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
+import ContactPostsList from "~/components/contact-posts-list";
+import ContactChannelsList from "~/components/contact-channels-list";
+import QRShareDrawer from "~/components/qr-share-drawer";
+import { API_HOST, SHARE_HOST } from "~/lib/api/move";
+import { customAlphabet } from 'nanoid'
+import InviteContactDrawer from "~/components/invite-contact-drawer";
+import ContactShareDrawer from "~/components/contact-share-drawer";
+
+const tabs = [
+    {id: 0, name: 'Posts'},
+    {id: 1, name: 'Channels'},
+]
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    //console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
     let myAddress = slug
-    //console.log('in profile details myAddress', myAddress)
-    let nostr = await getNostrKV(myAddress)
     let existingProfile = await getProfileKV(myAddress)
 
     return { props: { myAddress, existingProfile: existingProfile } };
@@ -37,16 +48,57 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [profile, setProfile] = useAtom(profileAtom);
     const [loading, setLoading] = useState(true)
+    const [activeIndex, setActiveIndex] = useState(0)
+    const [qrShareOpen, setQrShareOpen] = useState(false)
+    const [inviteOpen , setInviteOpen] = useState(false)
+    const [link, setLink] = useState('')
     const router = useRouter()
 
     useEffect(() => {
         if (existingProfile) {
-            console.log(existingProfile)
+            //console.log(existingProfile)
             setProfile(existingProfile)
             //setPub(nip19.npubEncode(existingProfile.pubkey))
         }
         setLoading(false)
     }, [])
+
+    const handleShareClick = async () => {
+        // console.log('in handle share click')
+         let keyExists = await checkShareKeyExistsKV(myAddress, existingProfile.event_id)
+         if (keyExists && keyExists.length > 0) {
+             let key = keyExists[0]
+            // console.log('key', key)
+             if (key) {
+                 let code = key.split(':')[2]
+                 let sharedLink = `${SHARE_HOST}/${code}`
+                 setLink(sharedLink)
+                 //setShareOpen(true)
+             }
+         } else {
+            const nanoid = customAlphabet(
+                 '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+                 6
+            )
+            let shareID = nanoid()
+            let sharedLink = `${SHARE_HOST}/${shareID}`
+            let originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}`
+            let result = await createShareKV(myAddress, existingProfile.event_id, shareID, originalLink)
+            console.log('result', result)
+            setLink(sharedLink)
+            // setShareOpen(true)
+        }
+    }
+
+    const handleQRShare = async () => {
+        await handleShareClick()
+        setQrShareOpen(true)
+    }
+
+    const handleInvite = async () => {
+        await handleShareClick()
+        setInviteOpen(true)
+    }
 
     if (loading) {
         return <Loading text="Loading profile..."/>
@@ -72,47 +124,86 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                         <Image src='https://abs.twimg.com/sticky/default_profile_images/default_profile.png' width={500} height={500}  className="rounded-full" alt="profile"/>
                         }
                     </div>
-                    <div onClick={() => window.location.href='/profile/qr'} className="flex items-center">
+                    <div onClick={handleQRShare} className="flex items-center">
                         <span className="w-7 h-7 text-yellow"><QrCodeIcon/></span>
                     </div>
+                    <QRShareDrawer shareOpen={qrShareOpen} onShareOpenChange={setQrShareOpen} link={link}/>
                     <div className="text-center text-yellow text-xl font-bold font-default">{existingProfile?.full_name}</div>
                     <div className="text-center text-yellow text-xs font-normal font-default">{existingProfile?.status}</div>
-                    <div className="text-center text-yellow text-xs font-normal font-default">{existingProfile?.website}</div>
+                    {/* <div className="text-center text-yellow text-xs font-normal font-default">{existingProfile?.website}</div> */}
                     <div className="text-center text-yellow text-xs font-normal font-default">Joined Nostr {existingProfile && existingProfile.created_at && moment(existingProfile.created_at).format('YYYY-MM-DD')}</div>
                     <div className="w-screen px-4 flex justify-evenly items-center my-5">
-                        <div onClick={() => window.location.replace(`${CONTACT_MY_ROUTE}`)} className="flex flex-col items-center">
-                            <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                        <div onClick={() => window.location.replace(`${CONTACT_MY_ROUTE}/${myAddress}`)} className="flex flex-col items-center hover:cursor-pointer">
+                            <IconButton onClick={() => window.location.replace(`${CONTACT_MY_ROUTE}/${myAddress}`)}>
                                 <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
-                            </div>
-                            <div className="text-white text-xs font-normal font-default">Lest's chat</div>
+                            </IconButton>
+                            <div className="text-white text-sm font-normal font-default">Lest's chat</div>
                         </div>
-                        <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}`)} className="group flex flex-col items-center">
-                            <div className="bg-sky group-hover:bg-amber-400 rounded-full h-10 w-10 flex justify-center items-center">
+                        
+                        <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)} className="group flex flex-col items-center hover:cursor-pointer">
+                            <IconButton onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
                                 <UsersIcon className="h-6 w-6 text-white"/>
-                            </div>
-                            <div className="text-white group-hover:text-amber-400 text-xs font-normal font-default">Explore Channels</div>
+                            </IconButton>
+                            <div className="text-white text-sm font-normal font-default">Explore Channels</div>
                         </div>
-                        <div onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="flex flex-col items-center">
-                            <div className="bg-sky rounded-full h-10 w-10 flex items-center justify-center">
+                        <div onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}/${myAddress}`)} className="flex flex-col items-center hover:cursor-pointer">
+                            <IconButton onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}/${myAddress}`)}>
                                 <LuTv className="w-6 h-6 text-white"/>
-                            </div>
-                            <div className="text-white text-xs font-normal font-default">Add Channel</div>
+                            </IconButton>
+                            <div className="text-white text-sm font-normal font-default">Add Channel</div>
                         </div>
-                        <div onClick={() => window.location.replace(`${PROFILE_INVITE_ROUTE}`)} className="flex flex-col items-center">
-                            <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                        <div onClick={handleInvite} className="flex flex-col items-center hover:cursor-pointer">
+                            <IconButton onClick={handleInvite}>
                                 <ShareIcon className="h-6 w-6 text-white"/>
-                            </div>
-                            <div className="text-white text-xs font-normal font-default">Invite Friends</div>
+                            </IconButton>
+                            <div className="text-white text-sm font-normal font-default">Invite Friends</div>
                         </div>
+                        <ContactShareDrawer shareOpen={inviteOpen} onShareOpenChange={setInviteOpen} link={link}/>
                     </div>
                 </div>
             </div>
             <div className="h-auto bg-white w-screen px-4 pb-20">
                 <div className="text-purpple text-base font-bold font-default">About Me</div>
-                <div className="text-sky text-sm font-normal font-default h-24">
+                <div className="text-sky text-sm font-normal font-default py-4 break-words">
                     {profile?.bio}
                 </div>
-                <div className="flex justify-between">
+                <TabGroup defaultIndex={activeIndex}>
+                        <div className="w-full px-2">
+                            <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>
+                                {tabs.map((tab) => (
+                                <Tab as={Fragment} key={tab.id}>
+                                    {({ selected }) =>                         
+                                        <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
+                                            : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
+                                            onClick={() => {
+                                                setActiveIndex(tab.id)
+                                            }}
+                                        >
+                                        {tab.name}
+                                        </button>
+                                    }
+                                </Tab>
+                                ))}
+                            </TabList>
+                        </div>
+                        <TabPanels className='pt-2'>
+                            {tabs.map((tab) => (
+                                <TabPanel key={tab.id}>
+                                    {tab.id == 0 && 
+                                        <div>
+                                            <ContactPostsList multisigAddress={myAddress} />
+                                        </div>
+                                    }
+                                    {tab.id == 1 && (
+                                        <div>
+                                            <ContactChannelsList multisigAddress={myAddress} />
+                                        </div>
+                                    )}
+                                </TabPanel>
+                            ))}
+                        </TabPanels>
+                    </TabGroup>
+                {/* <div className="flex justify-between">
                     <div className="text-purpple text-base font-bold font-default">My Posts</div>
                     <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="flex group items-center">
                         <div className="text-sky text-sm font-default group-hover:text-blue-500">View All</div>
@@ -121,7 +212,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                         </div>
                     </div>
                 </div>
-                <MyPostsGallery myAddress={myAddress}/>
+                <MyPostsGallery myAddress={myAddress}/> */}
             </div>
             <BottomNav index={4} user={user}/>
         </div>

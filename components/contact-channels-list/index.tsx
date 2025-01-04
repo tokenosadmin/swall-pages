@@ -69,16 +69,20 @@ const ContactChannelsList = ({multisigAddress}: {multisigAddress: string}) => {
             {/* <b>no more data</b> */}
             </p>}
         >
-            <div className="grid grid-cols-3 gap-x-2 gap-y-4 mt-4 w-screen">
-                {channels && channels.map(c => (
-                    <div className="col-span-1">
+          {channels && channels.length > 0 ?  <div className="grid grid-cols-3 gap-x-2 gap-y-4 mt-4 w-screen">
+            {channels.map((c: any) => (
+                <div className="col-span-1">
                       {c.banner && <img src={c.banner} className="w-32 h-32"/>}
                       {!c.banner && <div className="w-32 h-32 bg-gray-200 flex justify-center items-center">
                           <div className="text-gray-500 text-2xl font-bold font-default leading-none">No Image</div>
                       </div>}
-                  </div>
-                ))}
-            </div>
+                  </div>))}
+                </div>
+            : 
+            <div className="flex flex-col justify-center items-center py-10">
+                <div className='text-center text-zinc-500 text-sm font-bold font-default'>No channels yet...</div>
+                <div className='text-zinc-500 text-sm font-normal font-default text-center'>Create a channel to share memes and chat with the community.</div>
+            </div>}
         </InfiniteScroll>
   );
 };

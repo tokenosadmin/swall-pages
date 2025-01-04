@@ -12,6 +12,13 @@ import axios from "axios";
 import moment from "moment-timezone";
 import Link from "next/link";
 import InfiniteScroll from "react-infinite-scroll-component";
+import { Button } from "components/ui/button";
+import ShortButton from "~/components/ui/short-primary-button";
+import ShortSecondaryButton from "~/components/ui/short-secondary-button";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
+import IconButton from "~/components/ui/icon-button";
+import { LockClosedIcon } from "@heroicons/react/24/outline";
+import { generatePrivateKey, getPublicKey, nip19 } from "nostr-tools";
 
 export default function Test() {
 
@@ -238,6 +245,16 @@ export default function Test() {
         getData()
     }, [])  
 
+    const handleNostr = () => {
+        console.log('in test handleNostr')
+        const privateKey = generatePrivateKey();
+        const publicKey = getPublicKey(privateKey);
+        let nsec = nip19.nsecEncode(privateKey)
+        console.log('in test handleNostr ' + nsec)
+        let npub = nip19.npubEncode(publicKey)
+        console.log('in test handleNostr ' + npub)
+    }
+
     // useEffect(() => {
     //     const getData = async () => {
     //         let res = await getProfileKV('0xe7501fd1eed001954a5397c43d79cc5ae826ba0c357d03afde2945fd5d93fed8')
@@ -309,25 +326,31 @@ export default function Test() {
         )) :<div className="text-center text-purpple mt-2">No dms yet....</div>}
         {cursor !== '0' && <button onClick={fetchMoreData}>Fetch More</button>}
 
-        {/* <InfiniteScroll
-        dataLength={dms.length}
-        next={fetchMoreData}
-        hasMore={hasMore}
-        loader={loading && <Loading text="Loading"/>}
-        endMessage={
-            <p style={{ textAlign: 'center' }}>
-            <b>no more data</b>
-            </p>}
-        >
-            <div
-                role="list"
-                className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
-            >
-                {dms && dms.length > 0 ? dms.map(dm => (
-                    <div>{dm}</div>
-                )) :<div className="text-center text-purpple mt-2">No channels yet....</div>}
-            </div>
-        </InfiniteScroll> */}
+        <div>
+        <ShortButton onClick={() => {}}>
+            <div className="text-center text-white">Click me</div>
+        </ShortButton>
+        </div>
+        <div>
+            <ShortSecondaryButton onClick={() => {}}>
+                <div className="text-violet-950 text-base font-bold font-default">
+                    Cancel
+                </div>
+            </ShortSecondaryButton>
+        </div>
+        <div>
+            <LongPrimaryButton onClick={() => {}}>
+                <div className="text-white text-base font-bold font-default">
+                    Continue with Google
+                </div>
+            </LongPrimaryButton>
+        </div>
+
+        <div>
+            <IconButton onClick={handleNostr}>
+                <LockClosedIcon className="w-5 h-5 text-white"/>
+            </IconButton>
+        </div>
         {/* <div className="mt-4">
             <h3>Timezone Information:</h3>
             <div>Local Timezone: {moment.tz.guess()}</div>

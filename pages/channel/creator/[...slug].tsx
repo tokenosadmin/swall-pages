@@ -1,6 +1,5 @@
 import React,{ Fragment, useEffect, useState } from "react";
-import { checkRole, checkShareKeyExistsKV, createShareKV, fetchPost, getChannelByEventId, getChannelKV, getContactByAddressIdentifier, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberByAddressIdentifier, getMemberTotal, getMemberTotalKV, getProfileKV } from "client";
-import { getNostrKV } from "client/nostr";
+import { checkShareKeyExistsKV, createShareKV, fetchPost, getChannelKV, getContactByAddressIdentifier, getLicenseTotalKV, getMemberTotalKV, getProfileKV } from "client";
 import Image from "next/image";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { ArrowLeftIcon, ChatBubbleLeftEllipsisIcon, ChevronRightIcon, ClipboardDocumentIcon, EllipsisVerticalIcon, KeyIcon, MagnifyingGlassIcon, QrCodeIcon} from "@heroicons/react/24/outline";
@@ -22,8 +21,6 @@ import { CHANNEL_CREATE_ROUTE, CHANNEL_DETAILS_ROUTE, CHAT_DM_ROUTE, CONTACT_FOL
     CONTACT_UNFOLLOW_API_ROUTE, DEFAULT_PICTURE, PROFILE_QR_ROUTE } from "const";
 import { truncateMiddle } from "utils/truncate";
 import { customAlphabet } from 'nanoid'
-import MyPostsGallery from "components/posts-gallery";
-import MyChannelsGallery from "components/channels-gallery";
 import ContactPostsList from "components/contact-posts-list";
 import ContactChannelsList from "components/contact-channels-list";
 import { nip19 } from "nostr-tools";
@@ -381,7 +378,7 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
                 </div>
                 <div className="h-auto bg-white w-screen px-4 pb-20">
                     <div className="text-purpple text-base font-bold font-default">About Me</div>
-                    <div className="text-sky text-sm font-normal font-default h-24">
+                    <div className="text-sky text-sm font-normal font-default py-4 break-words">
                         {creator.bio}
                     </div>
                     <TabGroup defaultIndex={activeIndex}>
