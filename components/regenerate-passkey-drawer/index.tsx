@@ -211,14 +211,6 @@ const RegeneratePasskeyDrawer = ({passkeyOpen, onPasskeyOpenChange, newPasskeyNa
                                     </InputOTPGroup>
                                 </InputOTP>
                             </div>
-                            {/* <div className="flex justify-around mt-20">
-                                <button onClick={handleConfirm} className="bg-sky py-3 rounded-xl">
-                                    <span className="font-bold text-white px-10">Confirm</span>
-                                </button>
-                                <button onClick={handleCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
-                                    <span className="font-bold text-violet-950 px-10">Cancel</span>
-                                </button>
-                            </div> */}
                             <div className="flex justify-center gap-x-4 mt-20">
                                 <ShortPrimaryButton onClick={handleConfirm}>
                                     <div className="font-bold text-white">Confirm</div>

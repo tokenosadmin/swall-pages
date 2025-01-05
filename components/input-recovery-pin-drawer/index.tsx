@@ -2,19 +2,20 @@ import { Drawer } from "vaul";
 import { OtpInput } from 'reactjs-otp-input';
 import { useEffect, useRef, useState } from "react";
 import { decryptSymmetric } from "utils/crypto";
+import {
+    InputOTP,
+    InputOTPGroup,
+    InputOTPSeparator,
+    InputOTPSlot,
+  } from "components/ui/input-otp"
+import { REGEXP_ONLY_DIGITS } from "input-otp"
+import ShortPrimaryButton from "../ui/short-primary-button";
+import ShortSecondaryButton from "../ui/short-secondary-button";
 
 const InputRecoveryPinDrawer = ({recoveryOpen, onPinModelChange, existingKeys, onKeysChange}
     : {recoveryOpen: boolean, onPinModelChange: (open: boolean) => void , existingKeys: any, onKeysChange: (keys: any) => void}) => {
     const [existingPin, setExistingPin] = useState('');
 
-    const otpInputRef = useRef<HTMLInputElement>(null);
-
-    useEffect(() => {
-        // Manually control focus if needed
-        if (otpInputRef.current) {
-          otpInputRef.current.blur(); // Ensure it is not focused on load
-        }
-      }, []);
 
     const onConfirm = async () => {
         if (!existingKeys) {
@@ -59,7 +60,7 @@ const InputRecoveryPinDrawer = ({recoveryOpen, onPinModelChange, existingKeys, o
             <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0"> 
                 <div>
                     <div className="text-white text-xl font-bold font-default p-5">EnterYour Existing PIN</div>
-                    <div className="flex justify-center mt-4">
+                    {/* <div className="flex justify-center mt-4">
                         <OtpInput
                             inputStyle={{
                                 width: '3rem',
@@ -78,14 +79,45 @@ const InputRecoveryPinDrawer = ({recoveryOpen, onPinModelChange, existingKeys, o
                             numInputs={6}
                             separator={<span className="mx-1"></span>}
                         />
-                    </div>
-                    <div className="flex justify-around mt-20">
+                    </div> */}
+                        <div className="flex justify-center mt-4 gap-x-2">
+                            <InputOTP maxLength={6} value={existingPin} pattern={REGEXP_ONLY_DIGITS}
+                            onChange={(value) => setExistingPin(value)}>
+                                <InputOTPGroup className="bg-white text-violet-950">
+                                    <InputOTPSlot index={0} />
+                                </InputOTPGroup>
+                                <InputOTPGroup className="bg-white text-violet-950">
+                                    <InputOTPSlot index={1} />
+                                </InputOTPGroup>
+                                <InputOTPGroup className="bg-white text-violet-950">
+                                    <InputOTPSlot index={2} />
+                                </InputOTPGroup>
+                                <InputOTPGroup className="bg-white text-violet-950">
+                                    <InputOTPSlot index={3} />
+                                </InputOTPGroup>
+                                <InputOTPGroup className="bg-white text-violet-950">
+                                    <InputOTPSlot index={4} />
+                                </InputOTPGroup>
+                                <InputOTPGroup className="bg-white text-violet-950">
+                                    <InputOTPSlot index={5} />
+                                </InputOTPGroup>
+                            </InputOTP>
+                        </div>
+                    {/* <div className="flex justify-around mt-20">
                         <button onClick={onConfirm} className="bg-sky py-3 rounded-xl">
                             <span className="font-bold text-white px-10">Confirm</span>
                         </button>
                         <button onClick={onCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
                             <span className="font-bold text-violet-950 px-10">Cancel</span>
                         </button>
+                    </div> */}
+                    <div className="flex justify-center gap-x-4 mt-20">
+                        <ShortPrimaryButton onClick={onConfirm}>
+                            <div className="font-bold text-white px-10">Confirm</div>
+                        </ShortPrimaryButton>
+                        <ShortSecondaryButton onClick={onCancel}>
+                            <div className="font-bold text-violet-950">Cancel</div>
+                        </ShortSecondaryButton>
                     </div>
                 {/* {decryptedPrivateKey && <div className="text-white text-xl font-bold font-default p-5">{decryptedPrivateKey}</div>} */              }
                 </div>

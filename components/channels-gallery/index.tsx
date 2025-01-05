@@ -1,10 +1,8 @@
 import { PlusIcon } from "@heroicons/react/24/outline"
-import { IconButton } from "@mui/material"
-import { keysAtom } from "atoms"
 import axios from "axios"
 import { CHANNEL_CREATE_ROUTE, CHANNEL_GALLERY_API_ROUTE } from "const"
-import { useAtom } from "jotai"
 import { useEffect, useState } from "react"
+import IconButton from "../ui/icon-button"
 
 
 export default function MyChannelsGallery({multisigAddress}: {multisigAddress: string}) {

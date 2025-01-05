@@ -36,23 +36,28 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
     // let following_pubkey = slug[0]
     let following_address = slug[0]
-    //let nostrRes = await getNostrKV(following_address)
+    let follower_address = slug[1]
     let following_profile = null
-    let profileRes = await getProfileKV(following_address)
-    if (profileRes) {
-        following_profile = profileRes
+    let follower_profile = null
+    let followingProfileRes = await getProfileKV(following_address)
+    if (followingProfileRes) {
+        following_profile = followingProfileRes
+    }
+    let followerProfileRes = await getProfileKV(follower_address)
+    if (followerProfileRes) {
+        follower_profile = followerProfileRes
     }
 
-    return { props: { following_address, following_profile } };
+    return { props: { following_address, following_profile, follower_address, follower_profile } };
 }
 
-export default withZkLoginSessionRequired( ({session, following_address, following_profile}
-    : {session: any, following_address: string, following_profile: any}  ) => {
+export default withZkLoginSessionRequired( ({session, following_address, following_profile, follower_address, follower_profile}
+    : {session: any, following_address: string, following_profile: any, follower_address: any, follower_profile: any}  ) => {
 
         const { user } = session
 
-        const [follower_address, setFollowerAddress] = useState<string>('')
-        const [follower_profile, setFollowerProfile] = useState<any>(null)
+        // const [follower_address, setFollowerAddress] = useState<string>('')
+        // const [follower_profile, setFollowerProfile] = useState<any>(null)
         const [isLoading, setIsLoading] = useState<boolean>(true)
         const [isFollowing, setIsFollowing] = useState<boolean>(false)
         const [pubCopy, setPubCopy] = useState<boolean>(false)
@@ -78,15 +83,15 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
 
         useEffect(() => {
             const getData = async () => {   
-                let multisig = await fetchPost(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
-                    wallet: user.wallet
-                })
-                setFollowerAddress(multisig)
-                let nostrRes = await getNostrKV(multisig)
-                let profileRes = await getProfileKV(multisig)
-                setFollowerProfile(profileRes)
+                // let multisig = await fetchPost(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
+                //     wallet: user.wallet
+                // })
+                // setFollowerAddress(multisig)
+                // let nostrRes = await getNostrKV(multisig)
+                // let profileRes = await getProfileKV(multisig)
+                // setFollowerProfile(profileRes)
                 let following = await fetchPost(`${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
-                    follower_multisig_address: multisig,
+                    follower_multisig_address: follower_address,
                     following_multisig_address: following_address
                 })
                 console.log('following', following)

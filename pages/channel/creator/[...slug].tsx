@@ -417,26 +417,6 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
                             ))}
                         </TabPanels>
                     </TabGroup>
-                    {/* <div className="flex justify-between">
-                        <div className="text-purpple text-base font-bold font-default">My Posts</div>
-                        <div onClick={() => router.push('/channel/mychannels')} className="flex group items-center">
-                            <div className="text-sky text-sm font-default group-hover:text-blue-500">View All</div>
-                            <div className="text-sky text-sm font-default flex items-center  group-hover:text-blue-500">
-                                <ChevronRightIcon className='w-4 h-4 text-sky'/>
-                            </div>
-                        </div>
-                    </div>
-                    <MyPostsGallery multisigAddress={following_address}/>
-                    <div className="flex justify-between mt-5">
-                        <div className="text-purpple text-base font-bold font-default">My Channels</div>
-                        <div onClick={() => router.push('/channel/mychannels')} className="flex group items-center">
-                            <div className="text-sky text-sm font-default group-hover:text-blue-500">View All</div>
-                            <div className="text-sky text-sm font-default flex items-center  group-hover:text-blue-500">
-                                <ChevronRightIcon className='w-4 h-4 text-sky'/>
-                            </div>
-                        </div>
-                    </div>
-                    <MyChannelsGallery multisigAddress={following_address}/> */}
                 </div>
                 <BottomNav index={2} user={null}/>
             </div>

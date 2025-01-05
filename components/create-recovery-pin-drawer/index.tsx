@@ -4,6 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { encryptSymmetric } from "utils/crypto";
 import ShortPrimaryButton from "../ui/short-primary-button";
 import ShortSecondaryButton from "../ui/short-secondary-button";
+import {
+    InputOTP,
+    InputOTPGroup,
+    InputOTPSeparator,
+    InputOTPSlot,
+  } from "components/ui/input-otp"
+import { REGEXP_ONLY_DIGITS } from "input-otp"
 
 
 const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
@@ -39,7 +46,7 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
         //onDoubleOtpChange(doubleOtp)
     }
 
-    const encypt = async () => {
+    const encrypt = async () => {
         if (Number(doubleOtp) !== Number(otp)) {
             setError("Double OTP does not match");
             return;
@@ -77,48 +84,6 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
         onErrorChange(null)
     }
 
-    // const createNostr = async (encryptedPrivateKey: string, publicKey: string, iv: string) => {
-    //     console.log('encryptedPrivateKey', encryptedPrivateKey)
-    //     console.log('publicKey', publicKey)
-    //     console.log('iv', iv)
-    //     if (!encryptedPrivateKey || !publicKey || !iv) {
-    //         alert("Please encrypt your private key first.");
-    //         return;
-    //     }
-    //     if (!otp || otp.length !== 6) {
-    //         alert("Please enter a 6-digit recovery PIN.");
-    //         return;
-    //     }
-    //     if (!doubleOtp || doubleOtp.length !== 6) {
-    //         alert("Please re-enter your 6-digit recovery PIN.");
-    //         return;
-    //     }
-    //     onEncryptedPrivateKey(encryptedPrivateKey)
-    //     onIv(iv)
-    //     //await createNostrKV(multisigAddress, {priv: encryptedPrivateKey, pub: publicKey, iv: iv})
-    // }
-
-    
-    // const createNostrKV = async ( multisigAddress: string, nostr: any ) => {
-    //     const result = await fetch(`${NOSTR_CREATE_KV_API_ROUTE}`, {
-    //         method: "POST",
-    //         body: JSON.stringify({ nostr, multisigAddress }),
-    //         headers: {
-    //           "Content-Type": "application/json",
-    //         },
-    //       });
-    //       const data = await result.json();
-    //       console.log('data', JSON.stringify(data))
-    // }
-    const otpInputRef = useRef<HTMLInputElement>(null);
-
-    useEffect(() => {
-        // Manually control focus if needed
-        
-        if (otpInputRef.current) {
-          otpInputRef.current.blur(); // Ensure it is not focused on load
-        }
-      }, []);
     
     return (
         <Drawer.Root open={optOpen} defaultOpen={false}>
@@ -129,7 +94,7 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
                 <div className="text-white text-xl font-bold font-default p-5">Create Your 6-Digit Pin</div>
                 <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">This PIN will be required to safeguard your private key and keep your interactions secure.</div>
                 <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Enter your new PIN to continue.</div>
-                <div className="flex justify-center mt-4">
+                {/* <div className="flex justify-center mt-4">
                     <OtpInput
                         inputStyle={{
                             width: '3rem',
@@ -148,9 +113,32 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
                         numInputs={6}
                         separator={<span className="mx-1"></span>}
                     />
-                </div>
+                </div> */}
+                    <div className="flex justify-center mt-4 gap-x-2">
+                        <InputOTP maxLength={6} value={otp} pattern={REGEXP_ONLY_DIGITS}
+                        onChange={(value) => setOtp(value)}>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={0} />
+                            </InputOTPGroup>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={1} />
+                            </InputOTPGroup>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={2} />
+                            </InputOTPGroup>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={3} />
+                            </InputOTPGroup>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={4} />
+                            </InputOTPGroup>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={5} />
+                            </InputOTPGroup>
+                        </InputOTP>
+                    </div>
                 <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Confirm your PIN</div>
-                <div className="flex justify-center mt-4">
+                {/* <div className="flex justify-center mt-4">
                     <OtpInput
                         inputStyle={{
                             width: '3rem',
@@ -169,7 +157,30 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
                         numInputs={6}
                         separator={<span className="mx-1"></span>}
                     /> 
-                </div>
+                </div> */}
+                    <div className="flex justify-center mt-4 gap-x-2">
+                        <InputOTP maxLength={6} value={doubleOtp} pattern={REGEXP_ONLY_DIGITS}
+                        onChange={(value) => setDoubleOtp(value)}>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={0} />
+                            </InputOTPGroup>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={1} />
+                            </InputOTPGroup>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={2} />
+                            </InputOTPGroup>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={3} />
+                            </InputOTPGroup>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={4} />
+                            </InputOTPGroup>
+                            <InputOTPGroup className="bg-white text-violet-950">
+                                <InputOTPSlot index={5} />
+                            </InputOTPGroup>
+                        </InputOTP>
+                    </div>
                 {error && (
                     <div className="text-red-500 text-center text-sm font-normal font-default mt-2">{error}</div>
                 )}
@@ -182,7 +193,7 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
                     </button>
                 </div> */}
                 <div className='flex justify-center w-full mt-5 gap-x-4'>
-                    <ShortPrimaryButton onClick={encypt}>
+                    <ShortPrimaryButton onClick={encrypt}>
                         <div className="text-center text-white">Confirm</div>
                     </ShortPrimaryButton>
                     <ShortSecondaryButton onClick={() => handleOtpOpenChange(false)}>

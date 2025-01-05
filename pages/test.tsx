@@ -19,6 +19,7 @@ import LongPrimaryButton from "~/components/ui/long-primary-button";
 import IconButton from "~/components/ui/icon-button";
 import { LockClosedIcon } from "@heroicons/react/24/outline";
 import { generatePrivateKey, getPublicKey, nip19 } from "nostr-tools";
+import ImagePixelAnalyzer from "~/components/image-pixels";
 
 export default function Test() {
 
@@ -351,6 +352,7 @@ export default function Test() {
                 <LockClosedIcon className="w-5 h-5 text-white"/>
             </IconButton>
         </div>
+        <ImagePixelAnalyzer/>
         {/* <div className="mt-4">
             <h3>Timezone Information:</h3>
             <div>Local Timezone: {moment.tz.guess()}</div>

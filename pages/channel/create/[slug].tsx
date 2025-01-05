@@ -3,11 +3,10 @@ import { ravenAtom } from "atoms";
 import useTranslation from "hooks/use-translation";
 import Joi from "joi";
 import { useAtom } from "jotai";
-import React, { useContext, useEffect, useMemo } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef } from "react";
 import { API_HOST, CHANNEL_ORACLE_OBJECT_ID, CHANNEL_PROTOCOL_FEE_OBJECT_ID, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import { useState } from "react";
 import ImageUploading from 'react-images-uploading'
-import { Drawer } from "vaul";
 import { CHANNEL_CONFIRM_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, 
     CHANNEL_OVERVIEW_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
     LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, SUI_MIST, 
@@ -20,26 +19,20 @@ import { CHANNEL_CONFIRM_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API
     MEMBER_MUTATEKV_API_ROUTE} from 'const';
 import { cropImage } from "utils/crop";
 import Cropper from "react-easy-crop";
-import {
-    Button,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions
-  } from "@mui/material";
-import { LuUploadCloud } from "react-icons/lu";
+
 import axios from "axios";
 import { useRouter } from "next/router";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useChannelMutation } from "lib/hooks/api";
-import { supported, create, get } from "@github/webauthn-json";
+import { get } from "@github/webauthn-json";
 import { sui } from 'lib/api/shinami';
 import { getNostrKV } from "client/nostr";
 import { GetServerSideProps } from "next";
-import { fetchPost } from "client";
+import { fetchPost, getProfileKV } from "client";
 import { Kind } from "nostr-tools";
 import CreateChannelCountdownDrawer from "components/create-channel-countdown";
 import Loading from "components/loading";
+import ImageResizeDrawer from "~/components/image-resizer-drawer";
 
 
 
@@ -124,13 +117,24 @@ const ImageUploadingButton = ({ value, onChange, types, maxSize, image,  ...prop
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
     let myAddress = slug
-    let nostr = await getNostrKV(myAddress)
-    return { props: { myAddress, nostr: nostr } };
+    let myProfile = null
+    let myProfileRes = await getProfileKV(myAddress)
+    if (myProfileRes) {
+        myProfile = myProfileRes
+    }
+    //let nostr = await getNostrKV(myAddress)
+    return { props: { myAddress, myProfile } };
 }
 
-export default withZkLoginSessionRequired( ({session, myAddress, nostr} 
-    : {session: any, myAddress: string, nostr: any}) => {
+export default withZkLoginSessionRequired( ({session, myAddress, myProfile } 
+    : {session: any, myAddress: string, nostr: any, myProfile: any}) => {
     const {localSession, user} = session
+    const [pixelData, setPixelData] = useState<any>(null);
+    const [desiredWidth, setDesiredWidth] = useState<number>(390);
+    const [desiredHeight, setDesiredHeight] = useState<number>(165);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const [originalImage, setOriginalImage] = useState<HTMLImageElement | null>(null);
+    const [imageFormat, setImageFormat] = useState<string>('');
     const [error, setError] = useState('');
     const [t,] = useTranslation();
     const [banner, setBanner] = useState('')
@@ -148,6 +152,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
     const [channelFeeMIST, setChannelFeeMIST] = useState(0)
     const {mutateAsync: createChannel, isPending: isCreating } = useChannelMutation(setErrorMessage)
     const [createChannelLoading, setCreateChannelLoading] = useState(false)
+    const [resizeOpen, setResizeOpen] = useState(false)
 
 
     useEffect(() => {
@@ -233,12 +238,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
         
        // setBanner(newImage[0].url)
 
-        // let uploaded = await fetch('/api/upload', {
-        //     method: 'POST',
-        //     headers: { 'content-type': file?.type || 'application/octet-stream' },
-        //     body: file,
-        // })
-        // let result = await uploaded.json()
         setBanner('temp')
         //console.log('in acccount ' + JSON.stringify(result))
         setImage(newImage);
@@ -256,6 +255,37 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
     //             setToastOpen(false)
     //         });
     // };
+
+    const uploadResizedImage = useCallback(async (canvas: HTMLCanvasElement) => {
+        try {
+          // Convert canvas to blob
+          const blob = await new Promise<Blob>((resolve) => {
+            canvas.toBlob((blob) => {
+              resolve(blob!);
+            }, 'image/png'); // You can specify format here
+          });
+    
+          // Create File object from blob
+          const file = new File([blob], 'resized-image.png', { 
+            type: 'image/png',
+            lastModified: new Date().getTime()
+          });
+    
+          // Upload using fetch
+          const uploaded = await fetch('/api/upload', {
+            method: 'POST',
+            headers: { 'content-type': file.type },
+            body: file,
+          });
+    
+          const result = await uploaded.json();
+          console.log('Upload result:', result);
+          return result.url;
+        } catch (error) {
+          console.error('Error uploading resized image:', error);
+          return '';
+        }
+      }, [canvasRef]);
 
     const onSubmit = async () => {
         resetError()
@@ -315,10 +345,14 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
         console.log('required balance', amount)
         if (parseInt(balance.totalBalance) < amount) {
             console.log('in balance', balance.totalBalance)
-            
             setInbalance(true)
             return 
         }
+        const canvas = canvasRef.current;
+            if (!canvas) {
+                console.error('Canvas ref is null');
+                return;
+            }
         setError("");
         const credential = await get({
             publicKey: {
@@ -340,15 +374,18 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
         let channelEvent = null
         if (verifyRes.ok) {
             setCreateChannelLoading(true)
-            const file = image[0].file;
-            let uploaded = await fetch('/api/upload', {
-                method: 'POST',
-                headers: { 'content-type': file?.type || 'application/octet-stream' },
-                body: file,
-            })
-            let result = await uploaded.json()
+            // const file = image[0].file;
+            // let uploaded = await fetch('/api/upload', {
+            //     method: 'POST',
+            //     headers: { 'content-type': file?.type || 'application/octet-stream' },
+            //     body: file,
+            // })
+            // let result = await uploaded.json()
 
-            setBanner(result.url)
+            let result = await uploadResizedImage(canvasRef.current!);
+            //let result = await uploadResizedImage(canvasRef.current())
+
+            setBanner(result)
             let channel = {
                 banner: result.url, 
                 channelName: channelName, 
@@ -377,7 +414,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
             let channelBody = {
                 digest: tx.txDigest,
                 owner: myAddress,
-                pubkey: nostr.pub,
+                pubkey: myProfile.pubkey,
                 event_id : channelEvent.id || '',
                 current_address: user.wallet,
                 banner:  result.url || '',
@@ -403,11 +440,11 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
             console.log('in channel kv', JSON.stringify(channelKVRes))
 
             // license
-            let license = {
-                channel_event_id: channelEvent.id,
-                owner: myAddress,
-                timestamp_ms: new Date().getTime(),
-            }
+            // let license = {
+            //     channel_event_id: channelEvent.id,
+            //     owner: myAddress,
+            //     timestamp_ms: new Date().getTime(),
+            // }
             // let licenseEventTags = []
             // licenseEventTags.push(['tx_hash', tx.txDigest])
             // licenseEventTags.push(['owner', myAddress])
@@ -415,7 +452,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
             // let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
             let licenseCreatedData = tx.license
             let licenseBody = { 
-                pubkey: nostr.pub,
+                pubkey: myProfile.pubkey,
                 digest: tx.txDigest,
                 channel_digest: tx.txDigest,
                 current_address: user.wallet,
@@ -448,7 +485,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
 
             // member
             let memberBody = {
-                pubkey: nostr.pub,
+                pubkey: myProfile.pubkey,
                 current_address: user.wallet,
                 multisig_address: myAddress,
                 channel_event_id: channelEvent.id,
@@ -497,6 +534,115 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
         setConfirmOpen(false)
     }
 
+    const analyzeImage = useCallback((e: any) => {
+        const file = e.target.files[0];
+        if (!file) return;
+    
+        const format = file.type.split('/')[1].toUpperCase();
+        
+            // Check if format is allowed
+        const allowedFormats = ['PNG', 'SVG+XML', 'SVG',  'JPEG', 'JPG'];
+        //console.log(format)
+        if (!allowedFormats.includes(format)) {
+          alert('Please upload PNG, SVG, or JPEG files only');
+          e.target.value = ''; // Reset input
+          return;
+        }
+        console.log('File size in bytes:', file.size);
+        console.log('File size in KB:', file.size / 1024);
+        console.log('File size in MB:', file.size / 1024 / 1024);
+        
+        
+        if (file.size > 2 * 1024 * 1024) { // 2MB in bytes
+            alert('Please upload an image smaller than 2MB');
+            e.target.value = ''; // Reset input
+            return;
+        }
+        setImageFormat(format);
+    
+        const img = new Image();
+        const reader = new FileReader();
+    
+        reader.onload = (event: any) => {
+            img.onload = () => {
+                setOriginalImage(img);
+                if (desiredWidth > 0 && desiredHeight > 0) {
+                updateCanvas(img, desiredWidth, desiredHeight);
+                } else {
+                updateCanvas(img, img.width, img.height);
+                }
+            };
+            img.src = event.target.result;
+        };
+        setBanner('temp')
+        
+        reader.readAsDataURL(file);
+    }, [desiredWidth, desiredHeight]);
+
+    const updateCanvas = useCallback((
+        img: HTMLImageElement, 
+        width: number, 
+        height: number
+      ) => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+    
+        const dpr = window.devicePixelRatio || 1;
+        
+        // Set canvas dimensions accounting for device pixel ratio
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        
+        // Scale back down using CSS
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+    
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+    
+        // Scale the context to account for the device pixel ratio
+        ctx.scale(dpr, dpr);
+        
+        // Draw image with desired dimensions
+        ctx.drawImage(img, 0, 0, width, height);
+        
+        // Get pixel data
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = imageData.data;
+    
+        setPixelData({
+          width,
+          height,
+          resolution: {
+            x: img.naturalWidth,
+            y: img.naturalHeight,
+            aspectRatio: (img.naturalWidth / img.naturalHeight).toFixed(2),
+            megapixels: ((img.naturalWidth * img.naturalHeight) / 1000000).toFixed(2),
+            bytes: img.naturalWidth * img.naturalHeight,
+            kilobytes: (img.naturalWidth * img.naturalHeight / 1024).toFixed(2),
+            megabytes: (img.naturalWidth * img.naturalHeight / (1024 * 1024)).toFixed(2)
+          },
+          totalPixels: (width * height),
+          firstPixel: {
+            r: pixels[0],
+            g: pixels[1],
+            b: pixels[2],
+            a: pixels[3]
+          },
+          density: dpr,
+          size: {
+            bytes: desiredHeight * desiredWidth,
+            kilobytes: (desiredHeight * desiredWidth / 1024).toFixed(2),
+            megabytes: (desiredHeight * desiredWidth / (1024 * 1024)).toFixed(2)
+          },
+          size2: {
+            bytes: pixels.length,
+            kilobytes: (pixels.length / 1024).toFixed(2),
+            megabytes: (pixels.length / (1024 * 1024)).toFixed(2)
+          }
+        });
+    }, [canvasRef]);
+
     if (createChannelLoading) {
         return (
             <Loading text="Creating channel..." />
@@ -514,31 +660,47 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr}
                 <div className="text-sky text-sm font-bold font-default leading-snug"></div>
             </div>
             {/* <div className="bg-yellow h-40"></div> */}
-            <div className="h-auto items-center w-full mt-2">
-                {/* {croppedImage ? 
-                (<div className="flex justify-center w-full">
-                    <img className="h-40" src={croppedImage} alt="blab" />
-                </div>): ( */}
-                    <div className="w-full">
-                        <ImageUploadingButton
-                            types={['jpg', 'gif', 'png']}
-                            maxSize={1024 * 1024}
-                            value={image}
-                            onChange={onChange}
-                            image={image}
-                            //     (newImage : any) => {
-                            // setDialogOpen(true);
-                            // setImage(newImage);
-                            // setBanner(newImage[0].url)
-                            // }
-                        />
-                    </div>
-                {/* )
-                } */}
-
- 
-
+            <div className="w-full flex justify-center items-center mt-2">
+                <div className="w-[390px] h-[165px] bg-zinc-300">
+                    {/* <ImageUploadingButton
+                        types={['jpg', 'gif', 'png']}
+                        maxSize={1024 * 1024}
+                        value={image}
+                        onChange={onChange}
+                        image={image}
+                        //     (newImage : any) => {
+                        // setDialogOpen(true);
+                        // setImage(newImage);
+                        // setBanner(newImage[0].url)
+                        // }
+                    /> */}
+                    <canvas
+                        ref={canvasRef}
+                        className="w-full h-full"
+                    />
+                </div>
             </div> 
+            {pixelData && <div>
+                    <div onClick={() => setResizeOpen(true)} className="text-sky text-center mt-2 hover:cursor-pointer"> image not clear ?</div>
+                    <ImageResizeDrawer resizeOpen={resizeOpen} onOpenChange={() => setResizeOpen(false)}/>
+                </div>}
+            {/* <div className="flex justify-center"> */}
+                <div className="max-w-full text-ellipsis overflow-hidden flex justify-center px-2 mt-4">
+                    <input
+                    type="file"
+                    accept="image/png, image/svg+xml, image/jpeg, image/jpg"
+                    onChange={analyzeImage}
+                    className="block w-full text-base text-violet-950
+                        file:w-36 file:h-9
+                        file:rounded-lg file:outline-none
+                        file:text-base file:font-bold file:border-none
+                        file:bg-sky file:text-white file:font-default
+                        hover:file:bg-sky/90"
+                    />
+                </div>
+                <div className="text-sm font-normal font-default leading-none text-zinc-500 px-2 mt-1">Supported formats: SVG, PNG, or JPG (Max. 2 MB)</div>
+            {/* </div> */}
+            
             <div className="flex flex-col px-2">
                 <div className="text-violet-950 text-sm font-normal font-default leading-tigh mt-4">Channel Name (Max. 80 characters) <span className="text-red-600">*</span></div>
                 <input value={channelName} onChange={handleChannelNameChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center mt-2 focus:outline-none">
