@@ -1,20 +1,21 @@
-import { FormEvent, Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { supported, create } from "@github/webauthn-json";
-import { withIronSessionSsr } from "iron-session/next";
+
 import { useRouter } from "next/router";
-import { API_HOST, RPID } from "lib/api/move";
-import { useZkLoginSession, withZkLoginSessionRequired } from "lib/zklogin/client";
+import { RPID } from "lib/api/move";
+import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
-import { MAIN_SUFFIX, MULTISIG_RETRIEVE_KV_ROUTE, NEW_NOSTR_IDENTIFIER, NOSTR_CREATE_ROUTE, PASSKEY_CREATE_API_ROUTE, PASSKEY_CREATE_KV_API_ROUTE, PASSKEY_CREATE_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, RECOVERY_PRE_PROFILE_RETRIEVE_KV_API_ROUTE } from "const";
+import { NEW_NOSTR_IDENTIFIER, NOSTR_CREATE_ROUTE, PASSKEY_CREATE_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, RECOVERY_PRE_PROFILE_RETRIEVE_KV_API_ROUTE } from "const";
 import { generateChallenge } from "lib/passkey";
 import { customAlphabet } from 'nanoid'
 import * as Separator from "@radix-ui/react-separator";
 import { CheckCircleIcon, EllipsisHorizontalCircleIcon,  XCircleIcon} from "@heroicons/react/24/outline";
 import { fetchPost, getPreProfileKV } from "client";
 import moment from "moment";
-import { getNostrKV } from "client/nostr";
 import { createPasskeyKV, createPasskeyRecord, getPasskeyKV } from "client/passkey";
 import { LoadingDots } from "components/icons";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
+import LongPrimaryButtonLoading from "~/components/ui/long-primary-button-loading";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
@@ -111,51 +112,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, newPasskey, exi
             }
             createChallenge();
     }, [])
-
-
-
-    // useEffect(() => {
-    //     const fetchPasskeys = async () => {
-    //       const response = await fetch(`${PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE}`, {
-    //         method: 'POST',
-    //         body: JSON.stringify({ multisigAddress }),
-    //         headers: {
-    //           'Content-Type': 'application/json',
-    //         },
-    //       });
-    //       const data = await response.json();
-    //       console.log('passkeys', data);
-    //       setPasskeys(data);
-    //     };
-    //     fetchPasskeys();
-    //   }, [passkey]);
-
-    // const createPasskeyRecord = async ( displayname: string, username: string, credential: any, 
-    //     challenge: string, multisigAddress: string ) => {
-    //     const result = await fetch(`${PASSKEY_CREATE_API_ROUTE}`, {
-    //         method: "POST",
-    //         body: JSON.stringify({ displayname, username, credential, challenge, multisigAddress, current_address: user.wallet }),
-    //         headers: {
-    //           "Content-Type": "application/json",
-    //         },
-    //       });
-    //       //console.log('result', result);
-    //       const data = await result.json();
-    //       console.log('passkey record', data);
-    //       return data
-    // }
-
-    // const createPasskeyKV = async ( passkey: any, multisigAddress: string ) => {
-    //     const result = await fetch(`${PASSKEY_CREATE_KV_API_ROUTE}`, {
-    //         method: "POST",
-    //         body: JSON.stringify({ passkey, multisigAddress }),
-    //         headers: {
-    //           "Content-Type": "application/json",
-    //         },
-    //       });
-    //       const data = await result.json();
-    //       console.log('passkey kv', data);
-    // }
 
 
     const createPasskey = async () => {
@@ -255,13 +211,19 @@ export default withZkLoginSessionRequired( ({session, myAddress, newPasskey, exi
             </div>
             <div className="w-full px-5 my-4">
                 {isCreating ? (
-                    <button className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                    <span className="text-white text-base text-center font-bold font-default"> <LoadingDots /></span>
-                </button>
+                //     <button className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                //     <span className="text-white text-base text-center font-bold font-default"> <LoadingDots /></span>
+                // </button>
+                <LongPrimaryButtonLoading />
                 ) 
-                : (<button onClick={createPasskey} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                    <span className="text-white text-base text-center font-bold font-default">Proceed</span>
-                </button>)}
+                : (
+                // <button onClick={createPasskey} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                //     <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                // </button>
+                <LongPrimaryButton onClick={createPasskey}>
+                    <span className="text-whitetext-center">Proceed</span>
+                </LongPrimaryButton>
+                )}
             </div>
 
         </div>

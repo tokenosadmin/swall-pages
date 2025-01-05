@@ -1,21 +1,21 @@
-import { CONFIRM_ROUTE, NOSTR_CREATE_KV_API_ROUTE, NOSTR_CREATE_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE } from "const";
+import { CONFIRM_ROUTE, NOSTR_CREATE_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
 import { generatePrivateKey, getPublicKey, nip19 } from "nostr-tools";
-import OtpInput from 'react-otp-input';
 import { useEffect, useState } from "react";
 import { createNostrKV, getNostrKV } from "client/nostr";
 import { getPreProfileKV } from "client";
-import { EllipsisHorizontalCircleIcon, LockClosedIcon, XCircleIcon } from "@heroicons/react/24/outline";
+import { EllipsisHorizontalCircleIcon } from "@heroicons/react/24/outline";
 import * as Separator  from "@radix-ui/react-separator";
 import Image from 'next/image'
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
-import { Drawer } from "vaul";
 import CreateRecoveryPinDrawer from "components/create-recovery-pin-drawer";
-import { encryptSymmetric } from "utils/crypto";
 import { LoadingDots } from "components/icons";
 import { FaChevronRight } from "react-icons/fa";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
+import LongPrimaryButtonLoading from "~/components/ui/long-primary-button-loading";
+import IconButton from "~/components/ui/icon-button";
 
 
 
@@ -27,23 +27,23 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
         newNostr = context.query.newNostr as string
         //console.log('in nostrNew ' + newNostr)
     }
-    let multisigAddress = slug
-    let nostrRes = await getNostrKV(multisigAddress)
+    let myAddress = slug
+    let nostrRes = await getNostrKV(myAddress)
     let existingNostr = null
     if (nostrRes) {
         existingNostr = nostrRes
     }
-    let mainRes = await getPreProfileKV(multisigAddress)
+    let mainRes = await getPreProfileKV(myAddress)
     let existingMain = null
     if (mainRes) {
         existingMain = mainRes
     }
-    return { props: { multisigAddress, existingNostr, newNostr, existingMain } };
+    return { props: { myAddress, existingNostr, newNostr, existingMain } };
 }
 
 
-export default withZkLoginSessionRequired( ({session, multisigAddress, existingNostr, newNostr, existingMain} 
-    : {session: any, multisigAddress: string, existingNostr: any, newNostr: string, existingMain: any}) => {
+export default withZkLoginSessionRequired( ({session, myAddress, existingNostr, newNostr, existingMain} 
+    : {session: any, myAddress: string, existingNostr: any, newNostr: string, existingMain: any}) => {
     const { user , isLoading } : { user: any, isLoading: boolean } = session;
     const [privateKey, setPrivateKey] = useState<string>('');
     const [publicKey, setPublicKey] = useState<string>('');
@@ -66,9 +66,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
             //const storedMain = window.sessionStorage.getItem(MAIN_SUFFIX);
             let redirectURL = ''
             if (redirect && redirect.length > 0 && redirect !== asPath) {
-                redirectURL = window.location.origin + `${NOSTR_CREATE_ROUTE}/${multisigAddress}?redirectTo=${redirect}`
+                redirectURL = window.location.origin + `${NOSTR_CREATE_ROUTE}/${myAddress}?redirectTo=${redirect}`
             } else {
-                redirectURL = window.location.origin + `${NOSTR_CREATE_ROUTE}/${multisigAddress}`
+                redirectURL = window.location.origin + `${NOSTR_CREATE_ROUTE}/${myAddress}`
             }
             //console.log('nostrNew', !existingNostr, nostrNew)
             if (existingMain) {
@@ -113,15 +113,15 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
             return;
         }
         setIsCreating(true)
-        await createNostrKV(multisigAddress, {priv: encryptedPrivateKey, pub: publicKey, iv: iv})
+        await createNostrKV(myAddress, {priv: encryptedPrivateKey, pub: publicKey, iv: iv})
         if (window !== undefined) {
             window.localStorage.setItem('keys', JSON.stringify({priv: privateKey, pub: publicKey}));
         }
         
         if (redirect && redirect.length > 0 && redirect !== asPath) {
-            window.location.replace(`${CONFIRM_ROUTE}/?redirectTo=${redirect}`)
+            window.location.replace(`${CONFIRM_ROUTE}/${myAddress}/?redirectTo=${redirect}`)
         } else {
-            window.location.replace(`${CONFIRM_ROUTE}`)
+            window.location.replace(`${CONFIRM_ROUTE}/${myAddress}`)
         }
     }
 
@@ -155,7 +155,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
     <div className="w-screen h-screen bg-gradient-to-b bg-yellow flex flex-col items-center justify-center px-10 pt-6">
         <div className="w-full h-auto bg-white rounded-xl">
             <div className="flex flex-col items-center justify-center">
-                {/* {JSON.parse(main)} */}
                 <div className="w-20 h-20 rounded-full bg-gray-200 mt-4">
                     {main ? <Image src={main.picture} width={500} height={500}  className="rounded-full" alt="profile"/> 
                     : 
@@ -204,9 +203,12 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
                         {doubleOtp.length > 5 ? doubleOtp[5] : '-'}
                     </div>
                     <div className="flex justify-around">
-                        <div onClick={() => setOptOpen(true)} className="h-8 w-8 rounded-full bg-sky flex justify-center items-center">
+                        {/* <div onClick={() => setOptOpen(true)} className="h-8 w-8 rounded-full bg-sky flex justify-center items-center">
                             <FaChevronRight className="w-4 h-4 text-white"/>
-                        </div>
+                        </div> */}
+                        <IconButton onClick={() => setOptOpen(true)}>
+                            <FaChevronRight className="w-4 h-4 text-white"/>
+                        </IconButton>
                     </div>
                     <CreateRecoveryPinDrawer 
                         optOpen={optOpen} 
@@ -249,13 +251,17 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, existingN
             </div>
             <div className="w-full px-5 my-4">
                 {isCreating ? (
-                    <button className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                        <span className="text-white text-base text-center font-bold font-default"> <LoadingDots /> </span>
-                    </button>
+                    // <button className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                    //     <span className="text-white text-base text-center font-bold font-default"> <LoadingDots /> </span>
+                    // </button>
+                    <LongPrimaryButtonLoading />
                 ) : (
-                    <button onClick={createNostr} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                        <span className="text-white text-base text-center font-bold font-default">Proceed</span>
-                    </button>
+                    // <button onClick={createNostr} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
+                    //     <span className="text-white text-base text-center font-bold font-default">Proceed</span>
+                    // </button>
+                    <LongPrimaryButton onClick={createNostr}>
+                        <div className="text-white text-center">Proceed</div>
+                    </LongPrimaryButton>
                 )}
             </div>
 

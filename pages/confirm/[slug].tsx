@@ -9,6 +9,8 @@ import React, { useEffect, useState } from "react";
 import Image from 'next/image'
 import * as Checkbox from "@radix-ui/react-checkbox";
 import { LoadingDots } from "components/icons";
+import LongPrimaryButtonLoading from "~/components/ui/long-primary-button-loading";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
@@ -64,9 +66,9 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
         const data = await fetchPost(CONFIRM_CREATE_KV_API_ROUTE, {current_address: myAddress})
         console.log('data in confirm', data)
         if (redirect && redirect.length > 0 && redirect !== asPath) {
-            window.location.replace(`${PROFILE_CREATE_ROUTE}?redirectTo=${redirect}`)
+            window.location.replace(`${PROFILE_CREATE_ROUTE}/${myAddress}?redirectTo=${redirect}`)
         } else {
-            window.location.replace(`${PROFILE_CREATE_ROUTE}`)
+            window.location.replace(`${PROFILE_CREATE_ROUTE}/${myAddress}`)
         }
     }
 
@@ -151,15 +153,12 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
             {error && <div className="text-center text-red-500 text-sm font-normal font-default mt-2 px-2">{error}</div>}
             <div className="w-full px-5 my-4">
                 {isCreating ? (
-                    <button className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                        <span className="text-white text-base text-center font-bold font-default"><LoadingDots /></span>
-                    </button>
+                    <LongPrimaryButtonLoading />
                 ) : (
-                    <button onClick={handleProceed} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                        <span className="text-white text-base text-center font-bold font-default">Proceed</span>
-                    </button>
+                    <LongPrimaryButton onClick={handleProceed}>
+                        <div className="text-white text-center">Proceed</div>
+                    </LongPrimaryButton>
                 )}
-                
             </div>
         </div>
     </div>
