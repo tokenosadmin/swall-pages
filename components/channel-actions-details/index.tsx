@@ -26,6 +26,7 @@ import { useLicenseBuyMutation } from "lib/hooks/api";
 import { Kind } from "nostr-tools";
 import JoinDrawer from "components/join-drawer";
 import ExitDrawer from "components/exit-drawer";
+import IconButton from "../ui/icon-button";
 
 
 export default function ChannelActions ({isCreator, isLicenseHolder, isMember, channel, session, license, myProfile, onLoadingChange } 
@@ -237,10 +238,10 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
         <>
             {!isCreator && !isMember && !isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
                     <div onClick={() => setJoinOpen(true)} className="group flex flex-col items-center">
-                        <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                            <MdOutlineGroupAdd className="h-6 w-6 text-white"/>
-                        </div>
-                        <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Join</div>
+                        <IconButton onClick={() => setJoinOpen(true)}>
+                            <MdOutlineGroupAdd className="w-6 h-6 text-white"/>
+                        </IconButton>
+                        <div className="text-sky text-xs font-normal font-default">Join</div>
                     </div>
                     <JoinDrawer
                         joinOpen={joinOpen}
@@ -250,24 +251,24 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 </div>}
             {!isCreator && isMember && isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                    <IoChatboxOutline className="h-6 w-6 text-white"/>
-                                </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
+                                <IconButton onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)}>
+                                    <IoChatboxOutline className="w-6 h-6 text-white"/>
+                                </IconButton>
+                                <div className="text-sky text-xs font-normal font-default">Chat</div>
                             </div>
                             <div onClick={() => window.location.replace (`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?channel_event_id=${channel.event_id}&activeIndex=2`)} className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                    <LuBookMinus className="h-6 w-6 text-white"/>
-                                </div>
-                                <div className="text-sky group-hover:text-sky text-sm font-normal font-default">Sell License</div>
+                                <IconButton onClick={() => window.location.replace (`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?channel_event_id=${channel.event_id}&activeIndex=2`)}>
+                                    <LuBookMinus className="w-6 h-6 text-white"/>
+                                </IconButton>
+                                <div className="text-sky text-sm font-normal font-default">Sell License</div>
                             </div>
                         </div>}
             {!isCreator && isMember && !isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
                             <div onClick={() => setExitOpen(true)} className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                    <MdOutlineGroupRemove className="h-6 w-6 text-white"/>
-                                </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Quit Channel</div>
+                                <IconButton onClick={() => setExitOpen(true)}>
+                                    <MdOutlineGroupRemove className="w-6 h-6 text-white"/>
+                                </IconButton>
+                                <div className="text-sky text-xs font-normal font-default">Quit Channel</div>
                             </div>
                             <ExitDrawer
                                 exitOpen={exitOpen}
@@ -275,10 +276,10 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                                 onExitConfirm={onExit}
                             />
                             <div onClick={handleBuyLicense}  className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                    <LuBookPlus className="h-6 w-6 text-white"/>
-                                </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Buy License</div>
+                                <IconButton onClick={handleBuyLicense}>
+                                    <LuBookPlus className="w-6 h-6 text-white"/>
+                                </IconButton>
+                                <div className="text-sky text-xs font-normal font-default">Buy License</div>
                             </div>
                             <BuyLicenseCountdownDrawer
                                 isOpen={buyConfirm}
@@ -290,23 +291,23 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                              />
                         </div>}
             {isCreator && isMember && !isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
-                        <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
-                            <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                        <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="flex flex-col items-center">
+                            <IconButton onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)}>
                                 <IoIosSend className="h-6 w-6 text-white"/>
-                            </div>
-                            <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Post</div>
+                            </IconButton>
+                            <div className="text-sky text-xs font-normal font-default">Post</div>
                         </div>
-                        <div onClick={() => window.location.replace(`/chat/channel/${channel.event_id}/${channel.owner}`)} className="group flex flex-col items-center">
-                            <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                        <div onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="flex flex-col items-center">
+                            <IconButton onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)}>
                                 <IoChatboxOutline className="h-6 w-6 text-white"/>
-                            </div>
-                            <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
+                            </IconButton>
+                            <div className="text-sky text-xs font-normal font-default">Chat</div>
                         </div>
-                        <div onClick={handleBuyLicense} className="group flex flex-col items-center">
-                            <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                        <div onClick={handleBuyLicense} className="flex flex-col items-center">
+                            <IconButton onClick={handleBuyLicense}>
                                 <LuBookPlus className="h-6 w-6 text-white"/>
-                            </div>
-                            <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Buy License</div>
+                            </IconButton>
+                            <div className="text-sky text-xs font-normal font-default">Buy License</div>
                         </div>
                         <BuyLicenseCountdownDrawer
                             isOpen={buyConfirm}
@@ -318,23 +319,23 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                         />
                     </div>}
                 {isCreator && isMember && isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
-                            <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                            <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="flex flex-col items-center hover:cursor-pointer">
+                                <IconButton onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)}>
                                     <IoIosSend className="h-6 w-6 text-white"/>
-                                </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Post</div>
+                                </IconButton>
+                                <div className="text-sky text-xs font-normal font-default">Post</div>
                             </div>
-                            <div onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                            <div onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="flex flex-col items-center hover:cursor-pointer">
+                                <IconButton onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)}>
                                     <IoChatboxOutline className="h-6 w-6 text-white"/>
-                                </div>
-                                <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Chat</div>
+                                </IconButton>
+                                <div className="text-sky text-xs font-normal font-default">Chat</div>
                             </div>
                             <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?license_event_id=${license.event_id}&activeIndex=2&channel_event_id=${channel.event_id}`)} 
-                            className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                            className="flex flex-col items-center hover:cursor-pointer  ">
+                                <IconButton onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?license_event_id=${license.event_id}&activeIndex=2&channel_event_id=${channel.event_id}`)}>
                                     <LuBookMinus className="h-6 w-6 text-white"/>
-                                </div>
+                                </IconButton>
                                 <div className="text-sky group-hover:text-sky text-xs font-normal font-default">Sell License</div>
                             </div>
                         </div>}

@@ -10,8 +10,8 @@ import { CONTACT_SWALL_DETAILS_ROUTE } from "~/const";
 import ShortPrimaryButton from "../ui/short-primary-button";
 import ShortSecondaryButton from "../ui/short-secondary-button";
 
-export default function QRShareDrawer({shareOpen, onShareOpenChange, link} 
-    : {shareOpen: boolean, onShareOpenChange: (open: boolean) => void, link: string}) {
+export default function QRShareDrawer({QRshareOpen, onQRshareOpenChange, link} 
+    : {QRshareOpen: boolean, onQRshareOpenChange: (open: boolean) => void, link: string}) {
 
     const [linkCopy, setLinkCopy] = useState(false);
 
@@ -20,7 +20,7 @@ export default function QRShareDrawer({shareOpen, onShareOpenChange, link}
 
     const handleCancelClick = () => {
         setLinkCopy(false);
-        onShareOpenChange(false);
+        onQRshareOpenChange(false);
     }
 
     const handleShareClick = async (link: string) => {
@@ -41,7 +41,7 @@ export default function QRShareDrawer({shareOpen, onShareOpenChange, link}
 
     return (
         <div className="relative">
-        <Drawer.Root dismissible={false} open={shareOpen}>
+        <Drawer.Root dismissible={false} open={QRshareOpen}>
             <Drawer.Portal >
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Content className="bg-purpple rounded-t-[10px] h-[70%] fixed bottom-0 left-0 right-0 px-5">

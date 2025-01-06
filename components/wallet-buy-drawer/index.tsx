@@ -4,6 +4,8 @@ import * as Toast from '@radix-ui/react-toast';
 import { useState } from "react";
 import { FiShoppingCart } from "react-icons/fi";
 import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import ShortPrimaryButton from "../ui/short-primary-button";
+import ShortSecondaryButton from "../ui/short-secondary-button";
 
 const WalletBuyDrawer = ({isOpen, onCancel, multisigAddress} 
     : {isOpen: boolean, onCancel: any, multisigAddress: string}) => {
@@ -24,14 +26,6 @@ const WalletBuyDrawer = ({isOpen, onCancel, multisigAddress}
     
     return (
         <Drawer.Root open={isOpen} dismissible={false}>
-        {/* <Drawer.Trigger>
-            <div className="flex flex-col items-center">
-                <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
-                    <FiShoppingCart className="w-5 h-5 text-white"/>
-                </div>
-                <div className='text-sky text-sm font-normal font-default'>Buy</div>
-            </div>
-        </Drawer.Trigger> */}
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Title className="text-white">Buy Tokens</Drawer.Title>
@@ -63,13 +57,21 @@ const WalletBuyDrawer = ({isOpen, onCancel, multisigAddress}
                 </div>
                 <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">2. Review all details before completing the transaction.</div>
                 <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">3. Tap “Buy” to start your purchase on Transak.com! For more help, visit our support resources.</div>
-                <div className="flex justify-around mt-20">
+                {/* <div className="flex justify-around mt-20">
                     <button onClick={() => window.location.href = 'www.google.com'} className="bg-sky py-3 rounded-xl">
                         <span className="font-bold text-white px-14">Buy</span>
                     </button>
                     <button onClick={onCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
                         <span className="font-bold text-violet-950 px-10">Cancel</span>
                     </button>
+                </div> */}
+                <div className="flex justify-center gap-x-5 mt-20">
+                    <ShortPrimaryButton onClick={() => window.open('https://global.transak.com/', '_blank')}>
+                        <div className="text-violet-950 text-center">Buy</div>
+                    </ShortPrimaryButton>
+                    <ShortSecondaryButton onClick={onCancel}>
+                        <div className="text-violet-950 text-center">Cancel</div>
+                    </ShortSecondaryButton>
                 </div>
             </Drawer.Content>
         </Drawer.Portal>

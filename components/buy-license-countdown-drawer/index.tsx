@@ -4,6 +4,8 @@ import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import { sui } from "lib/api/shinami";
 import React, { useEffect, useState } from "react";
 import { Drawer } from "vaul";
+import ShortPrimaryButton from "../ui/short-primary-button";
+import ShortSecondaryButton from "../ui/short-secondary-button";
 
 interface BuyLicenseCountdownDrawerProps {
     isOpen: boolean;
@@ -43,9 +45,9 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                 id: channel.channel_pool_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
             })
-            console.log(channelPool.data?.content?.fields?.price)
-            console.log(channelPool.data?.content?.fields?.param.fields.buy_protocol_fee)
-            console.log(channelPool.data?.content?.fields?.param.fields.buy_subject_fee)
+            // console.log(channelPool.data?.content?.fields?.price)
+            // console.log(channelPool.data?.content?.fields?.param.fields.buy_protocol_fee)
+            // console.log(channelPool.data?.content?.fields?.param.fields.buy_subject_fee)
             setToBeBoughtPrice(channelPool.data?.content?.fields?.price)
             setBuyProtocolFee(channelPool.data?.content?.fields?.param.fields.buy_protocol_fee)
             setSubjectFee(channelPool.data?.content?.fields?.param.fields.buy_subject_fee)
@@ -126,18 +128,18 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                     {inbalance && <div>
                         <div className="text-red-600">Insufficient balance</div>
                         </div>}
-                    <div className="flex justify-between mt-4">
+                    <div className="flex justify-center items-center gap-x-4 mt-4">
                         {inbalance ? 
-                            <button className="bg-sky py-3 rounded-xl" onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)}>
-                            <span className="font-bold text-white px-10">Top up</span>
-                        </button>
-                         : <button className="bg-sky py-3 rounded-xl" onClick={() => onConfirm(price)}>
-                            <span className="font-bold text-white px-10">Confirm</span>
-                        </button>}
+                            <ShortPrimaryButton onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)}>
+                                <div className=" text-white text-center">Top up</div>
+                            </ShortPrimaryButton>
+                         : <ShortPrimaryButton onClick={() => onConfirm(price)}>
+                                <div className=" text-white text-center">Confirm</div>
+                            </ShortPrimaryButton>}
                         
-                        <button onClick={onClose} className="bg-white py-3 rounded-xl">
-                            <span className="font-bold text-purpple px-10">Cancel</span>
-                        </button>
+                        <ShortSecondaryButton onClick={onClose}>
+                            <div className=" text-violet-950 text-center">Cancel</div>
+                        </ShortSecondaryButton>
                     </div>
                 </Drawer.Content>
             </Drawer.Portal>

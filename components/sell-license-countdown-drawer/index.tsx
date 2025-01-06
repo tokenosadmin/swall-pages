@@ -4,6 +4,8 @@ import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import { sui } from "lib/api/shinami";
 import React, { useEffect, useState } from "react";
 import { Drawer } from "vaul";
+import ShortPrimaryButton from "../ui/short-primary-button";
+import ShortSecondaryButton from "../ui/short-secondary-button";
 
 interface SellLicenseCountdownDrawerProps {
     isOpen: boolean;
@@ -27,8 +29,8 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                 id: channel.channel_pool_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
             })
-            console.log(channelPool.data?.content?.fields?.last_price)
-            console.log(channelPool.data?.content?.fields?.param.fields.sell_protocol_fee)
+            //console.log(channelPool.data?.content?.fields?.last_price)
+            //console.log(channelPool.data?.content?.fields?.param.fields.sell_protocol_fee)
             setToBeSoldPrice(channelPool.data?.content?.fields?.last_price)
             setSellProtocolFee(channelPool.data?.content?.fields?.param.fields.sell_protocol_fee)
         }
@@ -105,7 +107,7 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                 <Drawer.Portal>
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Review license Sale</Drawer.Title>
-                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[80%] fixed bottom-0 left-0 right-0 px-5">
+                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[90%] fixed bottom-0 left-0 right-0 px-5">
                     <div className="text-white text-xl font-bold font-default py-2">Review License Sale</div>
                     <div className="text-white text-base font-normal font-default">
                         Before proceeding, review the information to ensure everything is correct.
@@ -142,18 +144,17 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                         </div>
                     </div>
                     <div className="flex flex-col gap-y-2 mt-4">
-                        <div className="text-white text-xs font-normal font-default">Note:</div>
-                        <div className="text-white text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
-                        <div className="text-white text-xs font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
+                        <div className="text-white text-sm font-normal font-default">Note:</div>
+                        <div className="text-white text-sm font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
+                        <div className="text-white text-sm font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
                     </div>
-                    <div className="flex justify-between mt-4">
-                        <button className="bg-sky py-3 rounded-xl" onClick={() => onConfirm(price)}>
-                            <span className="font-bold text-white px-10">Confirm</span>
-                        </button>
-                        
-                        <button onClick={onClose} className="bg-white py-3 rounded-xl">
-                            <span className="font-bold text-purpple px-10">Cancel</span>
-                        </button>
+                    <div className="flex justify-center mt-4 gap-x-4">
+                        <ShortPrimaryButton onClick={() => onConfirm(price)}>
+                            <div className="text-white text-center">Confirm</div>
+                        </ShortPrimaryButton>
+                        <ShortSecondaryButton onClick={onClose}>
+                            <div className="text-purpple text-sm font-normal font-default">Cancel</div>
+                        </ShortSecondaryButton>
                     </div>
                 </Drawer.Content>
             </Drawer.Portal>

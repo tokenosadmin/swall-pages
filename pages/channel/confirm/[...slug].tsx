@@ -9,6 +9,7 @@ import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import { sui } from "lib/api/shinami";
 import ChannelFeeStructure from "components/channel-fee-structure";
 import BottomNav from "components/nav/BottomNav";
+import IconButton from "~/components/ui/icon-button";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -91,9 +92,9 @@ export default withZkLoginSessionRequired( ({ owner, channel }
             <div className="bg-yellow">
                 <div className="text-violet-950 text-lg font-bold font-default leading-snug px-2">{channel.channel_name}</div>
                 <div className="flex flex-col items-center justify-center py-2">
-                    <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)} className="bg-sky rounded-full w-10 h-10 flex items-center justify-center">
+                    <IconButton onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)}>
                         <IoWalletOutline className="text-white w-6 h-6" />
-                    </div>
+                    </IconButton>
                     <div className="text-sky text-sm font-bold font-default leading-snug">Check Wallet</div>
                 </div>
             </div>

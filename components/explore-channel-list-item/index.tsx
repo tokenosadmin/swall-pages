@@ -57,7 +57,7 @@ export default function ExploreChannelsListItem({channel, myAddress}: {channel: 
                     {/* <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                         <FaRegBookmark  className="w-4 h-4 text-white"/>
                     </div> */}
-                    {isMember && (
+                    {/* {isMember && (
                         <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                             <FaBookmark  className="w-4 h-4 text-white"/>
                         </div>
@@ -66,7 +66,7 @@ export default function ExploreChannelsListItem({channel, myAddress}: {channel: 
                         <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                             <FaRegBookmark  className="w-4 h-4 text-white"/>
                         </div>
-                    )}
+                    )} */}
                 </div>
                 <div className="flex items-center gap-x-2 mt-2">
                     <div>

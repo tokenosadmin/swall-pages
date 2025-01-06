@@ -30,6 +30,8 @@ import { SHARE_HOST } from "lib/api/move";
 import ShareDrawer from "components/share-drawer";
 import FollowDrawer from "components/follow-drawer";
 import UnfollowDrawer from "components/unfollow-drawer";
+import QRShareDrawer from "~/components/qr-share-drawer";
+import IconButton from "~/components/ui/icon-button";
 
 const tabs = [
     {id: 0, name: 'Posts'},
@@ -83,6 +85,7 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
         const [activeIndex, setActiveIndex] = useState(0)
         const [link, setLink] = useState<string>('')
         const [shareOpen, setShareOpen] = useState(false)
+        const [QRshareOpen, setQRshareOpen] = useState(false)
         const [followOpen, setFollowOpen] = useState(false)
         const [unfollowOpen, setUnfollowOpen] = useState(false)
        // console.log('in channel details ' + JSON.stringify(memberTotal) + ' ' + JSON.stringify(licenseTotal))
@@ -278,9 +281,9 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
                     <div className="flex flex-col h-auto px-2 overflow-aut0 bg-yellow pb-2">
                         <div className="flex justify-between items-center mt-2">
                             <div className="text-lg font-bold font-default text-purpple">{channel.channel_name}</div>
-                            <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
+                            {/* <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                                 <FaBookmark  className="w-4 h-4 text-white"/>
-                            </div>
+                            </div> */}
                         </div>
                         <div className="flex justify-between items-center mt-2">
                             <div className="flex items-center gap-x-2">
@@ -306,9 +309,10 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
                             <Image src={DEFAULT_PICTURE} width={500} height={500}  className="rounded-full" alt="profile"/>
                             }
                         </div>
-                        <div onClick={() => window.location.replace(`${PROFILE_QR_ROUTE}/${creator.multisig_address}`)} className="flex items-center">
+                        <div onClick={() => setQRshareOpen(true)} className="flex items-center">
                             <span className="w-7 h-7 text-violet-950"><QrCodeIcon/></span>
                         </div>
+                        <QRShareDrawer QRshareOpen={QRshareOpen} onQRshareOpenChange={setQRshareOpen} link={link}/>
                         <div className="text-center text-violet-950 text-xl font-bold font-default">{creator.full_name}</div>
                         <div className="text-center text-violet-950 text-xs font-normal font-default">{creator.status}</div>
                         <div className="text-center text-violet-950 text-xs font-normal font-default">{creator.website}</div>
@@ -342,18 +346,18 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
                             </div>
                         </div>
                         <div className="w-screen px-4 flex justify-evenly items-center my-2">
-                            <div onClick={() => window.location.replace(`${CHAT_DM_ROUTE}/${creator.pubkey}/${creator.multisig_address}`)} className="flex flex-col items-center group">
-                                <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center group-hover:bg-sky/80">
+                            <div onClick={() => window.location.replace(`${CHAT_DM_ROUTE}/${creator.multisig_address}/${followerProfile.multisig_address}`)} className="flex flex-col items-center hover:cursor-pointer">
+                                <IconButton onClick={() => window.location.replace(`${CHAT_DM_ROUTE}/${creator.multisig_address}/${followerProfile.multisig_address}`)}>
                                     <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
-                                </div>
+                                </IconButton>
                                 <div className="text-xs font-normal font-default text-sky group-hover:text-sky/80">Chat</div>
                             </div>
                             {following ? (
                                 <>
-                                    <div onClick={() => setUnfollowOpen(true)}  className="group flex flex-col items-center">
-                                        <div className="bg-sky group-hover:bg-sky/80 rounded-full h-10 w-10 flex justify-center items-center">
+                                    <div onClick={() => setUnfollowOpen(true)}  className="flex flex-col items-center hover:cursor-pointer">
+                                        <IconButton onClick={() => setUnfollowOpen(true)}>
                                             <SlUserUnfollow className="h-6 w-6 text-white"/>
-                                        </div>
+                                        </IconButton>
                                         <div className="text-sky text-xs font-normal font-default group-hover:text-sky/80">
                                             UnFollow
                                         </div>
@@ -362,10 +366,10 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
                                 </>
                             ) : (
                                 <>
-                                    <div onClick={() => setFollowOpen(true)}  className="group flex flex-col items-center">
-                                        <div className="bg-sky group-hover:bg-sky/80 rounded-full h-10 w-10 flex justify-center items-center">
+                                    <div onClick={() => setFollowOpen(true)}  className="flex flex-col items-center hover:cursor-pointer">
+                                        <IconButton onClick={() => setFollowOpen(true)}>
                                             <SlUserFollow className="h-6 w-6 text-white"/>
-                                        </div>
+                                        </IconButton>
                                         <div className="text-sky text-xs font-normal font-default group-hover:text-sky/80">
                                             Follow
                                         </div>

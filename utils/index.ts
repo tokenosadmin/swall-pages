@@ -1,4 +1,5 @@
 import { API_HOST } from "lib/api/move";
+import { SUI_MIST } from "~/const";
 
 /**
  * Converts a string to an array.
@@ -58,4 +59,20 @@ export async function checkAuthRecoveryExists (identifiers: string[]) {
       console.error('Error checking auth recovery:', error);
   }
 };
+
+export function convertSUIMistToUSD(suiMIST: number, priceMIST: number) {
+  return (Math.round(suiMIST * priceMIST) / (SUI_MIST * SUI_MIST)).toFixed(2)
+}
+
+export function convertUSDToSUIMist(usd: number, priceMIST: number) {
+  return Math.round(usd * SUI_MIST * SUI_MIST / priceMIST)
+}
+
+export function convertSUIMistToSUI(suiMIST: number) {
+  return (Math.round(suiMIST) / SUI_MIST).toFixed(2)
+}
+
+export function convertSUIToSUIMist(sui: number) {
+  return Math.round(sui * SUI_MIST)
+}
 

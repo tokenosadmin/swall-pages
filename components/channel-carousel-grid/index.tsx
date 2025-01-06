@@ -68,7 +68,7 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
         <img src={channel.banner} className="w-full h-40 rounded-xl"></img>
         <div className="flex justify-between items-center mt-2">
             <div className="text-lg font-bold font-default text-purpple">{ channel.channel_name && truncate(channel.channel_name, 30)}</div>
-            {isMember && (
+            {/* {isMember && (
                 <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                     <FaBookmark  className="w-4 h-4 text-white"/>
                 </div>
@@ -77,7 +77,7 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
                 <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                     <FaRegBookmark  className="w-4 h-4 text-white"/>
                 </div>
-            )}
+            )} */}
         </div>
         <div className="flex items-center gap-x-2 mt-2">
             <div>

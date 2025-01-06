@@ -1,6 +1,5 @@
 import React,{ Fragment, useEffect, useState } from "react";
-import { checkCreatorRole, checkLicenseHolderRole, checkMemberRole, checkRole, checkShareKeyExistsKV, createShareKV, fetchPost, getChannelKV, getLicenseByChannel, getLicenseTotal, getLicenseTotalKV, getMemberTotal, getMemberTotalKV, getProfileKV, getShareKV } from "client";
-import { getNostrKV } from "client/nostr";
+import { checkCreatorRole, checkLicenseHolderRole, checkMemberRole, checkShareKeyExistsKV, createShareKV, getChannelKV, getLicenseByChannel, getLicenseTotalKV, getMemberTotalKV, getProfileKV } from "client";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { ArrowLeftIcon, EllipsisVerticalIcon, MagnifyingGlassIcon} from "@heroicons/react/24/outline";
 import { IoShareSocialOutline } from "react-icons/io5";
@@ -9,14 +8,11 @@ import { FaBookmark, FaPlus, FaRegBookmark } from "react-icons/fa6";
 import * as Popover from '@radix-ui/react-popover';
 import { GetServerSideProps } from "next"
 import { useRouter } from "next/router";
-import { useAtom } from "jotai";
-import { ravenAtom } from "atoms";
 import { TbLicense } from "react-icons/tb";
 import { HiMiniUserGroup } from "react-icons/hi2";
 import ChannelActions from "components/channel-actions-details";
 import ChannelPriceHistoryList from "components/channel-price-history-list";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
-import { getMultisigKV } from "client/multisig";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE } from "const";
 import Loading from "components/loading";
 import ShareDrawer from "components/share-drawer";
 import { customAlphabet } from 'nanoid'
@@ -219,7 +215,7 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
                         {/* </div> */}
                         <div className="flex justify-between items-center mt-2">
                             <div className="text-lg font-bold font-default text-purpple">{channel.channel_name}</div>
-                            {isMember ? (
+                            {/* {isMember ? (
                                 <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                                     <FaBookmark  className="w-4 h-4 text-white"/>
                                 </div>
@@ -227,7 +223,7 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
                                 <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                                     <FaRegBookmark  className="w-4 h-4 text-white"/>
                                 </div>
-                            ) }
+                            ) } */}
 
                         </div>
                         <div className="flex justify-between items-center mt-2">

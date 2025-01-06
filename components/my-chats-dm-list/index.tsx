@@ -10,6 +10,7 @@ import MyContactGrid from "components/my-contact-grid";
 import { CHANNEL_EXPLORE_ROUTE, CHAT_GET_MY_DMs_API_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE } from "const";
 import MyChatsDMItem from "components/my-chats-dm-item";
 import Loading from "components/loading";
+import IconButton from "../ui/icon-button";
 
 
 
@@ -38,27 +39,27 @@ const MyDMs = ( { myAddress, existingProfile }: { myAddress: string, existingPro
 
 
 
-  useEffect(() => {
-    const getData = async () => {
-      axios
-          .post(`${CHAT_GET_MY_DMs_API_ROUTE}`, { myAddress: myAddress,  currentPage: 1, pageSize: 20 })
-          .then((res) => {
-            console.log('in my dms ' + JSON.stringify(res.data))
-            if (res.data.length === 0) {
-              setHasMore(false);
-            }  else {
-                setDms(res.data);
-            }
-            setLoading(false)
-          })
-          .catch((err) => console.log(err));
-    }
-    getData();
-  }, [myAddress]);
+    useEffect(() => {
+        const getData = async () => {
+        axios
+            .post(`${CHAT_GET_MY_DMs_API_ROUTE}`, { myAddress: myAddress,  currentPage: 1, pageSize: 20 })
+            .then((res) => {
+                console.log('in my dms ' + JSON.stringify(res.data))
+                if (res.data.length === 0) {
+                setHasMore(false);
+                }  else {
+                    setDms(res.data);
+                }
+                setLoading(false)
+            })
+            .catch((err) => console.log(err));
+        }
+        getData();
+    }, [myAddress]);
 
-  if (loading) {
-    return <Loading text="Loading chats..." />
-  }
+    if (loading) {
+        return <Loading text="Loading chats..." />
+    }
 
 
   return (
@@ -69,7 +70,7 @@ const MyDMs = ( { myAddress, existingProfile }: { myAddress: string, existingPro
         loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
-            {dms.length > 0 && <b>no more data</b>}
+            {/* {dms.length > 0 && <b>no more data</b>} */}
             </p>}
     >
         <div
@@ -84,7 +85,7 @@ const MyDMs = ( { myAddress, existingProfile }: { myAddress: string, existingPro
                 <div className="row-span-1">
                 </div>
                 <div className="row-span-2">
-                    <div className="text-center text-zinc-500 text-sm font-bold font-default">
+                    <div className="text-center text-zinc-500 text-base font-bold font-default">
                         No Chats Yet!
                     </div>
                     <div className="text-center text-violet-950 text-base font-normal font-default w-full break-words mt-2">
@@ -93,19 +94,11 @@ const MyDMs = ( { myAddress, existingProfile }: { myAddress: string, existingPro
                     to discover new people and interesting content. Begin chatting and make your first connection with just a tap!
                     </div>
                     <div  className="flex justify-center items-center mt-2 gap-x-6">
-                        {/* <div onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}>
-                            <div className="flex justify-center items-center mt-2 text-sky">
-                                <RiContactsFill className="w-8 h-8"/>
-                            </div>
-                            <div  className="text-sky text-sm font-normal font-default mt-2 text-center">
-                                Explore Contacts
-                            </div>
-                        </div> */}
-                        <div onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}>
+                        <div onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}/${myAddress}`)}>
                           <div className="flex justify-center items-center mt-2">
-                              <div className=" bg-sky rounded-full p-2">
-                                  <RiGroupLine className="w-6 h-6 text-white"/>
-                              </div>
+                              <IconButton onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}/${myAddress}`)}>
+                                <RiGroupLine className="w-6 h-6 text-white"/>
+                              </IconButton>
                           </div>
                           <div  className="text-sky text-base font-normal font-default text-center">
                               Explore Contacts
@@ -114,9 +107,9 @@ const MyDMs = ( { myAddress, existingProfile }: { myAddress: string, existingPro
 
                         <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}`)}>
                             <div className="flex justify-center items-center mt-2">
-                              <div className=" bg-sky rounded-full p-2">
+                              <IconButton onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
                                 <GrChannel className="w-6 h-6 text-white"/>
-                              </div>
+                              </IconButton>
                             </div>
                             <div  className="text-sky text-sm font-normal font-default mt-2 text-center">
                                 Explore Channels

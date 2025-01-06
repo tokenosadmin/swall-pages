@@ -3,6 +3,8 @@ import { Drawer } from "vaul";
 import QRCode from "react-qr-code";
 import * as Toast from '@radix-ui/react-toast';
 import { useState } from "react";
+import ShortSecondaryButton from "../ui/short-secondary-button";
+import ShortPrimaryButton from "../ui/short-primary-button";
 
 const WalletDepositDrawer = ({isOpen, onOpenChange, onCancel, multisigAddress} 
     : {isOpen: boolean, onOpenChange: any, onCancel: any, multisigAddress: string}) => {
@@ -57,9 +59,12 @@ const WalletDepositDrawer = ({isOpen, onOpenChange, onCancel, multisigAddress}
                         {/* <div onClick={handleAddressCopyClick} className="text-violet-950 w-5 h-5 flex items-center">
                             <ClipboardDocumentIcon/>
                         </div> */}
-                        <button onClick={handleAddressCopyClick} className="bg-sky py-3 rounded-xl">
+                        {/* <button onClick={handleAddressCopyClick} className="bg-sky py-3 rounded-xl">
                             <span className="font-bold text-white px-5">Copy Address</span>
-                        </button>
+                        </button> */}
+                        <ShortPrimaryButton onClick={handleAddressCopyClick}>
+                            <div className="text-violet-950 text-center">Copy Address</div>
+                        </ShortPrimaryButton>
                         <Toast.Root         
                             open={ckbCopy}
                             onOpenChange={setCkbCopy} duration={3000} className='absolute top-0 left-0 flex gap-x-2 justify-center items-center shadow-lg bg-sky text-white w-full'>
@@ -69,9 +74,12 @@ const WalletDepositDrawer = ({isOpen, onOpenChange, onCancel, multisigAddress}
                         </Toast.Root>
                         <Toast.Viewport />
                     </Toast.Provider>
-                    <button onClick={onCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
+                    {/* <button onClick={onCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
                         <span className="font-bold text-violet-950 px-10">Cancel</span>
-                    </button>
+                    </button> */}
+                    <ShortSecondaryButton onClick={onCancel}>
+                        <div className="text-violet-950 text-center">Cancel</div>
+                    </ShortSecondaryButton>
                 </div>
             </Drawer.Content>
         </Drawer.Portal>

@@ -230,9 +230,9 @@ export default withZkLoginSessionRequired(
                 </div>
                 <div className="flex justify-around items-center mt-2 bg-yellow p-2">
                     <div className="flex items-center gap-x-2">
-                    <div>
-                        <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>
-                    </div>
+                        <div>
+                            <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>
+                        </div>
                         <div className="text-violet-950 text-sm font-normal font-default leading-tight">{memberTotal} members</div>
                     </div>
                     <div className="flex items-center gap-x-2">
@@ -241,9 +241,9 @@ export default withZkLoginSessionRequired(
                         </div>
                         <div className="text-violet-950 text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
                     </div>
-                    <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
+                    {/* <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                         <FaBookmark  className="w-4 h-4 text-white"/>
-                    </div>
+                    </div> */}
                 </div>
                 <ChannelPostsList owner={channel.owner} multisigAddress={myProfile.multisig_address} channel={channel} profile={profile}/>
                 {isCreator && <div className="w-full fixed bottom-0 px-2 bg-white flex justify-center">

@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import { IoIosLink } from "react-icons/io";
 import { Drawer } from "vaul";
 import * as Toast from '@radix-ui/react-toast';
+import ShortPrimaryButton from "../ui/short-primary-button";
+import ShortSecondaryButton from "../ui/short-secondary-button";
 
 export default function ShareDrawer({shareOpen, onShareOpenChange, link} 
     : {shareOpen: boolean, onShareOpenChange: (open: boolean) => void, link: string}) {
@@ -82,14 +84,13 @@ export default function ShareDrawer({shareOpen, onShareOpenChange, link}
                                 <span className="text-center text-violet-950 text-xs font-normal font-default leading-3 px-2">{link}</span>
                             </div>
                         </div>
-                        <div className="flex justify-around mt-4">
-                            <button className="bg-sky py-3 rounded-xl" onClick={() => handleShareClick(link)}>
-                                <span className="font-bold text-white px-10">Share</span>
-                            </button>
-                            
-                            <button onClick={handleCancelClick} className="bg-white py-3 rounded-xl">
-                                <span className="font-bold text-purpple px-10">Cancel</span>
-                            </button>
+                        <div className="flex justify-center items-center gap-x-4 mt-4">
+                            <ShortPrimaryButton onClick={() => handleShareClick(link)}>
+                                <div className=" text-white text-center">Share</div>
+                            </ShortPrimaryButton>
+                            <ShortSecondaryButton onClick={handleCancelClick}>
+                                <div className=" text-violet-950 text-center">Cancel</div>
+                            </ShortSecondaryButton>
                         </div>
                     </Drawer.Description>
                 </Drawer.Content>

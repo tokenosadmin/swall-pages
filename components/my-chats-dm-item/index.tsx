@@ -55,7 +55,7 @@ export default function MyChatsDMItem( {chat }: {chat: any  } ) {
     }, [chat]);
 
     return (
-        <div onClick={() => window.location.replace(`${CHAT_DM_ROUTE}/${chat.to_pubkey}/${chat.to_multisig_address}`)} className="flex justify-between items-center border-b border-zinc-200 py-2">
+        <div onClick={() => window.location.replace(`${CHAT_DM_ROUTE}/${chat.to_multisig_address}/${chat.from_multisig_address}`)} className="flex justify-between items-center border-b border-zinc-200 py-2">
             <div className="flex items-center w-full gap-x-2">
                 { profile?.avatar ? (
                         <img src={profile?.avatar} alt="avatar" className="w-14 h-14 rounded-full" />

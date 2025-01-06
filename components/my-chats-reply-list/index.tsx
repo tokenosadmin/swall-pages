@@ -3,12 +3,13 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
 import { useRouter } from "next/router";
-import { RiContactsFill } from "react-icons/ri";
+import { RiContactsFill, RiGroupLine } from "react-icons/ri";
 import { GrChannel } from "react-icons/gr";
 import { CHANNEL_EXPLORE_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE, REPLY_GET_MY_REPLIES_API_ROUTE } from "const";
 import MyChatsDMItem from "components/my-chats-dm-item";
 import MyChatsReplyItem from "components/my-chats-reply-item";
 import Loading from "components/loading";
+import IconButton from "../ui/icon-button";
 
 
 const dummyChats = [{id: 1}, {id: 2}]
@@ -69,7 +70,7 @@ const MyChatsReplyList = ( { myAddress, existingProfile }: { myAddress: string, 
         loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
-            {replies.length > 0 && <b>no more data</b>}
+            {/* {replies.length > 0 && <b>no more data</b>} */}
             </p>}
     >
         <div
@@ -93,17 +94,21 @@ const MyChatsReplyList = ( { myAddress, existingProfile }: { myAddress: string, 
                     to discover new people and interesting content. Begin chatting and make your first connection with just a tap!
                     </div>
                     <div  className="flex justify-center items-center mt-2 gap-x-6">
-                        <div onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}`)}>
-                            <div className="flex justify-center items-center mt-2 text-sky">
-                                <RiContactsFill className="w-8 h-8"/>
+                        <div onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}/${myAddress}`)}>
+                            <div className="flex justify-center items-center mt-2">
+                              <IconButton onClick={() => window.location.replace(`${CONTACT_EXPLORE_ROUTE}/${myAddress}`)}>
+                                <RiGroupLine className="w-6 h-6 text-white"/>
+                              </IconButton>
                             </div>
                             <div  className="text-sky text-sm font-normal font-default mt-2 text-center">
                                 Explore Contacts
                             </div>
                         </div>
-                        <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}`)}>
-                            <div className="flex justify-center items-center mt-2 text-sky">
-                                <GrChannel className="w-8 h-8"/>
+                        <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
+                            <div className="flex justify-center items-center mt-2">
+                              <IconButton onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
+                                <GrChannel className="w-6 h-6 text-white"/>
+                                </IconButton>
                             </div>
                             <div  className="text-sky text-sm font-normal font-default mt-2 text-center">
                                 Explore Channels

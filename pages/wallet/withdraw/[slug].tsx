@@ -17,6 +17,8 @@ import { useWithdrawMutation } from "lib/hooks/api";
 import WithdrawSecurityDrawer from "components/withdraw-security-drawer";
 import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import Loading from "components/loading";
+import ShortPrimaryButton from "~/components/ui/short-primary-button";
+import ShortSecondaryButton from "~/components/ui/short-secondary-button";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -235,7 +237,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                 <div className="px-4 flex flex-col gap-y-2 mt-4">
                     <div className=" text-red-600 text-sm font-bold font-default">Insufficient balance. Please adjust the amount to continue.</div>
                 </div>)}
-                <div className="flex justify-around mt-5">
+                {/* <div className="flex justify-around mt-5">
                     {!withdrawLimitExceeded && !insufficientBalance && (
                     <button onClick={() => setSecurityAlert(true)} className="bg-sky py-3 rounded-xl">
                         <span className="font-bold text-white px-10">Withdraw</span>
@@ -251,6 +253,23 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                     <button onClick={handleCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
                         <span className="font-bold text-violet-950 px-10">Cancel</span>
                     </button>
+                </div> */}
+                <div className="mt-5 flex justify-center gap-x-4">
+                    {!withdrawLimitExceeded && !insufficientBalance && (
+                    <ShortPrimaryButton onClick={() => setSecurityAlert(true)}>   
+                        <div className="text-white text-center">Withdraw</div>
+                    </ShortPrimaryButton>)}
+                    {withdrawLimitExceeded && (
+                    <ShortPrimaryButton onClick={() => {}}>   
+                        <div className="text-white text-center">Withdraw</div>
+                    </ShortPrimaryButton>)}
+                    {insufficientBalance && (
+                    <ShortPrimaryButton onClick={() => router.push(`${WALLET_HOME_ROUTE}/${multisigAddress}`)}>   
+                        <div className="text-white text-center">Topup</div>
+                    </ShortPrimaryButton>)}
+                    <ShortSecondaryButton onClick={handleCancel}>
+                        <div className="text-violet-950 text-center">Cancel</div>
+                    </ShortSecondaryButton>
                 </div>
                 <WithdrawSecurityDrawer 
                     isOpen={securityAlert} 
@@ -292,6 +311,22 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                 <div className="text-violet-950 text-sm font-bold leading-snug mt-2">
                     Important: Sending assets to a non-SUI wallet will result in a permanent loss of assets. Please double-check your wallet address before proceeding.
                 </div>
+                <div className="text-violet-950 text-base font-bold font-default leading-snug mt-4">
+                    Enter the amount:
+                </div>
+                <div className="flex gap-x-4 items-center mt-2">
+                    <div className="text-violet-950">
+                        <div>SUI </div>
+                    </div>  
+                    <input onChange={handleAmountChange} value={amount} type="number" className="text-violet-950 text-sm font-default leading-snug p-2 w-full rounded-xl bg-gray-300"
+                        placeholder="Enter amount"
+                    />
+                </div>
+                <div className="text-violet-950 text-sm font-default leading-snug mt-2">
+                    ≈ {((suiUSDMIST / SUI_MIST) * Number(amount)).toFixed(2)} USD
+                </div>
+                <div className="border-b my-4 border-violet-950">
+                </div>
                 <div className="flex items-center mt-2">
                     <Checkbox.Root
                         className="flex w-5 h-5 appearance-none items-center justify-center rounded bg-white border border-violet-950 outline-none hover:bg-violet3"
@@ -326,21 +361,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                 <input onChange={handleWalletTypeChange} value={walletType} type="text" className="text-violet-950 text-sm font-default leading-snug mt-2
                 p-2 w-full rounded-xl bg-gray-300"
                     placeholder="Enter wallet type"
-                />  
-                <div className="text-violet-950 text-base font-bold font-default leading-snug mt-4">
-                    Enter the amount:
-                </div>
-                <div className="flex gap-x-4 items-center mt-2">
-                    <div className="text-violet-950">
-                        <div>SUI </div>
-                    </div>  
-                    <input onChange={handleAmountChange} value={amount} type="number" className="text-violet-950 text-sm font-default leading-snug p-2 w-full rounded-xl bg-gray-300"
-                        placeholder="Enter amount"
-                    />
-                </div>
-                <div className="text-violet-950 text-sm font-default leading-snug mt-2">
-                    ≈ {((suiUSDMIST / SUI_MIST) * Number(amount)).toFixed(2)} USD
-                </div>
+                /> 
             </div>
             {/* <div className="px-4">
                 <div className="text-violet-950 text-sm font-default leading-snug mt-2">
@@ -383,13 +404,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                 />
             </div> */}
             {error && <div className="text-red-500 text-sm font-default leading-snug mt-2 text-center">{error}</div>}
-            <div className="flex justify-around mt-5">
-                <button onClick={handleNext} className="bg-sky py-3 rounded-xl">
-                    <span className="font-bold text-white px-10">Next</span>
-                </button>
-                <button onClick={() => router.replace(`${WALLET_HOME_ROUTE}`)} className="border bg-white border-violet-950 py-3 rounded-xl">
-                    <span className="font-bold text-violet-950 px-10">Cancel</span>
-                </button>
+            <div className="mt-5 flex justify-center gap-x-4">
+                <ShortPrimaryButton onClick={handleNext}>   
+                    <div className="text-violet-950 text-center">Next</div>
+                </ShortPrimaryButton>
+                <ShortSecondaryButton onClick={() => router.replace(`${WALLET_HOME_ROUTE}/${multisigAddress}`)}>
+                    <div className="text-violet-950 text-center">Cancel</div>
+                </ShortSecondaryButton>
             </div>
         </div>
     )

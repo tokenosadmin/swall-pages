@@ -127,7 +127,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                     <div onClick={handleQRShare} className="flex items-center">
                         <span className="w-7 h-7 text-yellow"><QrCodeIcon/></span>
                     </div>
-                    <QRShareDrawer shareOpen={qrShareOpen} onShareOpenChange={setQrShareOpen} link={link}/>
+                    <QRShareDrawer QRshareOpen={qrShareOpen} onQRshareOpenChange={setQrShareOpen} link={link}/>
                     <div className="text-center text-yellow text-xl font-bold font-default">{existingProfile?.full_name}</div>
                     <div className="text-center text-yellow text-xs font-normal font-default">{existingProfile?.status}</div>
                     {/* <div className="text-center text-yellow text-xs font-normal font-default">{existingProfile?.website}</div> */}

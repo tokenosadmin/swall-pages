@@ -62,7 +62,7 @@ const MyChannelsList = ( {myAddress} : {myAddress: string}) => {
         loader={loading && <Loading text="Loading"/>}
         endMessage={
             <p style={{ textAlign: 'center' }}>
-            <b>no more data</b>
+            {/* <b>no more data</b> */}
             </p>}
     >
         <div

@@ -13,12 +13,14 @@ import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
 import { fetchPost } from "client";
 import ChannelOverviewMemberList from "components/channel-overview-member-list";
 import ChannelOverviewLicenseList from "components/channel-overview-license-list";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_GET_ALL_API_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
 import Link from "next/link";
 import Loading from "components/loading";
 import ExploreChannelsList from "components/explore-channels-list";
 import axios from "axios";
 import MyChannelsList from "components/my-channels-list";
+import IconButton from "~/components/ui/icon-button";
+import ChannelCreatedDrawer from "~/components/channel-created-drawer";
 
 const responsive = {
     mobile: {
@@ -53,6 +55,7 @@ const channelTabs = [
 export default withZkLoginSessionRequired( ({ session, myAddress } : {session: any, myAddress: string}) => {
     const {localSession, user} = session
     const [myItems, setMyItems] = useState([])
+    const [createTotal, setCreateTotal] = useState(0)
     const [exploreItems, setExploreItems] = useState([])
     const [members, setMembers] = useState([])
     const [licenses, setLicenses] = useState([])
@@ -61,6 +64,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
     const [activeIndex, setActiveIndex] = useState(0);
     const [channelActiveIndex, setChannelActiveIndex] = useState(0);
     const [myChannel, setMyChannel] = useState(false)
+    const [createdOpen, setCreatedOpen] = useState(false)
     const router = useRouter()
 
     useEffect(() => {
@@ -70,6 +74,9 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                 if (items) {
                     setMyItems(items)
                 }
+                let result = await fetchPost(CHANNEL_GET_ALL_API_ROUTE, { myAddress: myAddress })
+                console.log('result ', result)
+                setCreateTotal(result)
             } catch(err) {
                 console.log(err)
             } finally {
@@ -178,16 +185,27 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                                     <div className='text-center text-violet-950 text-base font-bold font-default'>No channels yet...</div>
                                                     <div className='text-violet-950 text-base font-normal font-default px-8 text-center'>Create a channel to share memes and chat with the community.</div>
                                                     <div className='flex justify-center px-4 mt-4'>
-                                                        <button onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className='flex flex-col justify-center items-center'>
-                                                            <div className="bg-sky rounded-full w-10 h-10 flex justify-center items-center">
+                                                        <button onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}/${myAddress}`)} className='flex flex-col justify-center items-center'>
+                                                            <IconButton onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}/${myAddress}`)}>
                                                                 <LuTv className="w-6 h-6 text-white"/>
-                                                            </div>
+                                                            </IconButton>
                                                             <div className='text-sky font-normal font-default text-sm'>Add a Channel</div>
                                                         </button>
                                                     </div>
                                                 </div>
                                             </div>
                                         }
+                                        <div className="bg-zinc-500/20 rounded-lg mx-2 px-4 py-2 mt-4">
+                                            <div className="flex justify-between items-center">
+                                                <div className="text-violet-950 text-sm font-normal font-default">
+                                                    Total Channels Owned
+                                                </div>
+                                                <div className="text-violet-950 text-sm font-normal font-default">
+                                                    {createTotal > 0 ? <span className="text-sky font-bold underline" onClick={() => setCreatedOpen(true)}>{createTotal}</span> : 0}
+                                                </div>
+                                            </div>
+                                            <ChannelCreatedDrawer createdOpen={createdOpen} onCreatedOpenChange={setCreatedOpen} myAddress={myAddress}/>
+                                        </div>
                                         <TabGroup defaultIndex={activeIndex}>
                                             <div className="w-full px-2">
                                                 <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>

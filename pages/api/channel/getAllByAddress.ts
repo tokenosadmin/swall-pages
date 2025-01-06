@@ -11,13 +11,20 @@ async function handler(
         
     try {
         //console.log(req.body.myAddress)
-        let channels = await prisma.$queryRaw`SELECT *
-        FROM channels where channels.owner = ${req.body.myAddress}
-        order by channels.created_at desc`
+        let result: any[]  = await prisma.$queryRaw`SELECT count(*)
+        FROM channels where channels.owner = ${req.body.myAddress}`
+        
+        console.log('result ', result)
 
-       // console.log('channels ', channels)
+        // const serializedResult = result.map((item: any) => ({
+        //     ...item,
+        //     rn: Number(item.rn) // Convert BigInt to Number
+        // }));
+        let count = Number(result[0].count)
 
-        res.status(200).json(channels)
+        console.log('count ', count)
+
+        res.status(200).json(count)
 
     } catch(err) {
         res.status(500).json({ err })

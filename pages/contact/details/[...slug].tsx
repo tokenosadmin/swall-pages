@@ -25,6 +25,9 @@ import ContactChannelsList from "components/contact-channels-list";
 import ContactPostsList from "components/contact-posts-list";
 import { f } from "node_modules/@vercel/blob/dist/create-folder-Oa5wYhFM";
 import Loading from "components/loading";
+import FollowDrawer from "~/components/follow-drawer";
+import IconButton from "~/components/ui/icon-button";
+import BottomNav from "~/components/nav/BottomNav";
 
 const tabs = [
     {id: 0, name: 'Posts'},
@@ -62,24 +65,9 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
         const [isFollowing, setIsFollowing] = useState<boolean>(false)
         const [pubCopy, setPubCopy] = useState<boolean>(false)
         const [activeIndex, setActiveIndex] = useState(0)
+        const [followOpen, setFollowOpen] = useState(false)
+        const [unfollowOpen, setUnfollowOpen] = useState(false)
         const [raven] = useAtom(ravenAtom)
-
-
-        // useEffect(() => {
-        //     //console.log('in contact details' + swall)
-        //     axios.post(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
-        //         wallet: user.wallet
-        //     }).then((res: any) => {
-        //         console.log(res.data)
-        //         setFollowerAddress(res.data)
-        //         axios.post(`${PROFILE_RETRIEVE_KV_API_ROUTE}`, {
-        //             multisig: res.data
-        //         }).then((res: any) => {
-        //             console.log(res.data)
-        //             setFollowerProfile(res.data)
-        //         })
-        //     })
-        // }, [])
 
         useEffect(() => {
             const getData = async () => {   
@@ -196,6 +184,14 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
             setIsFollowing(false)
         }
 
+        const onFollowOpenChange = (open: boolean) => {
+            setFollowOpen(open)
+        }
+
+        const onUnfollowOpenChange = (open: boolean) => {
+            setUnfollowOpen(open)
+        }
+
 
         if (isLoading) {
             return <Loading text="Loading contact..." />
@@ -264,15 +260,19 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                             </div>
                         </div>
                         <div className="w-screen px-4 flex justify-center items-center my-2">
-                            {!isFollowing &&  <div onClick={handleFollowClick}  className="group flex flex-col items-center">
-                                <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
-                                    <SlUserFollow className="h-6 w-6 text-white"/>
+                            {!isFollowing &&  
+                            <>
+                                <div className="group flex flex-col items-center">
+                                    <IconButton onClick={() => setFollowOpen(true)}>
+                                        <SlUserFollow className="h-6 w-6 text-white"/>
+                                    </IconButton>
+                                    <div className="text-white group-hover:text-sky text-xs font-normal font-default">Follow</div>
                                 </div>
-                                <div className="text-white group-hover:text-sky text-xs font-normal font-default">Follow</div>
-                            </div>}
+                                <FollowDrawer followOpen={followOpen} onFollowOpenChange={onFollowOpenChange} onFollowConfirm={handleFollowClick}/>
+                            </>}
                             {isFollowing && 
                             <div className="flex gap-x-4"> 
-                                <div onClick={() => {router.replace(`${CHAT_DM_ROUTE}/${following_profile.pubkey}/${following_address}`)}} className="flex flex-col items-center">
+                                <div onClick={() => {router.replace(`${CHAT_DM_ROUTE}/${following_address}/${follower_address}`)}} className="flex flex-col items-center">
                                     <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                         <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
                                     </div>
@@ -289,7 +289,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                         </div>
                     </div>
                 </div>
-                <div className="h-auto bg-white w-screen px-4">
+                <div className="h-auto bg-white w-screen px-4 pb-20">
                     <div className="text-purpple text-base font-bold font-default">About Me</div>
                     <div className="text-sky text-sm font-normal font-default py-4 break-words">
                         {following_profile?.bio}
@@ -330,27 +330,8 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                             ))}
                         </TabPanels>
                     </TabGroup>
-                    {/* <div className="flex justify-between">
-                        <div className="text-purpple text-base font-bold font-default">My Posts</div>
-                        <div onClick={() => router.push('/channel/mychannels')} className="flex group items-center">
-                            <div className="text-sky text-sm font-default group-hover:text-blue-500">View All</div>
-                            <div className="text-sky text-sm font-default flex items-center  group-hover:text-blue-500">
-                                <ChevronRightIcon className='w-4 h-4 text-sky'/>
-                            </div>
-                        </div>
-                    </div>
-                    <MyPostsGallery multisigAddress={following_address}/>
-                    <div className="flex justify-between mt-5">
-                        <div className="text-purpple text-base font-bold font-default">My Channels</div>
-                        <div onClick={() => router.push('/channel/mychannels')} className="flex group items-center">
-                            <div className="text-sky text-sm font-default group-hover:text-blue-500">View All</div>
-                            <div className="text-sky text-sm font-default flex items-center  group-hover:text-blue-500">
-                                <ChevronRightIcon className='w-4 h-4 text-sky'/>
-                            </div>
-                        </div>
-                    </div>
-                    <MyChannelsGallery multisigAddress={following_address}/> */}
                 </div>
+                <BottomNav index={0} user={null} />
             </div>
         )
     }

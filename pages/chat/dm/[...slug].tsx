@@ -14,8 +14,8 @@ import { CHAT_MY_ROUTE, CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_MY_ROUTE, CONTAC
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
     
-    let toPubkey = slug[0]
-    let toAddress = slug[1]
+    let toAddress = slug[0]
+    let fromAddress = slug[1]
 
     let toProfileRes = await getProfileKV(toAddress)
 

@@ -13,7 +13,7 @@ import { ApiError, withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
 import { get } from "@github/webauthn-json";
 import { sui } from "lib/api/shinami";
-import { LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE,
+import { CHANNEL_CREATE_ROUTE, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_SELL_TOTAL_KV_API_ROUTE,
      LICENSE_MUTATEKV_API_ROUTE,
      LICENSE_REMOVEKV_API_ROUTE,
      LICENSE_SELL_MUTATEDB_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, 
@@ -36,6 +36,9 @@ import { Kind } from "nostr-tools";
 import WalletLicenseSingle from "components/wallet-licnse-single";
 import Loading from "components/loading";
 import { m } from "framer-motion";
+import { convertSUIMistToUSD } from "~/utils";
+import IconButton from "~/components/ui/icon-button";
+import { LuBookMinus, LuTv } from "react-icons/lu";
 
 const tabs = [
     {id: 0, name: 'Tokens'},
@@ -101,6 +104,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
     const [licenseSelected, setLicenseSelected] = useState<any>(null)
     const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [channel, setChannel] = useState<any>(null)
+    const [fiatBalance, setFiatBalance] = useState(0)
 
     useEffect(() => {
         const getPrice = async () => {
@@ -130,6 +134,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                 //console.log('balance', balance.totalBalance)
                 setBalance(Number(balance.totalBalance))
             }
+            setFiatBalance(Number(convertSUIMistToUSD(Number(balance.totalBalance), suiUSDMIST)))
         }
         getPrice()
     }, [balance])
@@ -291,7 +296,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
     <div className="w-screen h-screen">
         <div className="bg-yellow h-auto">
             <div className="flex justify-between py-1 px-2">
-                <div onClick={() => router.push('/settings')} className="text-violet-950 text-sm font-bold font-default leading-snug">
+                <div onClick={() => router.push('/settings')} className="text-violet-950 text-base font-bold font-default leading-snug">
                     <FaArrowLeft className="w-5 h-5"/>
                 </div>
                 <div className="text-violet-950 text-lg font-bold font-default leading-snug">Wallet</div>
@@ -301,32 +306,35 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
             </div>
             <div className="flex flex-col">
                 <div className="text-violet-950 text-base font-bold font-default leading-snug px-2">My Balance</div>
-                <div className="grid grid-cols-3">
-                    <div className="text-violet-950 text-base font-semibold font-default text-center mt-6"> ≈ ${((suiUSDMIST/ SUI_MIST) * balance / SUI_MIST).toFixed(2)}</div>
-                    <div className="text-violet-950 text-3xl font-black font-default text-center mt-4">{(balance / SUI_MIST).toFixed(2)} SUI</div>
-                    <Toast.Provider swipeDirection="up">
-                        <div className="flex flex-col items-center">
-                            <div onClick={getFaucet}  className='bg-sky rounded-full w-12 h-12 flex items-center justify-center'>
-                                <FaFaucetDrip className="w-6 h-6 text-white"/>
+                <div className="flex items-center mt-2 w-full gap-x-4 px-2">
+                    <div className="text-violet-950 text-4xl font-black font-default"> <span className="text-violet-950 text-lg font-bold font-default">≈</span> ${fiatBalance} <span className="text-violet-950 text-base font-bold font-default">(USD)</span></div>
+                    {/* <div className="text-violet-950 text-3xl font-black font-default text-center mt-4">{(balance / SUI_MIST).toFixed(2)} SUI</div> */}
+                    <div className="flex mx-auto">
+                        <Toast.Provider swipeDirection="up">
+                            <div className="flex flex-col items-center">
+                                <div onClick={getFaucet}  className='bg-sky rounded-full w-12 h-12 flex items-center justify-center'>
+                                    <FaFaucetDrip className="w-6 h-6 text-white"/>
+                                </div>
+                                <div className='text-sky text-sm font-normal font-default'>Test Token</div>
                             </div>
-                            <div className='text-sky text-sm font-normal font-default'>Test Token</div>
-                        </div>
-                        <Toast.Root         
-                            open={faucetDone}
-                            onOpenChange={setFaucetDone} duration={3000} className='absolute bottom-10 right-10 flex gap-x-2 items-center shadow-lg bg-sky text-white rounded-xl'>
-                            <Toast.Description className='font-bold px-2 py-1 text-center w-32'>
-                                <div>Get 1 SUI Test Token Done</div>
-                                <div>{JSON.stringify(faucet)}</div>
-                            </Toast.Description>
-                        </Toast.Root>
-                        <Toast.Viewport />
-                    </Toast.Provider> 
+                            <Toast.Root         
+                                open={faucetDone}
+                                onOpenChange={setFaucetDone} duration={3000} className='absolute bottom-10 right-10 flex gap-x-2 items-center shadow-lg bg-sky text-white rounded-xl'>
+                                <Toast.Description className='font-bold px-2 py-1 text-center w-32'>
+                                    <div>Get 1 SUI Test Token Done</div>
+                                    <div>{JSON.stringify(faucet)}</div>
+                                </Toast.Description>
+                            </Toast.Root>
+                            <Toast.Viewport />
+                        </Toast.Provider> 
+
+                    </div>
                 </div>
                 {activeIndex == 0 && (<div className="flex justify-around my-4 px-2">
                     <div onClick={() => setDepositOpen(true)}  className="flex flex-col items-center">
-                        <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
-                            <IoMdAdd className="w-5 h-5 text-white"/>
-                        </div>
+                        <IconButton onClick={() => setDepositOpen(true)}>
+                            <IoMdAdd className="w-6 h-6 text-white"/>
+                        </IconButton>
                         <div className='text-sky text-sm font-normal font-default'>Deposit</div>
                     </div>
                     <WalletDepositDrawer 
@@ -334,20 +342,20 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                         onOpenChange={setDepositOpen}
                         onCancel={() => {
                             setDepositOpen(false)
-                            console.log('deposit cancel')
+                            //console.log('deposit cancel')
                         }} 
                         multisigAddress={myProfile.multisig_address}
                     />
                     <div className="flex flex-col items-center">
-                        <div onClick={() => window.location.replace(`${WALLET_WITHDRAW_ROUTE}/${myProfile.multisig_address}`)} className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
-                            <IoMdRemove className="w-5 h-5 text-white"/>
-                        </div>
+                        <IconButton onClick={() => window.location.replace(`${WALLET_WITHDRAW_ROUTE}/${myProfile.multisig_address}`)}>
+                            <IoMdRemove className="w-6 h-6 text-white"/>
+                        </IconButton>
                         <div className='text-sky text-sm font-normal font-default'>Withdraw</div>
                     </div>
                     <div onClick={() => setBuyOpen(true)} className="flex flex-col items-center">
-                        <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>
-                            <FiShoppingCart className="w-5 h-5 text-white"/>
-                        </div>
+                        <IconButton onClick={() => setBuyOpen(true)}>
+                            <FiShoppingCart className="w-6 h-6 text-white"/>
+                        </IconButton>
                         <div className='text-sky text-sm font-normal font-default'>Buy</div>
                     </div>
                     <WalletBuyDrawer 
@@ -357,20 +365,20 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                     />
                 </div>)}
                 {activeIndex == 1 && (
-                <div className="my-4 w-screen flex justify-center">
+                <div className="my-4 w-screen flex justify-center" onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}/${myProfile.multisig_address}`)}>
                     <div className="flex flex-col items-center">
-                        <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>    
-                            <FaArrowRight className="w-5 h-5 text-white"/>
-                        </div>
+                        <IconButton onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}/${myProfile.multisig_address}`)}>
+                            <LuTv className="w-6 h-6 text-white"/>
+                        </IconButton>
                         <div className='text-sky text-sm font-normal font-default'>Add Channel</div>
                     </div>
                 </div>)}
                 {activeIndex == 2 && (
                 <div className="my-4 w-screen flex justify-center">
                     <div onClick={handleSell} className="flex flex-col items-center">
-                        <div className='bg-sky rounded-full w-9 h-9 flex items-center justify-center'>    
-                            <FaArrowRight className="w-5 h-5 text-white"/>
-                        </div>
+                        <IconButton onClick={handleSell}>
+                            <LuBookMinus className="h-6 w-6 text-white"/>
+                        </IconButton>
                         <div className='text-sky text-sm font-normal font-default'>Sell License</div>
                     </div>
                     <SellLicenseCountdownDrawer
@@ -419,8 +427,8 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                                         </div>
                                             <div className="text-sm font-normal font-default text-purpple">{t.network}</div>
                                         <div className="flex flex-col items-center">
-                                            <div className="text-sm font-bold font-defaul text-purpple">${((suiUSDMIST/ SUI_MIST) * balance / SUI_MIST).toFixed(2)}</div>
-                                            <div className="text-sm font-normal font-defaul">{balance/SUI_MIST}</div>
+                                            <div className="text-sm font-bold font-defaul text-purpple">${fiatBalance}</div>
+                                            <div className="text-sm font-normal font-defaul">{ balance/SUI_MIST}</div>
                                             </div>
                                     </div>)
                                 )}
