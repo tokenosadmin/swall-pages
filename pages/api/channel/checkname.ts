@@ -13,7 +13,7 @@ export default async function handler(
 
             //console.log('in get list' + JSON.stringify(channels))
 
-            res.status(200).json( {channels} )
+            res.status(200).json( channels )
 
         } catch(err) {
             res.status(500).json({ err })

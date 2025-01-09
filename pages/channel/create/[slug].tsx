@@ -1,4 +1,4 @@
-import { ArrowLeftCircleIcon, ArrowLeftIcon, ArrowUpTrayIcon, ClipboardDocumentIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, MinusCircleIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
 import { ravenAtom } from "atoms";
 import useTranslation from "hooks/use-translation";
 import Joi from "joi";
@@ -6,7 +6,6 @@ import { useAtom } from "jotai";
 import React, { useCallback, useContext, useEffect, useMemo, useRef } from "react";
 import { API_HOST, CHANNEL_ORACLE_OBJECT_ID, CHANNEL_PROTOCOL_FEE_OBJECT_ID, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
 import { useState } from "react";
-import ImageUploading from 'react-images-uploading'
 import { CHANNEL_CONFIRM_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, 
     CHANNEL_OVERVIEW_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
     LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, SUI_MIST, 
@@ -17,103 +16,30 @@ import { CHANNEL_CONFIRM_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API
     LICENSE_BUY_MUTATEDB_API_ROUTE,
     MEMBER_JOIN_API_ROUTE,
     MEMBER_MUTATEKV_API_ROUTE} from 'const';
-import { cropImage } from "utils/crop";
-import Cropper from "react-easy-crop";
-
-import axios from "axios";
 import { useRouter } from "next/router";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useChannelMutation } from "lib/hooks/api";
 import { get } from "@github/webauthn-json";
 import { sui } from 'lib/api/shinami';
-import { getNostrKV } from "client/nostr";
 import { GetServerSideProps } from "next";
 import { fetchPost, getProfileKV } from "client";
 import { Kind } from "nostr-tools";
 import CreateChannelCountdownDrawer from "components/create-channel-countdown";
 import Loading from "components/loading";
 import ImageResizeDrawer from "~/components/image-resizer-drawer";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+  } from "~/components/ui/select"
+import IconButton from "~/components/ui/icon-button";
+import ChannelBannerPreview from "~/components/channel-banner-preview";
+import { IoCloudUploadOutline } from "react-icons/io5";
 
 
 
-const ImageUploadingButton = ({ value, onChange, types, maxSize, image,  ...props } 
-    : {value: any, onChange: any, types: any, maxSize: any, image: any }) => {
-    return (
-      <ImageUploading value={value} onChange={onChange}>
-        {({ onImageUpload, onImageUpdate, isDragging, dragProps, }) => (
-        <div className="flex flex-col w-full">
-            <button
-                style={isDragging ? { color: 'red' } : undefined}
-                className='className="w-screen bg-zinc-500/30 h-40'
-                onClick={onImageUpload}
-                {...dragProps}
-            >   
-                {/* {JSON.stringify(image)} */}
-                {image.length > 0 ? (
-                    <div className="flex justify-center w-full">
-                        <img className="h-40" src={image[0].dataURL} alt="blab" />
-                    </div>
-                ): (
-                    <div className="flex items-center gap-x-2 justify-center">
-                        <div className="h-6 w-6 text-violet-950"><ArrowUpTrayIcon/></div>
-                        <div className="text-base font-normal font-default leading-none text-violet-950">Upload Banner</div>
-                    </div>
-                )}
-                
-            </button>
-            <div className="text-violet-950 text-sm font-normal font-default leading-tight mt-4 px-2">Upload Channel Banner(Max. 1200x1200px) <span className="text-red-600">*</span> </div>
-            <div className="text-xs font-normal font-default leading-none text-zinc-500 px-2 mt-1">Supported formats: SVG, PNG, or JPG (Max. 2 MB)</div>
-        </div>
-        )}
-      </ImageUploading>
-    );
-};
-
-// const ImageCropper = ({
-//     open,
-//     image,
-//     onComplete,
-//     containerStyle,
-//     ...props
-//   }: {open: any, image: any, onComplete: any, containerStyle: any}) => {
-//     const [crop, setCrop] = useState({ x: 0, y: 0 });
-//     const [zoom, setZoom] = useState(1);
-//     const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
-  
-//     return (
-//       <Dialog open={open} maxWidth="sm" fullWidth={true}>
-//         <DialogTitle>Crop Image</DialogTitle>
-  
-//         <DialogContent>
-//           <div style={containerStyle}>
-//             <Cropper
-//               image={image}
-//               crop={crop}
-//               zoom={zoom}
-//               aspect={1}
-//               onCropChange={setCrop}
-//               onCropComplete={(_, croppedAreaPixels: any) => {
-//                 setCroppedAreaPixels(croppedAreaPixels);
-//               }}
-//               onZoomChange={setZoom}
-//               {...props}
-//             />
-//           </div>
-//         </DialogContent>
-  
-//         <DialogActions>
-//           <Button
-//             color="primary"
-//             onClick={() =>
-//               onComplete(cropImage(image, croppedAreaPixels, console.log))
-//             }
-//           >
-//             Finish
-//           </Button>
-//         </DialogActions>
-//       </Dialog>
-//     );
-// };
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
     let myAddress = slug
@@ -129,12 +55,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
 export default withZkLoginSessionRequired( ({session, myAddress, myProfile } 
     : {session: any, myAddress: string, nostr: any, myProfile: any}) => {
     const {localSession, user} = session
-    const [pixelData, setPixelData] = useState<any>(null);
-    const [desiredWidth, setDesiredWidth] = useState<number>(390);
-    const [desiredHeight, setDesiredHeight] = useState<number>(165);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [originalImage, setOriginalImage] = useState<HTMLImageElement | null>(null);
-    const [imageFormat, setImageFormat] = useState<string>('');
     const [error, setError] = useState('');
     const [t,] = useTranslation();
     const [banner, setBanner] = useState('')
@@ -144,15 +65,18 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
     const [inbalance, setInbalance] = useState(false)
     const [confirmOpen, setConfirmOpen] = useState(false)
     const [raven] = useAtom(ravenAtom);
-    const [image, setImage] = useState<any>([]);
-    const router = useRouter()
     const [challenge, setChallenge] = useState("");
-    const [dialogOpen, setDialogOpen] = useState(false)
     const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [channelFeeMIST, setChannelFeeMIST] = useState(0)
     const {mutateAsync: createChannel, isPending: isCreating } = useChannelMutation(setErrorMessage)
     const [createChannelLoading, setCreateChannelLoading] = useState(false)
     const [resizeOpen, setResizeOpen] = useState(false)
+    const [website, setWebsite] = useState('')
+    const [socialLinks, setSocialLinks] = useState([{platform: '', url: ''}])
+    const [previewOpen, setPreviewOpen] = useState(false)
+    const [previewUrl, setPreviewUrl] = useState('')
+    const imageRef = useRef<HTMLImageElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
 
     useEffect(() => {
@@ -176,43 +100,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
         getData()
     }, [])
 
-
-    // useEffect(() => {
-    //     const getData = async () => {
-    //         let API_HOST2 = 'https://api.binance.com'
-    //         axios
-    //         .get(`${API_HOST2}/api/v3/ticker/price`)
-    //         .then((res) => {
-    //             //console.log(JSON.stringify(res.data))
-    //             if (res.data && res.data.length > 0) {
-    //                 let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
-    //                 // console.log(pr[0].price)
-                   
-    //                // console.log('priceRoundup', priceRoundup)
-    //                 setPrice(pr[0].price)
-    //             }
-    //             // setPrice(res.data)
-    //         })
-    //         .catch((err) => console.log(err))
-    //     }
-    //     const savedDrawerState = localStorage.getItem("drawerOpen");
-    //     if (savedDrawerState) {
-    //         setConfirmOpen(JSON.parse(savedDrawerState));
-    //     }
-    //     const interval = setInterval(() => {
-    //         // Logic to refresh the drawer content
-    //         console.log("Refreshing drawer content");
-    //         getData()
-    //         // You can add any state update or API call here to refresh the content
-    //     }, 10000); // 5000 milliseconds = 5 seconds
-
-    //     return () => clearInterval(interval); // Cleanup interval on component unmount
-        
-    // }, [])
-
-
-
-
     const resetError = () => {
         setError('');
         setErrorMessage('');
@@ -228,33 +115,25 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
         setDescription(e.target.value)
     }
 
-    const onChange = async (newImage: any) => {
-        // data for submitf
+    const handleWebsiteChange = (e: any) => {
         resetError()
-        // console.log('in account ' + imageList, addUpdateIndex);
-        const file = newImage[0].file;
-
-        setDialogOpen(true);
-        
-       // setBanner(newImage[0].url)
-
-        setBanner('temp')
-        //console.log('in acccount ' + JSON.stringify(result))
-        setImage(newImage);
+        setWebsite(e.target.value)
     }
 
-    // const handleCopyClick = () => {
-    //     navigator.clipboard.writeText(multisigAddress) // Write text to clipboard
-    //         .then(() => {
-    //             //console.log("Text copied to clipboard:", address);
-    //             setToastOpen(true);
-    //         })
-    //         .catch(err => {
-    //             console.error("Failed to copy text: ", err);
-    //             // alert("Failed to copy text. Please try again.");
-    //             setToastOpen(false)
-    //         });
-    // };
+    // const onChange = async (newImage: any) => {
+    //     // data for submitf
+    //     resetError()
+    //     // console.log('in account ' + imageList, addUpdateIndex);
+    //     const file = newImage[0].file;
+
+    //     setDialogOpen(true);
+        
+    //    // setBanner(newImage[0].url)
+
+    //     setBanner('temp')
+    //     //console.log('in acccount ' + JSON.stringify(result))
+    //     setImage(newImage);
+    // }
 
     const uploadResizedImage = useCallback(async (canvas: HTMLCanvasElement) => {
         try {
@@ -294,49 +173,95 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
             banner: Joi.string().required().messages({
                 'any.required': 'Banner is required'
             }),
-            channelName: Joi.string().required()
-            .max(80).pattern(new RegExp('^[a-zA-Z0-9 ]*$')).messages({
-                'string.pattern.base': 'Channel name only allow alphanumeric characters and spaces',
-                'string.max': 'Channel name should have a maximum length of 80 characters',
-                'any.required': 'Channel name is required'
+            // channelName: Joi.string().required()
+            // .max(80).pattern(new RegExp('^[a-zA-Z0-9 ]*$')).messages({
+            //     'string.pattern.base': 'Channel name only allow alphanumeric characters and spaces',
+            //     'string.max': 'Channel name should have a maximum length of 80 characters',
+            //     'any.required': 'Channel name is required'
+            // }),
+            channelName: Joi.any().custom((value, helpers) => {
+                if (value.length > 0) {
+                    const urlPattern = new RegExp('^[a-zA-Z0-9 ]*$');
+                    if (!urlPattern.test(value)) {
+                        return helpers.error('any.invalid');
+                    }
+                }
+                if (value.length == 0) {
+                    return helpers.error('any.required');
+                }
+                if (value.length > 80) {
+                    return helpers.error('any.max');
+                }
+                return value;
+            }).messages({
+                'any.invalid': 'Channel name does not meet requirements. It should exclude special characters (e.g., !, @, #, $, %, ^, &, *)',
+                'any.required': 'Channel name is required',
+                'any.max': 'Channel name should have a maximum length of 80 characters'
             }),
-            description: Joi.string().required().max(250).messages({
-                'string.max': 'Description should have a maximum length of 250 characters',
-                'any.required': 'Description is required'
+            description: Joi.any().custom((value, helpers) => {    
+                if (value.length > 250) {
+                    return helpers.error('any.max');
+                }
+                if (value.length == 0) {
+                    return helpers.error('any.empty');
+                }
+                return value;
+            }).messages({
+                'any.max': 'Description should have a maximum length of 250 characters',
+                'any.empty': 'Description is required'
             }),
+            website: Joi.any().custom((value, helpers) => {
+                try {
+                    new URL(value.trim())
+                } catch (error) {
+                    return helpers.error('any.invalid');
+                }
+                return value;
+            }).messages({
+                'any.invalid': 'Please enter a valid URL starting with http:// or https://.'
+            }),
+            // socialLinks: Joi.any().custom((value: any, helpers: any) => {
+                
+            //     value.forEach((v: any, index: any) => {
+            //         console.log('in social links', v)
+            //         if (v.platform.trim().length > 0) {
+            //             console.log('in social links', v.url)
+            //             try {
+            //                 new URL(v.url.trim())
+            //             } catch (error) {
+            //                 console.log('in error', error)
+            //                 return helpers.error('any.invalid');
+                            
+            //             }
+            //         }
+            //         if (v.platform.trim().length > 0 &&v.url.trim().length === 0) {
+            //             console.log('in empty')
+            //             return helpers.error('any.empty');
+            //         }
+            //     });
+            //     return value;
+            // }).messages({
+            //     'any.invalid': 'Please enter a valid URL starting with http:// or https://.',
+            //     'any.empty': 'Please enter a social link'
+            // }),
         })
-        axios
-              .post('/api/channel/checkname', { name: channelName })
-              .then((res) => {
-                console.log('in get list' + JSON.stringify(res.data.channels))
-                if (res.data.channels.length > 0) {
-                    setErrorMessage('channel name exists');
-                    return;
-                }
-                const metadata = {banner, channelName, description}
-                const validation = scheme.validate(metadata);
-        
-                if (validation.error) {
-                   // console.log(validation.error)
-                    setError(validation.error.details[0].path[0].toString() || '');
-                    setErrorMessage(validation.error.details[0].message);
-                    return;
-                }
-                // check channel name unique
-                setConfirmOpen(true)
-              })
-              .catch((err) => console.log(err))
+        let checkNameRes = await fetchPost('/api/channel/checkname', {name: channelName})    
+       // console.log('in check name', checkNameRes)
+        if (checkNameRes.length > 0) {
+            setErrorMessage('A channel with this name already exists. Please choose a different name.');
+            return;
+        }
 
-        const metadata = {banner, channelName, description}
+        const metadata = {banner, channelName, description, website }
         const validation = scheme.validate(metadata);
 
         if (validation.error) {
-           // console.log(validation.error)
+            console.log(validation.error)
             setError(validation.error.details[0].path[0].toString() || '');
             setErrorMessage(validation.error.details[0].message);
             return;
         }
-        //localStorage.setItem("drawerOpen", JSON.stringify(true));
+        setConfirmOpen(true)
     }
 
     const handleConfirm = async (amount: number) => {
@@ -374,20 +299,9 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
         let channelEvent = null
         if (verifyRes.ok) {
             setCreateChannelLoading(true)
-            // const file = image[0].file;
-            // let uploaded = await fetch('/api/upload', {
-            //     method: 'POST',
-            //     headers: { 'content-type': file?.type || 'application/octet-stream' },
-            //     body: file,
-            // })
-            // let result = await uploaded.json()
 
-            let result = await uploadResizedImage(canvasRef.current!);
-            //let result = await uploadResizedImage(canvasRef.current())
-
-            setBanner(result)
             let channel = {
-                banner: result.url, 
+                banner: banner, 
                 channelName: channelName, 
                 description: description
             }
@@ -399,7 +313,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 channelFeeMIST: channelFeeMIST.toString(),
                 suiUSDMIST: suiUSDMIST.toString(),
                 description: description,
-                avatar: result.url,
+                avatar: banner,
                 protocol_destination: PROTOCOL_DESTINATION,
                 keyPair: localSession.ephemeralKeyPair,
             })
@@ -417,7 +331,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 pubkey: myProfile.pubkey,
                 event_id : channelEvent.id || '',
                 current_address: user.wallet,
-                banner:  result.url || '',
+                banner:   banner,
                 channel_name: channelName,
                 channel_description: description,
                 channel_id: channelCreatedData.channel_id,
@@ -528,128 +442,58 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
         }
     }
 
-
     const handleCancel = () => {
         //localStorage.removeItem("drawerOpen");
         setConfirmOpen(false)
     }
 
-    const analyzeImage = useCallback((e: any) => {
-        const file = e.target.files[0];
+    const handleSocialSelect = (platform: string, index: number) => {
+        setSocialLinks(socialLinks.map((v, i) => i === index ? { ...v, platform: platform } : v))
+    }
+
+    const handleSocialUrlChange = (url: string, index: number) => {
+        setSocialLinks(socialLinks.map((v, i) => i === index ? { ...v, url: url } : v))
+    }
+
+      // handle click event of the Remove button
+    const handleRemoveClick = (index: number) => {
+        const list = [...socialLinks];
+        const remove = list.filter((_, indexFilter) => !(indexFilter === index));
+        setSocialLinks(remove);
+    };
+
+    // handle click event of the Add button
+    const handleAddClick = () => {
+        setSocialLinks([...socialLinks, { platform: "", url: "" }]);
+    };
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
         if (!file) return;
     
-        const format = file.type.split('/')[1].toUpperCase();
-        
-            // Check if format is allowed
-        const allowedFormats = ['PNG', 'SVG+XML', 'SVG',  'JPEG', 'JPG'];
-        //console.log(format)
-        if (!allowedFormats.includes(format)) {
-          alert('Please upload PNG, SVG, or JPEG files only');
-          e.target.value = ''; // Reset input
-          return;
-        }
-        console.log('File size in bytes:', file.size);
-        console.log('File size in KB:', file.size / 1024);
-        console.log('File size in MB:', file.size / 1024 / 1024);
-        
-        
-        if (file.size > 2 * 1024 * 1024) { // 2MB in bytes
-            alert('Please upload an image smaller than 2MB');
-            e.target.value = ''; // Reset input
-            return;
-        }
-        setImageFormat(format);
-    
-        const img = new Image();
         const reader = new FileReader();
-    
-        reader.onload = (event: any) => {
-            img.onload = () => {
-                setOriginalImage(img);
-                if (desiredWidth > 0 && desiredHeight > 0) {
-                updateCanvas(img, desiredWidth, desiredHeight);
-                } else {
-                updateCanvas(img, img.width, img.height);
-                }
-            };
-            img.src = event.target.result;
+        reader.onload = (e) => {
+            const imageUrl = e.target?.result as string;
+            setPreviewUrl(imageUrl);
+            setPreviewOpen(true)
+            // onImageLoad?.(imageUrl);
         };
-        setBanner('temp')
-        
+    
         reader.readAsDataURL(file);
-    }, [desiredWidth, desiredHeight]);
+    };
 
-    const updateCanvas = useCallback((
-        img: HTMLImageElement, 
-        width: number, 
-        height: number
-      ) => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-    
-        const dpr = window.devicePixelRatio || 1;
-        
-        // Set canvas dimensions accounting for device pixel ratio
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        
-        // Scale back down using CSS
-        canvas.style.width = `${width}px`;
-        canvas.style.height = `${height}px`;
-    
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-    
-        // Scale the context to account for the device pixel ratio
-        ctx.scale(dpr, dpr);
-        
-        // Draw image with desired dimensions
-        ctx.drawImage(img, 0, 0, width, height);
-        
-        // Get pixel data
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const pixels = imageData.data;
-    
-        setPixelData({
-          width,
-          height,
-          resolution: {
-            x: img.naturalWidth,
-            y: img.naturalHeight,
-            aspectRatio: (img.naturalWidth / img.naturalHeight).toFixed(2),
-            megapixels: ((img.naturalWidth * img.naturalHeight) / 1000000).toFixed(2),
-            bytes: img.naturalWidth * img.naturalHeight,
-            kilobytes: (img.naturalWidth * img.naturalHeight / 1024).toFixed(2),
-            megabytes: (img.naturalWidth * img.naturalHeight / (1024 * 1024)).toFixed(2)
-          },
-          totalPixels: (width * height),
-          firstPixel: {
-            r: pixels[0],
-            g: pixels[1],
-            b: pixels[2],
-            a: pixels[3]
-          },
-          density: dpr,
-          size: {
-            bytes: desiredHeight * desiredWidth,
-            kilobytes: (desiredHeight * desiredWidth / 1024).toFixed(2),
-            megabytes: (desiredHeight * desiredWidth / (1024 * 1024)).toFixed(2)
-          },
-          size2: {
-            bytes: pixels.length,
-            kilobytes: (pixels.length / 1024).toFixed(2),
-            megabytes: (pixels.length / (1024 * 1024)).toFixed(2)
-          }
-        });
-    }, [canvasRef]);
+    const onImageResultUrl = (url: string) => {
+        setBanner(url)
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+    }
 
     if (createChannelLoading) {
         return (
             <Loading text="Creating channel..." />
         )
     }
-
-
     return (
         <div className="w-screen h-auto">
             <div className="flex justify-between items-center px-2 py-2">
@@ -659,61 +503,125 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 <div className="text-sky text-lg font-bold font-default leading-snug">Add Channel</div>
                 <div className="text-sky text-sm font-bold font-default leading-snug"></div>
             </div>
-            {/* <div className="bg-yellow h-40"></div> */}
             <div className="w-full flex justify-center items-center mt-2">
-                <div className="w-[390px] h-[165px] bg-zinc-300">
-                    {/* <ImageUploadingButton
-                        types={['jpg', 'gif', 'png']}
-                        maxSize={1024 * 1024}
-                        value={image}
-                        onChange={onChange}
-                        image={image}
-                        //     (newImage : any) => {
-                        // setDialogOpen(true);
-                        // setImage(newImage);
-                        // setBanner(newImage[0].url)
-                        // }
-                    /> */}
-                    <canvas
-                        ref={canvasRef}
-                        className="w-full h-full"
-                    />
+                <div className="w-[390px] h-auto bg-zinc-300">
+                    {banner && (
+                        <div className="relative w-[390px] h-[195px]">
+                            <img
+                            ref={imageRef}
+                            src={banner}
+                            alt="Preview"
+                            className="w-full h-full object-cover cursor-crosshair"
+                            />
+                        </div>
+                    )}
                 </div>
             </div> 
-            {pixelData && <div>
-                    <div onClick={() => setResizeOpen(true)} className="text-sky text-center mt-2 hover:cursor-pointer"> image not clear ?</div>
-                    <ImageResizeDrawer resizeOpen={resizeOpen} onOpenChange={() => setResizeOpen(false)}/>
-                </div>}
-            {/* <div className="flex justify-center"> */}
-                <div className="max-w-full text-ellipsis overflow-hidden flex justify-center px-2 mt-4">
-                    <input
+            {banner && <div>
+                <div onClick={() => setResizeOpen(true)} className="text-sky text-center mt-2 hover:cursor-pointer"> image not clear ?</div>
+                <ImageResizeDrawer resizeOpen={resizeOpen} onOpenChange={() => setResizeOpen(false)}/>
+            </div>}
+            <div className="px-2 mt-2">
+                <div className="flex flex-col">
+                    <input id="channel-banner"
+                    ref={fileInputRef}
                     type="file"
                     accept="image/png, image/svg+xml, image/jpeg, image/jpg"
-                    onChange={analyzeImage}
-                    className="block w-full text-base text-violet-950
-                        file:w-36 file:h-9
-                        file:rounded-lg file:outline-none
-                        file:text-base file:font-bold file:border-none
-                        file:bg-sky file:text-white file:font-default
-                        hover:file:bg-sky/90"
+                    onChange={handleFileChange}
+                    className="hidden"
                     />
+                    {banner ? (
+                    <div onClick={() => fileInputRef.current?.click()} 
+                        className="bg-zinc-500/30 rounded-xl w-full p-2 flex gap-x-2 justify-center items-center 
+                        mt-2 hover:cursor-pointer">
+                        <div className="text-violet-950"><IoCloudUploadOutline className="w-5 h-5" /></div>
+                        <div className="text-violet-950 text-center">Update Channel Banner</div>
+                    </div>
+                    ) : (
+                    <div onClick={() => fileInputRef.current?.click()} 
+                        className="bg-zinc-500/30 rounded-xl w-full p-2 flex gap-x-2 justify-center items-center 
+                        mt-2 hover:cursor-pointer">
+                        <div className="text-violet-950"><IoCloudUploadOutline className="w-5 h-5" /></div>
+                    <div className="text-violet-950 text-center">Upload Channel Banner</div>
+                </div>)}
+                    
+                    <ChannelBannerPreview isOpen={previewOpen} onOpenChange={setPreviewOpen} 
+                    imagePreviewUrl={previewUrl} onImageResultUrl={onImageResultUrl}/>
                 </div>
-                <div className="text-sm font-normal font-default leading-none text-zinc-500 px-2 mt-1">Supported formats: SVG, PNG, or JPG (Max. 2 MB)</div>
-            {/* </div> */}
-            
-            <div className="flex flex-col px-2">
-                <div className="text-violet-950 text-sm font-normal font-default leading-tigh mt-4">Channel Name (Max. 80 characters) <span className="text-red-600">*</span></div>
-                <input value={channelName} onChange={handleChannelNameChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center mt-2 focus:outline-none">
-                </input>
-                <div className="text-violet-950 text-sm font-normal font-default leading-tight mt-4">Description (Max. 250 characters) <span className="text-red-600">*</span></div>
-                <textarea rows={4} id='description' value={description} onChange={handleDescriptionChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center mt-2 focus:outline-none">
-                </textarea>
+                <div className="text-xs font-normal font-default leading-none text-zinc-500 mt-1">Supported formats: SVG, PNG, or JPG (Max. 2 MB)</div>
             </div>
-            <div className="text-center text-red-600 mt-4">
+            
+            <div className="flex flex-col px-2 gap-y-4 mt-4">
+                <div className="">
+                    <div className="text-violet-950 text-sm font-normal font-default leading-tight">Channel Name (Max. 80 characters) <span className="text-red-600">*</span></div>
+                    <input value={channelName} onChange={handleChannelNameChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center mt-2 focus:outline-none">
+                    </input>
+                </div>
+                <div className="">
+                    <div className="text-violet-950 text-sm font-normal font-default leading-tight mt-4">Description (Max. 250 characters) <span className="text-red-600">*</span></div>
+                    <textarea rows={4} id='description' value={description} onChange={handleDescriptionChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center focus:outline-none">
+                    </textarea>
+                </div>
+                <div className="">
+                    <div className="text-violet-950 text-sm font-normal font-default leading-tight mt-4">Website</div>
+                    <input value={website} onChange={handleWebsiteChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center mt-2 focus:outline-none">
+                    </input>
+                </div>
+                <div>
+                    <div className="text-sm font-normal font-default leading-tight mt-2 text-violet-950">
+                        Social Links (Up to 8 Links Allowed)
+                    </div>
+                    <div className="mt-4 w-full">
+                        {socialLinks.map((value, index) => (
+                            <div className="w-full">
+                                <div className="flex items-center w-full">
+                                    <div>
+                                        <Select value={value.platform} onValueChange={(value) => {
+                                            handleSocialSelect(value, index)
+                                        }}>
+                                            <SelectTrigger className="w-[100px]">
+                                                <SelectValue placeholder="Select"/>
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="DISCORD">Discord</SelectItem>
+                                                <SelectItem value="X">X</SelectItem>
+                                                <SelectItem value="TELEGRAM">Telegram</SelectItem>
+                                                <SelectItem value="TWITTER">Twitter</SelectItem>
+                                                <SelectItem value="TIKTOK">TikTok</SelectItem>
+                                                <SelectItem value="INSTAGRAM">Instagram</SelectItem>
+                                                <SelectItem value="REDDIT">Reddit</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="h-10 w-full ml-2">
+                                        <input value={value.url} onChange={(e) => {
+                                            handleSocialUrlChange(e.target.value, index)
+                                        }}   className="bg-zinc-500/30 rounded-xl p-2 w-full focus:outline-none" />
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-x-2">
+                                    {socialLinks.length !== 1 && <div className="h-10 my-2">
+                                        <IconButton onClick={() => handleRemoveClick(index)}>
+                                            <MinusCircleIcon className="w-6 h-6 text-white" />
+                                        </IconButton>
+                                    </div>}
+                                    {index === socialLinks.length - 1 && index < 7 && <div className="h-10 my-2">
+                                        <IconButton onClick={handleAddClick}>
+                                            <PlusCircleIcon className="w-6 h-6 text-white hover:cursor-pointer" />
+                                        </IconButton>
+                                    </div>}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                {/* <div style={{ marginTop: 20 }}>{JSON.stringify(socialLinks)}</div> */}
+            </div>
+            <div className="text-red-600 mt-2 break-words px-2 font-default font-normal text-sm">
                 {errorMessage}
             </div>
             
-            <div className="grid grid-cols-2 px-4 gap-x-2 mt-4">
+            <div className="grid grid-cols-2 px-4 gap-x-2 mt-4 pb-10">
                 <div onClick={onSubmit} className="bg-sky rounded-xl py-3 w-full text-center">
                     <span className="text-white font-bold">Create</span>
                 </div>

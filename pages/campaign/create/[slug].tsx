@@ -221,7 +221,6 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     'any.before': 'Campaign end date in Step 1 must be after today',
                     'any.empty': 'Campaign end date in Step 1 cannot be empty'
                 }),
-
                 post: Joi.any().custom((value, helpers) => {
                     if (value == null) {
                         return helpers.error('any.required');

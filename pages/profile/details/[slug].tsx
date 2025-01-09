@@ -1,23 +1,15 @@
 import { useAtom } from "jotai";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
-import { keysAtom, profileAtom, ravenAtom } from "atoms";
-import { ChatBubbleLeftEllipsisIcon, ChevronRightIcon, EyeIcon, 
-    EyeSlashIcon, KeyIcon, PencilSquareIcon, PlusCircleIcon, 
-    QrCodeIcon, ShareIcon, UsersIcon, ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import { profileAtom } from "atoms";
+import { ChatBubbleLeftEllipsisIcon, PencilSquareIcon, QrCodeIcon, ShareIcon, UsersIcon} from "@heroicons/react/24/outline";
 import BottomNav from "components/nav/BottomNav";
-import * as Toast from '@radix-ui/react-toast';
 import { useEffect, useState, Fragment } from "react";
 import { useRouter } from "next/router";
-import { nip19 } from "nostr-tools";
-import axios from "axios";
-import { truncateMiddle } from "utils/truncate";
 import { GetServerSideProps } from "next";
 import { checkShareKeyExistsKV, createShareKV, getProfileKV } from "client";
-import { getNostrKV } from "client/nostr";
 import Image from 'next/image'
-import MyPostsGallery from "components/posts-gallery";
 import { LuTv } from "react-icons/lu";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_OVERVIEW_ROUTE, CONTACT_MY_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, POST_CHANNEL_ROUTE, PROFILE_EDIT_ROUTE, PROFILE_INVITE_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, POST_CHANNEL_ROUTE, PROFILE_EDIT_ROUTE, PROFILE_INVITE_ROUTE } from "const";
 import Loading from "components/loading";
 import moment from "moment-timezone";
 import IconButton from "~/components/ui/icon-button";
@@ -27,7 +19,6 @@ import ContactChannelsList from "~/components/contact-channels-list";
 import QRShareDrawer from "~/components/qr-share-drawer";
 import { API_HOST, SHARE_HOST } from "~/lib/api/move";
 import { customAlphabet } from 'nanoid'
-import InviteContactDrawer from "~/components/invite-contact-drawer";
 import ContactShareDrawer from "~/components/contact-share-drawer";
 
 const tabs = [
@@ -65,22 +56,28 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
 
     const handleShareClick = async () => {
         // console.log('in handle share click')
-         let keyExists = await checkShareKeyExistsKV(myAddress, existingProfile.event_id)
-         if (keyExists && keyExists.length > 0) {
+        let originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}/${myAddress}`
+        let shareID = ''
+        let keyExists = await checkShareKeyExistsKV(myAddress, existingProfile.event_id)
+        if (keyExists && keyExists.length > 0) {
              let key = keyExists[0]
             // console.log('key', key)
              if (key) {
                  let code = key.split(':')[2]
                  let sharedLink = `${SHARE_HOST}/${code}`
                  setLink(sharedLink)
+                 shareID = code
+                 originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}`
+                 let result = await createShareKV(myAddress, existingProfile.event_id, shareID, originalLink)
+                 console.log('result', result)
                  //setShareOpen(true)
              }
-         } else {
+        } else {
             const nanoid = customAlphabet(
                  '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
                  6
             )
-            let shareID = nanoid()
+            shareID = nanoid()
             let sharedLink = `${SHARE_HOST}/${shareID}`
             let originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}`
             let result = await createShareKV(myAddress, existingProfile.event_id, shareID, originalLink)

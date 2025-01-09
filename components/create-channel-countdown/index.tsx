@@ -73,31 +73,31 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
             <Drawer.Portal>
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Payment</Drawer.Title>
-                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[70%] fixed bottom-0 left-0 right-0 px-5">
-                    <div className="text-white text-xl font-bold font-default py-2">Payment confirm</div>
-                    <div className="text-white text-base font-normal font-default">
-                        Before proceeding, review the information to ensure everything is correct.
-                    </div>
-                    <ChannelFeeStructure channelName={channelName} price={price} />
-                    <div className="text-white text-lg font-bold mt-4">
-                        Time remaining: {countdown} seconds
-                    </div>
-                    {inbalance && <div>
-                        <div className="text-red-600">Insufficient balance</div>
-                        </div>}
-                    <div className="flex justify-between mt-4">
-                        {inbalance ? 
-                            <button className="bg-sky py-3 rounded-xl" onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)}>
-                            <span className="font-bold text-white px-10">Top up</span>
-                        </button>
-                         : <button className="bg-sky py-3 rounded-xl" onClick={() => onConfirm(TOTAL_FEE_USD * SUI_MIST/ price )}>
-                            <span className="font-bold text-white px-10">Confirm</span>
-                        </button>}
-                        
-                        <button onClick={onClose} className="bg-white py-3 rounded-xl">
-                            <span className="font-bold text-purpple px-10">Cancel</span>
-                        </button>
-                    </div>
+                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[70%] fixed bottom-0 left-0 right-0 px-5 aria-describedby={undefined}">
+                        <div className="text-white text-xl font-bold font-default py-2">Payment confirm</div>
+                        <div className="text-white text-base font-normal font-default">
+                            Before proceeding, review the information to ensure everything is correct.
+                        </div>
+                        <ChannelFeeStructure channelName={channelName} price={price} />
+                        <div className="text-white text-lg font-bold mt-4">
+                            Time remaining: {countdown} seconds
+                        </div>
+                        {inbalance && <div>
+                            <div className="text-red-600">Insufficient balance</div>
+                            </div>}
+                        <div className="flex justify-between mt-4">
+                            {inbalance ? 
+                                <button className="bg-sky py-3 rounded-xl" onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)}>
+                                <span className="font-bold text-white px-10">Top up</span>
+                            </button>
+                            : <button className="bg-sky py-3 rounded-xl" onClick={() => onConfirm(TOTAL_FEE_USD * SUI_MIST/ price )}>
+                                <span className="font-bold text-white px-10">Confirm</span>
+                            </button>}
+                            
+                            <button onClick={onClose} className="bg-white py-3 rounded-xl">
+                                <span className="font-bold text-purpple px-10">Cancel</span>
+                            </button>
+                        </div>
                 </Drawer.Content>
             </Drawer.Portal>
         </Drawer.Root>

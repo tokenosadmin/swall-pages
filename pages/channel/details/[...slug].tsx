@@ -132,15 +132,16 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
 
         const handleShareClick = async () => {
            // console.log('in handle share click')
+            let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`
+            let sharedLink = ''
             let keyExists = await checkShareKeyExistsKV(myProfile.multisig_address, channel.event_id)
             if (keyExists && keyExists.length > 0) {
                 let key = keyExists[0]
                 console.log('key', key)
                 if (key) {
                     let code = key.split(':')[2]
-                    let sharedLink = `${SHARE_HOST}/${code}`
+                    sharedLink = `${SHARE_HOST}/${code}`
                     setLink(sharedLink)
-                    let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`
                     let result = await createShareKV(myProfile.multisig_address, channel.event_id, code, originalLink)
                     console.log('result', result)
                     setShareOpen(true)
@@ -151,8 +152,7 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
                     6
                 )
                 let shareID = nanoid()
-                let sharedLink = `${SHARE_HOST}/${shareID}`
-                let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`
+                sharedLink = `${SHARE_HOST}/${shareID}`
                 let result = await createShareKV(myProfile.multisig_address, channel.event_id, shareID, originalLink)
                 console.log('result', result)
                 setLink(sharedLink)

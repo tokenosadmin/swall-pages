@@ -206,28 +206,32 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
     
         const handleShareClick = async () => {
             // console.log('in handle share click')
-             let keyExists = await checkShareKeyExistsKV(followerProfile.multisig_address, channel.event_id)
-             if (keyExists && keyExists.length > 0) {
+            let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${followerProfile.multisig_address}`
+            let shareID = ''
+            let keyExists = await checkShareKeyExistsKV(followerProfile.multisig_address, channel.event_id)
+            if (keyExists && keyExists.length > 0) {
                  let key = keyExists[0]
                 // console.log('key', key)
                  if (key) {
                      let code = key.split(':')[2]
                      let sharedLink = `${SHARE_HOST}/${code}`
+                     shareID = code
                      setLink(sharedLink)
                      setShareOpen(true)
+                     let result = await createShareKV(followerProfile.multisig_address, channel.event_id, shareID, originalLink)
+                     console.log('result', result)
                  }
-             } else {
-                 const nanoid = customAlphabet(
-                     '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
-                     6
-                 )
-                 let shareID = nanoid()
-                 let sharedLink = `${SHARE_HOST}/${shareID}`
-                 let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${followerProfile.multisig_address}`
-                 let result = await createShareKV(followerProfile.multisig_address, channel.event_id, shareID, originalLink)
-                 console.log('result', result)
-                 setLink(sharedLink)
-                 setShareOpen(true)
+            } else {
+                const nanoid = customAlphabet(
+                    '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+                    6
+                )
+                shareID = nanoid()
+                let sharedLink = `${SHARE_HOST}/${shareID}`
+                let result = await createShareKV(followerProfile.multisig_address, channel.event_id, shareID, originalLink)
+                console.log('result', result)
+                setLink(sharedLink)
+                setShareOpen(true)
              }
         }
 
