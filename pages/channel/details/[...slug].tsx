@@ -140,6 +140,9 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
                     let code = key.split(':')[2]
                     let sharedLink = `${SHARE_HOST}/${code}`
                     setLink(sharedLink)
+                    let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`
+                    let result = await createShareKV(myProfile.multisig_address, channel.event_id, code, originalLink)
+                    console.log('result', result)
                     setShareOpen(true)
                 }
             } else {
@@ -149,7 +152,7 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
                 )
                 let shareID = nanoid()
                 let sharedLink = `${SHARE_HOST}/${shareID}`
-                let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${myProfile.multisig_address}`
+                let originalLink = `${API_HOST}${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`
                 let result = await createShareKV(myProfile.multisig_address, channel.event_id, shareID, originalLink)
                 console.log('result', result)
                 setLink(sharedLink)
