@@ -79,10 +79,6 @@ export default withZkLoginSessionRequired(
         //const [multisigAddress, setMultisigAddress] = useState<string>('')
         //const [myProfile, setMyProfile] = useState<any>(null)
         const [loading, setLoading] = useState<boolean>(true)
-        // const [nostr, setNostr] = useState<any>(null)
-        // const [isCreator, setIsCreator] = useState<boolean>(false)
-        // const [isLicenseHolder, setIsLicenseHolder] = useState<boolean>(false)
-        // const [isMember, setIsMember] = useState<boolean>(false)
         
         useEffect(() => {
             const getData = async () => {
@@ -163,13 +159,6 @@ export default withZkLoginSessionRequired(
                         </Popover.Root>
                     </div>
                 </div>
-                {/* <div className="flex items-center justify-between bg-yellow px-2 py-1">
-                    <div className="w-9 h-9 rounded-full border border-white bg-zinc-200"></div>
-                    <div className="text-violet-950 text-base font-bold font-['Roboto'] leading-tight">
-                        Rusty Russell <span className="text-zinc-500 text-sm font-normal font-default leading-tight">rusty@rusty.ozlabs.org</span>
-                    </div>
-                    <div className="w-8 h-8 text-violet-950 flex items-center justify-center"><LuChevronRight/></div>  
-                </div> */}
                 <div className="flex justify-between items-center mt-2 p-2 bg-yellow">
                     <div className="flex items-center gap-x-2">
                         <div>
@@ -183,7 +172,7 @@ export default withZkLoginSessionRequired(
                         </div>
                         <div className="text-violet-950 text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
                     </div>
-                    {isMember ? (
+                    {/* {isMember ? (
                         <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                             <FaBookmark  className="w-4 h-4 text-white"/>
                         </div>
@@ -191,7 +180,7 @@ export default withZkLoginSessionRequired(
                         <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                             <FaRegBookmark  className="w-4 h-4 text-white"/>
                         </div>
-                    ) }
+                    ) } */}
                 </div>
                 <ChannelChatMessagesList myProfile={myProfile} channel={channel}/>
                 {!isCreator && isMember && isLicenseHolder && 

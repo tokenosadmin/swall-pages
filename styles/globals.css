@@ -19,6 +19,35 @@
   }
 }
 
+@layer base {
+  input {
+    @apply w-full px-3 py-2 bg-zinc-500/30 rounded-lg justify-start items-center inline-flex overflow-hidden focus:outline-none ;
+  }
+  
+}
+
+@layer components {
+  .text-sm-normal {
+    @apply text-sm text-violet-950 font-default font-normal leading-tight;
+  }
+  
+  .text-sm-bold {
+    @apply text-sm text-violet-950 font-default font-bold leading-tight;
+  }
+  .text-base-normal {
+    @apply text-base text-violet-950 font-default font-normal leading-tight;
+  }
+  .text-base-bold {
+    @apply text-base text-violet-950 font-default font-bold leading-tight;
+  } 
+  .text-lg-normal {
+    @apply text-lg text-violet-950 font-default font-normal leading-tight;
+  }
+  .text-lg-bold {
+    @apply text-lg text-violet-950 font-default font-bold leading-tight;
+  }
+}
+
 /* :root {
   --background: #ffffff;
   --foreground: #171717;

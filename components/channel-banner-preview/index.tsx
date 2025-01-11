@@ -96,8 +96,6 @@ const ChannelBannerPreview = ({
                 }, 'image/jpeg', 0.9);
             });
             
-            
-            
             const file = new File([blob], 'resized-image.png', { 
                 type: blob.type,
                 lastModified: new Date().getTime()
@@ -208,7 +206,7 @@ const ChannelBannerPreview = ({
 
                             {/* Large preview for setting focus point */}
                             {imagePreviewUrl && (
-                                <div className="relative w-full"> 
+                                <div className="relative w-full">
                                     <img 
                                         src={imagePreviewUrl} 
                                         alt="channel banner preview" 

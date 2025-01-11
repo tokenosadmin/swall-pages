@@ -8,7 +8,7 @@ import ImageUploading from 'react-images-uploading'
 import { PlusIcon, XCircleIcon, ArrowUpIcon } from "@heroicons/react/24/outline";
 import { LuPlus, LuTv } from "react-icons/lu"
 import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHAT_CHANNEL_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, POST_CHANNEL_ROUTE, POST_MUTATE_API_ROUTE } from "const";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CHANNEL_CREATE_ROUTE } from "const";
 import { GetServerSideProps } from "next";
 import { getProfileKV, checkRole, getLicenseTotalKV, getMemberTotalKV, fetchPost, checkLicenseHolderRole, checkCreatorRole, checkMemberRole } from "client";
@@ -22,6 +22,9 @@ import { TbLicense } from "react-icons/tb";
 import { FaBookmark } from "react-icons/fa";
 import { truncate } from "utils/truncate";
 import Loading from "components/loading";
+import imageCompression from 'browser-image-compression'
+import PostThumbnail from "~/components/post-thumbnail";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
 
 const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
     return (
@@ -58,8 +61,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         }
     }
     let profile = await getProfileKV(owner)
-
-    console.log('in post channel ' + JSON.stringify(profile))
 
     let myProfile = await getProfileKV(myAddress)
     // if (!profile) {
@@ -107,22 +108,64 @@ export default withZkLoginSessionRequired(
         const [message, setMessage] = useState<string>('');
         const [loading, setLoading] = useState(true)
         const [creatingPost, setCreatingPost] = useState(false)
+        const [originalImage, setOriginalImage] = useState<any>(null)
+        const [thumbnailImage, setThumbnailImage] = useState<any>(null)
+        const [previewUrl, setPreviewUrl] = useState<string>('')
+        const fileInputRef = useRef<HTMLInputElement>(null);
 
         const [raven] = useAtom(ravenAtom)
 
+        // TODO: generate post thumbnail preview
+        // TODO: set original image and thumbnail image to state
+
+        const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            try {
+                // Create thumbnail
+                const options = {
+                    maxSizeMB: 0.1,
+                    maxWidthOrHeight: 270,
+                    useWebWorker: true,
+                };
+                let thumbnail = await imageCompression(file, options)
+                setThumbnailImage(thumbnail)
+                setOriginalImage(file)
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const imageUrl = e.target?.result as string;
+                    setPreviewUrl(imageUrl);
+                    setDialogOpen(true)
+                };
+                reader.readAsDataURL(file);
+            } catch (error) {
+                console.error('Error uploading images:', error);
+              }
+    
+        };
+
+        // TODO: upload both original image and thumbnail image to blob
+        // TODO: save both original image and thumbnail image to DB
 
         const onSubmit = async () => {
-            const file = image[0].file;
             setCreatingPost(true)
             try {
-                let uploaded = await fetch('/api/upload', {
+                let originalImageUploaded = await fetch('/api/upload', {
                     method: 'POST',
-                    headers: { 'content-type': file?.type || 'application/octet-stream' },
-                    body: file,
+                    headers: { 'content-type': originalImage?.type || 'application/octet-stream', path: 'post' },
+                    body: originalImage,
                 })
-                let result = await uploaded.json()
-                let attach = result.url
-                let data = JSON.stringify({attach, message})
+                let originalImageUploadedResult = await originalImageUploaded.json()
+                let originalImageUploadedUrl = originalImageUploadedResult.url
+                let thumbnailImageUploaded = await fetch('/api/upload', {
+                    method: 'POST',
+                    headers: { 'content-type': thumbnailImage?.type || 'application/octet-stream', path: 'post' },
+                    body: thumbnailImage,
+                })
+                let thumbnailImageUploadedResult = await thumbnailImageUploaded.json()
+                let thumbnailImageUploadedUrl = thumbnailImageUploadedResult.url
+                let data = JSON.stringify({attach: thumbnailImageUploadedUrl, attach_original: originalImageUploadedUrl, message})
                 //console.log('channel id ' + JSON.stringify(channel))
                 // create event
                 let event = await raven!.sendPublicMessage(channel, data, [], channel.event_id)
@@ -158,36 +201,20 @@ export default withZkLoginSessionRequired(
         useEffect(() => {
             const getData = async () => {
                 if (user.wallet) {
-                    // let multisigAddress = await getMultisigKV(user.wallet)
-                    // if (multisigAddress) {
-                    //     setMultisigAddress(multisigAddress)
-                    // }
-                    // let nostr = await getNostrKV(multisigAddress)
-                    // if (nostr) {
-                    //     setNostr(nostr)
-                    // }
-                    // let myProfile = await getProfileKV(multisigAddress)
-                    // if (myProfile) {
-                    //     setMyProfile(myProfile)
-                    // }
 
-                    // let isCreator = await fetchPost(CHECK_CREATOR_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                    // if (isCreator) {
-                    //     setIsCreator(true)
-                    // }
-                    // let isLicenseHolder = await fetchPost(CHECK_LICENSE_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                    // if (isLicenseHolder) {
-                    //     setIsLicenseHolder(true)
-                    // }
-                    // let isMember = await fetchPost(CHECK_MEMBER_ROLE_API_ROUTE, {channel_event_id: channel.event_id, owner: multisigAddress})
-                    // if (isMember) {
-                    //     setIsMember(true)
-                    // }
                 }
             }
             getData()
             setLoading(false)
         }, [user.wallet])
+
+        const onOpenChange = (open: boolean) => {
+            setDialogOpen(open)
+        }
+
+        const onMessageChange = (message: string) => {
+            setMessage(message)
+        }
 
         if (loading) {
             return <Loading text="Loading..."/>
@@ -246,10 +273,31 @@ export default withZkLoginSessionRequired(
                     </div> */}
                 </div>
                 <ChannelPostsList owner={channel.owner} multisigAddress={myProfile.multisig_address} channel={channel} profile={profile}/>
-                {isCreator && <div className="w-full fixed bottom-0 px-2 bg-white flex justify-center">
+                {isCreator  &&  
+                <div className="w-full fixed bottom-0 px-2 py-4 bg-white flex justify-center">
+                    <input id="channel-banner"
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/png, image/svg+xml, image/jpeg, image/jpg"
+                        onChange={handleFileChange}
+                        className="hidden"
+                        />
+                        <LongPrimaryButton onClick={() => fileInputRef.current?.click()}>
+                            <div className="text-center text-white">Create</div>
+                        </LongPrimaryButton>
+                        <PostThumbnail isOpen={dialogOpen} 
+                        onOpenChange={onOpenChange} 
+                        imagePreviewUrl={previewUrl} 
+                        onSubmit={onSubmit}
+                        message={message}
+                        onMessageChange={onMessageChange}
+                        />
+                </div>}
+
+                {/* {isCreator && <div className="w-full fixed bottom-0 px-2 bg-white flex justify-center">
                     <div className="flex w-full items-center justify-center">
-                        <Dialog.Root open={dialogOpen} onOpenChange={dialogOpen => setDialogOpen(!dialogOpen)}>
-                            <Dialog.Trigger>
+                        <Dialog.Root open={dialogOpen} onOpenChange={dialogOpen => setDialogOpen(!dialogOpen)}> */}
+                            {/* <Dialog.Trigger>
                                 {!dialogOpen && <ImageUploadingButton
                                     value={image}
                                     onChange={(newImage: any) => {
@@ -258,10 +306,9 @@ export default withZkLoginSessionRequired(
                                         setImage(newImage);
                                     }}
                                 >
-                                    {/* <PostPreview image={image.length > 0 && image[0]} open={dialogOpen} onComplete={undefined} /> */}
                                 </ImageUploadingButton>}
-                            </Dialog.Trigger>
-                            <Dialog.Portal>
+                            </Dialog.Trigger> */}
+                            {/* <Dialog.Portal>
                                 <Dialog.Overlay className="fixed inset-0 bg-white backdrop-blur"/>
                                 <Dialog.Content className="fixed top-[20%] left-[5%] max-h-[85vh] w-[90vw] max-w-[450px]">
                                     <Dialog.Title>
@@ -290,7 +337,7 @@ export default withZkLoginSessionRequired(
                             </Dialog.Portal>
                         </Dialog.Root>
                     </div>
-                </div>}
+                </div>} */}
             </div>
         )
     }

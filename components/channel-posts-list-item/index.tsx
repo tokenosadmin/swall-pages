@@ -5,18 +5,24 @@ import { useEffect, useState } from "react";
 import { FaGift } from "react-icons/fa";
 import { FaFlag } from "react-icons/fa";
 import { IoChatboxSharp } from "react-icons/io5";
+import PostOriginal from '~/components/post-original';
 
 
 export default function ChannelPostsListItem ({post, profile, owner}: {post: any, profile: any, owner: string}) {
 
     const router = useRouter();
-    const [image, setImage] = useState(null);
+    const [thumbnailImage, setThumbnailImage] = useState(null);
+    const [originalImage, setOriginalImage] = useState(null);
+    const [isOpen, setIsOpen] = useState(false);
     const [caption, setCaption] = useState('');
     useEffect(() => {
         //console.log('post ' + post)
         if (post) {
             let p = JSON.parse(post.content);
-            setImage(p.attach);
+            setThumbnailImage(p.attach);
+            if (p.attach_original) {
+                setOriginalImage(p.attach_original);
+            }
             setCaption(p.message);
         }
     }, [post])
@@ -37,8 +43,9 @@ export default function ChannelPostsListItem ({post, profile, owner}: {post: any
             <div className="text-zinc-500 text-base font-normal font-default leading-tight w-full break-words">{caption}</div>
             <div className="flex justify-center mt-2">
                 {/* <div className=" bg-yellow"></div> */}
-                <img src={image!} className="w-52 h-64" />
+                <img onClick={() => setIsOpen(true)} src={thumbnailImage!} className="max-w-[370px] max-h-[370px]" />   
             </div>
+            <PostOriginal isOpen={isOpen} onOpenChange={setIsOpen} originalImageUrl={originalImage!}/>
             <div className="flex gap-x-2 mt-2 justify-center pb-4">
                 <div onClick={() => router.push(`${POST_DETAILS_ROUTE}/${post?.event_id}/${owner}`)} 
                 className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">

@@ -544,14 +544,13 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                         <div className="text-violet-950"><IoCloudUploadOutline className="w-5 h-5" /></div>
                     <div className="text-violet-950 text-center">Upload Channel Banner</div>
                 </div>)}
-                    
-                    <ChannelBannerPreview isOpen={previewOpen} onOpenChange={setPreviewOpen} 
-                    imagePreviewUrl={previewUrl} onImageResultUrl={onImageResultUrl}/>
+                <ChannelBannerPreview isOpen={previewOpen} onOpenChange={setPreviewOpen} 
+                imagePreviewUrl={previewUrl} onImageResultUrl={onImageResultUrl}/>
                 </div>
                 <div className="text-xs font-normal font-default leading-none text-zinc-500 mt-1">Supported formats: SVG, PNG, or JPG (Max. 2 MB)</div>
             </div>
             
-            <div className="flex flex-col px-2 gap-y-4 mt-4">
+            <div className="flex flex-col px-2 gap-y-2 mt-4">
                 <div className="">
                     <div className="text-violet-950 text-sm font-normal font-default leading-tight">Channel Name (Max. 80 characters) <span className="text-red-600">*</span></div>
                     <input value={channelName} onChange={handleChannelNameChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center mt-2 focus:outline-none">
@@ -567,11 +566,11 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                     <input value={website} onChange={handleWebsiteChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center mt-2 focus:outline-none">
                     </input>
                 </div>
-                <div>
-                    <div className="text-sm font-normal font-default leading-tight mt-2 text-violet-950">
+                <div className="mt-4">
+                    <div className="text-sm font-normal font-default leading-tight text-violet-950">
                         Social Links (Up to 8 Links Allowed)
                     </div>
-                    <div className="mt-4 w-full">
+                    <div className="mt-2 w-full">
                         {socialLinks.map((value, index) => (
                             <div className="w-full">
                                 <div className="flex items-center w-full">
