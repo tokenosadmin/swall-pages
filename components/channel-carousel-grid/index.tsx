@@ -63,11 +63,11 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
 
     return (
     <div onClick={() => router.push(`${CHANNEL_DETAILS_ROUTE}/${channel.channel_event_id}/${channel.owner}/${myAddress}`)} key={channel.id} 
-    className='w-auto h-auto mx-6 rounded-2xl p-2 mb-4 bg-white hover:cursor-pointer'>
+    className='w-full h-full rounded-2xl bg-white hover:cursor-pointer p-2'>
         {/* <div className='bg-sky w-full h-40 rounded-2xl'></div> */}
-        <img src={channel.banner} className="w-full h-40 rounded-xl"></img>
-        <div className="flex justify-between items-center mt-2">
-            <div className="text-lg font-bold font-default text-purpple">{ channel.channel_name && truncate(channel.channel_name, 30)}</div>
+        <img src={channel.banner} className="w-full h-[130px] rounded-2xl"></img>
+        <div className="flex justify-between items-center mt-1">
+            <div className="text-base font-bold font-default text-purpple">{ channel.channel_name && truncate(channel.channel_name, 30)}</div>
             {/* {isMember && (
                 <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
                     <FaBookmark  className="w-4 h-4 text-white"/>
@@ -79,18 +79,20 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
                 </div>
             )} */}
         </div>
-        <div className="flex items-center gap-x-2 mt-2">
-            <div>
-                 <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>
+        {/* <div className="flex items-center justify-between"> */}
+            <div className="flex items-center gap-x-2 mt-1">
+                <div>
+                    <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>
+                </div>
+                <div className="text-purpple text-sm font-normal font-default leading-tight">{memberTotal} members</div>
             </div>
-            <div className="text-purpple text-sm font-normal font-default leading-tight">{memberTotal} members</div>
-        </div>
-        <div className="flex items-center gap-x-2 mt-2">
-            <div>
-                <TbLicense className="w-5 h-5"/>
+            <div className="flex items-center gap-x-2 mt-1">
+                <div>
+                    <TbLicense className="w-5 h-5"/>
+                </div>
+                <div className="text-purpple text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
             </div>
-            <div className="text-purpple text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
-        </div>
+        {/* </div> */}
         </div>
     )
 }

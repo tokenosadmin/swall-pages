@@ -1,7 +1,7 @@
 import { getNostrKV } from "client/nostr";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
-import Carousel from 'react-multi-carousel';
+// import Carousel from 'react-multi-carousel';
 import "react-multi-carousel/lib/styles.css";
 import { ArrowLeftIcon, MagnifyingGlassIcon, PlusCircleIcon, BookmarkIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import ChannelCarouselGrid from 'components/channel-carousel-grid';
@@ -21,6 +21,15 @@ import axios from "axios";
 import MyChannelsList from "components/my-channels-list";
 import IconButton from "~/components/ui/icon-button";
 import ChannelCreatedDrawer from "~/components/channel-created-drawer";
+import { Card, CardContent } from "~/components/ui/card"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselDots,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "~/components/ui/carousel"
 
 const responsive = {
     mobile: {
@@ -158,7 +167,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                 <>
                                     {!myChannel && <div className="flex flex-col h-auto overflow-scroll pb-20">
                                         {myItems && myItems.length > 0 ? 
-                                            <div className='pb-8 relative px-2 w-screen h-[340px] bg-yellow'>
+                                            <div className='pb-8 relative px-2 w-screen h-[325px] bg-yellow'>
                                                 {myItems && myItems.length > 1 && <div
                                                 className="flex justify-between items-center py-1">
                                                     <div>
@@ -170,12 +179,29 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                                     </div>
                                                 </div>}
                                                 <div className="py-4">
-                                                    <Carousel responsive={responsive} renderDotsOutside={true}
+                                                    {/* <Carousel responsive={responsive} renderDotsOutside={true}
                                                         showDots={true} swipeable
                                                         itemClass="">
                                                         {myItems && myItems.length > 0 && myItems.map((i: any) => (
                                                             <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
                                                         ))}
+                                                    </Carousel>  */}
+                                                    <Carousel className="">
+                                                        <CarouselContent className="">
+                                                            {myItems && myItems.length > 0 && myItems.map((i: any, index) => (
+                                                            <CarouselItem key={index} className="basis-2/3 h-56">
+                                                                <div className="p-1">
+                                                                <Card className="rounded-2xl">
+                                                                    <CardContent className="flex aspect-square items-center justify-center">
+                                                                    {/* <span className="text-4xl font-semibold">{index + 1}</span> */}
+                                                                        <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
+                                                                    </CardContent>
+                                                                </Card>
+                                                                </div>
+                                                            </CarouselItem>
+                                                            ))}
+                                                        </CarouselContent>
+                                                        <CarouselDots className="mt-4" />
                                                     </Carousel>
                                                 </div>
                                             </div>
@@ -263,12 +289,29 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                                     </div> */}
                                                 </div>
                                                 <div className="py-4">
-                                                    <Carousel responsive={responsive} renderDotsOutside={true}
+                                                    {/* <Carousel responsive={responsive} renderDotsOutside={true}
                                                         showDots={true} swipeable
                                                         itemClass="">
                                                         {exploreItems && exploreItems.length > 0 && exploreItems.map((i: any) => (
                                                             <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
                                                         ))}
+                                                    </Carousel> */}
+                                                    <Carousel className="">
+                                                        <CarouselContent className="">
+                                                            {exploreItems && exploreItems.length > 0 && exploreItems.map((i: any, index) => (
+                                                            <CarouselItem key={index} className="basis-2/3 h-56">
+                                                                <div className="p-1">
+                                                                <Card className="rounded-2xl">
+                                                                    <CardContent className="flex aspect-square items-center justify-center">
+                                                                    {/* <span className="text-4xl font-semibold">{index + 1}</span> */}
+                                                                        <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
+                                                                    </CardContent>
+                                                                </Card>
+                                                                </div>
+                                                            </CarouselItem>
+                                                            ))}
+                                                        </CarouselContent>
+                                                        <CarouselDots className="mt-4" />
                                                     </Carousel>
                                                 </div>
                                             </div>
