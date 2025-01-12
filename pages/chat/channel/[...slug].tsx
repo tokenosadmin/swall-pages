@@ -66,7 +66,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let licenseTotal = await getLicenseTotalKV(channel_id)
 
     return { props: { owner: owner, channel: channel, 
-        memberTotal: memberTotal, licenseTotal: licenseTotal } };
+        memberTotal: memberTotal, licenseTotal: licenseTotal, myProfile: myProfile, isMember: isMember, isLicenseHolder: isLicenseHolder, isCreator: isCreator } };
 }
 
 

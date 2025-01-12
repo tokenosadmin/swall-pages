@@ -182,28 +182,6 @@ export default function Test() {
         if (cursor === '0') {
             return
         }
-        // axios
-        //   .post("/api/dm/getMyDMsKV", { cursor: cursor, count: 2 })
-        //   .then((res: any) => {
-        //     //setItems(res.data)
-        //     // if (res.data[0] === '0') {
-        //     //   setHasMore(false);
-        //     // }  else {
-        //         console.log('in test fetchMoreData ' + JSON.stringify(res.data[1]))
-        //         setCursor(res.data[0])
-        //         let newDms = []
-        //         if (res.data[1] && res.data[1].length > 0) {
-        //             for (let i = 0; i < res.data[1].length; i++) {
-        //                 let dm = res.data[1][i]
-        //                 newDms.push(dm)
-        //                 console.log('in test fetchMoreData ' + dm)
-        //             }
-        //         }
-        //         console.log('in test fetchMoreData ' + newDms)
-        //         setDms((prevItems) => [...prevItems, ...newDms]);
-        //     //}
-        //   })
-        //   .catch((err) => console.log(err));
         let res = await fetchPost("/api/dm/getMyDMsKV", { cursor: cursor, count: 2 })
         console.log('in test fetchMoreData ' + JSON.stringify(res))
         setCursor(res[0])
@@ -217,9 +195,7 @@ export default function Test() {
             }
         }
         setDms((prevItems) => [...prevItems, ...newDms]);
-
           setLoading(false)
-        // setPage((prevPage) => prevPage + 1);
       };
 
     useEffect(() => {

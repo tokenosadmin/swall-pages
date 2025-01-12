@@ -54,6 +54,8 @@ export default function MyChatsDMItem( {chat }: {chat: any  } ) {
         }
     }, [chat]);
 
+    const date = moment(chat.created_at).format('HH:mm DD/MM/YYYY');
+
     return (
         <div onClick={() => window.location.replace(`${CHAT_DM_ROUTE}/${chat.to_multisig_address}/${chat.from_multisig_address}`)} className="flex justify-between items-center border-b border-zinc-200 py-2">
             <div className="flex items-center w-full gap-x-2">
@@ -64,7 +66,7 @@ export default function MyChatsDMItem( {chat }: {chat: any  } ) {
                     )}
                 {/* <div className="w-14 h-14 rounded-full bg-zinc-200"></div> */}
                 <div className="flex flex-col">
-                    <div className="text-zinc-500 text-xs font-normal font-default">12:00 01/08/2024</div>
+                    <div className="text-zinc-500 text-xs font-normal font-default">{date}</div>
                     <div className="text-violet-900 text-base font-bold font-default">{profile?.full_name}</div>
                     <div className="text-sm font-normal font-default break-words">
                         {messageContent && <div>{truncate(messageContent, 40)}</div>}

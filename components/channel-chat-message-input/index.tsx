@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import * as Dialog from '@radix-ui/react-dialog';
 import ImageUploading from 'react-images-uploading'
 import { FaArrowUp, FaCamera, FaImage } from "react-icons/fa6";
@@ -7,37 +7,30 @@ import { IoMdSend } from "react-icons/io";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { fetchPost } from "client";
-import { CHAT_CHANNEL_MUTATE_API_ROUTE, CHAT_STATUS, DM_MUTATE_API_ROUTE } from "const";
-
-
-const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
-    return (
-      <ImageUploading value={value} onChange={onChange}>
-        {({ onImageUpload, onImageUpdate }) => (
-            <div
-            color="primary"
-            onClick={value ? onImageUpload : () => onImageUpdate(0)}
-            {...props}
-            >
-                {/* <div className="flex items-center gap-x-2">
-                    <PlusIcon className="h-6 w-6 text-sky"/>
-                    <div className="text-base font-normal font-default leading-none text-sky">Create Post</div>
-                </div> */}
-                <div>
-                    <FaImage className="h-6 w-6 text-sky"/>
-                </div>
-            </div>
-        )}
-      </ImageUploading>
-    );
-};
+import { CHAT_CHANNEL_KV_MUTATE_API_ROUTE, CHAT_CHANNEL_MUTATE_API_ROUTE } from "const";
+import imageCompression from 'browser-image-compression'
+import {
+    Drawer,
+    DrawerClose,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from "~/components/ui/drawer"
+import moment from "moment";
 
 export default function ChannelChatMessageInput ({channel, user, myProfile}
     : {channel: any, user: any, myProfile: any }) {
     const [message, setMessage] = useState('');
-    const [dialogOpen, setDialogOpen] = useState(false);
-    const [image, setImage] = useState<any>([]);
+    const [isOpen, setIsOpen] = useState(false);
     const [caption, setCaption] = useState('')
+    const [originalImage, setOriginalImage] = useState<any>(null)
+    const [thumbnailImage, setThumbnailImage] = useState<any>(null)
+    const [previewUrl, setPreviewUrl] = useState<string>('')
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const imageRef = useRef<HTMLImageElement>(null);
     const [raven] = useAtom(ravenAtom)
 
 
@@ -46,12 +39,42 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
         setMessage(e.target.value);
     }
 
+    const onOpenChange = (open: boolean) => {
+        setIsOpen(open)
+    }
+
+    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        try {
+            // Create thumbnail
+            const options = {
+                maxSizeMB: 0.1,
+                maxWidthOrHeight: 270,
+                useWebWorker: true,
+            };
+            let thumbnail = await imageCompression(file, options)
+            setThumbnailImage(thumbnail)
+            setOriginalImage(file)
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const imageUrl = e.target?.result as string;
+                setPreviewUrl(imageUrl);
+                setIsOpen(true)
+            };
+            reader.readAsDataURL(file);
+        } catch (error) {
+            console.error('Error uploading images:', error);
+          }
+    };
+
     const sendMessage = async () => {
         setMessage('')
         let targetChannel = {
             id: channel.event_id,
             creator: channel.owner,
-            created: 0
+            created: moment().valueOf()
         }
         let content = JSON.stringify({message: message})
         let event = await raven!.sendCommunityMessage(targetChannel, content)
@@ -68,27 +91,40 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
         }
         let chatMessageRes = await fetchPost(`${CHAT_CHANNEL_MUTATE_API_ROUTE}`, chatMessage)
         console.log('chatMessage res ' + JSON.stringify(chatMessageRes))
+        let chatMessageKV = {
+            myAddress: myProfile.multisig_address,
+            channel_event_id: channel.event_id,
+            chat: chatMessage
+        }
+        let chatMessageKVRes = await fetchPost(`${CHAT_CHANNEL_KV_MUTATE_API_ROUTE}`, chatMessageKV)
+        console.log('chatMessageKV res ' + JSON.stringify(chatMessageKVRes))
         //scrollToBottom()
         //console.log('post ' + JSON.stringify(postr))
     }
 
     const onSubmit = async () => {
-        const file = image[0].file;
         try {
-            let uploaded = await fetch('/api/upload', {
+            let originalImageUploaded = await fetch('/api/upload', {
                 method: 'POST',
-                headers: { 'content-type': file?.type || 'application/octet-stream' },
-                body: file,
+                headers: { 'content-type': originalImage?.type || 'application/octet-stream', path: 'post' },
+                body: originalImage,
             })
-            let result = await uploaded.json()
-            let attach = result.url
+            let originalImageUploadedResult = await originalImageUploaded.json()
+            let originalImageUploadedUrl = originalImageUploadedResult.url
+            let thumbnailImageUploaded = await fetch('/api/upload', {
+                method: 'POST',
+                headers: { 'content-type': thumbnailImage?.type || 'application/octet-stream', path: 'post' },
+                body: thumbnailImage,
+            })
+            let thumbnailImageUploadedResult = await thumbnailImageUploaded.json()
+            let thumbnailImageUploadedUrl = thumbnailImageUploadedResult.url
+            let data = JSON.stringify({attach: thumbnailImageUploadedUrl, attach_original: originalImageUploadedUrl, caption: caption})
             let targetChannel = {
                 id: channel.event_id,
                 creator: channel.owner,
-                created: 0
+                created: moment().valueOf()
             }
-            let content = JSON.stringify({attach, caption})
-            //console.log('channel id ' + JSON.stringify(channel))
+            let content = JSON.stringify({caption: caption, attach: thumbnailImageUploadedUrl, attach_original: originalImageUploadedUrl})
             // create event
             let event = await raven!.sendCommunityMessage(targetChannel, content)
             console.log('event id is ' + event.id)
@@ -103,27 +139,36 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
                 updated_at: new Date()
             }
             let chatMessageRes = await fetchPost(`${CHAT_CHANNEL_MUTATE_API_ROUTE}`, chatMessage)
+            let chatMessageKV = {
+                myAddress: myProfile.multisig_address,
+                channel_event_id: channel.event_id,
+                chat: chatMessage
+            }
+            let chatMessageKVRes = await fetchPost(`${CHAT_CHANNEL_KV_MUTATE_API_ROUTE}`, chatMessageKV)
+            console.log('chatMessageKV res ' + JSON.stringify(chatMessageKVRes))
             setCaption('')
             console.log('chatMessage res ' + JSON.stringify(chatMessageRes))
-            setDialogOpen(false)
+            
         } catch (err) {
             console.error(err)
             //alert(err)
+        } finally {
+            setIsOpen(false)
         }
     }
 
     return (
-    <div className="flex justify-center items-center gap-x-2 w-full">
+    <div className="flex justify-center items-center gap-x-4 w-full">
         <input onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                     sendMessage();
                 }
-            }} value={message} onChange={handleMessageChange} className="rounded-3xl bg-zinc-100 py-1.5 px-3 focus:outline-none w-full">
+            }} value={message} onChange={handleMessageChange} className="focus:outline-none w-full">
         </input>
         <div className="flex justify-center items-center">
-            <Dialog.Root open={dialogOpen} onOpenChange={dialogOpen => setDialogOpen(!dialogOpen)}>
-                <Dialog.Trigger className="w-10 h-10 flex justify-center items-center">
-                    {!dialogOpen && <ImageUploadingButton
+            <Drawer open={isOpen} onOpenChange={onOpenChange}>
+                {/* <DrawerTrigger className="w-10 h-10 flex justify-center items-center"> */}
+                    {/* {!dialogOpen && <ImageUploadingButton
                         value={image}
                         onChange={(newImage: any) => {
                             console.log('upload on change')
@@ -131,54 +176,63 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
                             setImage(newImage);
                         }}
                     >
-                    </ImageUploadingButton>}
-                </Dialog.Trigger>
-                <Dialog.Portal>
-                    <Dialog.Overlay className="fixed inset-0 bg-zinc-100 backdrop-blur"/>
-                    <Dialog.Content className="fixed top-[20%] left-[5%] max-h-[85vh] w-[90vw] max-w-[450px]">
-                        <Dialog.Title>
-                        
-                        </Dialog.Title>
-                        <Dialog.Description>
-                            {/* <div className="flex justify-end">
-                                <button onClick={() => setDialogOpen(false)}>Close</button>
-                            </div>
-                            {image[0] && <img src={image[0].dataURL} alt="Preview" className="w-full h-60"/>}
-                            <div className="flex w-auto justify-center items-center">
-                                <input value={caption} onChange={(e) => setCaption(e.target.value)} className="rounded-3xl w-72 bg-gray-100 py-2 px-4" placeholder="Add a caption">
-                                </input>
-                                <div onClick={onSubmit} className="w-6 h-6 bg-purpple mx-2 rounded-full p-1 flex justify-center items-center">
-                                    <ArrowUpIcon className="text-white"/>
-                                </div>
-                            </div> */}
-                            <div className="flex flex-col">
-                                <div className="w-full">
-                                    <div className="flex justify-end mt-2">
-                                        <button onClick={() => setDialogOpen(false)}>
-                                            <IoIosCloseCircle className="w-10 h-10 text-sky"/>
-                                        </button>
+                    </ImageUploadingButton>} */}
+                    <input id="chat-message-image"
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/png, image/svg+xml, image/jpeg, image/jpg"
+                        onChange={handleFileChange}
+                        className="hidden"
+                    />
+                    <div onClick={() => fileInputRef.current?.click()}>
+                        <FaImage className="h-8 w-8 text-sky"/>
+                    </div>
+                {/* </DrawerTrigger> */}
+                <DrawerContent className="fixed inset-x-0 bottom-0 h-[100vh] bg-white">
+                    <div className="flex flex-col h-full w-full">
+                        {/* Fixed Header */}
+                        <div className="flex-none bg-white z-10">
+                            <DrawerHeader>
+                                <DrawerTitle className="flex justify-between items-center">
+                                    <div className="text-violet-950 font-default">Preview</div>
+                                    <button onClick={() => onOpenChange(false)}>
+                                        <IoIosCloseCircle className="w-8 h-8 text-sky"/>
+                                    </button>
+                                </DrawerTitle>
+                                <DrawerDescription className="text-left text-violet-950 text-sm font-default">
+                                This preview shows how your post image will appear on mobile devices.
+                                </DrawerDescription>
+                            </DrawerHeader>
+                            {previewUrl && (
+                                <div className="bg-white max-x-[270px] max-h-[270px]">
+                                    <div className="flex justify-center items-center mb-4"> 
+                                        <img 
+                                            src={previewUrl} 
+                                            ref={imageRef} 
+                                            alt="post image preview" 
+                                            className="max-x-[270px] max-h-[270px] object-cover"
+                                        />
                                     </div>
-                                    {image[0] && <img src={image[0].dataURL} alt="Preview" className="w-full h-60"/>}
                                 </div>
-                                <div className="flex w-full items-center fixed bottom-3 left-8 px-2">
-                                    <input value={caption} onChange={(e) => setCaption(e.target.value)} className="rounded-3xl w-72 bg-zinc-300 py-2 px-4 focus:outline-none" placeholder="Add a caption">
+                            )}
+                        </div>
+
+                        {/* Fixed Footer */}
+                        <div className="flex-none bg-white">
+                            <DrawerFooter>
+                                <div className="flex w-full items-center fixed bottom-5 left-0 px-2">
+                                    <input value={caption} onChange={(e) => setCaption(e.target.value)} className="w-full" placeholder="Add a caption">
                                     </input>
                                     <div onClick={onSubmit} className="mx-2 rounded-full p-1 flex justify-center items-center">
                                         <IoMdSend className="text-sky w-8 h-8"/>
                                     </div>
                                 </div>
-                            </div>
-                        </Dialog.Description>
-                    </Dialog.Content>
-                </Dialog.Portal>
-            </Dialog.Root>
+                            </DrawerFooter>
+                        </div>
+                    </div>
+                </DrawerContent>
+            </Drawer>
         </div>
-        {/* <div onClick={sendMessage} className="w-6 h-6 bg-purpple mx-2 rounded-full p-1 flex justify-center items-center">
-            <FaArrowUp className="text-white"/>
-        </div> */}
-        {/* <div className="flex justify-center items-center">
-            <FaCamera className="text-sky w-6 h-6"/>
-        </div> */}
     </div>
     )
 }

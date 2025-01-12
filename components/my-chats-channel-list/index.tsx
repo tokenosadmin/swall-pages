@@ -2,15 +2,13 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
-import { useRouter } from "next/router";
-import { RiContactsFill, RiGroupLine } from "react-icons/ri";
+import { RiGroupLine } from "react-icons/ri";
 import { GrChannel } from "react-icons/gr";
-import MyContactGrid from "components/my-contact-grid";
-import { CHANNEL_EXPLORE_ROUTE, CHAT_GET_MY_CHATS_API_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE } from "const";
-import MyChatsDMItem from "components/my-chats-dm-item";
+import { CHANNEL_EXPLORE_ROUTE, CHAT_GET_MY_CHATS_API_ROUTE, CONTACT_EXPLORE_ROUTE } from "const";
 import MyChatsChannelItem from "components/my-chats-channel-item";
 import Loading from "components/loading";
 import IconButton from "../ui/icon-button";
+import { fetchPost } from "~/client";
 
 
 const MyChannelChats = ( { myAddress, myProfile }: 
@@ -19,43 +17,88 @@ const MyChannelChats = ( { myAddress, myProfile }:
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
-  const router = useRouter()
+  const [cursor, setCursor] = useState<string>('0');
 
-  const fetchMoreData = () => {
-    axios
-      .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
-      .then((res) => {
-        //setItems(res.data)
-        if (res.data.length === 0) {
-          setHasMore(false);
-        }  else {
-            setChats((prevItems) => [...prevItems, ...res.data]);
+  const fetchMoreDataKV = async () => {
+        console.log('in test fetchMoreData ' + cursor)
+        if (cursor === '0') {
+            return
         }
-      })
-      .catch((err) => console.log(err));
-      setLoading(false)
-    setPage((prevPage) => prevPage + 1);
-  };
+        let res = await fetchPost("/api/chat/getMyChatsKV", { cursor: cursor, count: 2, myAddress: myAddress })
+        console.log('in test fetchMoreDataKV ' + JSON.stringify(res))
+        setCursor(res[0])
+        let newChats = []
+        if (res[1] && res[1].length > 0) {
+            for (let i = 0; i < res[1].length; i++) {
+                let chat = res[1][i]
+                let value = await fetchPost("/api/getValueByKey", { key: chat })
+                newChats.push(value)
+                console.log('in test useEffect ' + chat)
+            }
+        }
+        setChats((prevItems) => [...prevItems, ...newChats]);
+        setLoading(false)
+    };
 
-
-
-  useEffect(() => {
-    const getData = async () => {
-      axios
-          .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { myAddress: myAddress,  currentPage: 1, pageSize: 20 })
-          .then((res) => {
-            //console.log('in my contacts ' + JSON.stringify(res.data))
-            if (res.data.length === 0) {
-              setHasMore(false);
-            }  else {
-                setChats(res.data);
+    useEffect(() => {
+        const getData = async () => {
+            let res = await fetchPost("/api/chat/getMyChatsKV", {cursor: '0', count: 4, myAddress: myAddress})
+            console.log('in test useEffect ' + JSON.stringify(res))
+            if (res && res.length === 2) {
+                console.log('in test useEffect ' + res[0])
+                console.log('in test useEffect ' + res[1])
+                setCursor(res[0])
+                let newChats = []
+                if (res[1] && res[1].length > 0) {
+                    for (let i = 0; i < res[1].length; i++) {
+                        let chat = res[1][i]
+                        let value = await fetchPost("/api/getValueByKey", { key: chat })
+                        newChats.push(value)
+                        console.log('in test useEffect ' + chat)
+                    }
+                }
+                setChats((prevItems) => [...prevItems, ...newChats]);
             }
             setLoading(false)
-          })
-          .catch((err) => console.log(err));
-    }
-    getData();
-  }, [myAddress]);
+        }
+        getData()
+    }, [myAddress])  
+
+//   const fetchMoreData = () => {
+//     axios
+//         .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
+//         .then((res) => {
+//             //setItems(res.data)
+//             if (res.data.length === 0) {
+//             setHasMore(false);
+//             }  else {
+//                 setChats((prevItems) => [...prevItems, ...res.data]);
+//             }
+//         })
+//         .catch((err) => console.log(err));
+//         setLoading(false)
+//     setPage((prevPage) => prevPage + 1);
+//   };
+
+
+
+//   useEffect(() => {
+//     const getData = async () => {
+//       axios
+//             .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { myAddress: myAddress,  currentPage: 1, pageSize: 20 })
+//             .then((res) => {
+//             //console.log('in my contacts ' + JSON.stringify(res.data))
+//             if (res.data.length === 0) {
+//                 setHasMore(false);
+//             }  else {
+//                 setChats(res.data);
+//             }
+//             setLoading(false)
+//             })
+//             .catch((err) => console.log(err));
+//     }
+//     getData();
+//   }, [myAddress]);
 
   if (loading) {
     return <Loading text="Loading chats..." />
@@ -63,22 +106,30 @@ const MyChannelChats = ( { myAddress, myProfile }:
 
 
   return (
-    <InfiniteScroll
-        dataLength={chats.length}
-        next={fetchMoreData}
-        hasMore={hasMore}
-        loader={loading && <Loading text="Loading"/>}
-        endMessage={
-            <p style={{ textAlign: 'center' }}>
-            {/* {chats.length > 0 && <b>no more data</b>} */}
-            </p>}
-    >
+    // <InfiniteScroll
+    //     dataLength={chats.length}
+    //     next={fetchMoreData}
+    //     hasMore={hasMore}
+    //     loader={loading && <Loading text="Loading"/>}
+    //     endMessage={
+    //         <p style={{ textAlign: 'center' }}>
+    //         {/* {chats.length > 0 && <b>no more data</b>} */}
+    //         </p>}
+    // >
         <div
             role="list"
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white py-2"
         >
-            {chats.length > 0 ? chats.map(c => ( 
-                <MyChatsChannelItem key={c.id} chat={c}/>
+            {/* {chats && chats.length > 0 ? chats.map(chat => (
+                <MyChatsChannelItem key={chat.event_id} chat={chat}/>
+            )) :<div className="text-center text-purpple mt-2">No dms yet....</div>}
+            {cursor !== '0' && <button onClick={fetchMoreData}>Fetch More</button>} */}
+            {chats.length > 0 ? chats.map(chat => (
+                <>
+                    <MyChatsChannelItem key={chat.event_id} chat={chat}/>
+                    {cursor !== '0' && <button className="text-sky text-base text-center font-normal font-default mt-2 underline" 
+                    onClick={fetchMoreDataKV}>Fetch More</button>}
+                </> 
             )) 
             :
             <div className="w-screen grid grid-rows-3 justify-center items-center">
@@ -120,7 +171,7 @@ const MyChannelChats = ( { myAddress, myProfile }:
                 </div>
             </div>}
         </div>
-    </InfiniteScroll>
+    // </InfiniteScroll>
   );
 };
 

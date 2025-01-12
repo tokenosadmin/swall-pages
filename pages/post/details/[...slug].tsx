@@ -11,7 +11,7 @@ import { getPostByEventId, getProfileKV } from "client";
 import { getChannelKV } from "client";
 import { useEffect } from "react";
 import { useState } from "react";
-import { DEFAULT_AVATAR } from "const";
+import { DEFAULT_AVATAR, POST_CHANNEL_ROUTE } from "const";
 import { getMultisigKV } from "client/multisig";
 import Loading from "components/loading";
 
@@ -22,7 +22,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let post_id = slug[0]
     let owner = slug[1]
     //console.log('in channel details ' + channel_id + ' ' + multisigAddress)
-    let nostr = await getNostrKV(owner)
     let post = await getPostByEventId(post_id)
    // console.log('in post details ' + JSON.stringify(post))
     let channel = await getChannelKV(owner, post.channel_event_id)
@@ -81,7 +80,7 @@ export default withZkLoginSessionRequired(
         return (
             <div className="w-screen h-auto">
                 <div className="flex justify-between items-center px-2 py-2">
-                    <div onClick={() => router.push(`/post/channel/${channel?.event_id}/${owner}`)} className="text-sky text-sm font-bold font-default leading-snug">
+                    <div onClick={() => router.push(`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${owner}/${multisigAddress}`)} className="text-sky text-sm font-bold font-default leading-snug">
                         <ArrowLeftIcon className="w-6 h-6"/>
                     </div>
                     <div className="text-sky text-lg font-bold font-default leading-snug flex items-center gap-x-2">

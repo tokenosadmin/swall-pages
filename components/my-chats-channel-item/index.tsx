@@ -5,6 +5,7 @@ import { truncate } from "utils/truncate"
 import { LuChevronRight } from "react-icons/lu";
 import { getProfileKV } from "client"
 import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHAT_CHANNEL_ROUTE } from "const";
+import moment from "moment";
 
 
 
@@ -53,8 +54,11 @@ export default function MyChatsChannelItem( {chat}: {chat: any} ) {
         }
     }, [chat]);
 
+    const date = moment(chat.created_at).format('HH:mm DD/MM/YYYY');
+
+
     return (
-        <div onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${chat.channel_event_id}/${chat.multisig_address}`)} className="flex justify-between items-center border-b border-zinc-200 py-2">
+        <div onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${chat.channel_event_id}/${channel?.owner}/${chat.multisig_address}`)} className="flex justify-between items-center border-b border-zinc-200 py-2">
             <div className="flex items-center w-full gap-x-2">
                 { channel?.banner ? (
                     <img src={channel?.banner} alt="avatar" className="w-14 h-14 rounded-xl" />
@@ -62,7 +66,7 @@ export default function MyChatsChannelItem( {chat}: {chat: any} ) {
                     <div className="w-14 h-14 rounded-xl bg-zinc-200"></div>
                 )}
                 <div className="flex flex-col">
-                    <div className="text-zinc-500 text-xs font-normal font-default">12:00 01/08/2024</div>
+                    <div className="text-zinc-500 text-xs font-normal font-default">{date}</div>
                     <div className="text-violet-900 text-base font-bold font-default">{channel?.channel_name}</div>
                     <div className="text-sm font-normal font-default break-all">
                         { messageContent && <div>{truncate(messageContent, 40)}</div> }

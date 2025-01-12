@@ -2,41 +2,37 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
-import { useRouter } from "next/router";
-import { RiContactsFill, RiGroupLine } from "react-icons/ri";
+import { RiGroupLine } from "react-icons/ri";
 import { GrChannel } from "react-icons/gr";
-import { CHANNEL_EXPLORE_ROUTE, CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE, REPLY_GET_MY_REPLIES_API_ROUTE } from "const";
-import MyChatsDMItem from "components/my-chats-dm-item";
+import { CHANNEL_EXPLORE_ROUTE, CONTACT_EXPLORE_ROUTE, REPLY_GET_MY_REPLIES_API_ROUTE } from "const";
 import MyChatsReplyItem from "components/my-chats-reply-item";
 import Loading from "components/loading";
 import IconButton from "../ui/icon-button";
+import { fetchPost } from "client";
 
 
-const dummyChats = [{id: 1}, {id: 2}]
-
-const MyChatsReplyList = ( { myAddress, existingProfile }: { myAddress: string, existingProfile: any } ) => {
+const MyChatsReplyList = ( { myAddress, myProfile }: { myAddress: string, myProfile: any } ) => {
   const [replies, setReplies] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
-  const router = useRouter()
+  const [cursor, setCursor] = useState<string>('0');
 
   const fetchMoreData = () => {
     axios
-      .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
-      .then((res) => {
-        //setItems(res.data)
-        if (res.data.length === 0) {
-          setHasMore(false);
-        }  else {
-            setReplies((prevItems) => [...prevItems, ...res.data]);
-        }
-      })
-      .catch((err) => console.log(err));
-      setLoading(false)
+        .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
+        .then((res) => {
+            //setItems(res.data)
+            if (res.data.length === 0) {
+            setHasMore(false);
+            }  else {
+                setReplies((prevItems) => [...prevItems, ...res.data]);
+            }
+        })
+        .catch((err) => console.log(err));
+        setLoading(false)
     setPage((prevPage) => prevPage + 1);
   };
-
 
 
   useEffect(() => {
@@ -57,28 +53,77 @@ const MyChatsReplyList = ( { myAddress, existingProfile }: { myAddress: string, 
     getData();
   }, [myAddress]);
 
+  const fetchMoreDataKV = async () => {
+        console.log('in test fetchMoreData ' + cursor)
+        if (cursor === '0') {
+            return
+        }
+        let res = await fetchPost("/api/reply/getMyRepliesKV", { cursor: cursor, count: 2 })
+        console.log('in test fetchMoreData ' + JSON.stringify(res))
+        setCursor(res[0])
+        let newReplies = []
+        if (res[1] && res[1].length > 0) {
+            for (let i  = 0; i < res[1].length; i++) {
+                let reply = res[1][i]
+                let value = await fetchPost("/api/getValueByKey", { key: reply })
+                newReplies.push(value)
+                //console.log('in test useEffect ' + dm)
+            }
+        }
+        setReplies((prevItems) => [...prevItems, ...newReplies]);
+        setLoading(false)
+    };
+
+useEffect(() => {
+    const getData = async () => {
+        let res = await fetchPost("/api/reply/getMyRepliesKV", {cursor: '0', count: 4})
+        console.log('in test useEffect ' + JSON.stringify(res))
+        if (res && res.length === 2) {
+            console.log('in test useEffect ' + res[0])
+            console.log('in test useEffect ' + res[1])
+            setCursor(res[0])
+            let newReplies = []
+            if (res[1] && res[1].length > 0) {
+                for (let i = 0; i < res[1].length; i++) {
+                    let reply = res[1][i]
+                    let value = await fetchPost("/api/getValueByKey", { key: reply })
+                    newReplies.push(value)
+                    //console.log('in test useEffect ' + dm)
+                }
+            }
+            setReplies((prevItems) => [...prevItems, ...newReplies]);
+        }
+        setLoading(false)
+    }
+    getData()
+}, []) 
+
+
   if (loading) {
     return <Loading text="Loading chats..." />
   }
 
-
   return (
-    <InfiniteScroll
-        dataLength={replies.length}
-        next={fetchMoreData}
-        hasMore={hasMore}
-        loader={loading && <Loading text="Loading"/>}
-        endMessage={
-            <p style={{ textAlign: 'center' }}>
-            {/* {replies.length > 0 && <b>no more data</b>} */}
-            </p>}
-    >
+    // <InfiniteScroll
+    //     dataLength={replies.length}
+    //     next={fetchMoreData}
+    //     hasMore={hasMore}
+    //     loader={loading && <Loading text="Loading"/>}
+    //     endMessage={
+    //         <p style={{ textAlign: 'center' }}>
+    //         {/* {replies.length > 0 && <b>no more data</b>} */}
+    //         </p>}
+    // >
         <div
             role="list"
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white py-2"
         >
             {replies.length > 0 ? replies.map(c => (
-                <MyChatsReplyItem key={c.id} chat={c}/>
+                <div>
+                    <MyChatsReplyItem key={c.id} chat={c} myProfile={myProfile}/>
+                    {cursor !== '0' && <button className="text-sky text-base text-center font-normal font-default mt-2 underline" 
+                    onClick={fetchMoreDataKV}>Fetch More</button>}
+                </div>
             )) 
             :
             <div className="w-screen grid grid-rows-3 justify-center items-center">
@@ -120,7 +165,7 @@ const MyChatsReplyList = ( { myAddress, existingProfile }: { myAddress: string, 
                 </div>
             </div>}
         </div>
-    </InfiniteScroll>
+    // </InfiniteScroll>
   );
 };
 

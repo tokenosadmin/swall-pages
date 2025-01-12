@@ -335,14 +335,19 @@ export const CONTACT_GET_FOLLOWERS_LIST_API_ROUTE = '/api/contact/getFollowers'
 export const CHAT_MY_ROUTE = '/chat/my'
 export const CHAT_DM_ROUTE = '/chat/dm'
 export const DM_MUTATE_API_ROUTE = '/api/dm/mutate'
+export const DM_KV_MUTATE_API_ROUTE = '/api/dm/mutatekv'
 export const CHAT_CHANNEL_ROUTE = '/chat/channel'
 export const CHAT_CHANNEL_MUTATE_API_ROUTE = '/api/chat/mutate'
+export const CHAT_CHANNEL_KV_MUTATE_API_ROUTE = '/api/chat/mutatekv'
 export const CHAT_GET_MY_CHATS_API_ROUTE = '/api/chat/getMyChats'
 export const CHAT_GET_MY_DMs_API_ROUTE = '/api/dm/getMyDMs'
-
+export const CHAT_SUFFIX = 'chat'
+export const DM_SUFFIX = 'dm'
 // reply
 export const REPLY_MUTATE_API_ROUTE = '/api/reply/mutate'
+export const REPLY_MUTATE_KV_API_ROUTE = '/api/reply/mutatekv'
 export const REPLY_GET_MY_REPLIES_API_ROUTE = '/api/reply/getMyReplies'
+export const REPLY_SUFFIX = 'reply'
 
 // share
 export const SHARE_GET_KV_API_ROUTE = '/api/share/getkv'

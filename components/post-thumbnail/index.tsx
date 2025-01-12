@@ -9,11 +9,6 @@ import {
     DrawerTitle,
 } from "~/components/ui/drawer"
 import { IoIosCloseCircle, IoMdSend } from "react-icons/io";
-import ShortPrimaryButton from "../ui/short-primary-button";
-import ShortSecondaryButton from "../ui/short-secondary-button";
-import { ravenAtom } from "atoms";
-import { useAtom } from "jotai";
-import { POST_MUTATE_API_ROUTE } from "~/const";
 
 const PostThumbnail = ({
     isOpen,

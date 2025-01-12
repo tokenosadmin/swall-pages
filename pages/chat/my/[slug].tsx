@@ -82,7 +82,7 @@ export default withZkLoginSessionRequired(
                         <TabPanel key={tab.id}>
                             {tab.id == 0 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    <MyDMs myAddress={myAddress} existingProfile={myProfile}/>
+                                    <MyDMs myAddress={myAddress} myProfile={myProfile}/>
                                 </div>)
                             }
                             {tab.id == 1 && (
@@ -92,7 +92,7 @@ export default withZkLoginSessionRequired(
                             )}
                             {tab.id == 2 && (
                                 <div className="flex flex-col h-auto px-2 overflow-auto">
-                                    <MyChatsReplyList myAddress={myAddress} existingProfile={myProfile}/>
+                                    <MyChatsReplyList myAddress={myAddress} myProfile={myProfile}/>
                                 </div>
                             )}
                         </TabPanel>

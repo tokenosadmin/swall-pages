@@ -2,13 +2,20 @@ import { useEffect } from "react";
 import { useState } from "react";
 import { FaFlag } from "react-icons/fa";
 import { FaGift } from "react-icons/fa";
+import ChatImageOriginal from "../chat-image-original";
 
 
 export default function ChannelChatMessageOtherItem({message, myProfile} : {message: any, myProfile: any}) {
-    const [messageContent, setMessageContent] = useState(null)
-    const [messageCaption, setMessageCaption] = useState(null)
-    const [messageAttach, setMessageAttach] = useState(null)
+    const [messageContent, setMessageContent] = useState<string>('')
+    const [messageCaption, setMessageCaption] = useState<string>('')
+    const [messageAttach, setMessageAttach] = useState<string>('')
+    const [messageAttachOriginal, setMessageAttachOriginal] = useState<string>('')
     const [wrongFormat, setWrongFormat] = useState(false)
+    const [isOpen, setIsOpen] = useState(false)
+
+    const onOpenChange = (open: boolean) => {
+        setIsOpen(open)
+    }
 
     
     useEffect(() => {
@@ -34,6 +41,9 @@ export default function ChannelChatMessageOtherItem({message, myProfile} : {mess
             if (parsedMessage.message) {
                 setMessageContent(parsedMessage.message)
             }
+            if (parsedMessage.attach_original) {
+                setMessageAttachOriginal(parsedMessage.attach_original)
+            }
         } else {
             setWrongFormat(true)
         }
@@ -46,7 +56,8 @@ export default function ChannelChatMessageOtherItem({message, myProfile} : {mess
             <div className="h-auto px-3.5 py-2.5 bg-zinc-100 text-violet-950 rounded-tr-xl rounded-bl-xl rounded-br-xl justify-start items-start gap-2 mt-2">
                 {messageContent && <div className=" text-base font-normal font-default max-w-screen-sm break-all">{messageContent}</div>}
                 {messageCaption && <div className=" text-base font-normal font-default max-w-screen-sm break-all">{messageCaption}</div>}
-                {messageAttach && <img src={messageAttach} alt='attach' className="w-full h-auto mt-2"/>}
+                {messageAttach && <img onClick={() => setIsOpen(true)} src={messageAttach} alt='attach' className="w-full h-auto mt-2"/>}
+                <ChatImageOriginal isOpen={isOpen} onOpenChange={onOpenChange} originalImageUrl={messageAttachOriginal}/>
                 {wrongFormat && <div className=" text-base font-normal font-default max-w-screen-sm break-all">wrong format</div>}
             </div>
             <div className="flex gap-x-2 mt-2">

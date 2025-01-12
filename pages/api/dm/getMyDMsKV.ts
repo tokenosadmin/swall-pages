@@ -1,8 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import kvclient from 'lib/vercelkv';
-import { CHANNEL_SUFFIX } from 'const';
-import { sui } from 'lib/api/shinami';
-import { withZkLoginUserRequired } from 'lib/zklogin/server/pages';
  
 
 
@@ -12,6 +9,7 @@ export default async function handler (
 ) {
 
     const { cursor, count } = request.body;
+    let result: any[] = []
     //console.log('cursor ' + cursor)
     //console.log('count ' + count)
     //let result: any[] = [];
@@ -23,8 +21,19 @@ export default async function handler (
     // console.log('froms ' + froms);
     // result = result.concat(tos);
     // result = result.concat(froms);
-    const pattern = `*:multisig`;
-    const result = await kvclient.scan(cursor, {match: pattern, count: count, type: 'string'});
+    const fromPattern = `${request.body.myAddress}:*:dm`;
+    const froms = await kvclient.scan(cursor,{match: fromPattern, count: count, type: 'string'});
+    result.push(froms) 
+    const toPattern = `*:${request.body.myAddress}:dm`;
+    const tos = await kvclient.scan(cursor, {match: toPattern, count: count, type: 'string'});
+    result.push(tos) 
+    // Filter out keys where both from and to addresses are the same as myAddress
+    const filteredResult = result.map(res => res[1].filter((key: string) => {
+        const parts = key.split(':');
+        return !(parts[0] === request.body.myAddress && parts[1] === request.body.myAddress);
+    }));
+
+    result = [result[0][0], filteredResult.flat()];
     console.log('result ' + JSON.stringify(result))
 
     // let cursor = '0';

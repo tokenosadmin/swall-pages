@@ -1,17 +1,26 @@
-import { directMessagesAtom } from "atoms";
-import ChannelChatMessageMyItem from "components/channel-chat-message-item-my";
-import ChannelChatMessageOtherItem from "components/channel-chat-message-item-other";
+
 import ReplyMessageMyItem from "components/reply-message-item-my";
 import ReplyMessageOtherItem from "components/reply-message-item-other";
 import useLiveReplies from "hooks/use-live-replies";
-import { useAtom } from "jotai";
-import { FaFlag, FaGift } from "react-icons/fa";
-import { Profile } from "types";
+
+import Loading from "../loading";
+import { useEffect, useState } from "react";
 
 
 const ReplyMessagesList = ({post, myProfile}: {post: any, myProfile: any}) => {
 
     const replies = useLiveReplies(post?.event_id)
+    const [noMessages, setNoMessages] = useState(false);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (replies.length === 0) {
+                setNoMessages(true);
+            }
+        }, 120000); // 2 minutes in milliseconds
+
+        return () => clearTimeout(timer);
+    }, [replies])
 
     return (
         <div className="pb-20">
@@ -23,6 +32,10 @@ const ReplyMessagesList = ({post, myProfile}: {post: any, myProfile: any}) => {
                     <ReplyMessageOtherItem key={m.id} message={m} myProfile={myProfile}/>
                 )
             ))}
+            {replies && replies.length == 0 && <div className="flex justify-center items-center h-screen">
+                {noMessages ? <div className="text-zinc-500 text-sm font-normal font-default">No messages yet</div> 
+                    : <Loading text="Loading messages..."/>}
+            </div>}
         </div>
     )
 }   

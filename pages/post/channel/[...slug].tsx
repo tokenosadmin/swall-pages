@@ -13,13 +13,11 @@ import { CHANNEL_CREATE_ROUTE } from "const";
 import { GetServerSideProps } from "next";
 import { getProfileKV, checkRole, getLicenseTotalKV, getMemberTotalKV, fetchPost, checkLicenseHolderRole, checkCreatorRole, checkMemberRole } from "client";
 import { getChannelKV } from "client";
-import { IoIosCloseCircle, IoMdSend } from "react-icons/io";
 import { useAtom } from "jotai";
 import { ravenAtom } from "atoms";
 import ChannelPostsList from "components/channel-posts-list";
 import { HiMiniUserGroup } from "react-icons/hi2";
 import { TbLicense } from "react-icons/tb";
-import { FaBookmark } from "react-icons/fa";
 import { truncate } from "utils/truncate";
 import Loading from "components/loading";
 import imageCompression from 'browser-image-compression'
@@ -112,11 +110,7 @@ export default withZkLoginSessionRequired(
         const [thumbnailImage, setThumbnailImage] = useState<any>(null)
         const [previewUrl, setPreviewUrl] = useState<string>('')
         const fileInputRef = useRef<HTMLInputElement>(null);
-
         const [raven] = useAtom(ravenAtom)
-
-        // TODO: generate post thumbnail preview
-        // TODO: set original image and thumbnail image to state
 
         const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
             const file = event.target.files?.[0];
@@ -144,9 +138,6 @@ export default withZkLoginSessionRequired(
               }
     
         };
-
-        // TODO: upload both original image and thumbnail image to blob
-        // TODO: save both original image and thumbnail image to DB
 
         const onSubmit = async () => {
             setCreatingPost(true)
@@ -275,13 +266,12 @@ export default withZkLoginSessionRequired(
                 <ChannelPostsList owner={channel.owner} multisigAddress={myProfile.multisig_address} channel={channel} profile={profile}/>
                 {isCreator  &&  
                 <div className="w-full fixed bottom-0 px-2 py-4 bg-white flex justify-center">
-                    <input id="channel-banner"
+                        <input id="channel-banner"
                         ref={fileInputRef}
                         type="file"
                         accept="image/png, image/svg+xml, image/jpeg, image/jpg"
                         onChange={handleFileChange}
-                        className="hidden"
-                        />
+                        className="hidden"/>
                         <LongPrimaryButton onClick={() => fileInputRef.current?.click()}>
                             <div className="text-center text-white">Create</div>
                         </LongPrimaryButton>
@@ -290,8 +280,7 @@ export default withZkLoginSessionRequired(
                         imagePreviewUrl={previewUrl} 
                         onSubmit={onSubmit}
                         message={message}
-                        onMessageChange={onMessageChange}
-                        />
+                        onMessageChange={onMessageChange}/>
                 </div>}
 
                 {/* {isCreator && <div className="w-full fixed bottom-0 px-2 bg-white flex justify-center">
