@@ -10,6 +10,7 @@ import { useCampaignReferMutation } from "lib/hooks/api";
 import { CAMPAIGN_POST_ROUTE, CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE, CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE } from "const";
 import * as Toast from '@radix-ui/react-toast';
 import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -199,16 +200,22 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
                             </div>
                         </div>
                         <div className="mt-8 px-32">
-                            <button onClick={() => handleShareClick(link)} className="bg-sky text-white px-4 py-2 rounded-lg w-full">
+                            {/* <button onClick={() => handleShareClick(link)} className="bg-sky text-white px-4 py-2 rounded-lg w-full">
                                 <span className="text-base font-extrabold font-default">Share</span>
-                            </button>
+                            </button> */}
+                            <LongPrimaryButton onClick={() => handleShareClick(link)}>
+                                <div className="text-white text-base font-bold font-default">Share</div>
+                            </LongPrimaryButton>
                         </div>
                     </div>  
                 }
                 {link.length === 0 && <div onClick={handleReferClick} className="w-full px-12 mt-4">
-                    <button className="bg-sky text-white px-4 py-2 rounded-lg w-full">
+                    {/* <button className="bg-sky text-white px-4 py-2 rounded-lg w-full">
                         <span className="text-base font-extrabold font-default">Generate Link</span>
-                    </button>
+                    </button> */}
+                    <LongPrimaryButton onClick={handleReferClick}>  
+                        <div className="text-white text-base font-bold font-default">Generate Link</div>
+                    </LongPrimaryButton>
                 </div>}
             </div>
         </div>

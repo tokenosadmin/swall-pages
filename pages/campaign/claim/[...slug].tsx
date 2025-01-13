@@ -7,8 +7,19 @@ import { useCampaignClaimMutation } from "lib/hooks/api";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
 import { useState } from "react";
-import { Drawer } from "vaul";
+// import { Drawer } from "vaul";
+import {
+    Drawer,
+    DrawerClose,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+} from "~/components/ui/drawer"
 import { CAMPAIGN_CLAIM_MUTATEDB_API_ROUTE, CAMPAIGN_CLAIM_MUTATEKV_API_ROUTE } from "const";
+import { IoIosCloseCircle } from "react-icons/io";
+import HCaptcha from '@hcaptcha/react-hcaptcha';
 
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
@@ -41,6 +52,11 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
         const [challenge, setChallenge] = useState("");
         const [claimLoading, setClaimLoading] = useState(false)
         const { mutateAsync: claimCampaign, isPending: isClaiming } = useCampaignClaimMutation(setErrorMessage)
+
+
+        const onOpenChange = (open: boolean) => {
+            setIsOpen(open)
+        }
 
         const handleClaim = async () => {
 
@@ -110,25 +126,72 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
             //setIsOpen(false)
             window.location.replace(`/campaign/post/${campaign.event_id}/${owner}/${referral}/${myAddress}`)
         }
+
+        const handleVerificationSuccess = (token: string, ekey: string) => {
+            console.log('token', token)
+            console.log('ekey', ekey)
+        }
     
     return (
-    <Drawer.Root dismissible={false} open={isOpen} onOpenChange={setIsOpen}>
-        <Drawer.Portal>
-            <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
-            <Drawer.Title className="text-white">Claim</Drawer.Title>
-            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[50%] fixed bottom-0 left-0 right-0 px-5">
+    // <Drawer.Root dismissible={false} open={isOpen} onOpenChange={setIsOpen}>
+    //     <Drawer.Portal>
+    //         <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
+    //         <Drawer.Title className="text-white">Claim</Drawer.Title>
+    //         <Drawer.Content className="bg-purpple rounded-t-[10px] h-[50%] fixed bottom-0 left-0 right-0 px-5">
                 
-                <div className="flex justify-around mt-4">
-                    <button className="bg-sky py-3 rounded-xl" onClick={handleClaim}>
-                        <span className="font-bold text-white px-10">Claim</span>
-                    </button>
+    //             <div className="flex justify-around mt-4">
+    //                 <button className="bg-sky py-3 rounded-xl" onClick={handleClaim}>
+    //                     <span className="font-bold text-white px-10">Claim</span>
+    //                 </button>
                     
-                    <button onClick={handleCancel} className="bg-white py-3 rounded-xl">
-                        <span className="font-bold text-purpple px-10">Cancel</span>
-                    </button>
+    //                 <button onClick={handleCancel} className="bg-white py-3 rounded-xl">
+    //                     <span className="font-bold text-purpple px-10">Cancel</span>
+    //                 </button>
+    //             </div>
+    //         </Drawer.Content>
+    //     </Drawer.Portal>
+    // </Drawer.Root>
+        <Drawer open={isOpen} onOpenChange={onOpenChange}>
+            <DrawerContent className="fixed inset-x-0 bottom-0 h-[100vh] bg-white">
+                {/* Main container with flex column */}
+                <div className="flex flex-col h-full w-full">
+                    {/* Fixed Header */}
+                    <div className="flex-none bg-white z-10">
+                        <DrawerHeader>
+                            <DrawerTitle className="flex justify-end items-center">
+                                <button onClick={() => onOpenChange(false)}>
+                                    <IoIosCloseCircle className="w-8 h-8 text-sky"/>
+                                </button>
+                            </DrawerTitle>
+                            <DrawerDescription className="text-left text-violet-950 text-sm font-default">
+                            {/* This preview shows how your post image will appear on mobile devices. */}
+                            </DrawerDescription>
+                        </DrawerHeader>
+                        <HCaptcha
+                            sitekey="ca3ab896-3144-437a-a36a-3d2c92fc1816"
+                            onVerify={(token,ekey) => handleVerificationSuccess(token, ekey)}
+                            />
+                        {/* <div className="flex justify-center items-center">  
+                            <ScrollArea className="h-[calc(100vh-100px)]">
+                                <img src={originalImageUrl} className="w-full h-full py-2"/>
+                            </ScrollArea>
+                        </div> */}
+                    </div>
+
+                    {/* Fixed Footer */}
+                    {/* <div className="flex-none bg-white">
+                        <DrawerFooter>
+                            <div className="flex w-full items-center fixed bottom-5 left-0 px-2">
+                                <input value={message} onChange={(e) => setMessage(e.target.value)} className="w-full px-4" placeholder="Add a caption">
+                                </input>
+                                <div onClick={() => {onSubmit(message)}} className="mx-2 rounded-full p-1 flex justify-center items-center">
+                                    <IoMdSend className="text-sky w-8 h-8"/>
+                                </div>
+                            </div>
+                        </DrawerFooter>
+                    </div> */}
                 </div>
-            </Drawer.Content>
-        </Drawer.Portal>
-    </Drawer.Root>
+            </DrawerContent>
+        </Drawer>
     )
 })

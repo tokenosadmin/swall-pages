@@ -19,7 +19,6 @@ import Loading from "components/loading";
 import LongPrimaryButton from "~/components/ui/long-primary-button";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
-    console.log('in profile create getServerxSideProps ' + JSON.stringify(context.params))
     const { slug } = context.params as { slug: string };
     //console.log('slug ' + slug)
     let myAddress = slug
@@ -228,7 +227,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
     return (
         <div>
             <div className='flex justify-between items-center px-4 mt-2'>
-                <div onClick={() => window.location.href = '/profile'} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
+                {/* <div onClick={() => window.location.href = '/profile'} className='text-sky w-5 h-5'><ArrowLeftIcon/></div> */}
+                <div></div>
                 <div className='text-center text-sky text-lg font-bold font-default leading-tight'>Profile</div>
                 <img src={avatar} className='h-8 w-8 rounded-full'/>
             </div>
@@ -276,92 +276,48 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                     )} 
                 </ImageUploading>
             </div>
-            <div className="w-full h-auto p-6 bg-white rounded-xl flex-col justify-start items-start gap-y-8 inline-flex">
-                <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                    <div className='flex gap-x-1'>
-                        <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                            <div className="text-zinc-500 text-xs font-normal font-default">Full Name</div>
-                        </div>
-                        <div className='text-red-600'>*</div>
-                    </div>
+            <div className="w-full h-auto px-2 py-4 bg-white rounded-xl flex-col justify-start items-start gap-y-4 inline-flex">
+                <div className="flex-col justify-start items-start inline-flex w-full">
+                    <div className="text-violet-950 text-sm font-normal font-default">Full Name <span className='text-red-600'>*</span></div>
                     <input value={fullName} onChange={handleFullNameChange} 
-                    className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
-                    items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter full name'>
+                    className="text-violet-950 text-base font-normal font-default" placeholder='Enter full name'>
                     </input>
                 </div>
-                <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                    <div className='flex gap-x-1'>
-                        <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                            <div className="text-zinc-500 text-xs font-normal font-default">Username (Choose a short user handle)</div>
-                        </div>
-                        <div className='text-red-600'>*</div>
-                    </div>
+                <div className="flex-col justify-start items-start inline-flex w-full">
+                    <div className="text-violet-950 text-sm font-normal font-default">Username (Choose a short user handle) <span className='text-red-600'>*</span></div>
                     <input value={userName} onChange={handleUserNameChange} 
-                    className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
-                    items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter username'>
+                    className="text-violet-950 text-base font-normal font-default" placeholder='Enter username'>
                     </input>
                 </div>
-                {/* <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                    <div className='flex gap-x-2'>
-                        <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                            <div className="text-zinc-500 text-xs font-normal font-default">Website</div>
-                        </div>
-                    </div>
-                    <input value={website} onChange={handleWebsiteChange} 
-                    className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
-                    items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter website'>
-                    </input>
-                </div> */}
-                <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                    <div className='flex gap-x-1'>
-                        <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                            <div className="text-zinc-500 text-xs font-normal font-default">Email</div>
-                        </div>
-                        <div className='text-red-600'>*</div>
-                    </div>
+
+                <div className="flex-col justify-start items-start inline-flex w-full">
+                    <div className="text-violet-950 text-sm font-normal font-default">Email <span className='text-red-600'>*</span></div>
                     <input value={email} onChange={handleEmailChange} 
-                    className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
-                    items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter email'>
+                    className="text-violet-950 text-base font-normal font-default" placeholder='Enter email'>
                     </input>
                 </div>
-                <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                    <div className='flex gap-x-2'>
-                        <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                            <div className="text-zinc-500 text-xs font-normal font-default">Status</div>
-                        </div>
-                        
-                    </div>
+                <div className="flex-col justify-start items-start inline-flex w-full">
+                    <div className="text-violet-950 text-sm font-normal font-default">Status <span className='text-red-600'>*</span></div>
                     <input value={status} onChange={handleStatusChange} 
-                    className="self-stretch px-3.5 py-2 bg-gray-200 text-base font-normal font-default
-                    items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter status'>
+                    className="text-violet-950 text-base font-normal font-default" placeholder='Enter status'>
                     </input>
                 </div>
-                <div className="flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                    <div className='flex gap-x-1'>
-                        <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                            <div className="text-zinc-500 text-xs font-normal font-default">About Me</div>
-                        </div>
-                        <div className='text-red-600'>*</div>
-                    </div>
+                <div className="flex-col justify-start items-start inline-flex w-full">
+                    <div className="text-violet-950 text-sm font-normal font-default">About Me <span className='text-red-600'>*</span></div>
                     <textarea rows={5} value={bio} onChange={handleBioChange} 
-                    className="w-full p-2 bg-gray-200 text-base font-normal font-default
-                    items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Share a few words about yourself'>
+                    className="w-full p-2 bg-zinc-500/30 text-base font-normal font-default
+                    items-center gap-2.5 rounded-lg inline-flex text-violet-950 outline-none" placeholder='Share a few words about yourself'>
                     </textarea>
                 </div>
                 <div>
-                    <div className='flex gap-x-1'>
-                        <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                            <div className="text-zinc-500 text-xs font-normal font-default">Country or Region</div>
-                        </div>
-                        <div className='text-red-600'>*</div>
-                    </div>
+                    <div className="text-violet-950 text-sm font-normal font-default">Country or Region<span className='text-red-600'>*</span></div>
                     <Autocomplete
                         id="country-select"
                         sx={{
-                            width: 300,
+                            width: 260,
                             borderRadius: 3,
                             padding: 1,
-                            backgroundColor: 'rgb(229 231 235)',
+                            backgroundColor: 'rgba(130.69, 130.69, 130.69, 0.30)',
                             outline: 'none',
                             '& .MuiInput-underline:before': {
                                 borderBottom: 'none'
@@ -421,16 +377,10 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                 </div>
                 <div className='flex justify-center w-full mb-5'>
                     {isCreating ? (
-                        // <button className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
-                        //     <div className="Label text-center text-white text-base font-bold font-default"><LoadingDots /></div>
-                        // </button>
                         <LongPrimaryButton onClick={() => {}}>
                             <div className="text-center text-white text-base"><LoadingDots /></div>
                         </LongPrimaryButton>
                     ) : (
-                        // <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
-                        //     <div className="Label text-center text-white text-base font-bold font-default">Create</div>
-                        // </button>
                         <LongPrimaryButton onClick={onSubmit}>
                             <div className="text-center text-white text-base">Create</div>
                         </LongPrimaryButton>

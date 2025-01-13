@@ -13,6 +13,8 @@ import { getCampaignKV, getPostByEventId, getProfileKV, incrementTotalAdImpressi
 import { useRouter } from "next/router";
 import ChannelPostsListItem from "components/channel-posts-list-item";
 import CampaignPostItem from "components/campaign-post-item";
+import IconButton from "~/components/ui/icon-button";
+import IconButtonDisabled from "~/components/ui/icon-button-disabled";
 
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
@@ -50,6 +52,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
     const [post, setPost] = useState(null);
     const router = useRouter();
     const [campaignCountdown, setCampaignCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
+    const [campaignEnded, setCampaignEnded] = useState(false);
     const asPath = router.asPath;
 
     useEffect(() => {
@@ -106,6 +109,10 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
         // Initial calculation
         calculateCountdown();
         console.log(campaign.campaign_end_date)
+        if (moment().isAfter(moment(campaign.campaign_end_date))) {
+            setCampaignEnded(true);
+        }
+
         // Update every second
         const interval = setInterval(calculateCountdown, 1000);
 
@@ -163,9 +170,12 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                             <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Unlock your exclusive coupon and enjoy the benefits today!</div>
                         </div>
                         <div onClick={handleCTA} className="flex flex-col items-center">
-                            <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
+                            {/* <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
                                 <FaArrowUpRightFromSquare className="w-5 h-5 text-white"/>
-                            </div>
+                            </div> */}
+                            <IconButton onClick={handleCTA}>
+                                <FaArrowUpRightFromSquare className="w-5 h-5 text-white"/>
+                            </IconButton>
                             <div className="text-sky text-sm font-semibold font-default leading-tight">Redeem</div>
                         </div>
                     </div>
@@ -175,17 +185,20 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                             <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Your cash reward will be ready once the countdown finishes. Hang tight!</div>
                         </div>
                         {earn && <div onClick={handleEarn} className="flex flex-col items-center">
-                            <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
+                            {/* <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
                                 <GiReceiveMoney className="w-5 h-5 text-white"/>
-                            </div>
+                            </div> */}
+                            <IconButton onClick={handleEarn}>
+                                <GiReceiveMoney className="w-5 h-5 text-white"/>
+                            </IconButton>
                             <div className="text-sky text-sm font-semibold font-default leading-tight">Earn</div>
                         </div>}
                         {!earn && <div className="flex flex-col items-center">
-                            <div className="flex gap-x-2">
-                                <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
+                            {/* <div className="flex gap-x-2"> */}
+                                <IconButton onClick={() => {}}>
                                     <div className="text-white text-sm font-semibold font-default">{countdown}</div>
-                                </div>
-                            </div>
+                                </IconButton>
+                            {/* </div> */}
                         </div>}
                     </div>
                 </div>
@@ -207,21 +220,6 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
             </div>
-            {/* <div className="flex justify-between items-center px-2 mt-2">
-                <div className="flex gap-x-2 items-center">
-                    <div className="">
-                        <img src={DEFAULT_AVATAR} className="w-6 h-6 rounded-full"/>
-                    </div>
-                    <div className="text-sky text-sm font-semibold font-default leading-tight">Rusty Russell</div>
-                    <div className="text-sky text-sm font-normal font-default leading-tight">@ rusty@rusty.ozlabs.org</div>
-                </div>
-            </div> */}
-            {/* <div className="mt-2 px-2">
-                <div className="text-zinc-500 text-base font-normal font-default leading-tight w-full break-words">We’re NOT gonna be okay</div>
-                <div className="flex justify-center mt-2">
-                    <div className=" bg-yellow w-52 h-64"></div>
-                </div>
-            </div> */}
             <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
             <div className="fixed bottom-0 px-2 border-t-4 border-yellow w-full bg-white">
                 <div className="text-violet-950 text-base font-bold font-default leading-tight pt-2">Join the Fun and Cash In!</div>
@@ -231,9 +229,12 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Check out what people are saying about the meme and jump into the buzz!</div>
                     </div>
                     <div onClick={handleView} className="flex flex-col items-center">
-                        <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
+                        {/* <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
                             <IoChatboxOutline className="w-5 h-5 text-white"/>
-                        </div>
+                        </div> */}
+                        <IconButton onClick={handleView}>
+                            <IoChatboxOutline className="w-5 h-5 text-white"/>
+                        </IconButton>
                         <div className="text-sky text-sm font-semibold font-default leading-tight">View</div>
                     </div>
                 </div>
@@ -243,10 +244,24 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
                     </div>
                     <div onClick={handleClaim} className="flex flex-col items-center">
-                        <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
-                            <IoGiftOutline className="w-5 h-5 text-white"/>
-                        </div>
-                        <div className="text-sky text-sm font-semibold font-default leading-tight">Claim</div>
+                        {campaignEnded &&
+                        <>
+                            <IconButtonDisabled>
+                                <IoGiftOutline className="w-5 h-5 text-white"/>
+                            </IconButtonDisabled>
+                            <div className="text-zinc-500 text-sm font-semibold font-default leading-tight">
+                                Claim
+                            </div>
+                        </>}
+                        {!campaignEnded && 
+                        <>
+                            <IconButton onClick={handleClaim}>
+                                <IoGiftOutline className="w-5 h-5 text-white"/>
+                            </IconButton>
+                            <div className="text-sky text-sm font-semibold font-default leading-tight">
+                                Claim
+                            </div>
+                        </>}
                     </div>
                 </div>
                 <div className="flex justify-between pt-2 border-b-8 border-yellow">
@@ -255,10 +270,18 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
                     </div>
                     <div onClick={handleShare} className="flex flex-col items-center">
-                        <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
-                            <IoShareSocialOutline className="w-5 h-5 text-white"/>
-                        </div>
-                        <div className="text-sky text-sm font-semibold font-default leading-tight">Share</div>
+                        {campaignEnded && <>
+                            <IconButtonDisabled>
+                                <IoShareSocialOutline className="w-5 h-5 text-white"/>
+                            </IconButtonDisabled>
+                            <div className="text-zinc-500 text-sm font-semibold font-default leading-tight">Share</div>
+                        </>}
+                        {!campaignEnded && <>
+                            <IconButton onClick={handleShare}>
+                                <IoShareSocialOutline className="w-5 h-5 text-white"/>
+                            </IconButton>
+                            <div className="text-sky text-sm font-semibold font-default leading-tight">Share</div>
+                        </>}
                     </div>
                 </div>
             </div>

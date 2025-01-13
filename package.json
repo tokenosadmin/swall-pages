@@ -13,6 +13,7 @@
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "@github/webauthn-json": "^2.1.1",
+    "@hcaptcha/react-hcaptcha": "^1.11.0",
     "@headlessui/react": "^2.1.10",
     "@heroicons/react": "^2.1.5",
     "@mui/material": "^6.1.4",

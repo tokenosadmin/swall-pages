@@ -1,22 +1,21 @@
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
-import { getCampaignKV, getChannelKV, getPostByEventId, getProfileKV } from "client";
+import { getCampaignKV, getChannelByEventId, getChannelKV, getPostByEventId, getProfileKV } from "client";
 import { useEffect, useState } from "react";
 import Loading from "components/loading";
 import moment from "moment";
 import { IoMdTime } from "react-icons/io";
 import ReplyMessagesList from "components/reply-message-list";
-import ReplyMessageInput from "components/reply-message-input";
-import { IoShareSocialOutline } from "react-icons/io5";
 import { FaArrowRightToBracket } from "react-icons/fa6";
-import { POST_DETAILS_ROUTE } from "const";
-import { getMultisigKV } from "client/multisig";
+import { POST_CHANNEL_ROUTE, POST_DETAILS_ROUTE } from "const";
+import IconButton from "~/components/ui/icon-button";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
 
     let campaign_event_id = slug[0]
     let owner = slug[1]
+    let myAddress = slug[2]
     let campaign = await getCampaignKV(owner, campaign_event_id)
     if (!campaign) {
         return { 
@@ -26,19 +25,19 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
             }, 
         }
     }
-    return { props: { owner: owner, campaign: campaign } };
+    let myProfile = await getProfileKV(myAddress)
+    return { props: { owner: owner, campaign: campaign, myAddress: myAddress, myProfile: myProfile } };
 }
 
 
 export default withZkLoginSessionRequired(
-    ({session, campaign }
-        : {session: any, nostr: any, campaign: any}) => {
+    ({session, campaign, myAddress, myProfile } : {session: any, campaign: any, myAddress: any, myProfile: any }) => {
 
         const { user } = session
         const [loading, setLoading] = useState<boolean>(true)
-        const [myProfile, setMyProfile] = useState<any>(null)
+        const [channel, setChannel] = useState<any>(null)
         const [post, setPost] = useState<any>(null)
-
+        //const [campaignEnded, setCampaignEnded] = useState(false);
         const [campaignCountdown, setCampaignCountdown] = useState<any>({
             days: 0,
             hours: 0,
@@ -53,6 +52,10 @@ export default withZkLoginSessionRequired(
                     if (post) {
                         setPost(post)
                     }
+                    let channel = await getChannelByEventId(campaign.channel_event_id)
+                    if (channel) {
+                        setChannel(channel)
+                    }
                 } catch (error) {
                     console.log('error in getData ' + error)
                 }
@@ -61,14 +64,14 @@ export default withZkLoginSessionRequired(
             setLoading(false)
         }, [user.wallet])
 
-        useEffect(() => {
-            const getMyProfile = async () => {
-                let myAddress = await getMultisigKV(user.wallet)
-                let profile = await getProfileKV(myAddress)
-                setMyProfile(profile)
-            }
-            getMyProfile()
-        }, [user.wallet])
+        // useEffect(() => {
+        //     const getMyProfile = async () => {
+        //         let myAddress = await getMultisigKV(user.wallet)
+        //         let profile = await getProfileKV(myAddress)
+        //         setMyProfile(profile)
+        //     }
+        //     getMyProfile()
+        // }, [user.wallet])
 
         useEffect(() => {
             const calculateCountdown = () => {
@@ -87,6 +90,9 @@ export default withZkLoginSessionRequired(
             // Initial calculation
             calculateCountdown();
             console.log(campaign.campaign_end_date)
+            // if (moment().isAfter(moment(campaign.campaign_end_date))) {
+            //     setCampaignEnded(true);
+            // }
             // Update every second
             const interval = setInterval(calculateCountdown, 1000);
     
@@ -114,23 +120,16 @@ export default withZkLoginSessionRequired(
                 <div className="row-span-8 overflow-scroll">
                     <ReplyMessagesList post={post} myProfile={myProfile}/>
                 </div>
-                {/* {!isCreator && isMember && isLicenseHolder && 
-                    <div className="w-screen fixed bottom-0 px-2 bg-white">
-                        <ReplyMessageInput post={post} channel={channel} multisigAddress={multisigAddress} owner={owner} myProfile={myProfile} user={user} nostr={nostr}/>
-                    </div>}
-                {isCreator && <div className="w-screen fixed bottom-0 px-2 bg-white">
-                    <ReplyMessageInput post={post} channel={channel} multisigAddress={multisigAddress} owner={owner} myProfile={myProfile} user={user} nostr={nostr}/>
-                </div>} */}
                 <div className="border-t-4 border-yellow w-full row-span-1">
                     <div className="flex justify-between py-2 border-b-8 border-yellow px-4">
                         <div className="text-violet-950 text-base font-normal font-default leading-tight">
                             <div className="text-violet-950 text-base font-bold font-default leading-tight">Unlock More Rewards</div>
                             <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Access exclusive rewards, connect with the community, and explore latest content.</div>
                         </div>
-                        <div onClick={() => window.location.replace(`${POST_DETAILS_ROUTE}/${campaign.post_event_id}/${campaign.owner}`)} className="flex flex-col items-center">
-                            <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
+                        <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${channel?.owner}/${myAddress}`)} className="flex flex-col items-center">
+                            <IconButton onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${channel?.owner}/${myAddress}`)}>
                                 <FaArrowRightToBracket className="w-5 h-5 text-white"/>
-                            </div>
+                            </IconButton>
                             <div className="text-sky text-sm font-semibold font-default leading-tight">Join</div>
                         </div>
                     </div>

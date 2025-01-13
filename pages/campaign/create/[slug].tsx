@@ -24,6 +24,9 @@ import { customAlphabet } from 'nanoid'
 import { createShareKV, fetchPost } from "client";
 import axios from "axios";
 import { truncate } from "utils/truncate";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
+import ShortPrimaryButton from "~/components/ui/short-primary-button";
+import ShortSecondaryButton from "~/components/ui/short-secondary-button";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -554,7 +557,7 @@ export default withZkLoginSessionRequired( ({session, myAddress}
         return (
             <div className="w-screen h-auto">
                 <div className="grid grid-cols-4 p-2">
-                    <div onClick={() => window.location.replace(`${CAMPAIGN_MY_CAMPAIGNS_ROUTE}`)} 
+                    <div onClick={() => window.location.replace(`${CAMPAIGN_MARKETPLACE_ROUTE}/${myAddress}`)} 
                     className="text-sky w-5 h-5 col-span-1">
                         <ArrowLeftIcon/>
                     </div>
@@ -678,17 +681,23 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                 <div className="text-center text-red-600 mt-4">
                     {errorMessage}
                 </div>
-                <div className='flex justify-around w-full my-5'>
-                    <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
+                <div className='flex justify-center gap-x-4 w-full my-5'>
+                    {/* <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
                         <div className="Label text-center text-white text-base font-bold font-default">Create</div>
-                    </button>
+                    </button> */}
+                    <ShortPrimaryButton onClick={onSubmit}>
+                        <div className="text-white text-base font-bold font-default">Create</div>
+                    </ShortPrimaryButton>
                     <CreateCampaignDrawer budget={budget!} refereeTarget={refereeTarget!} campaignOwnerReward={campaignOwnerReward!} 
                     referrerReward={referrerReward!} onSubmit={onConfirm} 
                     onCancel={handleConfirmCancel} 
                     inbalance={inbalance} isOpen={isOpen}/>
-                    <div onClick={() => window.location.replace(CAMPAIGN_MARKETPLACE_ROUTE)} className="w-40 h-12 px-4 py-2.5 hover:border-pupple/80 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
+                    {/* <div onClick={() => window.location.replace(CAMPAIGN_MARKETPLACE_ROUTE)} className="w-40 h-12 px-4 py-2.5 hover:border-pupple/80 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
                         <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
-                    </div>
+                    </div> */}
+                    <ShortSecondaryButton onClick={() => window.location.replace(CAMPAIGN_MARKETPLACE_ROUTE)}>  
+                        <div className="text-violet-950 text-base font-bold font-default">Cancel</div>
+                    </ShortSecondaryButton>
                 </div>
            </div>
         )

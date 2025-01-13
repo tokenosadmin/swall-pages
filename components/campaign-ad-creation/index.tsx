@@ -1,11 +1,13 @@
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
 import ImageUploading from 'react-images-uploading'
-import { Fragment, useState } from "react"
+import { Fragment, useRef, useState } from "react"
 import { ArrowUpTrayIcon } from "@heroicons/react/24/outline";
 //import * as Select from "@radix-ui/react-select";
 import Select, { SelectChangeEvent } from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import React from "react";
+import { IoCloudUploadOutline } from "react-icons/io5";
+import CampaignAdBannerPreview from "../campaign-ad-banner-preview";
 
 const tabs = [
     {id: 0, name: 'YES'},
@@ -56,12 +58,11 @@ export default function CampaignAdCreation({ onImageChange, CTAHeader, onCTAHead
         onAdCreationChange: (ad: any) => void,}) {
     const [activeIndex, setActiveIndex] = useState(0)
     const [image, setImage] = useState<any>([]);
-    //const [banner, setBanner] = useState<any>(null);
-    // const [CTAButton, setCTAButton] = useState<any>('');
-    //const [CTAHeader, setCTAHeader] = useState<any>('');
-    //const [CTADescription, setCTADescription] = useState<any>('');
-    //const [destinationURL, setDestinationURL] = useState<any>('');
-
+    const imageRef = useRef<HTMLImageElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [previewUrl, setPreviewUrl] = useState<string>('');
+    const [previewOpen, setPreviewOpen] = useState(false);
+    const [banner, setBanner] = useState<any>(null);
 
     const onChange = async (newImage: any) => {
        // resetError()
@@ -95,6 +96,28 @@ export default function CampaignAdCreation({ onImageChange, CTAHeader, onCTAHead
        // setDestinationURL(event.target.value);
         onDestinationURLChange(event.target.value);
     }
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+    
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const imageUrl = e.target?.result as string;
+            setPreviewUrl(imageUrl);
+            setPreviewOpen(true)
+            // onImageLoad?.(imageUrl);
+        };
+    
+        reader.readAsDataURL(file);
+    };
+
+    const onImageResultUrl = (url: string) => {
+        setBanner(url)
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+    }
     
     return (
         <>
@@ -123,7 +146,7 @@ export default function CampaignAdCreation({ onImageChange, CTAHeader, onCTAHead
                         <TabPanel key={tab.id}>
                             {tab.id == 0 && 
                                 <>
-                                    <div className="h-auto items-center w-full mt-2">
+                                    {/* <div className="h-auto items-center w-full mt-2">
                                         <div className="w-full">
                                             <ImageUploadingButton
                                                 types={['jpg', 'gif', 'png']}
@@ -133,7 +156,35 @@ export default function CampaignAdCreation({ onImageChange, CTAHeader, onCTAHead
                                                 image={image}
                                             />
                                         </div>
-                                   </div> 
+                                   </div>  */}
+                                    <div className="mt-2">
+                                        <div className="flex flex-col">
+                                            <input id="channel-banner"
+                                            ref={fileInputRef}
+                                            type="file"
+                                            accept="image/png, image/svg+xml, image/jpeg, image/jpg"
+                                            onChange={handleFileChange}
+                                            className="hidden"
+                                            />
+                                            {banner ? (
+                                            <div onClick={() => fileInputRef.current?.click()} 
+                                                className="bg-zinc-500/30 rounded-xl w-full p-2 flex gap-x-2 justify-center items-center 
+                                                mt-2 hover:cursor-pointer">
+                                                <div className="text-violet-950"><IoCloudUploadOutline className="w-5 h-5" /></div>
+                                                <div className="text-violet-950 text-center text-sm">Update Channel Banner</div>
+                                            </div>
+                                            ) : (
+                                            <div onClick={() => fileInputRef.current?.click()} 
+                                                className="bg-zinc-500/30 rounded-xl w-full p-2 flex gap-x-2 justify-center items-center 
+                                                mt-2 hover:cursor-pointer">
+                                                <div className="text-violet-950"><IoCloudUploadOutline className="w-5 h-5" /></div>
+                                                <div className="text-violet-950 text-center text-sm">Upload Channel Banner</div>
+                                            </div>)}
+                                            <CampaignAdBannerPreview isOpen={previewOpen} onOpenChange={setPreviewOpen} 
+                                            imagePreviewUrl={previewUrl} onImageResultUrl={onImageResultUrl}/>
+                                        </div>
+                                        <div className="text-xs font-normal font-default leading-none text-zinc-500 mt-1">Supported formats: SVG, PNG, or JPG (Max. 2 MB)</div>
+                                    </div>
                                     <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full mt-2">
                                         <div className='flex gap-x-1'>
                                             <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">

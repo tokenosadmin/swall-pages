@@ -177,7 +177,7 @@ const ChannelBannerPreview = ({
                     <DrawerHeader>
                         <DrawerTitle className="text-left text-violet-950">Resize and Set Focus</DrawerTitle>
                         <DrawerDescription className="text-left text-violet-950">
-                        Click and drag the crosshair to set the focal point of your image.
+                        Click to set the focal point of your image.
                         </DrawerDescription>
                     </DrawerHeader>
 
@@ -252,7 +252,7 @@ const ChannelBannerPreview = ({
                                     {/* <button className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">
                                         Cancel
                                     </button> */}
-                                    <ShortSecondaryButton onClick={() => {}}>
+                                    <ShortSecondaryButton onClick={() => onOpenChange(false)}>
                                         <div className="text-center text-violet-950">Cancel</div>
                                     </ShortSecondaryButton>
                                 </DrawerClose>

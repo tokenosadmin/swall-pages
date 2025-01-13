@@ -1,21 +1,18 @@
-import { BookmarkIcon } from "@heroicons/react/24/outline";
-import { FaBookmark, FaRegBookmark } from "react-icons/fa";
+import { FaChevronRight } from "react-icons/fa";
 import axios from "axios";
-import { useAtom } from "jotai";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { TbLicense } from "react-icons/tb";
 import { HiMiniUserGroup } from "react-icons/hi2";
-import { CHANNEL_DETAILS_ROUTE, CHANNEL_ROLE_CHECK, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
+import { CHANNEL_DETAILS_ROUTE, LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, MEMBER_CHANNEL_TOTAL_KV_API_ROUTE } from "const";
 import { truncate } from "utils/truncate";
-import { checkMemberRole } from "client";
+import IconButton from "../ui/icon-button";
 
 
 export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: any, channel: any}) {
     const router = useRouter()
     const [memberTotal, setMemberTotal] = useState(0)
     const [licenseTotal, setLicenseTotal] = useState(0)
-    const [role, setRole] = useState<any>(null)
     const [isMember, setIsMember] = useState(false)
     //console.log(channel)
 
@@ -38,17 +35,17 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
               })
               .catch((err) => console.log(err))
 
-            axios
-              .post(CHECK_MEMBER_ROLE_API_ROUTE, { channel_event_id: channel.channel_event_id, owner: myAddress })
-              .then((res) => {
-                //console.log(res.data)
-                if (res.data) {
-                    setIsMember(true)
-                } else {
-                    setIsMember(false)
-                }
-              })
-              .catch((err) => console.log(err))
+            // axios
+            //   .post(CHECK_MEMBER_ROLE_API_ROUTE, { channel_event_id: channel.channel_event_id, owner: myAddress })
+            //   .then((res) => {
+            //     //console.log(res.data)
+            //     if (res.data) {
+            //         setIsMember(true)
+            //     } else {
+            //         setIsMember(false)
+            //     }
+            //   })
+            //   .catch((err) => console.log(err))
 
         }
         getData()
@@ -62,7 +59,7 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
     // }, [role])
 
     return (
-    <div onClick={() => router.push(`${CHANNEL_DETAILS_ROUTE}/${channel.channel_event_id}/${channel.owner}/${myAddress}`)} key={channel.id} 
+    <div key={channel.id} 
     className='w-full h-full rounded-2xl bg-white hover:cursor-pointer p-2'>
         {/* <div className='bg-sky w-full h-40 rounded-2xl'></div> */}
         <img src={channel.banner} className="w-full h-[130px] rounded-2xl"></img>
@@ -79,20 +76,27 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
                 </div>
             )} */}
         </div>
-        {/* <div className="flex items-center justify-between"> */}
-            <div className="flex items-center gap-x-2 mt-1">
-                <div>
-                    <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>
+        <div className="flex items-center justify-between">
+            <div>
+                <div className="flex items-center gap-x-2 mt-1">
+                    <div>
+                        <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>
+                    </div>
+                    <div className="text-purpple text-sm font-normal font-default leading-tight">{memberTotal} members</div>
                 </div>
-                <div className="text-purpple text-sm font-normal font-default leading-tight">{memberTotal} members</div>
-            </div>
-            <div className="flex items-center gap-x-2 mt-1">
-                <div>
-                    <TbLicense className="w-5 h-5"/>
+                <div className="flex items-center gap-x-2 mt-1">
+                    <div>
+                        <TbLicense className="w-5 h-5"/>
+                    </div>
+                    <div className="text-purpple text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
                 </div>
-                <div className="text-purpple text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
             </div>
-        {/* </div> */}
+            <div>
+                <IconButton onClick={() => router.push(`${CHANNEL_DETAILS_ROUTE}/${channel.channel_event_id}/${channel.owner}/${myAddress}`)}>
+                    <FaChevronRight className="w-5 h-5 text-white"/>
+                </IconButton>
+            </div>
+        </div> 
         </div>
     )
 }

@@ -1,6 +1,8 @@
 import CampaignFeeStructure from "components/campaign-fee-structure"
 import { CAMPAIGN_CREATE_ROUTE, WALLET_HOME_ROUTE } from "const"
 import { Drawer } from "vaul";
+import ShortPrimaryButton from "../ui/short-primary-button";
+import ShortSecondaryButton from "../ui/short-secondary-button";
 
 
 
@@ -35,16 +37,16 @@ const CreateCampaignDrawer = ({budget, refereeTarget, campaignOwnerReward, refer
                     <div className="text-violet-950 text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
                     <div className="text-violet-950 text-xs font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
                 </div>
-                <div className='flex justify-around w-full my-5'>
-                    {inbalance && <button onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
-                        <div className="Label text-center text-white text-base font-bold font-default">Top Up</div>
-                    </button>}
-                    {!inbalance && <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
-                        <div className="Label text-center text-white text-base font-bold font-default">Create</div>
-                    </button>}
-                    <div onClick={onCancel} className="w-40 h-12 px-4 py-2.5 hover:border-pupple/80 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
-                        <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
-                    </div>
+                <div className='flex justify-center gap-x-4 w-full my-5'>
+                    {inbalance && <ShortPrimaryButton onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)}>
+                        <div className="text-white text-base font-bold font-default">Top Up</div>
+                    </ShortPrimaryButton>}
+                    {!inbalance && <ShortPrimaryButton onClick={onSubmit}>
+                        <div className="text-white text-base font-bold font-default">Create</div>
+                    </ShortPrimaryButton>}
+                    <ShortSecondaryButton onClick={onCancel}>
+                        <div className="text-violet-950 text-base font-bold font-default">Cancel</div>
+                    </ShortSecondaryButton>
                 </div>
             </div>
             </Drawer.Content>

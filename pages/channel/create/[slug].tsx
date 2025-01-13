@@ -535,14 +535,14 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                         className="bg-zinc-500/30 rounded-xl w-full p-2 flex gap-x-2 justify-center items-center 
                         mt-2 hover:cursor-pointer">
                         <div className="text-violet-950"><IoCloudUploadOutline className="w-5 h-5" /></div>
-                        <div className="text-violet-950 text-center">Update Channel Banner</div>
+                        <div className="text-violet-950 text-center text-sm">Update Channel Banner</div>
                     </div>
                     ) : (
                     <div onClick={() => fileInputRef.current?.click()} 
                         className="bg-zinc-500/30 rounded-xl w-full p-2 flex gap-x-2 justify-center items-center 
                         mt-2 hover:cursor-pointer">
                         <div className="text-violet-950"><IoCloudUploadOutline className="w-5 h-5" /></div>
-                    <div className="text-violet-950 text-center">Upload Channel Banner</div>
+                    <div className="text-violet-950 text-center text-sm">Upload Channel Banner</div>
                 </div>)}
                 <ChannelBannerPreview isOpen={previewOpen} onOpenChange={setPreviewOpen} 
                 imagePreviewUrl={previewUrl} onImageResultUrl={onImageResultUrl}/>

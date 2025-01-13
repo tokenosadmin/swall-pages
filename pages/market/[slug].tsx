@@ -68,7 +68,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                     </div>
                     <div className="flex justify-end gap-x-2">
                         <MagnifyingGlassIcon className="w-6 h-6 text-sky"/>
-                        <LuPlus onClick={() => handleCreateOpen(true)} className="w-6 h-6 text-sky hover:text-sky/60"/>  
+                        <LuPlus onClick={() => {window.location.replace(`${CAMPAIGN_CREATE_ROUTE}/${myAddress}`)}} className="w-6 h-6 text-sky hover:text-sky/60"/>  
                         <MarketCreateDrawer createOpen={createOpen} onCreateChange={(open: boolean) => handleCreateOpen(open)}/>
                     </div>
                 </div>
