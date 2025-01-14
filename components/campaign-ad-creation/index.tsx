@@ -185,41 +185,26 @@ export default function CampaignAdCreation({ onImageChange, CTAHeader, onCTAHead
                                         </div>
                                         <div className="text-xs font-normal font-default leading-none text-zinc-500 mt-1">Supported formats: SVG, PNG, or JPG (Max. 2 MB)</div>
                                     </div>
-                                    <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full mt-2">
-                                        <div className='flex gap-x-1'>
-                                            <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                                                <div className="text-violet-950 text-xs font-normal font-default">CTA Header<span className='text-red-600'>*</span> (Max 30 Characters)</div>
-                                            </div>
-                                        </div>
+                                    <div className="flex-col justify-start items-start inline-flex w-full mt-2">
+                                        <div className="text-violet-950 text-sm font-normal font-default">CTA Header<span className='text-red-600'>*</span> (Max 30 Characters)</div>
                                         <input value={CTAHeader} onChange={handleCTAHeaderChange} 
-                                        className="self-stretch px-3.5 py-3 bg-zinc-500/30 text-base font-normal font-default
-                                        items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter username'>
+                                        className="text-violet-950 text-base font-normal font-default" placeholder='Enter username'>
                                         </input>
                                     </div>
-                                    <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full mt-4">
-                                        <div className='flex gap-x-1'>
-                                            <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                                                <div className="text-violet-950 text-xs font-normal font-default">CTA Description<span className='text-red-600'>*</span> (Max 90 Characters)</div>
-                                            </div>
-                                        </div>
+                                    <div className="flex-col justify-start items-start inline-flex w-full mt-2">
+                                        <div className="text-violet-950 text-sm font-normal font-default">CTA Description<span className='text-red-600'>*</span> (Max 90 Characters)</div>
                                         <input value={CTADescription} onChange={handleCTADescriptionChange} 
-                                        className="self-stretch px-3.5 py-3 bg-zinc-500/30 text-base font-normal font-default
-                                        items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter username'>
+                                        className="text-violet-950 text-base font-normal font-default" placeholder='Enter username'>
                                         </input>
                                     </div>
-                                    <div className="mt-4">
-                                        <div className='flex gap-x-1'>
-                                            <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                                                <div className="text-violet-950 text-xs font-normal font-default">CTA Button<span className='text-red-600'>*</span></div>
-                                            </div>
-                                        </div>
+                                    <div className="mt-2">
+                                        <div className="text-violet-950 text-sm font-normal font-default">CTA Button<span className='text-red-600'>*</span></div>
                                         <Select
                                             labelId="demo-simple-select-label"
                                             id="demo-simple-select"
                                             value={CTAButton}
                                             label="Select a action"
                                             onChange={handleCTAButtonChange}
-                                            // sx={{ width: 300, borderRadius: 2, backgroundColor: 'rgb(229 231 235 / var(--tw-bg-opacity))' }}
                                             sx={{
                                                 '& .MuiOutlinedInput-notchedOutline': {
                                                     border: 'none'
@@ -227,7 +212,7 @@ export default function CampaignAdCreation({ onImageChange, CTAHeader, onCTAHead
                                                 '&:focus': {
                                                     outline: 'none'
                                                 },
-                                                backgroundColor: 'rgb(113 113 122 / 0.3)',
+                                                backgroundColor: 'rgba(130.69, 130.69, 130.69, 0.30)',
                                                 borderRadius: 3,
                                                 width: '100%'
                                             }}
@@ -242,15 +227,10 @@ export default function CampaignAdCreation({ onImageChange, CTAHeader, onCTAHead
                                             <MenuItem value={'SIGNUP'}>Signup</MenuItem>
                                         </Select>
                                     </div>
-                                    <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full mt-2">
-                                        <div className='flex gap-x-1'>
-                                            <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                                                <div className="text-violet-950 text-xs font-normal font-default">Destination URL<span className='text-red-600'>*</span></div>
-                                            </div>
-                                        </div>
+                                    <div className="flex-col justify-start items-start inline-flex w-full mt-2">
+                                        <div className="text-violet-950 text-sm font-normal font-default">Destination URL<span className='text-red-600'>*</span></div>
                                         <input value={destinationURL} onChange={handleDestinationURLChange} 
-                                        className="self-stretch px-3.5 py-3 bg-zinc-500/30 text-base font-normal font-default
-                                        items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter username'>
+                                        className="text-violet-950 text-base font-normal font-default" placeholder='Enter destination URL'>
                                         </input>
                                     </div>
                                 </>

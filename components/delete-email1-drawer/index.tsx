@@ -30,15 +30,9 @@ const DeleteEmail1Drawer = ({email1DeleteOpen, onEmail1DeleteOpenChange, onEmail
                 <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to delete this recovery email?</div>
                 <div className="text-white text-sm font-normal font-default px-5 mt-2">Deleting this email will remove it from your security setup. To keep your multi-signature protection active, you’ll need to add a new recovery email after the deletion.</div>
                 <div className="flex justify-center gap-x-4 mt-20">
-                    {/* <button onClick={handleDeleteEmail1} className="bg-sky py-3 rounded-xl">
-                        <span className="font-bold text-white px-10">Confirm</span>
-                    </button> */}
                     <ShortPrimaryButton onClick={handleDeleteEmail1}>
                         <div className="text-white text-center">Confirm</div>
                     </ShortPrimaryButton>
-                    {/* <button onClick={() => onEmail1DeleteOpenChange(false)} className="bg-white py-3 rounded-xl">
-                        <span className="font-bold text-purpple px-10">Cancel</span>
-                    </button> */}
                     <ShortSecondaryButton onClick={() => onEmail1DeleteOpenChange(false)}>
                         <div className="text-purpple text-center">Cancel</div>
                     </ShortSecondaryButton>

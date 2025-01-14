@@ -227,8 +227,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
     return (
         <div>
             <div className='flex justify-between items-center px-4 mt-2'>
-                {/* <div onClick={() => window.location.href = '/profile'} className='text-sky w-5 h-5'><ArrowLeftIcon/></div> */}
-                <div></div>
+                <div onClick={() => {}} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
                 <div className='text-center text-sky text-lg font-bold font-default leading-tight'>Profile</div>
                 <img src={avatar} className='h-8 w-8 rounded-full'/>
             </div>

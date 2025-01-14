@@ -3,6 +3,8 @@ import axios from "axios";
 import { fetchPost } from "client";
 import { RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE } from "const";
 import { Drawer } from "vaul";
+import ShortPrimaryButton from "../ui/short-primary-button";
+import ShortSecondaryButton from "../ui/short-secondary-button";
 
 
 const CampaignUnListDrawer = ({campaign, campaigngListed, onCampaignListedChange }: 
@@ -28,13 +30,13 @@ const CampaignUnListDrawer = ({campaign, campaigngListed, onCampaignListedChange
                 <Drawer.Title className="text-white text-xl font-bold font-default p-5">UnList Campaign in Marketplace  </Drawer.Title>
                 <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to unlist this campaign in the marketplace?</div>
                 <div className="text-white text-sm font-normal font-default px-5 mt-2">Unlisting this campaign will make it unavailable for other users to purchase. You can always list it again later if needed.</div>
-                <div className="flex justify-around mt-20">
-                    <button onClick={hanleUnList} className="bg-sky py-3 rounded-xl">
-                        <span className="font-bold text-white px-10">Confirm</span>
-                    </button>
-                    <button onClick={() => onCampaignListedChange(false)} className="bg-white py-3 rounded-xl">
-                        <span className="font-bold text-purpple px-10">Cancel</span>
-                    </button>
+                <div className="flex justify-center gap-x-2 mt-20">
+                    <ShortPrimaryButton onClick={hanleUnList}>
+                        <div className="text-white text-center">Confirm</div>
+                    </ShortPrimaryButton>
+                    <ShortSecondaryButton onClick={() => onCampaignListedChange(false)}>
+                        <div className="text-violet-950 text-center">Cancel</div>
+                    </ShortSecondaryButton>
                 </div>
             </Drawer.Content>
         </Drawer.Portal>

@@ -553,7 +553,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
             <div className="flex flex-col px-2 gap-y-2 mt-4">
                 <div className="">
                     <div className="text-violet-950 text-sm font-normal font-default leading-tight">Channel Name (Max. 80 characters) <span className="text-red-600">*</span></div>
-                    <input value={channelName} onChange={handleChannelNameChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center mt-2 focus:outline-none">
+                    <input value={channelName} onChange={handleChannelNameChange} className="rounded-lg w-full">
                     </input>
                 </div>
                 <div className="">
@@ -563,7 +563,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 </div>
                 <div className="">
                     <div className="text-violet-950 text-sm font-normal font-default leading-tight mt-4">Website</div>
-                    <input value={website} onChange={handleWebsiteChange} className="bg-zinc-500/30 rounded-xl w-full p-2 flex justify-center mt-2 focus:outline-none">
+                    <input value={website} onChange={handleWebsiteChange} className="rounded-lg w-full">
                     </input>
                 </div>
                 <div className="mt-4">

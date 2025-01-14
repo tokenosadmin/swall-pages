@@ -158,12 +158,12 @@ export default function CampaignPostSelection({post, onPostChange, channel, onCh
     return (
         <div className="px-2 pb-4">
             <div>
-                <div className='flex gap-x-1'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-zinc-500 text-sm font-normal font-default">Channel<span className='text-red-600 mx-1'>*</span></div>
-                    </div>
+                {/* <div className='flex gap-x-1'>
+                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex"> */}
+                        <div className="text-violet-950 text-sm font-normal font-default">Channel<span className='text-red-600 mx-1'>*</span></div>
+                    {/* </div> */}
                     {/* <div className='text-red-600'>*</div> */}
-                </div>
+                {/* </div> */}
                 {/* {channel} */}
                 <Autocomplete
                     id="channel-select"
@@ -171,7 +171,7 @@ export default function CampaignPostSelection({post, onPostChange, channel, onCh
                         width: '100%',
                         borderRadius: 3,
                         padding: 1,
-                        backgroundColor: 'rgb(113 113 122 / 0.3)',
+                        backgroundColor: 'rgba(130.69, 130.69, 130.69, 0.30)',
                         outline: 'none',
                         '& .MuiInput-underline:before': {
                             borderBottom: 'none'
@@ -223,19 +223,18 @@ export default function CampaignPostSelection({post, onPostChange, channel, onCh
                 onClick={handleCreateChannel}>Create a channel</div>  
             </div>
             <div className="mt-2">
-                <div className='flex gap-x-1'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-zinc-500 text-xs font-normal font-default">Post<span className='text-red-600 mx-1'>*</span></div>
-                    </div>
-                    {/* <div className='text-red-600'>*</div> */}
-                </div>
+                {/* <div className='flex gap-x-1'>
+                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex"> */}
+                        <div className="text-violet-950 text-sm font-normal font-default">Post<span className='text-red-600 mx-1'>*</span></div>
+                    {/* </div>
+                </div> */}
                 <Autocomplete
                     id="post-select"
                     sx={{
                         width: '100%',
                         borderRadius: 3,
                         padding: 1,
-                        backgroundColor: 'rgb(113 113 122 / 0.3)',
+                        backgroundColor: 'rgba(130.69, 130.69, 130.69, 0.30)',
                         outline: 'none',
                         '& .MuiInput-underline:before': {
                             borderBottom: 'none'

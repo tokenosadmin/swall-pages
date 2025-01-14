@@ -44,48 +44,28 @@ export default function CampaignBudget({budget, onBudgetChange, refereeTarget, o
 
     return (
         <div className="px-2 pb-4">
-            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full">
-                <div className='flex gap-x-1'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-violet-950 text-sm font-normal font-default">Budget<span className='text-red-600'>*</span></div>
-                    </div>
-                </div>
+            <div className="flex-col justify-start items-start inline-flex w-full">
+                <div className="text-violet-950 text-sm font-normal font-default">Budget<span className='text-red-600'>*</span></div>
                 <input value={budget} onChange={handleBudgetChange} 
-                className="self-stretch px-3.5 py-3 bg-zinc-500/30 text-base font-normal font-default
-                items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter Amount'>
+                className="text-violet-950 text-base font-normal font-default" placeholder='Enter Amount'>
                 </input>
             </div>
-            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full mt-4">
-                <div className='flex gap-x-1'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-violet-950 text-sm font-normal font-default">Rereree Target<span className='text-red-600'>*</span></div>
-                    </div>
-                </div>
+            <div className="flex-col justify-start items-start inline-flex w-full mt-2">
+                <div className="text-violet-950 text-sm font-normal font-default">Rereree Target<span className='text-red-600'>*</span></div>
                 <input value={refereeTarget} onChange={handleRefereeTargetChange} 
-                className="self-stretch px-3.5 py-3 bg-zinc-500/30 text-base font-normal font-default
-                items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter number of referees'>
+                className="text-violet-950 text-base font-normal font-default" placeholder='Enter number of referees'>
                 </input>
             </div>
-            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full mt-4">
-                <div className='flex gap-x-1'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-violet-950 text-sm font-normal font-default">Campaign Owner Reward Per Claim<span className='text-red-600'>*</span>(%)</div>
-                    </div>
-                </div>
+            <div className="flex-col justify-start items-start inline-flex w-full mt-2">
+                <div className="text-violet-950 text-sm font-normal font-default">Campaign Owner Reward Per Claim<span className='text-red-600'>*</span>(%)</div>
                 <input value={campaignOwnerReward} onChange={handleCampaignOwnerRewardChange} 
-                className="self-stretch px-3.5 py-3 bg-zinc-500/30 text-base font-normal font-default
-                items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter percentage'>
+                className="text-violet-950 text-base font-normal font-default" placeholder='Enter percentage'>
                 </input>
             </div>
-            <div className="h-16 flex-col justify-start items-start gap-0.5 inline-flex w-full mt-4">
-                <div className='flex gap-x-1'>
-                    <div className="h-5 rounded-full justify-center items-center gap-2.5 inline-flex">
-                        <div className="text-violet-950 text-sm font-normal font-default">Referrer Reward Per Claim<span className='text-red-600'>*</span>(%)</div>
-                    </div>
-                </div>
+            <div className="flex-col justify-start items-start inline-flex w-full mt-2">
+                <div className="text-violet-950 text-sm font-normal font-default">Referrer Reward Per Claim<span className='text-red-600'>*</span>(%)</div>
                 <input value={referrerReward} onChange={handleReferrerRewardChange} 
-                className="self-stretch px-3.5 py-3 bg-zinc-500/30 text-base font-normal font-default
-                items-center gap-2.5 rounded-xl inline-flex text-violet-950 outline-none" placeholder='Enter percentage'>
+                className="text-violet-950 text-base font-normal font-default" placeholder='Enter percentage'>
                 </input>
             </div>
             <CampaignFeeStructure budget={budget} refereeTarget={refereeTarget}
