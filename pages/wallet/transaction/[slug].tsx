@@ -1,5 +1,6 @@
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
+import BottomNav from "~/components/nav/BottomNav";
 
 
 
@@ -30,7 +31,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, de
                     </div>
                 </div>
                 <div className='text-purpple text-sm font-semibold font-default mt-2 px-2'>Summary</div>
-                <div className="px-2">
+                <div className="px-2 pb-20">
                     <div className="px-5 py-3 border-b">
                         <div className="text-sm font-default font-bold text-sky">Transaction Block</div>
                         <div className="text-base font-normal font-default text-violet-950">0xb8fa6883fcd31626a4bd2d424a7b7...</div>
@@ -60,6 +61,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress, nostr, de
                         <div className="text-base font-normal font-default text-violet-950">Success</div>
                     </div>
                 </div>
+                <BottomNav index={4} user={null} />
             </div>
         )
 })

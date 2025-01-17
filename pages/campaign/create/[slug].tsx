@@ -27,6 +27,7 @@ import { truncate } from "utils/truncate";
 import LongPrimaryButton from "~/components/ui/long-primary-button";
 import ShortPrimaryButton from "~/components/ui/short-primary-button";
 import ShortSecondaryButton from "~/components/ui/short-secondary-button";
+import BottomNav from "~/components/nav/BottomNav";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -681,7 +682,7 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                 <div className="text-center text-red-600 mt-4">
                     {errorMessage}
                 </div>
-                <div className='flex justify-center gap-x-4 w-full my-5'>
+                <div className='flex justify-center gap-x-4 w-full mt-5 pb-20'>
                     {/* <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
                         <div className="Label text-center text-white text-base font-bold font-default">Create</div>
                     </button> */}
@@ -699,6 +700,7 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                         <div className="text-violet-950 text-base font-bold font-default">Cancel</div>
                     </ShortSecondaryButton>
                 </div>
+                <BottomNav index={3} user={null}/>
            </div>
         )
     })

@@ -37,6 +37,7 @@ import {
 import IconButton from "~/components/ui/icon-button";
 import ChannelBannerPreview from "~/components/channel-banner-preview";
 import { IoCloudUploadOutline } from "react-icons/io5";
+import BottomNav from "~/components/nav/BottomNav";
 
 
 
@@ -620,7 +621,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 {errorMessage}
             </div>
             
-            <div className="grid grid-cols-2 px-4 gap-x-2 mt-4 pb-10">
+            <div className="grid grid-cols-2 px-4 gap-x-2 mt-4 pb-20">
                 <div onClick={onSubmit} className="bg-sky rounded-xl py-3 w-full text-center">
                     <span className="text-white font-bold">Create</span>
                 </div>
@@ -636,7 +637,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                     <span className="font-bold text-purpple px-10">Cancel</span>
                 </button>
             </div>
-
+            <BottomNav index={2} user={null}/>
         </div>
     )
 })

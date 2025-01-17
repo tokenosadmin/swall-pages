@@ -10,6 +10,7 @@ import { GetServerSideProps } from "next";
 import { useEffect, useState } from "react";
 import { PiPlanet } from "react-icons/pi";
 import { RelayDict } from "types";
+import BottomNav from "~/components/nav/BottomNav";
 import LongPrimaryButton from "~/components/ui/long-primary-button";
 
 
@@ -213,7 +214,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : { session: 
                     </div>
                 </div>
             ))}
-            <div className="my-4">
+            <div className="mt-4 pb-20">
                 <div className="text-violet-950 text-base font-bold font-default">Activate Relay Connection</div>
                 <div className="mt-2 px-4">
                     <input value={newRelay} onChange={handleChange} type="text" placeholder="Add a relay" className="w-full px-3.5 py-2.5 bg-zinc-500/30 rounded-xl shadow border text-violet-950 text-sm font-default focus:outline-none" />
@@ -226,6 +227,6 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : { session: 
                     </LongPrimaryButton>
                 </div>
             </div>
-
+            <BottomNav index={4} user={null}/>
         </div>)
 })

@@ -14,6 +14,7 @@ import { nip19, nip21 } from "nostr-tools"
 import { generateChallenge } from "lib/passkey"
 import RegeneratePasskeyDrawer from "components/regenerate-passkey-drawer"
 import RegenerateRecoveryPinDrawer from "components/regenerate-recovery-pin-drawer"
+import BottomNav from "~/components/nav/BottomNav";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
@@ -86,88 +87,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingPasskey
         setExistingKeys(existingNostr)
     }, [existingNostr])
 
-    // const createPasskey = async () => {
-    //     setPasskeyCreating(true)
-    //     const credential = await create({
-    //         publicKey: {
-    //             challenge: challenge as string,
-    //             rp: {
-    //                 name: "next-webauthn",
-    //                 id: RPID
-    //             },
-    //             user: { 
-    //                 id: window.crypto.randomUUID(),
-    //                 name: newPasskeyName,
-    //                 displayName: newPasskeyName,
-    //             },
-    //             pubKeyCredParams: [{ alg: -7, type: "public-key" }],
-    //             timeout: 60000,
-    //             attestation: "direct",
-    //             authenticatorSelection: {
-    //                 residentKey: "required",
-    //                 userVerification: "required",
-    //             },
-    //         },
-    //     });
-    //     let result = await createPasskeyRecord(newPasskeyName, newPasskeyName, credential, challenge as string, myAddress, user.wallet);
-    //    // console.log('passkey', JSON.stringify(result));
-    //     let passkey = {
-    //         id: result?.userId,
-    //         username: newPasskeyName,
-    //     }
-    //     await createPasskeyKV(passkey, myAddress);
-    //     window.sessionStorage.removeItem('passkey')
-    //     window.location.reload()
-    // }
-
-    // const createNostr = async () => {
-    //     if (!otp || otp.length !== 6) {
-    //         alert("Please enter a 6-digit recovery PIN.");
-    //         return;
-    //     }
-    //     if (!doubleOtp || doubleOtp.length !== 6) {
-    //         alert("Please re-enter your 6-digit recovery PIN.");
-    //         return;
-    //     }
-    //     const encryptedResults = await encypt()
-    //     if (!encryptedResults) {
-    //         alert("Encryption failed. Please try again.")
-    //         return
-    //     }
-    //     await createNostrKV(multisigAddress, {priv: encryptedResults.encryptedPrivateKey, pub: existingKeys.pub, iv: encryptedResults.iv})
-    //     window.location.reload()
-    // }
-
-
-    // const encypt = async () => {
-    //     if (Number(doubleOtp) !== Number(otp)) {
-    //         alert("Double OTP does not match");
-    //         return;
-    //     }
-    //     if (decryptedPrivateKey && existingPin) {
-    //         if (doubleOtp.length !== 6) {
-    //             alert("Please enter a 6-digit recovery PIN.");
-    //             return;
-    //         }
-    //         // const key = Buffer.from(
-    //         //     otp.padEnd(32, '0')
-    //         //   ).toString('base64');
-    //         const key =  new TextEncoder().encode(doubleOtp.padEnd(32, '0'))
-    //         const keyString = Buffer.from(key).toString('base64');
-    //         try {
-    //             const {ciphertext, iv} = await encryptSymmetric(decryptedPrivateKey, keyString);
-    //             // setEncryptedPrivateKey(ciphertext);
-    //             // setIv(iv);
-    //             return {encryptedPrivateKey: ciphertext, iv: iv}
-    //         } catch (error) {
-    //             console.error("Encryption failed:", error);
-    //             //alert("Encryption failed. Please try again.");
-    //         }
-    //     } else {
-    //         alert("Please generate a private key and enter a 6-digit recovery PIN first.");
-    //     }
-    // }
-    
 
     const handlePasskeyCancel = (open: boolean) => {
         setPasskeyOpen(open)
@@ -254,7 +173,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingPasskey
                 user={user}
             />
         </div>
-        <div className="px-2 mt-2">
+        <div className="px-2 mt-2 pb-20">
             <div className="text-violet-950 text-lg font-bold font-default">Nostr Account</div>
             <div className="grid grid-cols-3 bg-gray-200 p-2 w-full">
                 <div className="flex flex-col gap-2 col-span-2 justify-center items-start">
@@ -299,6 +218,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingPasskey
                 myAddress={myAddress}
             />
         </div>
+        <BottomNav index={4} user={null}/>
     </div>)
 })
 

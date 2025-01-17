@@ -19,6 +19,7 @@ import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import Loading from "components/loading";
 import ShortPrimaryButton from "~/components/ui/short-primary-button";
 import ShortSecondaryButton from "~/components/ui/short-secondary-button";
+import BottomNav from "~/components/nav/BottomNav";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -404,7 +405,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                 />
             </div> */}
             {error && <div className="text-red-500 text-sm font-default leading-snug mt-2 text-center">{error}</div>}
-            <div className="mt-5 flex justify-center gap-x-4">
+            <div className="mt-5 flex justify-center gap-x-4 pb-20">
                 <ShortPrimaryButton onClick={handleNext}>   
                     <div className="text-violet-950 text-center">Next</div>
                 </ShortPrimaryButton>
@@ -412,6 +413,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                     <div className="text-violet-950 text-center">Cancel</div>
                 </ShortSecondaryButton>
             </div>
+            <BottomNav index={4} user={user}/>
         </div>
     )
 })

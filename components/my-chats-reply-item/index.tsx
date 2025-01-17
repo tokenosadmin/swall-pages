@@ -3,7 +3,7 @@ import { POST_DETAILS_ROUTE, POST_GET_BY_EVENT_ID_API_ROUTE } from "const"
 import { useEffect, useState } from "react"
 import { truncate, truncateMiddle } from "utils/truncate"
 import { LuChevronRight } from "react-icons/lu";
-
+import moment from "moment"
 
 export default function MyChatsReplyItem( {chat, myProfile}: {chat: any, myProfile: any} ) {
 

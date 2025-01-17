@@ -12,6 +12,7 @@ import { encryptSymmetric } from "utils/crypto";
 import CreateRecoveryPinDrawer from "components/create-recovery-pin-drawer";
 import ShortPrimaryButton from "~/components/ui/short-primary-button";
 import ShortSecondaryButton from "~/components/ui/short-secondary-button";
+import BottomNav from "~/components/nav/BottomNav";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     //console.log('in account slug ' + JSON.stringify(context.query))
@@ -225,6 +226,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, redirectTo}
                     <div className="text-center text-violet-950">Cancel</div>
                 </ShortSecondaryButton>
             </div>
+            <BottomNav index={4} user={null}/>
             {confirmOpen && (
             <div className="w-full px-5 mt-4">
                 <div className="w-full px-5 mt-4">

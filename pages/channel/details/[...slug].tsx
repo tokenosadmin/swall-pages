@@ -18,6 +18,7 @@ import ShareDrawer from "components/share-drawer";
 import { customAlphabet } from 'nanoid'
 import { API_HOST, SHARE_HOST } from "lib/api/move";
 import { truncate } from "utils/truncate";
+import BottomNav from "~/components/nav/BottomNav";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -203,7 +204,7 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
                     </div>
                 </div>
                 <img src={channel.banner} className="h-40 w-full"/>
-                <div>
+                <div className="pb-20">
                     <div className="flex flex-col h-auto px-2 overflow-aut0 bg-yellow">
                         {/* <div className="flex justify-between items-center">
                             <div className="text-lg font-bold font-default text-violet-950">{channel.channel_name}</div> */}
@@ -257,6 +258,7 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
                         </div>
                     </div>
                 </div>
+                <BottomNav index={2} user={null}/>
             </div>
         )
 })  

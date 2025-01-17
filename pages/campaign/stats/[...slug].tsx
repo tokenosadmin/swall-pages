@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import { sui } from "lib/api/shinami";
 import moment from "moment";
+import BottomNav from "~/components/nav/BottomNav";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -161,7 +162,7 @@ export default withZkLoginSessionRequired( ({campaign, campaignStats}: {campaign
                     </div>
                 </div>
             </div>
-            <div className="mt-2">
+            <div className="mt-2 pb-20">
                 <div className="text-base text-violet-950 font-bold font-default">
                     Summary
                 </div>
@@ -214,6 +215,7 @@ export default withZkLoginSessionRequired( ({campaign, campaignStats}: {campaign
                     <div className="text-sm text-violet-950 font-normal font-default">{moment.duration(campaignEndDate - campaignStartDate).days()} days</div>
                 </div>
             </div>
+            <BottomNav index={3} user={null}/>
         </div>
     )
 })

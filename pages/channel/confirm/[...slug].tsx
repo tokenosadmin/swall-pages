@@ -105,29 +105,6 @@ export default withZkLoginSessionRequired( ({ owner, channel }
             Your new channel has been successfully processed. The transaction is complete, and your account will reflect the completed purchase shortly.
             </div>
             <ChannelFeeStructure channelName={channel.channel_name} price={price} />
-            {/* <div className="shadow-lg rounded-xl bg-zinc-200 mt-4 px-4 mx-2">
-                <div className="flex justify-between py-2 border-b border-zinc-500">
-                    <div className="text-zinc-500 text-sm font-normal font-default">Channel Name</div>
-                    <div className="text-violet-950 text-sm font-normal font-default">{channel.channel_name}</div>
-                </div>
-                <div className="flex justify-between py-2">
-                    <div className="text-zinc-500 text-sm font-normal font-default">Channel Price (USD)</div>
-                    <div className="text-violet-950 text-sm font-normal font-default">$ {CHANNEL_FEE_USD}</div>
-                </div>
-                <div className="flex justify-between py-2">
-                    <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
-                    <div className="text-violet-950 text-sm font-normal font-default">0.1 SUI</div>
-                </div>
-                <div className="flex justify-between py-2">
-                    <div className="text-zinc-500 text-sm font-normal font-default">Gas Fee ≈ { Math.round(price * 0.1 * 100) / 100} USD</div>
-                    <div className="text-violet-950 text-sm font-normal font-default">0.1 SUI</div>
-                </div>
-                <div className="flex justify-between py-2">
-                    <div className="text-zinc-500 text-sm font-bold font-default">Total Amount ≈ { Math.round(price *  2.2 * 100) / 100} USD</div>
-                    <div className="text-violet-950 text-sm font-normal font-default">2.2 SUI</div>
-                </div>
-            </div> */}
-            
         </div>
         <BottomNav index={2} user={null} />
     </>
