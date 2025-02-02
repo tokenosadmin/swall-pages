@@ -584,15 +584,15 @@ export default withZkLoginSessionRequired( (
                 <Separator.Root decorative className="h-px bg-yellow border-1" /> 
             </div>
             <div className="w-full">
-                <div className="text-center text-violet-950 text-3xl font-bold font-default mt-4">Welcome</div>
-                <div className="text-center text-violet-950 text-base font-normal font-default mt-2">We’re thrilled to have you join us!</div>
-                <div className="text-center text-violet-950 text-xs font-normal font-default mt-2 px-2">Let’s set up your multi-signature wallet. The next step is to add two recovery emails for enhanced security. These emails will act as a safeguard, ensuring you can recover access to your wallet if needed.</div>
+                <div className="text-center text-3xl-bold mt-4">Welcome</div>
+                <div className="text-center text-base-normal mt-2">We’re thrilled to have you join us!</div>
+                <div className="text-center text-sm-normal mt-2 px-2">Let’s set up your multi-signature wallet. The next step is to add two recovery emails for enhanced security. These emails will act as a safeguard, ensuring you can recover access to your wallet if needed.</div>
             </div>
             <div className="w-full px-5 flex flex-col gap-y-4 mt-4">
                 {email1 ? 
                 <>
                     <div className="flex justify-between items-center w-full">
-                        <div className="text-violet-950 text-base font-normal font-default">{email1.email}</div>
+                        <div className="text-base-normal">{email1.email}</div>
                         {/* <div className="w-9 h-9 bg-sky rounded-full flex items-center justify-center">
                             <MinusCircleIcon className="w-6 h-6 text-white"/>
                         </div>  */}
@@ -686,30 +686,16 @@ export default withZkLoginSessionRequired( (
                 <div className="mt-5 text-red-500 text-xs font-default px-2">{email2Error}</div>
             )}
             { email1 && email2 && main ? (<div className="w-full px-5 my-4">
-                {/* <button onClick={toMultisigAddress} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                    {isCreating ? (<span className="text-white text-base text-center font-bold font-default"> <LoadingDots /></span>) 
-                    : (<span className="text-white text-base text-center font-bold font-default">Proceed</span>)}
-                    
-                </button> */}
                 {isCreating ? (
-                    // <button className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                    //     <span className="text-white text-base text-center font-bold font-default"> <LoadingDots /> </span>
-                    // </button>
                     <LongPrimaryButtonLoading />
                 ) 
                     : (
-                    //     <button onClick={toMultisigAddress} className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
-                    //     <span className="text-white text-base text-center font-bold font-default">Proceed</span>
-                    // </button>
                     <LongPrimaryButton onClick={toMultisigAddress}>
                         <div className="text-white text-center">Proceed</div>
                     </LongPrimaryButton>
                     )}
             </div>) : (
                 <div className="w-full px-5 my-4">
-                    {/* <button className="bg-sky/50 py-2.5 rounded-lg flex justify-center w-full">
-                        <span className="text-white text-base text-center font-bold font-default">Proceed</span>
-                    </button> */}
                     <LongPrimaryButtonDisable>
                         <div className="text-white text-center ">Proceed</div>
                     </LongPrimaryButtonDisable>

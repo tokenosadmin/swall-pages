@@ -74,7 +74,7 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Payment</Drawer.Title>
                 <Drawer.Content className="bg-purpple rounded-t-[10px] h-[70%] fixed bottom-0 left-0 right-0 px-5 aria-describedby={undefined}">
-                        <div className="text-white text-xl font-bold font-default py-2">Payment confirm</div>
+                        <div className="text-white text-xl font-bold font-default py-2">firm</div>
                         <div className="text-white text-base font-normal font-default">
                             Before proceeding, review the information to ensure everything is correct.
                         </div>

@@ -201,9 +201,9 @@ export default withNewZkLoginSession(
             {isMobile && (
             <div className="w-[358px] h-auto p-6 bg-white rounded-xl flex-col justify-start items-start gap-6 inline-flex">
                 <div className="self-stretch h-[62px] flex-col justify-center items-center gap-3 flex">
-                    <div className="text-[#351c75] text-3xl font-bold font-['Roboto']">Login</div>
+                    <div className="text-[#351c75] text-3xl font-bold font-default">Login</div>
                     <div className="self-stretch justify-center items-center gap-1.5 inline-flex">
-                        <div className="text-[#828282] text-[13px] font-normal font-default">Choose an option to create an account or login.</div>
+                        <div className="text-[#838383] text-sm font-normal font-default">Choose an option to create an account or login.</div>
                     </div>
                 </div>
                 <div className="flex flex-col gap-y-4 w-full">

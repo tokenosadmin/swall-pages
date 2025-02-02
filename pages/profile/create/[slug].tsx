@@ -228,7 +228,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
         <div>
             <div className='flex justify-between items-center px-4 mt-2'>
                 <div onClick={() => {}} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
-                <div className='text-center text-sky text-lg font-bold font-default leading-tight'>Profile</div>
+                <div className='text-center text-sky text-lg-bold'>Create Profile</div>
                 <img src={avatar} className='h-8 w-8 rounded-full'/>
             </div>
             <div className='flex flex-col justify-center items-center mt-2'>
@@ -260,7 +260,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                                     </div>}
                                 
                             </div> 
-                            <div className='text-violet-950 text-sm font-normal font-default mt-2'>Upload Profile Photo <span className='text-red-600'>*</span> (Max. 600x600px)</div>
+                            <div className='text-sm-normal mt-2'>Upload Profile Photo <span className='text-red-600'>*</span> (Max. 600x600px)</div>
                             <div className='text-zinc-500 text-sm font-normal font-default leading-none mt-2'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div>
                             {/* {({ imageList, onImageUpload, onImageRemoveAll, errors }) */}
                             {({ errors } : {errors: any}) => (
@@ -277,39 +277,39 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
             </div>
             <div className="w-full h-auto px-2 py-4 bg-white rounded-xl flex-col justify-start items-start gap-y-4 inline-flex">
                 <div className="flex-col justify-start items-start inline-flex w-full">
-                    <div className="text-violet-950 text-sm font-normal font-default">Full Name <span className='text-red-600'>*</span></div>
+                    <div className="text-sm-normal">Full Name <span className='text-red-600'>*</span></div>
                     <input value={fullName} onChange={handleFullNameChange} 
                     className="text-violet-950 text-base font-normal font-default" placeholder='Enter full name'>
                     </input>
                 </div>
                 <div className="flex-col justify-start items-start inline-flex w-full">
-                    <div className="text-violet-950 text-sm font-normal font-default">Username (Choose a short user handle) <span className='text-red-600'>*</span></div>
+                    <div className="text-sm-normal">Username (Choose a short user handle) <span className='text-red-600'>*</span></div>
                     <input value={userName} onChange={handleUserNameChange} 
                     className="text-violet-950 text-base font-normal font-default" placeholder='Enter username'>
                     </input>
                 </div>
 
                 <div className="flex-col justify-start items-start inline-flex w-full">
-                    <div className="text-violet-950 text-sm font-normal font-default">Email <span className='text-red-600'>*</span></div>
+                    <div className="text-sm-normal">Email <span className='text-red-600'>*</span></div>
                     <input value={email} onChange={handleEmailChange} 
                     className="text-violet-950 text-base font-normal font-default" placeholder='Enter email'>
                     </input>
                 </div>
                 <div className="flex-col justify-start items-start inline-flex w-full">
-                    <div className="text-violet-950 text-sm font-normal font-default">Status <span className='text-red-600'>*</span></div>
+                    <div className="text-sm-normal">Status <span className='text-red-600'>*</span></div>
                     <input value={status} onChange={handleStatusChange} 
                     className="text-violet-950 text-base font-normal font-default" placeholder='Enter status'>
                     </input>
                 </div>
                 <div className="flex-col justify-start items-start inline-flex w-full">
-                    <div className="text-violet-950 text-sm font-normal font-default">About Me <span className='text-red-600'>*</span></div>
+                    <div className="text-sm-normal">About Me <span className='text-red-600'>*</span></div>
                     <textarea rows={5} value={bio} onChange={handleBioChange} 
                     className="w-full p-2 bg-zinc-500/30 text-base font-normal font-default
                     items-center gap-2.5 rounded-lg inline-flex text-violet-950 outline-none" placeholder='Share a few words about yourself'>
                     </textarea>
                 </div>
                 <div>
-                    <div className="text-violet-950 text-sm font-normal font-default">Country or Region<span className='text-red-600'>*</span></div>
+                    <div className="text-sm-normal">Country or Region<span className='text-red-600'>*</span></div>
                     <Autocomplete
                         id="country-select"
                         sx={{

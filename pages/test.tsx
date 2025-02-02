@@ -338,5 +338,8 @@ export default function Test() {
             
             {/* Show profile creation time in different formats */}
         {/* </div>  */}
+        <div className="text-sm-normal text-sky">
+            text sm normal
+        </div>
     </div>
 }   

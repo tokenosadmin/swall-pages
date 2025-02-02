@@ -125,43 +125,42 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                         <span className="w-7 h-7 text-yellow"><QrCodeIcon/></span>
                     </div>
                     <QRShareDrawer QRshareOpen={qrShareOpen} onQRshareOpenChange={setQrShareOpen} link={link}/>
-                    <div className="text-center text-yellow text-xl font-bold font-default">{existingProfile?.full_name}</div>
-                    <div className="text-center text-yellow text-xs font-normal font-default">{existingProfile?.status}</div>
-                    {/* <div className="text-center text-yellow text-xs font-normal font-default">{existingProfile?.website}</div> */}
-                    <div className="text-center text-yellow text-xs font-normal font-default">Joined Nostr {existingProfile && existingProfile.created_at && moment(existingProfile.created_at).format('YYYY-MM-DD')}</div>
+                    <div className="text-center text-yellow text-xl-bold">{existingProfile?.full_name}</div>
+                    <div className="text-center text-yellow text-sm-normal">{existingProfile?.status}</div>
+                    <div className="text-center text-yellow text-sm-normal">Joined Nostr {existingProfile && existingProfile.created_at && moment(existingProfile.created_at).format('YYYY-MM-DD')}</div>
                     <div className="w-screen px-4 flex justify-evenly items-center my-5">
                         <div onClick={() => window.location.replace(`${CONTACT_MY_ROUTE}/${myAddress}`)} className="flex flex-col items-center hover:cursor-pointer">
                             <IconButton onClick={() => window.location.replace(`${CONTACT_MY_ROUTE}/${myAddress}`)}>
                                 <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
                             </IconButton>
-                            <div className="text-white text-xs font-normal font-default">Lest's chat</div>
+                            <div className="text-white text-xs-normal">Lest's chat</div>
                         </div>
                         
                         <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)} className="group flex flex-col items-center hover:cursor-pointer">
                             <IconButton onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
                                 <UsersIcon className="h-6 w-6 text-white"/>
                             </IconButton>
-                            <div className="text-white text-xs font-normal font-default">Explore Channels</div>
+                            <div className="text-white text-xs-normal">Explore Channels</div>
                         </div>
-                        <div onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}/${myAddress}`)} className="flex flex-col items-center hover:cursor-pointer">
+                        <div onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}/${myAddress}`)} className="group flex flex-col items-center hover:cursor-pointer">
                             <IconButton onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}/${myAddress}`)}>
                                 <LuTv className="w-6 h-6 text-white"/>
                             </IconButton>
-                            <div className="text-white text-xs font-normal font-default">Add Channel</div>
+                            <div className="text-white text-xs-normal">Add Channel</div>
                         </div>
-                        <div onClick={handleInvite} className="flex flex-col items-center hover:cursor-pointer">
+                        <div onClick={handleInvite} className="group flex flex-col items-center hover:cursor-pointer">
                             <IconButton onClick={handleInvite}>
                                 <ShareIcon className="h-6 w-6 text-white"/>
                             </IconButton>
-                            <div className="text-white text-xs font-normal font-default">Invite Friends</div>
+                            <div className="text-white text-xs-normal">Invite Friends</div>
                         </div>
                         <ContactShareDrawer shareOpen={inviteOpen} onShareOpenChange={setInviteOpen} link={link}/>
                     </div>
                 </div>
             </div>
             <div className="h-auto bg-white w-screen px-4 pb-20">
-                <div className="text-purpple text-base font-bold font-default">About Me</div>
-                <div className="text-sky text-sm font-normal font-default py-4 break-words">
+                <div className="text-base-bold">About Me</div>
+                <div className="text-[#838383] text-sm-normal py-4 break-words">
                     {profile?.bio}
                 </div>
                 <TabGroup defaultIndex={activeIndex}>

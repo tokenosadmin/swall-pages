@@ -357,6 +357,31 @@ model campaign_chats {
   @@unique([campaign_event_id, status, multisig_address], name: "address_campaign_status")
 }
 
+model coins {
+  id                  String  @id @default(cuid())
+  type_name           String  @unique
+  creator             String
+  decimals            Int
+  symbol              String
+  name                String?
+  description         String?
+  icon_url            String?
+  treasury_cap_id     String
+  coins_package_id    String
+  pool_id             String
+  channel_oracle_id   String
+  channel_oracle_cap_id String
+  channel_package_id  String
+  campaign_oracle_id   String
+  campaign_oracle_cap_id String
+  campaign_package_id  String
+  usd_price_mist      String
+  balance             String
+  status              String   @default("ACTIVE")
+	created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
+}
+
 
 
 

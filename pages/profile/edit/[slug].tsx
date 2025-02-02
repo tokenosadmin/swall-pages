@@ -260,7 +260,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                                 </div>}
                             
                         </div> 
-                        <div className='text-violet-950 text-sm font-normal font-default mt-2'>Upload Profile Photo <span className='text-red-600'>*</span> (Max. 600x600px)</div>
+                        <div className='text-sm-normals mt-2'>Upload Profile Photo <span className='text-red-600'>*</span> (Max. 600x600px)</div>
                         <div className='text-zinc-500 text-sm font-normal font-default leading-none'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div>
                         {/* {({ imageList, onImageUpload, onImageRemoveAll, errors }) */}
                         {({ errors } : {errors: any}) => (
@@ -274,11 +274,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                     </>
                 )} 
             </ImageUploading>
-            {/* <div className='w-20 h-20 rounded-full bg-slate-200 flex justify-center items-center'>
-                <PencilSquareIcon className="w-10 h-10 text-violet-950"></PencilSquareIcon>
-            </div>
-            <div className='text-violet-950 text-sm font-normal font-default'>Upload Profile Photo* (Max. 600x600px)</div>
-            <div className='text-zinc-500 text-sm font-normal font-default leading-none'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div> */}
         </div>
         <div className="w-full h-auto px-2 pb-20 pt-4 bg-white rounded-xl flex-col justify-start items-start gap-y-4 inline-flex">
             <div className="flex-col justify-start items-start inline-flex w-full">

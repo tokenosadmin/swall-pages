@@ -27,6 +27,10 @@
 }
 
 @layer components {
+
+  .text-xs-normal {
+    @apply text-xs text-violet-950 font-default font-normal leading-tight;
+  }
   .text-sm-normal {
     @apply text-sm text-violet-950 font-default font-normal leading-tight;
   }
@@ -45,6 +49,9 @@
   }
   .text-lg-bold {
     @apply text-lg text-violet-950 font-default font-bold leading-tight;
+  }
+  .text-3xl-bold {
+    @apply text-3xl text-violet-950 font-default font-bold leading-tight;
   }
 }
 

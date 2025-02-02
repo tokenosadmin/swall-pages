@@ -91,8 +91,8 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Payment</Drawer.Title>
                 <Drawer.Content className="bg-purpple rounded-t-[10px] h-[70%] fixed bottom-0 left-0 right-0 px-5">
-                    <div className="text-white text-xl font-bold font-default py-2">Payment confirm</div>
-                    <div className="text-white text-base font-normal font-default">
+                    <div className="text-white text-xl-bold py-2">Payment confirm</div>
+                    <div className="text-white text-base-normal">
                         Before proceeding, review the information to ensure everything is correct.
                     </div>
                     <div className="shadow-lg rounded-xl bg-white mt-2 px-4">

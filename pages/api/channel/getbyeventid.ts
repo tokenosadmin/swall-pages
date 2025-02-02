@@ -1,9 +1,4 @@
-
-
-
-import { sui } from "lib/api/shinami";
 import prisma from "lib/prisma";
-import { withZkLoginUserRequired } from "lib/zklogin/server/pages";
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 export default async function handler(
