@@ -685,7 +685,7 @@ export default withZkLoginSessionRequired( (
             {email2Error && (
                 <div className="mt-5 text-red-500 text-xs font-default px-2">{email2Error}</div>
             )}
-            { email1 && email2 && main ? (<div className="w-full px-5 my-4">
+            { email1 && email2 && main ? (<div className="w-full my-4 flex justify-center">
                 {isCreating ? (
                     <LongPrimaryButtonLoading />
                 ) 
@@ -695,7 +695,7 @@ export default withZkLoginSessionRequired( (
                     </LongPrimaryButton>
                     )}
             </div>) : (
-                <div className="w-full px-5 my-4">
+                <div className="w-full my-4 flex justify-center">
                     <LongPrimaryButtonDisable>
                         <div className="text-white text-center ">Proceed</div>
                     </LongPrimaryButtonDisable>

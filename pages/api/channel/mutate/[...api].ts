@@ -31,13 +31,18 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
   
     console.log("Preparing create channel tx for zkLogin wallet", multisigAddress);
 
+    const coinMetadata = await sui.getCoinMetadata({ coinType: req.body.typeName });
+    if (!coinMetadata) {
+        throw new Error("Coin metadata not found");
+    }
 
-    let networkFeeMIST = req.body.channelFeeMIST * NETWORK_FEE_PERCENT / 100
+   // let networkFeeMIST = req.body.channelFeeMIST * NETWORK_FEE_PERCENT / 100
 
-    let totalFeeMIST = req.body.channelFeeMIST + networkFeeMIST
+   // let totalFeeMIST = req.body.channelFeeMIST + networkFeeMIST
+   console.log('type name', req.body.typeName)
 
-    let coindata = await sui.getCoins({owner: multisigAddress})
-
+    let coindata = await sui.getCoins({owner: multisigAddress, coinType: req.body.typeName})
+    console.log('coindata', coindata)
     return await buildGaslessTransaction((txb) => {
        // console.log('in channel mutate buildGaslessTransaction ', body.multisigAddress)
         txb.setSender(body.multisigAddress)
@@ -52,9 +57,9 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 i = i + 1;   
             }
         }
-        let amount = Math.floor((totalFeeMIST / req.body.suiUSDMIST))
+        //let amount = Math.floor((totalFeeMIST / req.body.suiUSDMIST))
         //console.log("amount", amount)
-        const [payment] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [amount])
+        const [payment] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [req.body.paymentTokenMist])
         //console.log("txb.setSender", req.body.multisigAddress);
         // Source code for this example Move function:
         // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
@@ -65,14 +70,13 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 txb.pure.string(body.name), 
                 txb.pure.string(body.description),
                 txb.pure.string(body.avatar),
+                txb.object(coinMetadata.id!),
                 txb.object(CHANNEL_PROTOCOL_FEE_OBJECT_ID),
                 payment,    
                 txb.object(`${CHANNEL_ORACLE_OBJECT_ID}`),    
                 txb.object('0x6'),
             ],
-            // typeArguments: [
-            //     `${SWALL_ORACLE_PACKAGE_ID}::swall_oracle::SwallOracle`,
-            // ],
+            typeArguments: [req.body.typeName]
         });
         
     }, {

@@ -4,15 +4,13 @@ import useTranslation from "hooks/use-translation";
 import Joi from "joi";
 import { useAtom } from "jotai";
 import React, { useCallback, useContext, useEffect, useMemo, useRef } from "react";
-import { API_HOST, CHANNEL_ORACLE_OBJECT_ID, CHANNEL_PROTOCOL_FEE_OBJECT_ID, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
+import { API_HOST, CHANNEL_ORACLE_CAP_OBJECT_ID, CHANNEL_ORACLE_OBJECT_ID, CHANNEL_PROTOCOL_FEE_OBJECT_ID, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID, SWALL_COINS_PACKAGE_ID } from "lib/api/move";
 import { useState } from "react";
 import { CHANNEL_CONFIRM_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API_ROUTE, 
     CHANNEL_OVERVIEW_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
-    LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, SUI_MIST, 
+    LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, 
     LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE,
-    MEMBER_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE,
     LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE,
-    PROTOCOL_DESTINATION,
     LICENSE_BUY_MUTATEDB_API_ROUTE,
     MEMBER_JOIN_API_ROUTE,
     MEMBER_MUTATEKV_API_ROUTE} from 'const';
@@ -38,6 +36,7 @@ import IconButton from "~/components/ui/icon-button";
 import ChannelBannerPreview from "~/components/channel-banner-preview";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import BottomNav from "~/components/nav/BottomNav";
+import { getMultiplier } from "~/utils";
 
 
 
@@ -56,7 +55,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
 export default withZkLoginSessionRequired( ({session, myAddress, myProfile } 
     : {session: any, myAddress: string, nostr: any, myProfile: any}) => {
     const {localSession, user} = session
-    const canvasRef = useRef<HTMLCanvasElement>(null);
+    //const canvasRef = useRef<HTMLCanvasElement>(null);
     const [error, setError] = useState('');
     const [t,] = useTranslation();
     const [banner, setBanner] = useState('')
@@ -67,8 +66,12 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
     const [confirmOpen, setConfirmOpen] = useState(false)
     const [raven] = useAtom(ravenAtom);
     const [challenge, setChallenge] = useState("");
-    const [suiUSDMIST, setSuiUSDMIST] = useState(0)
-    const [channelFeeMIST, setChannelFeeMIST] = useState(0)
+    // const [suiUSDMIST, setSuiUSDMIST] = useState(0)
+    const [channelFeeUSD, setChannelFeeUSD] = useState<number>(0)
+    const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState<number>(0)
+    const [decimals, setDecimals] = useState<number>(0)
+    const [paymentTokenMist, setPaymentTokenMist] = useState<number>(0)
+    const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN`)
     const {mutateAsync: createChannel, isPending: isCreating } = useChannelMutation(setErrorMessage)
     const [createChannelLoading, setCreateChannelLoading] = useState(false)
     const [resizeOpen, setResizeOpen] = useState(false)
@@ -82,21 +85,13 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
 
     useEffect(() => {
         const getData = async () => {
-            let suiUsePriceData: any= await sui.getObject({
-                id: CHANNEL_ORACLE_OBJECT_ID,
-                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-            })
-            console.log(suiUsePriceData.data?.content?.fields.price)
-            let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
-            setSuiUSDMIST(suiUSDMIST)
-        
             let channelFeeData: any= await sui.getObject({
                 id: CHANNEL_PROTOCOL_FEE_OBJECT_ID,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
             console.log(channelFeeData.data?.content?.fields.price)
-            let channelFeeMIST = channelFeeData.data?.content?.fields.price * SUI_MIST
-            setChannelFeeMIST(channelFeeMIST)
+            let channelFeeUSD = channelFeeData.data?.content?.fields.price
+            setChannelFeeUSD(Number(channelFeeUSD))
         }
         getData()
     }, [])
@@ -121,51 +116,36 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
         setWebsite(e.target.value)
     }
 
-    // const onChange = async (newImage: any) => {
-    //     // data for submitf
-    //     resetError()
-    //     // console.log('in account ' + imageList, addUpdateIndex);
-    //     const file = newImage[0].file;
-
-    //     setDialogOpen(true);
-        
-    //    // setBanner(newImage[0].url)
-
-    //     setBanner('temp')
-    //     //console.log('in acccount ' + JSON.stringify(result))
-    //     setImage(newImage);
-    // }
-
-    const uploadResizedImage = useCallback(async (canvas: HTMLCanvasElement) => {
-        try {
-          // Convert canvas to blob
-          const blob = await new Promise<Blob>((resolve) => {
-            canvas.toBlob((blob) => {
-              resolve(blob!);
-            }, 'image/png'); // You can specify format here
-          });
+    // const uploadResizedImage = useCallback(async (canvas: HTMLCanvasElement) => {
+    //     try {
+    //       // Convert canvas to blob
+    //       const blob = await new Promise<Blob>((resolve) => {
+    //         canvas.toBlob((blob) => {
+    //           resolve(blob!);
+    //         }, 'image/png'); // You can specify format here
+    //       });
     
-          // Create File object from blob
-          const file = new File([blob], 'resized-image.png', { 
-            type: 'image/png',
-            lastModified: new Date().getTime()
-          });
+    //       // Create File object from blob
+    //       const file = new File([blob], 'resized-image.png', { 
+    //         type: 'image/png',
+    //         lastModified: new Date().getTime()
+    //       });
     
-          // Upload using fetch
-          const uploaded = await fetch('/api/upload', {
-            method: 'POST',
-            headers: { 'content-type': file.type },
-            body: file,
-          });
+    //       // Upload using fetch
+    //       const uploaded = await fetch('/api/upload', {
+    //         method: 'POST',
+    //         headers: { 'content-type': file.type },
+    //         body: file,
+    //       });
     
-          const result = await uploaded.json();
-          console.log('Upload result:', result);
-          return result.url;
-        } catch (error) {
-          console.error('Error uploading resized image:', error);
-          return '';
-        }
-      }, [canvasRef]);
+    //       const result = await uploaded.json();
+    //       console.log('Upload result:', result);
+    //       return result.url;
+    //     } catch (error) {
+    //       console.error('Error uploading resized image:', error);
+    //       return '';
+    //     }
+    //   }, [canvasRef]);
 
     const onSubmit = async () => {
         resetError()
@@ -265,20 +245,22 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
         setConfirmOpen(true)
     }
 
-    const handleConfirm = async (amount: number) => {
+    const handleConfirm = async () => {
         //console.log('multisig address', multisigAddress)
-        let balance = await sui.getBalance({owner: myAddress})
-        console.log('required balance', amount)
-        if (parseInt(balance.totalBalance) < amount) {
+        let balance = await sui.getBalance({owner: myAddress, coinType: coinType})
+        console.log('required balance', paymentTokenMist)
+        console.log('coin type', coinType)
+        console.log('balance', balance.totalBalance)
+        if (parseInt(balance.totalBalance) < paymentTokenMist) {
             console.log('in balance', balance.totalBalance)
             setInbalance(true)
             return 
         }
-        const canvas = canvasRef.current;
-            if (!canvas) {
-                console.error('Canvas ref is null');
-                return;
-            }
+        // const canvas = canvasRef.current;
+        //     if (!canvas) {
+        //         console.error('Canvas ref is null');
+        //         return;
+        //     }
         setError("");
         const credential = await get({
             publicKey: {
@@ -311,11 +293,10 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 multisigAddress: myAddress,
                 coin_count: balance.coinObjectCount.toString(),
                 name: channelName,
-                channelFeeMIST: channelFeeMIST.toString(),
-                suiUSDMIST: suiUSDMIST.toString(),
                 description: description,
                 avatar: banner,
-                protocol_destination: PROTOCOL_DESTINATION,
+                typeName: coinType,
+                paymentTokenMist: paymentTokenMist.toString(),
                 keyPair: localSession.ephemeralKeyPair,
             })
             let channelCreatedData = tx.channel
@@ -335,13 +316,17 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 banner:   banner,
                 channel_name: channelName,
                 channel_description: description,
+                website: website,
+                social_links: JSON.stringify(socialLinks),
                 channel_id: channelCreatedData.channel_id,
                 channel_pool_id: channelCreatedData.channel_pool_id,
-                package_id: SWALL_CHANNEL_PACKAGE_ID,
-                interval_id: INTERVAL_OBJECT_ID,
-                sui_usd_price_id: CHANNEL_ORACLE_OBJECT_ID,
                 channel_fee_id: CHANNEL_PROTOCOL_FEE_OBJECT_ID,
-                price_mist: suiUSDMIST,
+                interval_id: INTERVAL_OBJECT_ID,
+                channel_oracle_id: CHANNEL_ORACLE_OBJECT_ID,
+                channel_oracle_cap_id: CHANNEL_ORACLE_CAP_OBJECT_ID,
+                channel_package_id: SWALL_CHANNEL_PACKAGE_ID,
+                payment_token_type: coinType,
+                price_token_mist: tokenUSDPriceMist.toString(),
                 created_at: new Date(),
                 updated_at: new Date()
             }
@@ -376,15 +361,16 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 channel_owner: myAddress,
                 license_id: licenseCreatedData.license_id,
                 channel_pool_id: licenseCreatedData.channel_pool_id,
-                license_meta_id: licenseCreatedData.license_meta_id,
-                price: licenseCreatedData.price,
+                price_token_mist: tokenUSDPriceMist.toString(),
+                payment_token_type: coinType,
+                channel_oracle_id: CHANNEL_ORACLE_OBJECT_ID,
+                channel_package_id: SWALL_CHANNEL_PACKAGE_ID,
+                interval_id: INTERVAL_OBJECT_ID,
                 type: LICENSE_TRANSACTION_TYPE.BUY,
                 buy_protocol_fee: licenseCreatedData.buy_protocol_fee,
                 buy_subject_fee: licenseCreatedData.buy_subject_fee,
                 coefficient: licenseCreatedData.coefficient,
                 timestamp_ms: licenseCreatedData.timestamp_ms,
-                package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
-                interval_id: `${INTERVAL_OBJECT_ID}`,
                 created_at: new Date(),
                 updated_at: new Date(),
                 status: LICENSE_STATUS.ACTIVE
@@ -433,7 +419,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
             }
             let licenseChannelStats = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE}`, channelReq)
             console.log(licenseChannelStats)
-            window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${channelEvent?.id}/${myAddress}`)
+            window.location.replace(`${CHANNEL_CONFIRM_ROUTE}/${channelEvent?.id}/${myAddress}?coinType=${coinType}`)
         } else {
             const { message } = await verifyRes.json();
             setError(message);
@@ -628,10 +614,16 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 <CreateChannelCountdownDrawer
                     isOpen={confirmOpen}
                     channelName={channelName}
-                    inbalance={inbalance}
                     onClose={handleCancel}
                     onConfirm={handleConfirm}
                     initialCountdown={10} // Set initial countdown time
+                    inbalance={inbalance}
+                    onInBalanceChange={setInbalance}
+                    channelFeeUSD={channelFeeUSD}
+                    onTokenUSDPriceMistChange={setTokenUSDPriceMist}
+                    onDecimalsChange={setDecimals}
+                    onPaymentTokenMistChange={setPaymentTokenMist}
+                    onCoinTypeChange={setCoinType}
                 />
                 <button onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="bg-white py-3 rounded-xl">
                     <span className="font-bold text-purpple px-10">Cancel</span>

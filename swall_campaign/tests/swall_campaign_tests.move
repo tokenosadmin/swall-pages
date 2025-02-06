@@ -17,7 +17,6 @@ module swall_campaign::swall_campaign_tests {
     use sui::clock::{Self, Clock};
     use swall_campaign::protocol::{Self, CampaignProtocolFee};
     use swall_campaign::campaign_oracle::{Self, CampaignOracle};
-    use swall_campaign::campaign_secret::{Self, CampaignSecret};
     use sui::coin;
     use std::debug;
 

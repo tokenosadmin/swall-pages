@@ -232,6 +232,41 @@ export default function Test() {
         console.log('in test handleNostr ' + npub)
     }
 
+    const handleInsertCoins = async () => {
+        // const dataRes = await fetch(`${API_HOST}/api/coin/mutatedb`, {
+        //     method: 'POST',
+        //     headers: {
+        //         'Content-Type': 'application/json',
+        //     },
+        //     body: JSON.stringify({
+        //         digest: SWALL_COINS_TRANSACTION_DIGEST,
+        //         type_name: poolData.event.type_name,
+        //         creator: keypair.toSuiAddress(),    
+        //         decimals: coinMetadata.decimals,            
+        //         symbol: coinMetadata.symbol,              
+        //         name: coinMetadata.name,                
+        //         description: coinMetadata.description || '',         
+        //         icon_url: coinMetadata.iconUrl || '',            
+        //         treasury_cap_id: SUI_COIN_TREASURY_CAP_ID,  
+        //         coin_metadata_id: coinMetadata.id,   
+        //         coins_package_id: SWALL_COINS_PACKAGE_ID,     
+        //         pool_id : poolData.event.id,             
+        //         channel_oracle_id: SWALL_CHANNEL_ORACLE_ID,
+        //         channel_oracle_cap_id: SWALL_CHANNEL_ORACLE_CAP_ID,
+        //         channel_package_id: SWALL_CHANNEL_PACKAGE_ID,
+        //         campaign_oracle_id: SWALL_CAMPAIGN_ORACLE_ID,
+        //         campaign_oracle_cap_id: SWALL_CAMPAIGN_ORACLE_CAP_ID,
+        //         campaign_package_id: SWALL_CAMPAIGN_PACKAGE_ID,
+        //         usd_price_mist: initial_sui_usd_price_mist,      
+        //         balance: poolData.event.balance_mist,             
+        //         status : 'ACTIVE',              
+        //         created_at: poolData.event.created_at,          
+        //         updated_at: poolData.event.updated_at 
+        //     })
+        // });
+        // const data = await dataRes.json();
+    }
+
     // useEffect(() => {
     //     const getData = async () => {
     //         let res = await getProfileKV('0xe7501fd1eed001954a5397c43d79cc5ae826ba0c357d03afde2945fd5d93fed8')
@@ -340,6 +375,9 @@ export default function Test() {
         {/* </div>  */}
         <div className="text-sm-normal text-sky">
             text sm normal
+        </div>
+        <div onClick={handleInsertCoins}>
+            test insert coins
         </div>
     </div>
 }   

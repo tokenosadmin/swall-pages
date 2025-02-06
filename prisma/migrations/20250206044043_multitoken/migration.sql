@@ -120,19 +120,23 @@ CREATE TABLE "channels" (
     "id" TEXT NOT NULL,
     "digest" TEXT NOT NULL,
     "owner" TEXT NOT NULL,
-    "pubkey" TEXT,
-    "event_id" TEXT,
+    "pubkey" TEXT NOT NULL,
+    "event_id" TEXT NOT NULL,
     "current_address" TEXT NOT NULL,
     "banner" TEXT,
     "channel_name" TEXT,
     "channel_description" TEXT,
+    "website" TEXT,
+    "social_links" TEXT,
     "channel_id" TEXT NOT NULL,
     "channel_pool_id" TEXT NOT NULL,
-    "package_id" TEXT NOT NULL,
-    "interval_id" TEXT NOT NULL,
-    "sui_usd_price_id" TEXT NOT NULL,
     "channel_fee_id" TEXT NOT NULL,
-    "price_mist" TEXT NOT NULL,
+    "interval_id" TEXT NOT NULL,
+    "channel_oracle_id" TEXT NOT NULL,
+    "channel_oracle_cap_id" TEXT NOT NULL,
+    "channel_package_id" TEXT NOT NULL,
+    "payment_token_type" TEXT NOT NULL,
+    "price_token_mist" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -231,7 +235,11 @@ CREATE TABLE "licenses" (
     "channel_owner" TEXT NOT NULL,
     "license_id" TEXT NOT NULL,
     "channel_pool_id" TEXT NOT NULL,
-    "price" TEXT NOT NULL,
+    "price_token_mist" TEXT NOT NULL,
+    "payment_token_type" TEXT NOT NULL,
+    "channel_oracle_id" TEXT NOT NULL,
+    "channel_package_id" TEXT NOT NULL,
+    "interval_id" TEXT NOT NULL,
     "type" TEXT NOT NULL,
     "buy_protocol_fee" TEXT,
     "buy_subject_fee" TEXT,
@@ -239,11 +247,9 @@ CREATE TABLE "licenses" (
     "sell_subject_fee" TEXT,
     "coefficient" TEXT NOT NULL,
     "timestamp_ms" TEXT NOT NULL,
-    "package_id" TEXT NOT NULL,
-    "interval_id" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
-    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
 
     CONSTRAINT "licenses_pkey" PRIMARY KEY ("id")
 );
@@ -282,20 +288,20 @@ CREATE TABLE "campaigns" (
     "cta_description" TEXT,
     "cta_button" TEXT,
     "destination_url" TEXT,
-    "budget" INTEGER NOT NULL,
-    "budget_sui" INTEGER NOT NULL,
+    "budget_usd" TEXT NOT NULL,
+    "budget_token_mist" TEXT NOT NULL,
+    "price_token_mist" TEXT NOT NULL,
+    "payment_token_type" TEXT NOT NULL,
     "number_of_target_referees" INTEGER NOT NULL,
     "campaign_owner_reward_percentage" INTEGER NOT NULL,
     "campaign_referral_reward_percentage" INTEGER NOT NULL,
     "campaign_referee_reward_percentage" INTEGER NOT NULL,
-    "refund_wallet" TEXT,
     "campaign_post_id" TEXT NOT NULL,
     "campaign_id" TEXT NOT NULL,
     "campaign_package_id" TEXT NOT NULL,
-    "campaign_oracle_object_id" TEXT NOT NULL,
-    "campaign_fee_object_id" TEXT NOT NULL,
-    "campaign_secret_object_id" TEXT NOT NULL,
-    "price_mist" TEXT NOT NULL,
+    "campaign_oracle_id" TEXT NOT NULL,
+    "campaign_oracle_cap_id" TEXT NOT NULL,
+    "campaign_fee_id" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'UNLISTED',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -318,10 +324,8 @@ CREATE TABLE "campaign_referrals" (
     "code" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'ACTIVE',
     "campaign_package_id" TEXT NOT NULL,
-    "campaign_oracle_object_id" TEXT NOT NULL,
-    "campaign_fee_object_id" TEXT NOT NULL,
-    "campaign_secret_object_id" TEXT NOT NULL,
-    "price_mist" TEXT NOT NULL,
+    "campaign_oracle_id" TEXT NOT NULL,
+    "campaign_fee_id" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -335,18 +339,17 @@ CREATE TABLE "campaign_claims" (
     "campaign_id" TEXT NOT NULL,
     "campaign_post_id" TEXT NOT NULL,
     "campaign_event_id" TEXT NOT NULL,
-    "total_amount" INTEGER NOT NULL,
+    "total_amount_token_mist" TEXT NOT NULL,
     "referee_address" TEXT NOT NULL,
-    "referee_amount" INTEGER NOT NULL,
+    "referee_amount_token_mist" TEXT NOT NULL,
     "referral_address" TEXT NOT NULL,
-    "referral_amount" INTEGER NOT NULL,
+    "referral_amount_token_mist" TEXT NOT NULL,
     "campaign_owner_address" TEXT NOT NULL,
-    "campaign_owner_amount" INTEGER NOT NULL,
+    "campaign_owner_amount_token_mist" TEXT NOT NULL,
     "campaign_package_id" TEXT NOT NULL,
-    "campaign_oracle_object_id" TEXT NOT NULL,
-    "campaign_fee_object_id" TEXT NOT NULL,
-    "campaign_secret_object_id" TEXT NOT NULL,
-    "price_mist" TEXT NOT NULL,
+    "campaign_oracle_id" TEXT NOT NULL,
+    "campaign_fee_id" TEXT NOT NULL,
+    "price_token_mist" TEXT NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'ACTIVE',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -384,6 +387,59 @@ CREATE TABLE "campaign_chats" (
     "updated_at" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "campaign_chats_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "campaign_topups" (
+    "id" TEXT NOT NULL,
+    "digest" TEXT NOT NULL,
+    "campaign_id" TEXT NOT NULL,
+    "campaign_event_id" TEXT NOT NULL,
+    "campaign_oracle_id" TEXT NOT NULL,
+    "campaign_package_id" TEXT NOT NULL,
+    "coin_metadata_id" TEXT NOT NULL,
+    "topup_amount_usd" TEXT NOT NULL,
+    "topup_amount_token_mist" TEXT NOT NULL,
+    "price_token_mist" TEXT NOT NULL,
+    "remaining_amount_token_mist" TEXT NOT NULL,
+    "payment_token_type" TEXT NOT NULL,
+    "sender_address" TEXT NOT NULL,
+    "current_address" TEXT NOT NULL,
+    "timestamp_ms" TEXT NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "campaign_topups_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "coins" (
+    "id" TEXT NOT NULL,
+    "digest" TEXT NOT NULL,
+    "type_name" TEXT NOT NULL,
+    "creator" TEXT NOT NULL,
+    "decimals" INTEGER NOT NULL,
+    "symbol" TEXT NOT NULL,
+    "name" TEXT,
+    "description" TEXT,
+    "icon_url" TEXT,
+    "treasury_cap_id" TEXT NOT NULL,
+    "coin_metadata_id" TEXT NOT NULL,
+    "coins_package_id" TEXT NOT NULL,
+    "pool_id" TEXT NOT NULL,
+    "channel_oracle_id" TEXT NOT NULL,
+    "channel_oracle_cap_id" TEXT NOT NULL,
+    "channel_package_id" TEXT NOT NULL,
+    "campaign_oracle_id" TEXT NOT NULL,
+    "campaign_oracle_cap_id" TEXT NOT NULL,
+    "campaign_package_id" TEXT NOT NULL,
+    "usd_price_mist" TEXT NOT NULL,
+    "balance" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'ACTIVE',
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "coins_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
@@ -484,6 +540,12 @@ CREATE UNIQUE INDEX "campaign_chats_event_id_key" ON "campaign_chats"("event_id"
 
 -- CreateIndex
 CREATE UNIQUE INDEX "campaign_chats_campaign_event_id_status_multisig_address_key" ON "campaign_chats"("campaign_event_id", "status", "multisig_address");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "campaign_topups_digest_key" ON "campaign_topups"("digest");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "coins_type_name_key" ON "coins"("type_name");
 
 -- AddForeignKey
 ALTER TABLE "passkey_credentials" ADD CONSTRAINT "passkey_credentials_userId_fkey" FOREIGN KEY ("userId") REFERENCES "passkey_users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

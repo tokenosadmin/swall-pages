@@ -19,7 +19,7 @@ import { CHANNEL_DETAILS_ROUTE, LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE,
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import { use, useEffect, useState } from "react";
-import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID } from "lib/api/move";
+import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID, SWALL_COINS_PACKAGE_ID } from "lib/api/move";
 import BuyLicenseCountdownDrawer from "components/buy-license-countdown-drawer";
 import { sui } from "lib/api/shinami";
 import { useLicenseBuyMutation } from "lib/hooks/api";
@@ -27,6 +27,7 @@ import { Kind } from "nostr-tools";
 import JoinDrawer from "components/join-drawer";
 import ExitDrawer from "components/exit-drawer";
 import IconButton from "../ui/icon-button";
+import { convertWith2Decimals, getMultiplier } from "~/utils";
 
 
 export default function ChannelActions ({isCreator, isLicenseHolder, isMember, channel, session, license, myProfile, onLoadingChange } 
@@ -40,6 +41,11 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
     const [challenge, setChallenge] = useState("");
     const [joinOpen, setJoinOpen] = useState(false)
     const [exitOpen, setExitOpen] = useState(false)
+    const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState<number>(0)
+    const [decimals, setDecimals] = useState<number>(0)
+    const [paymentTokenMist, setPaymentTokenMist] = useState<number>(0)
+    const [toBeBoughtPriceUSDMist, setToBeBoughtPriceUSDMist] = useState<number>(0)
+    const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN`)
     const {mutateAsync: buyLicense, isPending: isBuying } = useLicenseBuyMutation(setError)
 
     const onJoinOpenChange = (open: boolean) => {
@@ -50,10 +56,25 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
         setExitOpen(open)
     }
 
+    const onPaymentTokenMistChange = (value: number) => {
+        setPaymentTokenMist(value)
+    }
 
-    const handleBuyConfirm = async (suiPrice: number) => {
+    const onDecimalsChange = (value: number) => {
+        setDecimals(value)
+    }
+
+    const onCoinTypeChange = (value: string) => {
+        setCoinType(value)
+    }
+
+    const onToBeBoughtPriceUSDMistChange = (value: number) => {
+        setToBeBoughtPriceUSDMist(value)
+    }
+
+    const handleBuyConfirm = async () => {
         setInbalance(false)
-        let balance = await sui.getBalance({owner: myProfile.multisig_address})
+        let balance = await sui.getBalance({owner: myProfile.multisig_address, coinType: coinType})
         // Get license price from channel pool
         let channelPool: any = await sui.getObject({
             id: channel.channel_pool_id,
@@ -61,14 +82,14 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 showContent: true
             }
         })
-        console.log(channelPool.data?.content?.fields?.price)
-        let price = channelPool.data?.content?.fields?.price
+        // console.log(channelPool.data?.content?.fields?.price)
+        // let price = channelPool.data?.content?.fields?.price
         console.log('in balance', balance.totalBalance)
-        console.log('required balance', price)
+        console.log('required balance', paymentTokenMist)
         // TODO get license price
-        if (parseInt(balance.totalBalance) < price) {
+        if (parseInt(balance.totalBalance) < paymentTokenMist) {
             console.log('in balance', balance.totalBalance)
-            console.log('required balance', price)
+            console.log('required balance', paymentTokenMist)
             setInbalance(true)
             return 
         }
@@ -98,11 +119,11 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 coin_count: balance.coinObjectCount.toString(),
                 keyPair: localSession.ephemeralKeyPair
             })
-            let license = {
-                channel_event_id: channel.event_id,
-                owner: myProfile.multisig_address,
-                timestamp_ms: new Date().getTime(),
-            }
+            // let license = {
+            //     channel_event_id: channel.event_id,
+            //     owner: myProfile.multisig_address,
+            //     timestamp_ms: new Date().getTime(),
+            // }
             // let licenseEventTags = []
             // licenseEventTags.push(['tx_hash', tx.txDigest])
             // licenseEventTags.push(['owner', myProfile.multisig_address])
@@ -146,8 +167,8 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
             let licenseTotal = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
             console.log(licenseTotal)
             let channelReq = {
-                licenseSUIPrice: licenseCreatedData.price as number / SUI_MIST,
-                licenseUSDPrice: licenseCreatedData.price as number / SUI_MIST * suiPrice,
+                licenseSUIPrice: convertWith2Decimals(paymentTokenMist, decimals),
+                licenseUSDPrice: convertWith2Decimals(toBeBoughtPriceUSDMist, decimals),
                 channel: channel.event_id
             }
 
@@ -288,6 +309,10 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                                 onClose={handleCancelBuy}
                                 onConfirm={handleBuyConfirm}
                                 initialCountdown={10} // Set initial countdown time
+                                onPaymentTokenMistChange={onPaymentTokenMistChange}
+                                onDecimalsChange={onDecimalsChange}
+                                onCoinTypeChange={onCoinTypeChange}
+                                onToBeBoughtPriceUSDMistChange={onToBeBoughtPriceUSDMistChange}
                              />
                         </div>}
             {isCreator && isMember && !isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">
@@ -316,6 +341,10 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                             onClose={handleCancelBuy}
                             onConfirm={handleBuyConfirm}
                             initialCountdown={10} // Set initial countdown time
+                            onPaymentTokenMistChange={onPaymentTokenMistChange}
+                            onDecimalsChange={onDecimalsChange}
+                            onCoinTypeChange={onCoinTypeChange}
+                            onToBeBoughtPriceUSDMistChange={onToBeBoughtPriceUSDMistChange}
                         />
                     </div>}
                 {isCreator && isMember && isLicenseHolder && <div className="w-screen px-4 flex justify-around items-center my-2">

@@ -74,10 +74,8 @@ module swall_channel::subject {
     // const FEE_TOO_SMALL: u64 = 1;
     const SOLD_EARLIER_THAN_BOUGHT: u64 = 2;
 
-    fun init(otw: SUBJECT, ctx: &mut TxContext) {
+    fun init(_otw: SUBJECT, ctx: &mut TxContext) {
         // Claim the `Publisher` for the package!
-        let publisher = package::claim(otw, ctx);
-        transfer::public_transfer(publisher, sender(ctx));
         let admin = AdminCap {
             id: object::new(ctx),
         };

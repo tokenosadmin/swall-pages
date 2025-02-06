@@ -86,8 +86,8 @@ export default withNewZkLoginSession(
                     <Drawer.Title className="text-white">Recovery</Drawer.Title>
                     <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0 px-5">
                         <div className="text-white text-lg font-bold font-default py-5">{newEmail1 ? 'Add 1st Recovery Email' : newEmail2 ? 'Add 2nd Recovery Email' : ' Change Main Email'}</div> 
-                        <div className="w-full h-auto bg-white rounded-xl flex-col justify-start items-start gap-6 inline-flex py-5">
-                            <div className="flex flex-col gap-y-4 w-full px-5">
+                        <div className="w-full h-auto bg-white rounded-xl flex-col justify-center gap-6 inline-flex py-5">
+                            <div className="flex flex-col gap-y-4 w-full px-5 justify-center items-center">
                             {GOOGLE_CLIENT_ID && (
                                 <Button asChild className="w-80 h-9 text-black/50 bg-white shadow-[0px_2px_3px_0px_rgba(0,0,0,0.17)] hover:bg-white/80
                                     hover:cursor-pointer font-bold font-default text-base" onClick={() => {

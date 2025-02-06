@@ -115,24 +115,28 @@ model profiles {
 }
 
 model channels {
-  id                  String  @id @default(cuid())
-  digest              String  @unique
-  owner               String 
-  pubkey              String?
-  event_id            String?  @unique
-  current_address     String 
-  banner              String?
-  channel_name        String?
-  channel_description String?
-  channel_id          String  
-  channel_pool_id     String
-  package_id          String
-  interval_id         String
-  sui_usd_price_id    String
-  channel_fee_id      String
-  price_mist          String
-  created_at          DateTime  @default(now())
-  updated_at          DateTime  @updatedAt
+  id                      String  @id @default(cuid())
+  digest                  String  @unique
+  owner                   String 
+  pubkey                  String
+  event_id                String  @unique
+  current_address         String 
+  banner                  String?
+  channel_name            String?
+  channel_description     String?
+  website                 String?
+  social_links            String?
+  channel_id              String  
+  channel_pool_id         String
+  channel_fee_id          String
+  interval_id             String
+  channel_oracle_id       String
+  channel_oracle_cap_id   String
+  channel_package_id      String
+  payment_token_type      String
+  price_token_mist        String
+  created_at              DateTime  @default(now())
+  updated_at              DateTime  @updatedAt
 }
 
 model posts {
@@ -207,29 +211,31 @@ model members {
 }
 
 model licenses {
-	id                  String  @id @default(cuid())
-	pubkey              String
-  digest              String  @unique
-  channel_digest      String
-  current_address     String
-  owner               String
-  channel_event_id    String
-  channel_owner       String
-  license_id          String  
-  channel_pool_id     String
-  price               String
-  type                String
-  buy_protocol_fee    String?
-  buy_subject_fee     String?
-  sell_protocol_fee   String?
-  sell_subject_fee    String?
-  coefficient         String
-  timestamp_ms        String
-  package_id          String
-  interval_id         String
-	created_at          DateTime  @default(now())
-  updated_at          DateTime  @updatedAt
-  status              String    @default("ACTIVE")
+	id                            String  @id @default(cuid())
+	pubkey                        String
+  digest                        String  @unique
+  channel_digest                String
+  current_address               String
+  owner                         String
+  channel_event_id              String
+  channel_owner                 String
+  license_id                    String  
+  channel_pool_id               String
+  price_token_mist              String
+  payment_token_type            String
+  channel_oracle_id             String
+  channel_package_id            String
+  interval_id                   String
+  type                          String
+  buy_protocol_fee              String?
+  buy_subject_fee               String?
+  sell_protocol_fee             String?
+  sell_subject_fee              String?
+  coefficient                   String
+  timestamp_ms                  String
+  status                        String    @default("ACTIVE")
+	created_at                    DateTime  @default(now())
+  updated_at                    DateTime  @updatedAt
 }
 
 model contacts {
@@ -263,20 +269,20 @@ model campaigns {
   cta_description                     String?
   cta_button                          String?
   destination_url                     String?
-  budget                              Int
-  budget_sui                          Int
+  budget_usd                          String
+  budget_token_mist                   String
+  price_token_mist                    String
+  payment_token_type                  String
   number_of_target_referees           Int
   campaign_owner_reward_percentage    Int
   campaign_referral_reward_percentage Int
   campaign_referee_reward_percentage  Int
-  refund_wallet                       String?
   campaign_post_id                    String  
   campaign_id                         String
   campaign_package_id                 String
-  campaign_oracle_object_id           String
-  campaign_fee_object_id              String
-  campaign_secret_object_id           String
-  price_mist                          String
+  campaign_oracle_id                  String
+  campaign_oracle_cap_id              String
+  campaign_fee_id                     String
   status                              String   @default("UNLISTED")
   created_at                          DateTime  @default(now())
   updated_at                          DateTime  @updatedAt
@@ -296,10 +302,8 @@ model campaign_referrals {
   code                                String  @unique
   status                              String   @default("ACTIVE")
   campaign_package_id                 String
-  campaign_oracle_object_id           String
-  campaign_fee_object_id              String
-  campaign_secret_object_id           String
-  price_mist                          String
+  campaign_oracle_id                  String
+  campaign_fee_id                     String
   created_at                          DateTime  @default(now())
   updated_at                          DateTime  @updatedAt
   @@unique(name: "identifier", [referrer_address, campaign_event_id])
@@ -311,18 +315,17 @@ model campaign_claims {
   campaign_id                         String
   campaign_post_id                    String
   campaign_event_id                   String
-  total_amount                        Int
+  total_amount_token_mist             String
   referee_address                     String
-  referee_amount                      Int
+  referee_amount_token_mist           String
   referral_address                    String
-  referral_amount                     Int
+  referral_amount_token_mist          String
   campaign_owner_address              String
-  campaign_owner_amount               Int 
+  campaign_owner_amount_token_mist    String 
   campaign_package_id                 String
-  campaign_oracle_object_id           String
-  campaign_fee_object_id              String
-  campaign_secret_object_id           String
-  price_mist                          String
+  campaign_oracle_id                  String
+  campaign_fee_id                     String
+  price_token_mist                          String
   status                              String   @default("ACTIVE")
   created_at                          DateTime  @default(now())
   updated_at                          DateTime  @updatedAt
@@ -357,29 +360,51 @@ model campaign_chats {
   @@unique([campaign_event_id, status, multisig_address], name: "address_campaign_status")
 }
 
+model campaign_topups {
+  id                                  String  @id @default(cuid())
+  digest                              String  @unique
+  campaign_id                         String
+  campaign_event_id                   String
+  campaign_oracle_id                  String
+  campaign_package_id                 String
+  coin_metadata_id                    String
+  topup_amount_usd                    String
+  topup_amount_token_mist             String
+  price_token_mist                    String
+  remaining_amount_token_mist         String
+  payment_token_type                  String
+  sender_address                      String
+  current_address                     String
+  timestamp_ms                        String
+  created_at                          DateTime  @default(now())
+  updated_at                          DateTime  @updatedAt
+}
+
 model coins {
-  id                  String  @id @default(cuid())
-  type_name           String  @unique
-  creator             String
-  decimals            Int
-  symbol              String
-  name                String?
-  description         String?
-  icon_url            String?
-  treasury_cap_id     String
-  coins_package_id    String
-  pool_id             String
-  channel_oracle_id   String
-  channel_oracle_cap_id String
-  channel_package_id  String
-  campaign_oracle_id   String
-  campaign_oracle_cap_id String
-  campaign_package_id  String
-  usd_price_mist      String
-  balance             String
-  status              String   @default("ACTIVE")
-	created_at          DateTime  @default(now())
-  updated_at          DateTime  @updatedAt
+  id                         String  @id @default(cuid())
+  digest                     String  
+  type_name                  String  @unique
+  creator                    String
+  decimals                   Int
+  symbol                     String
+  name                       String?
+  description                String?
+  icon_url                   String?
+  treasury_cap_id            String
+  coin_metadata_id           String
+  coins_package_id           String
+  pool_id                    String
+  channel_oracle_id          String
+  channel_oracle_cap_id      String
+  channel_package_id         String
+  campaign_oracle_id         String
+  campaign_oracle_cap_id     String
+  campaign_package_id        String
+  usd_price_mist             String
+  balance                    String
+  status                     String   @default("ACTIVE")
+	created_at                 DateTime  @default(now())
+  updated_at                 DateTime  @updatedAt
 }
 
 

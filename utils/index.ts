@@ -76,3 +76,22 @@ export function convertSUIToSUIMist(sui: number) {
   return Math.round(sui * SUI_MIST)
 }
 
+export function getMultiplier(decimals: number) {
+  return Math.pow(10, decimals)
+}
+
+export function convertTokenMistToToken(tokenMist: number, decimals: number) {
+  return tokenMist / getMultiplier(decimals)
+}
+
+export function convertWith2Decimals(tokenMist: number, decimals: number) {
+  const token = convertTokenMistToToken(tokenMist, decimals)
+  return Math.round(token * 100) / 100
+}
+
+export function convertWith4Decimals(tokenMist: number, decimals: number) {
+  const token = convertTokenMistToToken(tokenMist, decimals)
+  return Math.round(token * 10000) / 10000
+}
+
+

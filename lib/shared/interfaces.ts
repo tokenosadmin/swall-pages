@@ -41,10 +41,9 @@ export const ChannelRequest = object({
   coin_count: string(),
   name: string(),
   description: string(),
-  channelFeeMIST: string(),
-  suiUSDMIST: string(),
   avatar: string(),
-  protocol_destination: string()
+  typeName: string(),
+  paymentTokenMist: string(),
 })
 export type ChannelRequest = Infer<typeof ChannelRequest>
 

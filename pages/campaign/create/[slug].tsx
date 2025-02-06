@@ -15,7 +15,7 @@ import { GetServerSideProps } from "next";
 import CreateCampaignDrawer from "components/create-campaign-drawer";
 import { sui } from "lib/api/shinami";
 import { supported, create, get } from "@github/webauthn-json";
-import { API_HOST, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID, SHARE_HOST, SWALL_CAMPAGIN_PACKAGE_ID, CAMPAIGN_FEE_OBJECT_ID, CAMPAIGN_SECRET_OBJECT_ID } from "lib/api/move";
+import { API_HOST, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID, SHARE_HOST, CAMPAIGN_FEE_OBJECT_ID } from "lib/api/move";
 import { useCampaignMutation } from "lib/hooks/api";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
@@ -24,7 +24,6 @@ import { customAlphabet } from 'nanoid'
 import { createShareKV, fetchPost } from "client";
 import axios from "axios";
 import { truncate } from "utils/truncate";
-import LongPrimaryButton from "~/components/ui/long-primary-button";
 import ShortPrimaryButton from "~/components/ui/short-primary-button";
 import ShortSecondaryButton from "~/components/ui/short-secondary-button";
 import BottomNav from "~/components/nav/BottomNav";
@@ -488,7 +487,6 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     campaign_package_id: SWALL_CHANNEL_PACKAGE_ID,
                     campaign_oracle_object_id: CAMPAIGN_ORACLE_OBJECT_ID,
                     campaign_fee_object_id: CAMPAIGN_FEE_OBJECT_ID,
-                    campaign_secret_object_id: CAMPAIGN_SECRET_OBJECT_ID,
                     price_mist: suiUSDMIST.toString(),
                     created_at: new Date(),
                     updated_at: new Date()
@@ -525,7 +523,6 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     campaign_package_id: SWALL_CHANNEL_PACKAGE_ID,
                     campaign_oracle_object_id: CAMPAIGN_ORACLE_OBJECT_ID,
                     campaign_fee_object_id: CAMPAIGN_FEE_OBJECT_ID,
-                    campaign_secret_object_id: CAMPAIGN_SECRET_OBJECT_ID,
                     price_mist: suiUSDMIST.toString(),
                     created_at: new Date().toISOString(),
                     updated_at: new Date().toISOString()

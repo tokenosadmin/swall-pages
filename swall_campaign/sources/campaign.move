@@ -8,7 +8,6 @@ module swall_campaign::campaign {
     use std::string::{Self, String};
     use sui::clock::{Self, Clock};
     use swall_campaign::campaign_oracle::{Self, CampaignOracle};
-    use swall_campaign::campaign_secret::{Self, CampaignSecret};
     use swall_campaign::protocol::{Self, CampaignProtocolFee};
     use std::type_name::{Self, TypeName};
     use std::ascii::{Self};
@@ -204,7 +203,20 @@ module swall_campaign::campaign {
         sender: address,
     }
 
+    public struct CampaignExtended has copy, drop {
+        campaign_id: ID,
+        old_end_date: u64,
+        new_end_date: u64,
+        timestamp_ms: u64,
+        sender: address,
+    }
 
+    public struct CampaignEnded has copy, drop {
+        campaign_id: ID,
+        timestamp_ms: u64,
+        sender: address,
+    }
+    
     public struct CAMPAIGN has drop {}
 
     fun init(otw: CAMPAIGN, ctx: &mut TxContext) {
@@ -720,11 +732,35 @@ module swall_campaign::campaign {
     }
 
     public entry fun extend_campaign<T>(
+        _: &CampaignPost,
         campaign: &mut Campaign<T>,
         new_end_date: u64,
+        clock: &Clock,
+        ctx: &mut TxContext,
     ) {
         assert!(new_end_date > campaign.campaign_end_date, INVALID_END_DATE);
         campaign.campaign_end_date = new_end_date;  
+        event::emit(CampaignExtended {
+            campaign_id: object::uid_to_inner(&campaign.id),
+            old_end_date: campaign.campaign_end_date,
+            new_end_date: new_end_date,
+            timestamp_ms: clock::timestamp_ms(clock),
+            sender: sender(ctx)
+        });
+    }
+
+    public entry fun end_campaign<T>(
+        _: &CampaignPost,
+        campaign: &mut Campaign<T>,
+        clock: &Clock,
+        ctx: &mut TxContext,
+    ) {
+        campaign.campaign_end_date = clock::timestamp_ms(clock);
+        event::emit(CampaignEnded {
+            campaign_id: object::uid_to_inner(&campaign.id),
+            timestamp_ms: clock::timestamp_ms(clock),
+            sender: sender(ctx),
+        });
     }
 
     public fun update_top_ups<T>(campaign: &mut Campaign<T>, token_mist_value_per_claim: u64) {
@@ -778,7 +814,7 @@ module swall_campaign::campaign {
         str
     }   
 
-     #[test_only]
+    #[test_only]
     public fun init_for_testing(otw: CAMPAIGN, ctx: &mut TxContext) {
         init(otw, ctx);
     }

@@ -48,6 +48,11 @@ if (!process.env.NEXT_PUBLIC_CHANNEL_ORACLE_OBJECT_ID) {
   console.warn("Warning: CHANNEL_ORACLE_OBJECT_ID is not set");
 }
 
+export const CHANNEL_ORACLE_CAP_OBJECT_ID = process.env.NEXT_PUBLIC_CHANNEL_ORACLE_CAP_OBJECT_ID || '';
+if (!process.env.NEXT_PUBLIC_CHANNEL_ORACLE_CAP_OBJECT_ID) {
+  console.warn("Warning: CHANNEL_ORACLE_CAP_OBJECT_ID is not set");
+}
+
 export const API_HOST = process.env.NEXT_PUBLIC_API_HOST || '';
 if (!process.env.NEXT_PUBLIC_API_HOST) {
   console.warn("Warning: API_HOST is not set");
@@ -58,15 +63,10 @@ if (!process.env.NEXT_PUBLIC_SHARE_HOST) {
   console.warn("Warning: SHARE_HOST is not set");
 }
 
-// export const SWALL_ORACLE_PACKAGE_ID = process.env.NEXT_PUBLIC_SWALL_ORACLE_PACKAGE_ID || '';
-// if (!process.env.NEXT_PUBLIC_SWALL_ORACLE_PACKAGE_ID) {
-//   console.warn("Warning: SWALL_ORACLE_PACKAGE_ID is not set");
-// }
-
-// export const CHANNEL_ORACLE_OBJECT_ID = process.env.NEXT_PUBLIC_CHANNEL_ORACLE_OBJECT_ID || '';
-// if (!process.env.NEXT_PUBLIC_CHANNEL_ORACLE_OBJECT_ID) {
-//   console.warn("Warning: CHANNEL_ORACLE_OBJECT_ID is not set");
-// }
+export const SWALL_COINS_PACKAGE_ID = process.env.NEXT_PUBLIC_SWALL_COINS_PACKAGE_ID || '';
+if (!process.env.NEXT_PUBLIC_SWALL_COINS_PACKAGE_ID) {
+  console.warn("Warning: SWALL_COINS_PACKAGE_ID is not set");
+}
 
 export const SWALL_CAMPAGIN_PACKAGE_ID = process.env.NEXT_PUBLIC_SWALL_CAMPAGIN_PACKAGE_ID || '';
 if (!process.env.NEXT_PUBLIC_SWALL_CAMPAGIN_PACKAGE_ID) {
@@ -83,10 +83,10 @@ if (!process.env.NEXT_PUBLIC_CAMPAIGN_FEE_OBJECT_ID) {
   console.warn("Warning: CAMPAIGN_FEE_OBJECT_ID is not set");
 }
 
-export const CAMPAIGN_SECRET_OBJECT_ID = process.env.NEXT_PUBLIC_CAMPAIGN_SECRET_OBJECT_ID || '';
-if (!process.env.NEXT_PUBLIC_CAMPAIGN_SECRET_OBJECT_ID) {
-  console.warn("Warning: CAMPAIGN_SECRET_OBJECT_ID is not set");
-}
+// export const CAMPAIGN_SECRET_OBJECT_ID = process.env.NEXT_PUBLIC_CAMPAIGN_SECRET_OBJECT_ID || '';
+// if (!process.env.NEXT_PUBLIC_CAMPAIGN_SECRET_OBJECT_ID) {
+//   console.warn("Warning: CAMPAIGN_SECRET_OBJECT_ID is not set");
+// }
 
 export const RPID = process.env.NEXT_PUBLIC_RPID || '';
 if (!process.env.NEXT_PUBLIC_RPID) {

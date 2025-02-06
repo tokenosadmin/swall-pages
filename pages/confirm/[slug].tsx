@@ -151,7 +151,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                 </div>
             </div>
             {error && <div className="text-center text-red-500 text-sm font-normal font-default mt-2 px-2">{error}</div>}
-            <div className="w-full px-5 my-4">
+            <div className="w-full my-4 flex justify-center">
                 {isCreating ? (
                     <LongPrimaryButtonLoading />
                 ) : (

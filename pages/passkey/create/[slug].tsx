@@ -209,7 +209,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, newPasskey, exi
                     </div>
                 </div>
             </div>
-            <div className="w-full px-5 my-4">
+            <div className="w-full my-4 flex justify-center">
                 {isCreating ? (
                 //     <button className="bg-sky py-2.5 rounded-lg flex justify-center hover:bg-sky/80 w-full">
                 //     <span className="text-white text-base text-center font-bold font-default"> <LoadingDots /></span>
