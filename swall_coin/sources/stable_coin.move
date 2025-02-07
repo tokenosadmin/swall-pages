@@ -14,10 +14,10 @@ use sui::coin::{Self, Coin};
 #[allow(unused_const)]
 const MIST_PER_STABLE: u64 = 1_000_000;
 
-/// The total supply of Sui denominated in whole Sui tokens (10 Billion)
+// The total supply of Sui denominated in whole Sui tokens (10 Billion)
 //const TOTAL_SUPPLY_STABLE: u64 = 10_000_000_000;
 
-/// The total supply of Sui denominated in Mist (10 Billion * 10^9)
+// The total supply of Sui denominated in Mist (10 Billion * 10^9)
 //const TOTAL_SUPPLY_MIST: u64 = 10_000_000_000_000_000_000;
 #[allow(lint(self_transfer))]
 fun init(witness: STABLE_COIN, ctx: &mut TxContext) {

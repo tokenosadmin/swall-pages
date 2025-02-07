@@ -36,7 +36,6 @@ module swall_campaign::swall_campaign_tests {
             );
             campaign_oracle::fetch_campaign_oracle(ts::ctx(&mut ts));
             protocol::create_campaign_protocol_fee(ts::ctx(&mut ts));
-            campaign_secret::create_campaign_secret(ts::ctx(&mut ts));
         };
         {
             ts::next_tx(&mut ts, ADMIN);
@@ -44,7 +43,6 @@ module swall_campaign::swall_campaign_tests {
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
             let campaign_oracle: CampaignOracle = ts::take_shared(&ts);
             let campaign_protocol_fee: CampaignProtocolFee = ts::take_shared(&ts);
-            let campaign_secret: CampaignSecret = ts::take_shared(&ts);
             campaign::create_campaign(
                 b"test",
                 b"test",
@@ -71,7 +69,6 @@ module swall_campaign::swall_campaign_tests {
             clock::destroy_for_testing(clock);
             ts::return_shared<CampaignOracle>(campaign_oracle);
             ts::return_shared<CampaignProtocolFee>(campaign_protocol_fee);
-            ts::return_shared<CampaignSecret>(campaign_secret);
             //coin::burn_for_testing(coin);
         };
         {
@@ -84,7 +81,6 @@ module swall_campaign::swall_campaign_tests {
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
             let campaign_oracle: CampaignOracle = ts::take_shared(&ts);
             let campaign_protocol_fee: CampaignProtocolFee = ts::take_shared(&ts);
-            let campaign_secret: CampaignSecret = ts::take_shared(&ts);
             campaign::create_campaign(
                 b"test",
                 b"test",
@@ -111,17 +107,14 @@ module swall_campaign::swall_campaign_tests {
             clock::destroy_for_testing(clock);
             ts::return_shared<CampaignOracle>(campaign_oracle);
             ts::return_shared<CampaignProtocolFee>(campaign_protocol_fee);
-            ts::return_shared<CampaignSecret>(campaign_secret);
             //coin::burn_for_testing(coin);
         };
         {
             ts::next_tx(&mut ts, ADMIN);
             let mut campaign: Campaign = ts::take_shared(&ts);
-            let campaign_secret: CampaignSecret = ts::take_shared(&ts);
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
             campaign::claim(b"test", ADMIN, &mut campaign, &campaign_secret, &clock, ts::ctx(&mut ts));
             ts::return_shared<Campaign>(campaign);
-            ts::return_shared<CampaignSecret>(campaign_secret);
             clock::destroy_for_testing(clock);
         };
         

@@ -13,12 +13,16 @@ import { ApiError, withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
 import { get } from "@github/webauthn-json";
 import { sui } from "lib/api/shinami";
-import { CHANNEL_CREATE_ROUTE, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE,
+import { CHANNEL_CREATE_ROUTE, HOLD_TERM_FEE_PERCENT, HOLD_TERM_TIME, HOLD_TIGHT_TERM_FEE_PERCENT, LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE,
      LICENSE_REMOVEKV_API_ROUTE,
      LICENSE_SELL_MUTATEDB_API_ROUTE, LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, 
+     LONG_TERM_FEE_PERCENT, 
+     LONG_TERM_TIME, 
+     SHORT_TERM_FEE_PERCENT, 
+     SHORT_TERM_TIME, 
      SUI_MIST, WALLET_HOME_ROUTE, WALLET_WITHDRAW_ROUTE } from "const";
 import { fetchPost, getChannelKV, getLicenseKV, getProfileKV } from "client";
-import { API_HOST, RPID, CAMPAIGN_ORACLE_OBJECT_ID } from "lib/api/move";
+import { API_HOST, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_COINS_PACKAGE_ID } from "lib/api/move";
 import BottomNav from "components/nav/BottomNav";
 import { FaArrowLeft } from "react-icons/fa";
 import WalletChannelList from "components/wallet-channel-list";
@@ -100,39 +104,70 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
     const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [channel, setChannel] = useState<any>(null)
     const [fiatBalance, setFiatBalance] = useState(0)
+    const [decimals, setDecimals] = useState<number>(0)
+    const [coinName, setCoinName] = useState<string>("")
+    const [sellProtocolFee, setSellProtocolFee] = useState<number>(0)
+    const [sellSubjectFee, setSellSubjectFee] = useState<number>(0)
+    const [paymentTokenMist, setPaymentTokenMist] = useState<number>(0)
+    const [toBeSoldPriceUSDMist, setToBeSoldPriceUSDMist] = useState<number>(0)
+    const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN}`)
 
     useEffect(() => {
         const getPrice = async () => {
-            // let API_HOST2 = 'https://api.binance.com'
-            // axios
-            //     .get(`${API_HOST2}/api/v3/ticker/price?symbol=SUIUSDT`)
-            //     .then((res) => {
-            //         if (res.data) {
-            //             //let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
-            //             //console.log(pr[0].price)
-            //             setPrice(res.data.price)
-            //         }
-            //     // setPrice(res.data)
-            //     })
-            //     .catch((err) => console.log(err))
-
-            let suiUsePriceData: any= await sui.getObject({
-                id: CAMPAIGN_ORACLE_OBJECT_ID,
-                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+            let channelPool: any = await sui.getObject({
+                id: channel?.channel_pool_id,
+                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
             })
-            console.log(suiUsePriceData.data?.content?.fields.price)
-            let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
-            setSuiUSDMIST(suiUSDMIST)
-            
-            let balance = await sui.getBalance({owner: myProfile.multisig_address})
-            if (balance) {
-                //console.log('balance', balance.totalBalance)
-                setBalance(Number(balance.totalBalance))
+            let coinType = channelPool.data?.content?.fields?.payment_token_type
+            //console.log('coinType', coinType)
+            setCoinType(`0x${coinType}`)
+            let coinData = await fetchPost("/api/coin/getkv", {
+                typeName: `0x${coinType}`
+            })
+            if (!coinData) {
+                throw new Error('Coin data not found')
             }
-            setFiatBalance(Number(convertSUIMistToUSD(Number(balance.totalBalance), suiUSDMIST)))
+
+            setDecimals(coinData.decimals)
+            setCoinName(coinData.name)
+            let sellProtocolFee = channelPool.data?.content?.fields?.param.fields.sell_protocol_fee
+            console.log('sellProtocolFee', sellProtocolFee)
+            setSellProtocolFee(sellProtocolFee)
+            getSellSubjectFee()
+
+            // let suiUsePriceData: any= await sui.getObject({
+            //     id: CAMPAIGN_ORACLE_OBJECT_ID,
+            //     options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+            // })
+            // console.log(suiUsePriceData.data?.content?.fields.price)
+            // let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
+            // setSuiUSDMIST(suiUSDMIST)
+            
+            // let balance = await sui.getBalance({owner: myProfile.multisig_address})
+            // if (balance) {
+            //     //console.log('balance', balance.totalBalance)
+            //     setBalance(Number(balance.totalBalance))
+            // }
+            // setFiatBalance(Number(convertSUIMistToUSD(Number(balance.totalBalance), suiUSDMIST)))
         }
         getPrice()
     }, [balance])
+
+    const getSellSubjectFee = async () => {
+        const currentTimestamp = Date.now();
+        const timeDifference = currentTimestamp - licenseSelected.timestamp_ms;
+        //console.log(timeDifference)
+        //const timeDifference = 864000001
+        if (timeDifference < SHORT_TERM_TIME) {
+            setSellSubjectFee(SHORT_TERM_FEE_PERCENT)
+        } else if (timeDifference < LONG_TERM_TIME) {
+            setSellSubjectFee(LONG_TERM_FEE_PERCENT)
+        } else if (timeDifference < HOLD_TERM_TIME) {
+            setSellSubjectFee(HOLD_TERM_FEE_PERCENT)
+        } else {
+            setSellSubjectFee(HOLD_TIGHT_TERM_FEE_PERCENT)
+        }
+    }
 
     useEffect(() => {
         if (licenseSelected) { 
@@ -167,7 +202,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
         }
     }
 
-    const handleSellConfirm = async (suiPrice: number) => {
+    const handleSellConfirm = async () => {
         setError("");
         const credential = await get({
             publicKey: {
@@ -192,7 +227,9 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                 channel_fee_object_id: channel.channel_fee_id,
                 channel_interval_object_id: channel.interval_id,
                 channel_pool_id: channel.channel_pool_id,
+                typeName: coinType,
                 keyPair: localSession.ephemeralKeyPair,
+
             })
             if (error) {
                 setError(error)
@@ -220,14 +257,17 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                 channel_event_id: channel.event_id,
                 license_id: licenseSoldData.license_id,
                 channel_pool_id: licenseSoldData.channel_pool_id,
-                price: licenseSoldData.price,
+                price_token_mist: licenseSoldData.price_mist,
+                payment_token_type: coinType,
+                channel_oracle_id: channel.oracle_id,
+                channel_package_id: channel.package_id,
+                interval_id: channel.interval_id,
                 sell_protocol_fee: licenseSoldData.sell_protocol_fee,
                 sell_subject_fee: licenseSoldData.sell_subject_fee,
                 coefficient: licenseSoldData.coefficient,
                 timestamp_ms: licenseSoldData.timestamp_ms,
                 type: LICENSE_TRANSACTION_TYPE.SELL,
-                package_id: channel.package_id,
-                interval_id: channel.interval_id,
+
                 updated_at: new Date(),
                 status: LICENSE_STATUS.ACTIVE
             }
@@ -249,7 +289,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
             console.log(licenseTotal)
             let channelReq = {
                 licenseSUIPrice: licenseSoldData.price as number / SUI_MIST,
-                licenseUSDPrice: licenseSoldData.price as number / SUI_MIST * suiPrice,
+                licenseUSDPrice: licenseSoldData.price_mist,
                 channel: channel.event_id
             }
 
@@ -260,7 +300,14 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
             const { message } = await verifyRes.json();
             setError(message);
         }
-        
+    }
+
+    const onPaymentTokenMistChange = (value: number) => {
+        setPaymentTokenMist(value)
+    }
+
+    const onToBeSoldPriceUSDMistChange = (value: number) => {
+        setToBeSoldPriceUSDMist(value)
     }
 
     const handleLicenseSelect = (license: any) => {
@@ -383,6 +430,13 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                         onClose={() => setSellOpen(false)}
                         onConfirm={handleSellConfirm}
                         initialCountdown={10}
+                        coinType={coinType}
+                        decimals={decimals}
+                        coinName={coinName}
+                        sellProtocolFee={sellProtocolFee}
+                        sellSubjectFee={sellSubjectFee}
+                        onPaymentTokenMistChange={onPaymentTokenMistChange}
+                        onToBeSoldPriceUSDMistChange={onToBeSoldPriceUSDMistChange}
                     />
                     
                 </div>

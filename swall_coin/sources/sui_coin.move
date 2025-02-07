@@ -12,7 +12,7 @@ public struct SUI_COIN has drop {}
 /// 10^-9 of a Sui token
 const MIST_PER_SUI: u64 = 1_000_000_000;
 
-/// The total supply of Sui denominated in Mist (10 Billion * 10^9)
+// The total supply of Sui denominated in Mist (10 Billion * 10^9)
 //const TOTAL_SUPPLY_MIST: u64 = 10_000_000_000_000_000_000;
 
 fun init(witness: SUI_COIN, ctx: &mut TxContext) {

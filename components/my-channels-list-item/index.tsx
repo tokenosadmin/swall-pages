@@ -1,6 +1,6 @@
 
 import axios from "axios";
-import { CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
+import { CHANNEL_DETAILS_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { FaBookmark, FaRegBookmark } from "react-icons/fa";
@@ -49,7 +49,7 @@ export default function MyChannelsListItem({channel, myAddress}: {channel: any, 
     }, [channel]);
 
     return (
-        <div onClick={() => router.push(`${POST_CHANNEL_ROUTE}/${channel.channel_event_id}/${channel.owner}`)} key={channel.id} className="flex shadow-md mt-2 px-2 py-2 gap-x-2">
+        <div onClick={() => router.push(`${CHANNEL_DETAILS_ROUTE}/${channel.channel_event_id}/${channel.owner}/${myAddress}`)} key={channel.id} className="flex shadow-md mt-2 px-2 py-2 gap-x-2">
             <img src={channel.banner} className="w-36 h-24 rounded-xl"></img>
             <div className="flex flex-col w-full">
                 <div className="flex justify-between items-center">

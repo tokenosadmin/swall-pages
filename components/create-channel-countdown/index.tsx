@@ -41,7 +41,7 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
     const [paymentTokenMist, setPaymentTokenMist] = useState<number>(0)
     const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN`)
     const [coinName, setCoinName] = useState<string>("")
-    const [value, setValue] = useState<string>("")
+    const [value, setValue] = useState<string>("sui_coin")
 
     
      //let paymentTokenMist = 0
@@ -51,15 +51,7 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
     // }
 
     const getData = async () => {
-        // let suiUsePriceData: any= await sui.getObject({
-        //     id: CHANNEL_ORACLE_OBJECT_ID,
-        //     options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-        // })
-        // console.log(suiUsePriceData.data?.content?.fields.price)
-        // let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
-        // setPrice(suiUSDMIST / SUI_MIST)
-       //let sui_coin_type = `${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN`
-       console.log('coinType', coinType)
+        console.log('coinType', coinType)
         let coinData = await fetchPost("/api/coin/getkv", {
             typeName: coinType
         })
@@ -83,14 +75,6 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
         console.log('paymentTokenMistValue', paymentTokenMistValue)
         setPaymentTokenMist(paymentTokenMistValue)
         onPaymentTokenMistChange(paymentTokenMistValue)
-
-        // let balance = await sui.getBalance({owner: myAddress, coinType: coinType})
-        // console.log('required balance', paymentTokenMist)
-        // if (parseInt(balance.totalBalance) < paymentTokenMist) {
-        //     console.log('in balance', balance.totalBalance)
-        //     setInbalance(true)
-        //     return 
-        // }
     }
 
     useEffect(() => {

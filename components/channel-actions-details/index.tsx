@@ -41,12 +41,44 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
     const [challenge, setChallenge] = useState("");
     const [joinOpen, setJoinOpen] = useState(false)
     const [exitOpen, setExitOpen] = useState(false)
-    const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState<number>(0)
+   // const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState<number>(0)
     const [decimals, setDecimals] = useState<number>(0)
+    const [coinName, setCoinName] = useState<string>("")
+    const [buyProtocolFee, setBuyProtocolFee] = useState<number>(0)
+    const [buySubjectFee, setBuySubjectFee] = useState<number>(0)
     const [paymentTokenMist, setPaymentTokenMist] = useState<number>(0)
     const [toBeBoughtPriceUSDMist, setToBeBoughtPriceUSDMist] = useState<number>(0)
-    const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN`)
+    const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN}`)
     const {mutateAsync: buyLicense, isPending: isBuying } = useLicenseBuyMutation(setError)
+
+    //let coinType = `${SWALL_COINS_PACKAGE_ID}::${coinValue}::${coinValue.toUpperCase()}`
+
+    useEffect(() => {
+        const getData = async () => {
+            let channelPool: any = await sui.getObject({
+                id: channel?.channel_pool_id,
+                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
+            })
+            let coinType = channelPool.data?.content?.fields?.payment_token_type
+            //console.log('coinType', coinType)
+            setCoinType(`0x${coinType}`)
+            let coinData = await fetchPost("/api/coin/getkv", {
+                typeName: `0x${coinType}`
+            })
+            if (!coinData) {
+                throw new Error('Coin data not found')
+            }
+            setDecimals(coinData.decimals)
+            setCoinName(coinData.name)
+            let buyProtocolFee = channelPool.data?.content?.fields?.param.fields.buy_protocol_fee
+           // console.log('buyProtocolFee', buyProtocolFee)
+            setBuyProtocolFee(buyProtocolFee)
+            let buySubjectFee = channelPool.data?.content?.fields?.param.fields.buy_subject_fee
+           // console.log('buySubjectFee', buySubjectFee)
+            setBuySubjectFee(buySubjectFee)
+        }
+        getData()
+    }, [coinType, channel])
 
     const onJoinOpenChange = (open: boolean) => {
         setJoinOpen(open)
@@ -60,13 +92,13 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
         setPaymentTokenMist(value)
     }
 
-    const onDecimalsChange = (value: number) => {
-        setDecimals(value)
-    }
+    // const onDecimalsChange = (value: number) => {
+    //     setDecimals(value)
+    // }
 
-    const onCoinTypeChange = (value: string) => {
-        setCoinType(value)
-    }
+    // const onCoinValueChange = (value: string) => {
+    //     setCoinValue(value)
+    // }
 
     const onToBeBoughtPriceUSDMistChange = (value: number) => {
         setToBeBoughtPriceUSDMist(value)
@@ -76,12 +108,12 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
         setInbalance(false)
         let balance = await sui.getBalance({owner: myProfile.multisig_address, coinType: coinType})
         // Get license price from channel pool
-        let channelPool: any = await sui.getObject({
-            id: channel.channel_pool_id,
-            options: {
-                showContent: true
-            }
-        })
+        // let channelPool: any = await sui.getObject({
+        //     id: channel.channel_pool_id,
+        //     options: {
+        //         showContent: true
+        //     }
+        // })
         // console.log(channelPool.data?.content?.fields?.price)
         // let price = channelPool.data?.content?.fields?.price
         console.log('in balance', balance.totalBalance)
@@ -113,11 +145,14 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
             onLoadingChange(true)
             let tx = await buyLicense({
                 multisigAddress: myProfile.multisig_address,
-                channel_package_object_id: channel.package_id,
+                channel_package_object_id: channel.channel_package_id,
                 channel_fee_object_id: channel.channel_fee_id,
                 channel_pool_id: channel.channel_pool_id,
+                channel_oracle_id: channel.channel_oracle_id,
                 coin_count: balance.coinObjectCount.toString(),
-                keyPair: localSession.ephemeralKeyPair
+                keyPair: localSession.ephemeralKeyPair,
+                paymentTokenMist: paymentTokenMist.toString(),
+                typeName: coinType
             })
             // let license = {
             //     channel_event_id: channel.event_id,
@@ -140,14 +175,15 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 channel_owner: channel.owner,
                 license_id: licenseCreatedData.license_id,
                 channel_pool_id: licenseCreatedData.channel_pool_id,
-                price: licenseCreatedData.price,
+                price_token_mist: licenseCreatedData.price_mist,
+                payment_token_type: licenseCreatedData.payment_token_type,
+                channel_oracle_id: channel?.channel_oracle_id,
+                channel_package_id: channel?.channel_package_id,
                 type: LICENSE_TRANSACTION_TYPE.BUY,
                 buy_protocol_fee: licenseCreatedData.buy_protocol_fee,
                 buy_subject_fee: licenseCreatedData.buy_subject_fee,
                 coefficient: licenseCreatedData.coefficient,
                 timestamp_ms: licenseCreatedData.timestamp_ms,
-                package_id: channel.package_id,
-                interval_id: channel.interval_id,
                 created_at: new Date(),
                 updated_at: new Date(),
                 status: LICENSE_STATUS.ACTIVE
@@ -306,12 +342,16 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                                 isOpen={buyConfirm}
                                 channel={channel}
                                 inbalance={inbalance}
+                                onInBalanceChange={setInbalance}
                                 onClose={handleCancelBuy}
                                 onConfirm={handleBuyConfirm}
                                 initialCountdown={10} // Set initial countdown time
                                 onPaymentTokenMistChange={onPaymentTokenMistChange}
-                                onDecimalsChange={onDecimalsChange}
-                                onCoinTypeChange={onCoinTypeChange}
+                                decimals={decimals}
+                                coinName={coinName}
+                                buyProtocolFee={buyProtocolFee}
+                                buySubjectFee={buySubjectFee}
+                                coinType={coinType}
                                 onToBeBoughtPriceUSDMistChange={onToBeBoughtPriceUSDMistChange}
                              />
                         </div>}
@@ -338,12 +378,16 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                             isOpen={buyConfirm}
                             channel={channel}
                             inbalance={inbalance}
+                            onInBalanceChange={setInbalance}
                             onClose={handleCancelBuy}
                             onConfirm={handleBuyConfirm}
                             initialCountdown={10} // Set initial countdown time
                             onPaymentTokenMistChange={onPaymentTokenMistChange}
-                            onDecimalsChange={onDecimalsChange}
-                            onCoinTypeChange={onCoinTypeChange}
+                            coinName={coinName}
+                            coinType={coinType}
+                            buyProtocolFee={buyProtocolFee}
+                            buySubjectFee={buySubjectFee}
+                            decimals={decimals}
                             onToBeBoughtPriceUSDMistChange={onToBeBoughtPriceUSDMistChange}
                         />
                     </div>}

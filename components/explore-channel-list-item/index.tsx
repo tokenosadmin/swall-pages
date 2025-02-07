@@ -49,7 +49,7 @@ export default function ExploreChannelsListItem({channel, myAddress}: {channel: 
     }, [channel]);
 
     return (
-        <div onClick={() => router.push(`${POST_CHANNEL_ROUTE}/${channel.channel_event_id}/${channel.owner}`)} key={channel.id} className="flex shadow-md mt-2 px-2 py-2 gap-x-2">
+        <div onClick={() => router.push(`${CHANNEL_DETAILS_ROUTE}/${channel.channel_event_id}/${channel.owner}/${myAddress}`)} key={channel.id} className="flex shadow-md mt-2 px-2 py-2 gap-x-2">
             <img src={channel.banner} className="w-36 h-24 rounded-xl"></img>
             <div className="flex flex-col w-full">
                 <div className="flex justify-between items-center">

@@ -29,9 +29,15 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
   
     console.log("Preparing create buy tx for zkLogin wallet", multisigAddress);
 
-    let coindata = await sui.getCoins({owner: multisigAddress})
-    // console.log('in buy license api ', JSON.stringify(coindata))
-    // console.log('in buy license api ', JSON.stringify(coindata.data))
+    //let coindata = await sui.getCoins({owner: multisigAddress})
+    
+    let coindata = await sui.getCoins({owner: multisigAddress, coinType: req.body.typeName})
+    console.log('coindata', coindata)
+
+    const coinMetadata = await sui.getCoinMetadata({ coinType: req.body.typeName });
+    if (!coinMetadata) {
+        throw new Error("Coin metadata not found");
+    }
 
     return await buildGaslessTransaction((txb) => {
         txb.setSender(body.multisigAddress)
@@ -49,6 +55,7 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 }
             }
         }
+        const [payment] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [req.body.paymentTokenMist])
         //console.log("txb.setSender", req.body.multisigAddress);
         // Source code for this example Move function:
         // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
@@ -56,10 +63,13 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
             target: `${body.channel_package_object_id}::channel::buy_license`,
             arguments: [
                 txb.object(body.channel_fee_object_id),
-                txb.object(coindata.data[0].coinObjectId),
+                txb.object(coinMetadata.id!),
+                txb.object(body.channel_oracle_id),
+                payment,
                 txb.object(body.channel_pool_id),
                 txb.object('0x6'),
             ],
+            typeArguments: [body.typeName]
         });
     }, {
         sender: body.multisigAddress,
