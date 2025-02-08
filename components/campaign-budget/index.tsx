@@ -1,26 +1,80 @@
 import CampaignFeeStructure from "components/campaign-fee-structure";
-import { TextField } from "@mui/material";
-import Autocomplete from '@mui/material/Autocomplete';
-import { Box } from "@mui/material";
-import { useState } from "react";
-
-const CHANNELS: readonly any[] = [
-    {code: 'FB', label: 'Facebook'},
-    {code: 'IG', label: 'Instagram'},
-    {code: 'TW', label: 'Twitter'},
-    {code: 'LI', label: 'LinkedIn'},
-    {code: 'TI', label: 'TikTok'},
-    {code: 'SC', label: 'Snapchat'},
-    {code: 'YT', label: 'YouTube'},
-]
+import { useEffect, useState } from "react";
+import { SWALL_COINS_PACKAGE_ID } from "~/lib/api/move";
+import { fetchPost } from "~/client";
+import { getMultiplier } from "~/utils";
+import { NETWORK_FEE_PERCENT } from "~/const";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+  } from "~/components/ui/select"
 
 export default function CampaignBudget({budget, onBudgetChange, refereeTarget, onRefereeTargetChange, 
     campaignOwnerReward, onCampaignOwnerRewardChange, referrerReward, onReferrerRewardChange, 
-    }: 
+    onCoinTypeChange, decimals, coinName}
+    : 
     {budget: any, onBudgetChange: (value: string) => void, refereeTarget: any, onRefereeTargetChange: (value: string) => void, 
     campaignOwnerReward: any, onCampaignOwnerRewardChange: (value: string) => void, 
-    referrerReward: any, onReferrerRewardChange: (value: string) => void }) {
+    referrerReward: any, onReferrerRewardChange: (value: string) => void, 
+    onCoinTypeChange: (value: string) => void, 
+    decimals: number, coinName: string}) {
+
+    const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN`)
+    const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState<number>(0)
+    const [value, setValue] = useState<string>('')
     
+    useEffect(() => {
+        const getData = async () => {
+            console.log('coinType', coinType)
+            let coinData = await fetchPost("/api/coin/getkv", {
+                typeName: coinType
+            })
+            console.log('coinData', coinData)
+            if (!coinData) {
+                throw new Error('Coin data not found')
+            }
+            // console.log('in getData', coinData)
+            setTokenUSDPriceMist(coinData.usd_price_mist)
+            // onTokenUSDPriceMistChange(coinData.usd_price_mist)
+    
+           // let TOTAL_FEE_USD = Number(budget) + Number(budget) * NETWORK_FEE_PERCENT / 100
+           // console.log('TOTAL_FEE_USD', TOTAL_FEE_USD)
+            //let multiplier = getMultiplier(decimals)
+            //let paymentTokenMistValue = Math.round(TOTAL_FEE_USD * multiplier * multiplier / coinData.usd_price_mist)
+            //setPaymentTokenMist(paymentTokenMistValue)
+            //onPaymentTokenMistChange(paymentTokenMistValue)
+        }
+        getData()
+    }, [])
+
+    const handleCoinSelect = async (value: string) => {
+        let newCoinType = `${SWALL_COINS_PACKAGE_ID}::${value}::${value.toUpperCase()}`
+        //onInBalanceChange(false)
+        setValue(value)
+        setCoinType(newCoinType)
+        onCoinTypeChange(newCoinType)
+
+        let coinData = await fetchPost("/api/coin/getkv", {
+            typeName: newCoinType
+        })
+        console.log('coinData', coinData)
+        if (!coinData) {
+            throw new Error('Coin data not found')
+        }
+        // console.log('in getData', coinData)
+        setTokenUSDPriceMist(coinData.usd_price_mist)
+
+       // let TOTAL_FEE_USD = Number(budget) + Number(budget) * NETWORK_FEE_PERCENT / 100
+       // console.log('TOTAL_FEE_USD', TOTAL_FEE_USD)
+       // let multiplier = getMultiplier(decimals)
+       // let paymentTokenMistValue = Math.round(TOTAL_FEE_USD * multiplier * multiplier / coinData.usd_price_mist)
+        //setPaymentTokenMist(paymentTokenMistValue)
+       //onPaymentTokenMistChange(paymentTokenMistValue)
+    }
+
 
     const handleBudgetChange = (e: any) => {
        //setBudget(e.target.value);
@@ -68,8 +122,23 @@ export default function CampaignBudget({budget, onBudgetChange, refereeTarget, o
                 className="text-violet-950 text-base font-normal font-default" placeholder='Enter percentage'>
                 </input>
             </div>
+            <div className="mt-2">
+            <div className="text-violet-950 text-sm font-normal font-default">Coin Type<span className='text-red-600'>*</span></div>
+                <Select value={value} defaultValue="sui_coin" onValueChange={(value) => {
+                    handleCoinSelect(value)
+                }}>
+                    <SelectTrigger className="w-[150px] text-violet-950">
+                        <SelectValue placeholder="SUI TEST"/>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="sui_coin">SUI TEST</SelectItem>
+                        <SelectItem value="stable_coin">USD COIN</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
             <CampaignFeeStructure budget={budget} refereeTarget={refereeTarget}
-            campaignOwnerReward={campaignOwnerReward} referrerReward={referrerReward}/>
+            campaignOwnerReward={campaignOwnerReward} referrerReward={referrerReward}
+            decimals={decimals} tokenUSDPriceMist={tokenUSDPriceMist} coinName={coinName}/>
             <div className="flex flex-col gap-y-2 mt-4">
                 <div className="text-violet-950 text-xs font-normal font-default">Note:</div>
                 <div className="text-violet-950 text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>

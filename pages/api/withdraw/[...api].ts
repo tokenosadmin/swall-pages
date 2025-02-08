@@ -33,7 +33,7 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
     console.log("Preparing create buy tx for zkLogin wallet", multisigAddress);
 
 
-    let coindata = await sui.getCoins({owner: multisigAddress})
+    let coindata = await sui.getCoins({owner: multisigAddress, coinType: req.body.typeName})
 
     return await buildGaslessTransaction((txb) => {
        // console.log('in channel mutate buildGaslessTransaction ', body.multisigAddress)

@@ -36,8 +36,6 @@ import IconButton from "~/components/ui/icon-button";
 import ChannelBannerPreview from "~/components/channel-banner-preview";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import BottomNav from "~/components/nav/BottomNav";
-import { getMultiplier } from "~/utils";
-
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -89,7 +87,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 id: CHANNEL_PROTOCOL_FEE_OBJECT_ID,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
-            console.log(channelFeeData.data?.content?.fields.price)
+            //console.log(channelFeeData.data?.content?.fields.price)
             let channelFeeUSD = channelFeeData.data?.content?.fields.price
             setChannelFeeUSD(Number(channelFeeUSD))
         }
@@ -313,7 +311,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 pubkey: myProfile.pubkey,
                 event_id : channelEvent.id || '',
                 current_address: user.wallet,
-                banner:   banner,
+                banner: banner,
                 channel_name: channelName,
                 channel_description: description,
                 website: website,

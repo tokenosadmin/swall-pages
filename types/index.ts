@@ -110,3 +110,10 @@ export type ClaimCreated = {
     amount_claimed: number,
     timestamp_ms: number,
 }
+
+export type TopUpCreated = {
+    id: string,
+    campaign_id: string,
+    top_up_token_mist: number,
+    timestamp_ms: number,
+}

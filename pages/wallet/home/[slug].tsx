@@ -114,26 +114,27 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
 
     useEffect(() => {
         const getPrice = async () => {
-            let channelPool: any = await sui.getObject({
-                id: channel?.channel_pool_id,
-                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
-            })
-            let coinType = channelPool.data?.content?.fields?.payment_token_type
-            //console.log('coinType', coinType)
-            setCoinType(`0x${coinType}`)
-            let coinData = await fetchPost("/api/coin/getkv", {
-                typeName: `0x${coinType}`
-            })
-            if (!coinData) {
-                throw new Error('Coin data not found')
-            }
+           // console.log('in get price', channel?.channel_pool_id)
+            // let channelPool: any = await sui.getObject({
+            //     id: channel?.channel_pool_id,
+            //     options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
+            // })
+            // let coinType = channelPool.data?.content?.fields?.payment_token_type
+            // //console.log('coinType', coinType)
+            // setCoinType(`0x${coinType}`)
+            // let coinData = await fetchPost("/api/coin/getkv", {
+            //     typeName: `0x${coinType}`
+            // })
+            // if (!coinData) {
+            //     throw new Error('Coin data not found')
+            // }
 
-            setDecimals(coinData.decimals)
-            setCoinName(coinData.name)
-            let sellProtocolFee = channelPool.data?.content?.fields?.param.fields.sell_protocol_fee
-            console.log('sellProtocolFee', sellProtocolFee)
-            setSellProtocolFee(sellProtocolFee)
-            getSellSubjectFee()
+            // setDecimals(coinData.decimals)
+            // setCoinName(coinData.name)
+            // let sellProtocolFee = channelPool.data?.content?.fields?.param.fields.sell_protocol_fee
+            // console.log('sellProtocolFee', sellProtocolFee)
+            // setSellProtocolFee(sellProtocolFee)
+            // getSellSubjectFee()
 
             // let suiUsePriceData: any= await sui.getObject({
             //     id: CAMPAIGN_ORACLE_OBJECT_ID,
@@ -151,7 +152,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
             // setFiatBalance(Number(convertSUIMistToUSD(Number(balance.totalBalance), suiUSDMIST)))
         }
         getPrice()
-    }, [balance])
+    }, [channel])
 
     const getSellSubjectFee = async () => {
         const currentTimestamp = Date.now();

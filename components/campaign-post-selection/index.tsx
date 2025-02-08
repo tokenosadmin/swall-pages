@@ -152,7 +152,7 @@ export default function CampaignPostSelection({post, onPostChange, channel, onCh
 
     const handleCreatePost = () => {
         console.log('in handleCreatePost')
-        window.location.replace(`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${channel?.owner}`)
+        window.location.replace(`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${channel?.owner}/${myAddress}`)
     }
 
     return (

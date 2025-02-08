@@ -24,7 +24,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let campaign_post_referral = slug[2]
     let myAddress = slug[3]
     let campaign = await getCampaignKV(campaign_post_owner, campaign_post_id)
-    //console.log('campaign', campaign)
     if (!campaign) {
         return { 
             redirect: {

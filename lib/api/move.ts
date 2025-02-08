@@ -83,6 +83,11 @@ if (!process.env.NEXT_PUBLIC_CAMPAIGN_FEE_OBJECT_ID) {
   console.warn("Warning: CAMPAIGN_FEE_OBJECT_ID is not set");
 }
 
+export const CAMPAIGN_ORACLE_CAP_OBJECT_ID = process.env.NEXT_PUBLIC_CAMPAIGN_ORACLE_CAP_OBJECT_ID || '';
+if (!process.env.NEXT_PUBLIC_CAMPAIGN_ORACLE_CAP_OBJECT_ID) {
+  console.warn("Warning: CAMPAIGN_ORACLE_CAP_OBJECT_ID is not set");
+}
+
 // export const CAMPAIGN_SECRET_OBJECT_ID = process.env.NEXT_PUBLIC_CAMPAIGN_SECRET_OBJECT_ID || '';
 // if (!process.env.NEXT_PUBLIC_CAMPAIGN_SECRET_OBJECT_ID) {
 //   console.warn("Warning: CAMPAIGN_SECRET_OBJECT_ID is not set");

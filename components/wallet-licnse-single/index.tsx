@@ -5,6 +5,7 @@ import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, SUI_MIST } from "const";
 import { sui } from "lib/api/shinami";
 import { useEffect, useState } from "react";
 import { truncate, truncateMiddle } from "utils/truncate";
+import { SWALL_COINS_PACKAGE_ID } from "~/lib/api/move";
 
 
 export default function WalletLicenseSingle({ licenseSelected, licenseToBeSold, onLicenseChange, price }
@@ -12,6 +13,10 @@ export default function WalletLicenseSingle({ licenseSelected, licenseToBeSold, 
 
     const [channel, setChannel] = useState<any>(null)
     const [currentPrice, setCurrentPrice] = useState(0)
+    const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN}`)
+    const [decimals, setDecimals] = useState(0)
+    const [coinName, setCoinName] = useState('')
+    const [sellProtocolFee, setSellProtocolFee] = useState(0)
     
     useEffect(() => {
         //console.log('license to be sold ' + JSON.stringify(licenseToBeSold))
@@ -21,6 +26,22 @@ export default function WalletLicenseSingle({ licenseSelected, licenseToBeSold, 
                     id: channel.channel_pool_id,
                     options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
                 })
+                let coinType = channelPool.data?.content?.fields?.payment_token_type
+                //console.log('coinType', coinType)
+                setCoinType(`0x${coinType}`)
+                let coinData = await fetchPost("/api/coin/getkv", {
+                    typeName: `0x${coinType}`
+                })
+                if (!coinData) {
+                    throw new Error('Coin data not found')
+                }
+    
+                setDecimals(coinData.decimals)
+                setCoinName(coinData.name)
+                let sellProtocolFee = channelPool.data?.content?.fields?.param.fields.sell_protocol_fee
+                console.log('sellProtocolFee', sellProtocolFee)
+                setSellProtocolFee(sellProtocolFee)
+                //getSellSubjectFee()
                 //console.log('channel pool ' + JSON.stringify(channelPool.data?.content?.fields?.price))
                 setCurrentPrice(channelPool.data?.content?.fields?.price)
             }

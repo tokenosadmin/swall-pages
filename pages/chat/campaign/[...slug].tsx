@@ -30,10 +30,10 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 }
 
 
-export default withZkLoginSessionRequired(
-    ({session, campaign, myAddress, myProfile } : {session: any, campaign: any, myAddress: any, myProfile: any }) => {
 
-        const { user } = session
+export default function CampaignChatPage({campaign, myAddress, myProfile } 
+    : {campaign: any, myAddress: any, myProfile: any }) {
+
         const [loading, setLoading] = useState<boolean>(true)
         const [channel, setChannel] = useState<any>(null)
         const [post, setPost] = useState<any>(null)
@@ -62,16 +62,8 @@ export default withZkLoginSessionRequired(
             }
             getData()
             setLoading(false)
-        }, [user.wallet])
+        }, [campaign])
 
-        // useEffect(() => {
-        //     const getMyProfile = async () => {
-        //         let myAddress = await getMultisigKV(user.wallet)
-        //         let profile = await getProfileKV(myAddress)
-        //         setMyProfile(profile)
-        //     }
-        //     getMyProfile()
-        // }, [user.wallet])
 
         useEffect(() => {
             const calculateCountdown = () => {
@@ -137,4 +129,3 @@ export default withZkLoginSessionRequired(
             </div>
         )
     }
-)

@@ -187,23 +187,6 @@ const ChannelBannerPreview = ({
                         className="flex-1 overflow-y-auto"
                     >
                         <div className="p-4 space-y-4">
-                            {/* Preview with fixed size */}
-                            {/* {imagePreviewUrl && (
-                                <div className="bg-white">
-                                    <div className="flex justify-center items-center mb-4"> 
-                                        <img 
-                                            src={imagePreviewUrl} 
-                                            ref={imageRef} 
-                                            alt="channel banner preview" 
-                                            className="w-[390px] h-[195px] object-cover"
-                                            style={{
-                                                objectPosition: `${position.x}% ${position.y}%`
-                                            }}
-                                        />
-                                    </div>
-                                </div>
-                            )} */}
-
                             {/* Large preview for setting focus point */}
                             {imagePreviewUrl && (
                                 <div className="relative w-full">

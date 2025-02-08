@@ -16,7 +16,7 @@ const ChannelChatMessagesList = ( {myProfile, channel} : {myProfile: any, channe
             if (communityMessages.length === 0) {
                 setNoMessages(true);
             }
-        }, 120000); // 2 minutes in milliseconds
+        }, 3000); // 2 minutes in milliseconds
         return () => clearTimeout(timer);
     }, [communityMessages])
 

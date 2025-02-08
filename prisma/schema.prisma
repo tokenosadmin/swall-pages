@@ -325,7 +325,7 @@ model campaign_claims {
   campaign_package_id                 String
   campaign_oracle_id                  String
   campaign_fee_id                     String
-  price_token_mist                          String
+  price_token_mist                    String
   status                              String   @default("ACTIVE")
   created_at                          DateTime  @default(now())
   updated_at                          DateTime  @updatedAt

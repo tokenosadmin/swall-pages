@@ -16,11 +16,8 @@ export default async function handler(req: any, res: any) {
       code,
       status,
       campaign_package_id,
-      campaign_oracle_object_id,
-      campaign_fee_object_id,
-      campaign_secret_object_id,
-      price_mist,
-      created_at,
+      campaign_oracle_id,
+      campaign_fee_id,
       updated_at
     } = req.body;
 
@@ -47,11 +44,8 @@ export default async function handler(req: any, res: any) {
           code,
           status,
           campaign_package_id,
-          campaign_oracle_object_id,
-          campaign_fee_object_id,
-          campaign_secret_object_id,
-          price_mist,
-          created_at,
+          campaign_oracle_id,
+          campaign_fee_id,
           updated_at
         },
         create: {
@@ -67,11 +61,8 @@ export default async function handler(req: any, res: any) {
           code,
           status,
           campaign_package_id,
-          campaign_oracle_object_id,
-          campaign_fee_object_id,
-          campaign_secret_object_id,
-          price_mist,
-          created_at,
+          campaign_oracle_id,
+          campaign_fee_id,
           updated_at     
         },
       });

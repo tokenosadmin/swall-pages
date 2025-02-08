@@ -11,7 +11,7 @@ import {
 import { mask, validate } from "superstruct";
 import {  CampaignRequest, CampaignResponse } from "lib/shared/interfaces";
 import { NETWORK_FEE_PERCENT, SUI_MIST } from "const";
-import { CampaignCreated, ReferralCreated } from "types";
+import { CampaignCreated, ReferralCreated, TopUpCreated } from "types";
 import moment from "moment";
 
 
@@ -19,18 +19,14 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
     const [error, body] = validate(req.body, CampaignRequest);
     if (error) throw new InvalidRequest(error.message);
 
-    //let myAddress = req.body.myAddress
-  
-    console.log("Preparing create buy tx for zkLogin wallet", body.multisigAddress);
+    console.log("Preparing create campaign tx for zkLogin wallet", body.multisigAddress);
 
-    let budgetSUIMIST = Number(body.budget) * SUI_MIST * SUI_MIST / Number(req.body.suiUSDMIST)
-    //console.log("budgetSUIMIST", budgetSUIMIST)
-    let networkFeeMIST = budgetSUIMIST * NETWORK_FEE_PERCENT / 100
-   // console.log("networkFeeMIST", networkFeeMIST)
-
-    let totalFeeMIST = budgetSUIMIST + networkFeeMIST
-   // console.log("totalFeeMIST", totalFeeMIST)
-    let coindata = await sui.getCoins({owner: body.multisigAddress})
+    const coinMetadata = await sui.getCoinMetadata({ coinType: req.body.typeName });
+    if (!coinMetadata) {
+        throw new Error("Coin metadata not found");
+    }
+    console.log('type name', req.body.typeName)
+    let coindata = await sui.getCoins({owner: body.multisigAddress, coinType: req.body.typeName})
     //console.log("coindata", coindata)
     return await buildGaslessTransaction((txb) => {
         console.log('in channel mutate buildGaslessTransaction ', body.multisigAddress)
@@ -46,10 +42,10 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 i = i + 1;   
             }
         }
-        let amount = Math.floor(totalFeeMIST)
-        console.log("amount", amount)
-        console.log("CAMPAIGN_FEE_OBJECT_ID", CAMPAIGN_FEE_OBJECT_ID)
-        const [payment] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [amount])
+        // let amount = Math.floor(totalFeeMIST)
+        // console.log("amount", amount)
+        // console.log("CAMPAIGN_FEE_OBJECT_ID", CAMPAIGN_FEE_OBJECT_ID)
+        const [payment] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [req.body.paymentTokenMist])
         //console.log("txb.setSender", req.body.multisigAddress);
         // Source code for this example Move function:
         // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
@@ -64,8 +60,8 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 txb.pure.string(req.body.cta_description),
                 txb.pure.string(req.body.cta_action),
                 txb.pure.string(req.body.destination_url),
-                txb.pure.address('0xe7501fd1eed001954a5397c43d79cc5ae826ba0c357d03afde2945fd5d93fed8'),
                 payment,
+                txb.object(coinMetadata.id!),
                 txb.pure.u64(req.body.campaign_owner_reward_percentage),
                 txb.pure.u64(req.body.campaign_referral_reward_percentage),
                 txb.pure.u64(req.body.campaign_end_date),
@@ -77,6 +73,9 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 txb.pure.string(req.body.link),
                 txb.object('0x6'),
             ],
+            typeArguments: [
+                req.body.typeName
+            ]
         });
     }, {
         sender: body.multisigAddress,
@@ -96,7 +95,10 @@ const parseTxRes: TransactionResponseParser<CampaignResponse> = async (req, txRe
     let referralCreatedData = txRes.events?.at(1)?.parsedJson as ReferralCreated;
     console.log('in campaign mutate parseTxRes referralCreatedData', referralCreatedData)
 
-    return { txDigest: txRes.digest, campaign: campaignCreatedData, referral: referralCreatedData };
+    let topupCreatedData = txRes.events?.at(2)?.parsedJson as TopUpCreated;
+    console.log('in campaign mutate parseTxRes topupCreatedData', topupCreatedData)
+
+    return { txDigest: txRes.digest, campaign: campaignCreatedData, referral: referralCreatedData, topup: topupCreatedData };
 };
 
 

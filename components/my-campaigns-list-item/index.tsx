@@ -5,23 +5,23 @@ import * as Popover from '@radix-ui/react-popover';
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { CAMPAIGN_DETAILS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_STATS_ROUTE, POST_CHANNEL_ROUTE, SUI_MIST } from "const";
 import { useEffect } from "react";
-import { CHANNEL_ORACLE_OBJECT_ID } from "lib/api/move";
 import { useState } from "react";
 import { sui } from "lib/api/shinami";
 import moment from "moment";
-import axios from "axios";
-import CampaignListDrawer from "components/campaign-list-confirm-drawer";
-import CampaignUnListDrawer from "components/campaign-unlist-confirm-drawer";
 import CampaignListMenuItem from "components/campaign-list-menu-item";
-import { getChannelByEventId } from "client";
+import { fetchPost, getChannelByEventId } from "client";
+import { convertWith4Decimals, getMultiplier } from "~/utils";
 
 
 export default function MyCampaignsListItem({campaign, myAddress, user}: {campaign: any, myAddress: string, user: any}) {
 
     const [suiUSDMIST, setSuiUSDMIST] = useState(0)
-    const [claimedBudget, setClaimedBudget] = useState(0)
+    const [claimedTokenMist, setClaimedTokenMist] = useState(0)
     const [countdown, setCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
     const [channel, setChannel] = useState<any>(null)
+    const [coinName, setCoinName] = useState('')
+    const [coinDecimals, setCoinDecimals] = useState(0)
+    const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState(0)
 
     useEffect(() => {
         const calculateCountdown = () => {
@@ -47,45 +47,45 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
         return () => clearInterval(interval);
     }, [campaign]);
 
-    useEffect(() => {
-        const getPrice = async () => {
-            let suiUsePriceData: any= await sui.getObject({
-                id: CHANNEL_ORACLE_OBJECT_ID,
-                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-            })
-            //console.log(suiUsePriceData.data?.content?.fields.price)
-            let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
-            setSuiUSDMIST(suiUSDMIST)
-        }
-        getPrice()
-    }, [campaign])
 
-    useEffect(() => {
-        const getClaimed = async () => {
-            let campaignData: any = await sui.getObject({
-                id: campaign.campaign_id,
-                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-            })
-            setClaimedBudget(campaignData.data?.content?.fields.claimed_budget)
-            console.log(campaignData.data?.content?.fields.claimed_budget)
-        }
-        getClaimed()
-    }, [campaign])
+    // useEffect(() => {
+    //     const getClaimed = async () => {
+    //         let campaignData: any = await sui.getObject({
+    //             id: campaign.campaign_id,
+    //             options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+    //         })
+    //         setClaimedTokenMist(campaignData.data?.content?.fields.claimed_budget_token_mist)
+    //        // console.log(campaignData.data?.content?.fields.claimed_budget_token_mist)
+    //     }
+    //     getClaimed()
+    // }, [campaign])
 
     useEffect(() => {
         const getChannel = async () => {
             let channel = await getChannelByEventId(campaign.channel_event_id)
             setChannel(channel)
+            let coinMetadata = await sui.getCoinMetadata({
+                coinType: channel.payment_token_type
+            })
+            console.log('coinMetadata', coinMetadata)
+            setCoinName(coinMetadata?.name || '')
+            setCoinDecimals(coinMetadata?.decimals || 0)
+            let campaignData: any = await sui.getObject({
+                id: campaign.campaign_id,
+                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+            })
+            setClaimedTokenMist(campaignData.data?.content?.fields.claimed_budget_token_mist)
         }
         getChannel()
     }, [campaign])
+
 
     return (
     <div className="px-2 relative mt-2">
         {/* {campaignListed && <div className="text-sm text-violet-950">Campaign listed successfully</div>} */}
         <div className="p-2 border border-violet-950 rounded-xl">
             <div className="h-44 bg-violet-950 rounded-xl">
-
+                <img src={channel?.banner} alt="campaign" className="w-full h-full object-cover rounded-xl"/>
             </div>
             <div className="flex justify-between mt-2 w-full">
                 <div className="text-base text-violet-950 font-bold font-default">
@@ -93,7 +93,7 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
                 </div>
                 <div className="text-sm text-violet-950">
                     <Popover.Root>
-                        <Popover.Trigger asChild>
+                        <Popover.Trigger>
                             <HiEllipsisHorizontal className="w-8 h-8 text-sky"/>
                         </Popover.Trigger>
                         <Popover.Anchor/>
@@ -133,12 +133,12 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
                             <IoGiftOutline className="w-4 h-4"/>
                         </div>
                         <div className="text-sm text-violet-950">
-                                USD$ {campaign.budget}  <span className="text-zinc-500 text-xs">≈ ({Math.floor((Number(campaign.budget)) / suiUSDMIST * SUI_MIST * 100) / 100} SUI) </span>
+                                USD$ {campaign.budget_usd}  <span className="text-zinc-500 text-xs">≈  { convertWith4Decimals(campaign.budget_token_mist, coinDecimals)} {coinName} </span>
                             </div>
                         </div>
                         <div className="text-sm text-violet-950 flex items-center gap-x-1">
                         <div className="text-sm text-violet-950">
-                            {Math.floor((Number(claimedBudget) / Number(campaign.budget_sui)) * 10000) / 100}%
+                            {Math.floor((Number(claimedTokenMist) / Number(campaign.budget_token_mist)) * 10000) / 100}%
                         </div>
                         <div className="text-sm text-violet-950">
                             Claimed

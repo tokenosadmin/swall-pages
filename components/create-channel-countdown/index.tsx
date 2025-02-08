@@ -38,7 +38,7 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
     const [countdown, setCountdown] = useState(initialCountdown);
     const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState<number>(0)
     const [decimals, setDecimals] = useState<number>(0)
-    const [paymentTokenMist, setPaymentTokenMist] = useState<number>(0)
+   // const [paymentTokenMist, setPaymentTokenMist] = useState<number>(0)
     const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN`)
     const [coinName, setCoinName] = useState<string>("")
     const [value, setValue] = useState<string>("sui_coin")
@@ -73,7 +73,7 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
         console.log('multiplier', multiplier)
         let paymentTokenMistValue = Math.round(TOTAL_FEE_USD * multiplier * multiplier / coinData.usd_price_mist)
         console.log('paymentTokenMistValue', paymentTokenMistValue)
-        setPaymentTokenMist(paymentTokenMistValue)
+        //setPaymentTokenMist(paymentTokenMistValue)
         onPaymentTokenMistChange(paymentTokenMistValue)
     }
 
@@ -126,7 +126,7 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
        // console.log('TOTAL_FEE_USD', TOTAL_FEE_USD)
         let multiplier = getMultiplier(coinData.decimals)
         let paymentTokenMistValue = Math.round(TOTAL_FEE_USD * multiplier * multiplier / coinData.usd_price_mist)
-        setPaymentTokenMist(paymentTokenMistValue)
+        //setPaymentTokenMist(paymentTokenMistValue)
         onPaymentTokenMistChange(paymentTokenMistValue)
     }
 

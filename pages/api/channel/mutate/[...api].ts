@@ -35,10 +35,6 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
     if (!coinMetadata) {
         throw new Error("Coin metadata not found");
     }
-
-   // let networkFeeMIST = req.body.channelFeeMIST * NETWORK_FEE_PERCENT / 100
-
-   // let totalFeeMIST = req.body.channelFeeMIST + networkFeeMIST
    console.log('type name', req.body.typeName)
 
     let coindata = await sui.getCoins({owner: multisigAddress, coinType: req.body.typeName})

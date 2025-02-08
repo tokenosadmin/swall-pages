@@ -84,8 +84,8 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                     setMyItems(items)
                 }
                 let result = await fetchPost(CHANNEL_GET_ALL_API_ROUTE, { myAddress: myAddress })
-                console.log('result ', result)
-                setCreateTotal(result)
+                //console.log('result ', result.count)
+                setCreateTotal(result.count)
             } catch(err) {
                 console.log(err)
             } finally {

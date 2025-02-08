@@ -3,19 +3,19 @@ import Joi from "joi";
 import { ArrowLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import * as Accordion from "@radix-ui/react-accordion";
-import { CAMPAIGN_MARKETPLACE_ROUTE, CAMPAIGN_MUTATEDB_API_ROUTE, CAMPAIGN_MUTATEKV_API_ROUTE, CAMPAIGN_MY_CAMPAIGNS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE, CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE, CAMPAIGN_STATS_MUTATEKV_API_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
+import { CAMPAIGN_CONFIRM_ROUTE, CAMPAIGN_MARKETPLACE_ROUTE, CAMPAIGN_MUTATEDB_API_ROUTE, CAMPAIGN_MUTATEKV_API_ROUTE, CAMPAIGN_MY_CAMPAIGNS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE, CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE, CAMPAIGN_STATS_MUTATEKV_API_ROUTE, CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE, CHANNEL_GET_ALL_API_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
 import CampaignInformation from "components/campaign-information";
 import { useEffect, useState } from "react";
 import { Moment } from "moment";
 import moment from "moment";
 import CampaignPostSelection from "components/campaign-post-selection";
-import CampaignAdCreation from "components/campaign-ad-creation";
+import CampaignAttentionCreation from "~/components/campaign-attention-creation";
 import CampaignBudget from "components/campaign-budget";
 import { GetServerSideProps } from "next";
 import CreateCampaignDrawer from "components/create-campaign-drawer";
 import { sui } from "lib/api/shinami";
 import { supported, create, get } from "@github/webauthn-json";
-import { API_HOST, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID, SHARE_HOST, CAMPAIGN_FEE_OBJECT_ID } from "lib/api/move";
+import { API_HOST, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID, SHARE_HOST, CAMPAIGN_FEE_OBJECT_ID, SWALL_COINS_PACKAGE_ID, CAMPAIGN_ORACLE_CAP_OBJECT_ID } from "lib/api/move";
 import { useCampaignMutation } from "lib/hooks/api";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
@@ -27,6 +27,7 @@ import { truncate } from "utils/truncate";
 import ShortPrimaryButton from "~/components/ui/short-primary-button";
 import ShortSecondaryButton from "~/components/ui/short-secondary-button";
 import BottomNav from "~/components/nav/BottomNav";
+import { getMultiplier } from "~/utils";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -48,8 +49,8 @@ export default withZkLoginSessionRequired( ({session, myAddress}
         const [channels, setChannels] = useState<any[]>([])
         const [posts, setPosts] = useState<any[]>([])
         const [adCreation, setAdCreation] = useState<boolean>(true);
-        const [image, setImage] = useState<any>(null);
-        const [adImage, setAdImage] = useState<any>('');
+        //const [image, setImage] = useState<any>(null);
+        const [banner, setBanner] = useState<any>(null);
         const [CTAHeader, setCTAHeader] = useState<string>('');
         const [CTADescription, setCTADescription] = useState<string>('');
         const [CTAButton, setCTAButton] = useState<string>('');
@@ -58,38 +59,37 @@ export default withZkLoginSessionRequired( ({session, myAddress}
         const [refereeTarget, setRefereeTarget] = useState<number>();
         const [campaignOwnerReward, setCampaignOwnerReward] = useState<number>();
         const [referrerReward, setReferrerReward] = useState<number>();
-        const [refundWallet, setRefundWallet] = useState<any>(null);
         const [error, setError] = useState<any>(null);
         const [isOpen, setIsOpen] = useState<boolean>(false);
-        const [suiUSDMIST, setSuiUSDMIST] = useState(0)
         const [inbalance, setInbalance] = useState<boolean>(false);
         const [errorMessage, setErrorMessage] = useState<any>(null);
         const [challenge, setChallenge] = useState("");
         const [createCampaignLoading, setCreateCampaignLoading] = useState(false)
         const [raven] = useAtom(ravenAtom);
         const {mutateAsync: createCampaign, isPending: isCreating } = useCampaignMutation(setErrorMessage)
+        const [paymentTokenMist, setPaymentTokenMist] = useState<number>(0)
+        const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN`)
+        const [coinName, setCoinName] = useState<string>("")
+        const [decimals, setDecimals] = useState<number>(0)
+        const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState<number>(0)
 
         useEffect(() => {
-            const getPrice = async () => {
-                let suiUsePriceData: any= await sui.getObject({
-                    id: CAMPAIGN_ORACLE_OBJECT_ID,
-                    options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-                })
-                //console.log(suiUsePriceData.data?.content?.fields.price)
-                let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
-                setSuiUSDMIST(suiUSDMIST)
-    
+            const getData = async () => {
+                let coinMetadata = await sui.getCoinMetadata({coinType: coinType})
+                console.log('coinMetadata', coinMetadata)
+                setDecimals(coinMetadata?.decimals || 0)
+                setCoinName(coinMetadata?.name || "")
             }
-            getPrice()
-        }, [])
+            getData()
+        }, [coinType])
 
         useEffect(() => {
-            axios.post('/api/channel/getAllByAddress', {
+            axios.post(CHANNEL_GET_ALL_API_ROUTE, {
                 myAddress: myAddress
             })
             .then(response => {
                // console.log('in useEffect ', response.data);
-                let data = response.data;
+                let data = response.data.data;
                 if (data && data.length > 0) {
                     let items: any[] = [];
                     data.forEach((item: any) => {
@@ -159,10 +159,10 @@ export default withZkLoginSessionRequired( ({session, myAddress}
             setReferrerReward(value);
         }
 
-        const handleImageChange = (value: any) => {
-            //console.log('in handleImageChange', value);
-            setImage(value);
-        }
+        // const handleImageChange = (value: any) => {
+        //     //console.log('in handleImageChange', value);
+        //     setImage(value);
+        // }
 
         const handleCTAHeaderChange = (value: any) => {
             setCTAHeader(value);
@@ -199,8 +199,27 @@ export default withZkLoginSessionRequired( ({session, myAddress}
             setCountry(value);
         }
 
-        const onSubmit = () => {
+        const handleInBalanceChange = (value: boolean) => {
+            setInbalance(value);
+        }
+
+        const handleCoinTypeChange = (value: string) => {
+            setCoinType(value);
+        }
+
+        const handleTokenUSDPriceMistChange = (value: number) => {
+            setTokenUSDPriceMist(value);
+        }
+
+        const handlePaymentTokenMistChange = (value: number) => {
+            setPaymentTokenMist(value);
+        }
+
+        
+
+        const onSubmit = async () => {
             resetError()
+            setInbalance(false)
             //console.log('in onSubmit', JSON.stringify(channel));
             const scheme = Joi.object({
                 campaignName: Joi.string().required().messages({
@@ -242,7 +261,7 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     'any.required': 'channel in Step 2 is required',
                     'any.empty': 'channel in Step 2 is required'
                 }),
-                image: Joi.any().custom((value, helpers) => {
+                banner: Joi.any().custom((value, helpers) => {
                    // console.log('in image', value);
                     if (adCreation &&value == null) {
                         return helpers.error('any.required');
@@ -349,16 +368,25 @@ export default withZkLoginSessionRequired( ({session, myAddress}
             })
 
             const metadata = {campaignName, campaignEndDate, post, channel, 
-                image, CTAHeader, CTADescription, CTAButton, destinationURL, budget, refereeTarget, 
+                banner, CTAHeader, CTADescription, CTAButton, destinationURL, budget, refereeTarget, 
                 campaignOwnerReward, referrerReward}
             const validation = scheme.validate(metadata);
-
+            let balance_mist = await sui.getBalance({owner: myAddress, coinType: coinType})
+            let balance = parseInt(balance_mist.totalBalance)
+            //let amount = Math.floor((Number(budget) + Number(budget! * NETWORK_FEE_PERCENT / 100)) / tokenUSDPriceMist * paymentTokenMist * 100) / 100
+            // console.log('required balance', paymentTokenMist)
+            // if (balance < paymentTokenMist) {
+            //     console.log('in balance', balance)
+            //     setInbalance(true)
+            //     return;
+            // }
+            
             if (validation.error) {
                 setError(validation.error.details[0].path[0].toString() || '');
                 setErrorMessage(validation.error.details[0].message);
                 return;
             }
-            setInbalance(false)
+
             setIsOpen(true);
         }
 
@@ -372,16 +400,21 @@ export default withZkLoginSessionRequired( ({session, myAddress}
             setAdCreation(value);
         }
 
+        const handleBannerChange = (value: any) => {
+            console.log('in handleBannerChange', value);
+            setBanner(value);
+        }
+
         const handleConfirmCancel = () => {
             setIsOpen(false);
         }
 
         const onConfirm = async () => {
-            let balance_mist = await sui.getBalance({owner: myAddress})
-            let balance = parseInt(balance_mist.totalBalance) / SUI_MIST
-            let amount = Math.floor((Number(budget) + Number(budget! * NETWORK_FEE_PERCENT / 100)) / suiUSDMIST * SUI_MIST * 100) / 100
-            console.log('required balance', amount)
-            if (balance < amount) {
+            let balance_mist = await sui.getBalance({owner: myAddress, coinType: coinType})
+            let balance = parseInt(balance_mist.totalBalance)
+            //let amount = Math.floor((Number(budget) + Number(budget! * NETWORK_FEE_PERCENT / 100)) / tokenUSDPriceMist * paymentTokenMist * 100) / 100
+            console.log('required balance', paymentTokenMist)
+            if (balance < paymentTokenMist) {
                 console.log('in balance', balance)
                 setInbalance(true)
                 return 
@@ -404,18 +437,18 @@ export default withZkLoginSessionRequired( ({session, myAddress}
             });
             if (verifyRes.ok) {
                 setCreateCampaignLoading(true)
-                let adBanner = ''
-                if (adCreation) {
-                    const file = image[0].file;
-                    let uploaded = await fetch('/api/upload', {
-                        method: 'POST',
-                        headers: { 'content-type': file?.type || 'application/octet-stream' },
-                        body: file,
-                    })
-                    let result = await uploaded.json()
-                    setAdImage(result.url)
-                    adBanner = result.url
-                }
+                // let adBanner = ''
+                // if (adCreation) {
+                //     const file = image[0].file;
+                //     let uploaded = await fetch('/api/upload', {
+                //         method: 'POST',
+                //         headers: { 'content-type': file?.type || 'application/octet-stream' },
+                //         body: file,
+                //     })
+                //     let result = await uploaded.json()
+                //     setAdImage(result.url)
+                //     adBanner = result.url
+                // }
                 //let originalLink = `${API_HOST}${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${myAddress}/$${myAddress}`
                 const nanoid = customAlphabet(
                     '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
@@ -429,19 +462,19 @@ export default withZkLoginSessionRequired( ({session, myAddress}
 
                 //console.log('target_referees', refereeTarget)
                 let tx = await createCampaign({
+                    typeName: coinType,
                     multisigAddress: myAddress,
                     budget: budget!.toString(),
                     coin_count: balance_mist.coinObjectCount.toString(),
-                    suiUSDMIST: suiUSDMIST.toString(),
+                    paymentTokenMist: paymentTokenMist.toString(),
                     name: campaignName,
-                    post_id: '',
-                    channel_id: channel.event_id || '',
-                    ad_banner: adBanner,
+                    post_id: post?.event_id || '',
+                    channel_id: channel?.event_id || '',
+                    ad_banner: banner,
                     cta_header: CTAHeader,
                     cta_description: CTADescription,
                     cta_action: CTAButton,
                     destination_url: destinationURL,
-                    refund_wallet: '',
                     campaign_owner_reward_percentage: campaignOwnerReward!.toString(),
                     campaign_referral_reward_percentage: referrerReward!.toString(),
                     campaign_end_date: campaignEndDate?.valueOf().toString() || moment().valueOf().toString(),
@@ -470,24 +503,26 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     campaign_start_date: new Date(),
                     post_event_id: post?.event_id || '',
                     channel_event_id: channel?.event_id || '',
-                    ad_image: adBanner,
+                    ad_image: banner,
                     cta_header: CTAHeader,
                     cta_description: CTADescription,
                     cta_button: CTAButton,
                     destination_url: destinationURL,
-                    budget: budget,
-                    budget_sui: tx.campaign.budget_sui,
+                    budget_usd: budget,
+                    budget_token_mist: tx.campaign.budget_token_mist,
+                    price_token_mist: paymentTokenMist.toString(),
+                    payment_token_type: coinType,
                     number_of_target_referees: refereeTarget,
                     campaign_owner_reward_percentage: campaignOwnerReward,
                     campaign_referral_reward_percentage: referrerReward,
                     campaign_referee_reward_percentage: campaignOwnerReward,
-                    refund_wallet: '',
                     campaign_post_id: tx.campaign.campaign_post_id,
                     campaign_id: tx.campaign.campaign_id,
                     campaign_package_id: SWALL_CHANNEL_PACKAGE_ID,
-                    campaign_oracle_object_id: CAMPAIGN_ORACLE_OBJECT_ID,
-                    campaign_fee_object_id: CAMPAIGN_FEE_OBJECT_ID,
-                    price_mist: suiUSDMIST.toString(),
+                    campaign_oracle_id: CAMPAIGN_ORACLE_OBJECT_ID,
+                    campaign_fee_id: CAMPAIGN_FEE_OBJECT_ID,
+                    campaign_oracle_cap_id: CAMPAIGN_ORACLE_CAP_OBJECT_ID,
+                    status: 'UNLISTED',
                     created_at: new Date(),
                     updated_at: new Date()
                 }
@@ -521,9 +556,8 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     code: shareID,
                     status: 'ACTIVE',
                     campaign_package_id: SWALL_CHANNEL_PACKAGE_ID,
-                    campaign_oracle_object_id: CAMPAIGN_ORACLE_OBJECT_ID,
-                    campaign_fee_object_id: CAMPAIGN_FEE_OBJECT_ID,
-                    price_mist: suiUSDMIST.toString(),
+                    campaign_oracle_id: CAMPAIGN_ORACLE_OBJECT_ID,
+                    campaign_fee_id: CAMPAIGN_FEE_OBJECT_ID,
                     created_at: new Date().toISOString(),
                     updated_at: new Date().toISOString()
                 }
@@ -539,9 +573,33 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                 let referralKVRes = await fetchPost(`${API_HOST}${CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE}`, referralKVBody)
                 console.log('in referralKVRes', referralKVRes)
 
+                let topUpBody = {
+                    digest: tx.txDigest,
+                    campaign_id: tx.campaign.campaign_id,
+                    campaign_event_id: campaignEvent.id,
+                    campaign_package_id: SWALL_CHANNEL_PACKAGE_ID,
+                    campaign_oracle_id: CAMPAIGN_ORACLE_OBJECT_ID,
+                    coin_metadata_id: '',
+                    topup_amount_usd: budget,
+                    topup_amount_token_mist: paymentTokenMist.toString(),
+                    price_token_mist: tokenUSDPriceMist.toString(),
+                    remaining_amount_token_mist: paymentTokenMist.toString(),
+                    payment_token_type: coinType,
+                    sender_address: myAddress,
+                    current_address: user.wallet,
+                    timestamp_ms: tx.topup.timestamp_ms,
+                    status: 'ACTIVE',
+                    
+                    campaign_fee_id: CAMPAIGN_FEE_OBJECT_ID,
+                    created_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString()
+                }
+                let topUpRes = await fetchPost(`${API_HOST}${CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE}`, topUpBody)
+                console.log('in topUpRes', topUpRes)
+                
                 let result = await createShareKV(myAddress, campaignEvent.id, shareID, originalLink)
                 console.log('result', result)
-                window.location.replace(`${CAMPAIGN_MY_CAMPAIGNS_ROUTE}`)
+                window.location.replace(`${CAMPAIGN_CONFIRM_ROUTE}/${campaignEvent.id}/${myAddress}/${myAddress}?coinType=${coinType}`)
             } else {
                 setCreateCampaignLoading(false)
                 //setErrorMessage('Failed to create campaign')
@@ -625,7 +683,7 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                             <Accordion.Trigger className="group w-full px-4">
                                 <div className="flex py-4 px-2 justify-between items-center border-t border-violet-950 group-data-[state=closed]:bg-zinc-500/20">
                                     <div className="text-violet-950 font-default font-bold text-sm">
-                                        Step 3: Ad Creation
+                                        Step 3: Banner Creation
                                     </div>
                                     <div className="text-violet-950 w-5 h-5 font-bold">
                                         <ChevronDownIcon
@@ -637,13 +695,12 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                             </Accordion.Trigger>
                         </Accordion.Header>
                         <Accordion.Content className="px-4">
-                            <CampaignAdCreation onImageChange={handleImageChange} 
+                            <CampaignAttentionCreation banner={banner} onBannerChange={handleBannerChange} 
                                 CTAHeader={CTAHeader} onCTAHeaderChange={handleCTAHeaderChange} 
                                 CTADescription={CTADescription} onCTADescriptionChange={handleCTADescriptionChange} 
                                 CTAButton={CTAButton} onCTAButtonChange={handleCTAButtonChange} 
                                 destinationURL={destinationURL} onDestinationURLChange={handleDestinationURLChange} 
-                                onAdCreationChange={handleAdCreationChange}
-                            
+                                
                             />
                         </Accordion.Content>
                     </Accordion.Item>
@@ -652,7 +709,7 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                             <Accordion.Trigger className="group w-full px-4">
                                 <div className="flex py-4 px-2 justify-between items-center border-t border-violet-950 group-data-[state=closed]:bg-zinc-500/20">
                                     <div className="text-violet-950 font-default font-bold text-sm">
-                                        Step 4: Set Budget
+                                        Step 4: Set Attention Budget
                                     </div>
                                     <div className="text-violet-950 w-5 h-5 font-bold">
                                         <ChevronDownIcon
@@ -664,14 +721,12 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                             </Accordion.Trigger>
                         </Accordion.Header>
                         <Accordion.Content className="px-4">
-                            {/* <div className="text-violet-950 font-default font-normal text-sm px-2">
-                                Set Budget
-                            </div> */}
                             <CampaignBudget 
                                 budget={budget} onBudgetChange={handleBudgetChange} 
                                 refereeTarget={refereeTarget} onRefereeTargetChange={handleRefereeTargetChange} 
                                 campaignOwnerReward={campaignOwnerReward} onCampaignOwnerRewardChange={handleCampaignOwnerRewardChange} 
                                 referrerReward={referrerReward} onReferrerRewardChange={handleReferrerRewardChange} 
+                                decimals={decimals} coinName={coinName} onCoinTypeChange={handleCoinTypeChange}
                             />
                         </Accordion.Content>
                     </Accordion.Item>
@@ -680,16 +735,15 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     {errorMessage}
                 </div>
                 <div className='flex justify-center gap-x-4 w-full mt-5 pb-20'>
-                    {/* <button onClick={onSubmit} className="w-40 h-12 px-4 py-2.5 text-white bg-sky rounded-lg justify-center items-center gap-2.5 inline-flex hover:bg-sky/80">
-                        <div className="Label text-center text-white text-base font-bold font-default">Create</div>
-                    </button> */}
                     <ShortPrimaryButton onClick={onSubmit}>
                         <div className="text-white text-base font-bold font-default">Create</div>
                     </ShortPrimaryButton>
                     <CreateCampaignDrawer budget={budget!} refereeTarget={refereeTarget!} campaignOwnerReward={campaignOwnerReward!} 
                     referrerReward={referrerReward!} onSubmit={onConfirm} 
-                    onCancel={handleConfirmCancel} 
-                    inbalance={inbalance} isOpen={isOpen}/>
+                    onCancel={handleConfirmCancel} decimals={decimals} coinName={coinName}
+                    inbalance={inbalance} isOpen={isOpen} initialCountdown={10}
+                    onTokenUSDPriceMistChange={handleTokenUSDPriceMistChange} 
+                    onPaymentTokenMistChange={handlePaymentTokenMistChange} coinType={coinType}/>
                     {/* <div onClick={() => window.location.replace(CAMPAIGN_MARKETPLACE_ROUTE)} className="w-40 h-12 px-4 py-2.5 hover:border-pupple/80 border-purpple border-2 rounded-lg justify-center items-center gap-2.5 inline-flex">
                         <div className="Label text-center text-purpple text-base font-bold font-['Roboto']">Cancel</div>
                     </div> */}

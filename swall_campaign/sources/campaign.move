@@ -263,7 +263,7 @@ module swall_campaign::campaign {
         let type_name = get_type_name<T>();
         let payment_token_mist_value = coin::value(&payment_token_mist);
         let campaign_protocol_fee_percent = protocol::get_campaign_protocol_fee_percent(campaign_protocol_fee);
-        let campaign_protocol_fee_usd = payment_token_mist_value * campaign_protocol_fee_percent / 100;
+        let campaign_protocol_fee_usd = budget_usd * campaign_protocol_fee_percent / 100;
         let total_fee_usd = campaign_protocol_fee_usd + budget_usd;
         let token_price_usd_mist = campaign_oracle::get_price(campaign_oracle, type_name );
 

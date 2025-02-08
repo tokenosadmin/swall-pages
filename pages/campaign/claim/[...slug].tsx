@@ -1,6 +1,5 @@
 import { get } from "@github/webauthn-json";
 import { fetchPost, getProfileKV } from "client";
-import { CAMPAIGN_SECRET_OBJECT_ID } from "lib/api/move";
 import { getCampaignKV } from "client";
 import { RPID } from "lib/api/move";
 import { useCampaignClaimMutation } from "lib/hooks/api";
@@ -24,11 +23,11 @@ import HCaptcha from '@hcaptcha/react-hcaptcha';
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
-    let campaign_post_id = slug[0]
-    let campaign_post_owner = slug[1]
-    let campaign_post_referral = slug[2]
+    let campaign_event_id = slug[0]
+    let campaign_owner = slug[1]
+    let campaign_referral = slug[2]
     let myAddress = slug[3]
-    let campaign = await getCampaignKV(campaign_post_owner, campaign_post_id)
+    let campaign = await getCampaignKV(campaign_owner, campaign_event_id)
     // console.log('campaign', campaign)
     if (!campaign) {
         return { 
@@ -39,8 +38,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         }
     }
     let profile = await getProfileKV(myAddress)
-    return { props: { campaign: campaign, profile: profile, owner: campaign_post_owner, 
-        referral: campaign_post_referral, myAddress: myAddress } };
+    return { props: { campaign: campaign, profile: profile, owner: campaign_owner, 
+        referral: campaign_referral, myAddress: myAddress } };
 }
 
 export default withZkLoginSessionRequired( ({session, campaign, owner, referral, myAddress} 
@@ -79,10 +78,8 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
             if (verifyRes.ok) {
                 let claimResult = await claimCampaign({
                     multisigAddress: myAddress,
-                    secret_code: 'test',
                     referral_address: referral,
                     campaign_id: campaign.campaign_id,
-                    campaign_secret: CAMPAIGN_SECRET_OBJECT_ID,
                     keyPair: localSession.ephemeralKeyPair,
                 })
                 console.log('claimResult', claimResult)

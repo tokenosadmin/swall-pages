@@ -7,10 +7,11 @@ export const CommonResponse = object({
 export type CommonResponse = Infer<typeof CommonResponse>
 
 export const CampaignRequest = object({
+  typeName: string(),
   multisigAddress: string(),
   budget: string(),
   coin_count: string(),
-  suiUSDMIST: string(),
+  paymentTokenMist: string(),
   name: string(),
   post_id: string(),
   channel_id: string(),
@@ -19,7 +20,6 @@ export const CampaignRequest = object({
   cta_description: string(),
   cta_action: string(),
   destination_url: string(),
-  refund_wallet: string(),
   campaign_owner_reward_percentage: string(),
   campaign_referral_reward_percentage: string(),
   campaign_referee_reward_percentage: string(),
@@ -32,7 +32,9 @@ export type CampaignRequest = Infer<typeof CampaignRequest>
 
 export const CampaignResponse = object({
   txDigest: string(),
-  campaign: object()
+  campaign: object(),
+  referral: object(),
+  topup: object()
 })
 export type CampaignResponse = Infer<typeof CampaignResponse>
 
@@ -54,6 +56,25 @@ export const ChannelResponse = object({
 })
 export type ChannelResponse = Infer<typeof ChannelResponse>
 
+export const CampaignTopUpRequest = object({
+  typeName: string(),
+  multisigAddress: string(),
+  coin_count: string(),
+  campaign_id: string(),
+  paymentTokenMist: string(),
+  topup_amount_usd: string(),
+  campaign_protocol_fee_id: string(),
+  campaign_oracle_id: string(),
+  link: string()
+})
+export type CampaignTopUpRequest = Infer<typeof CampaignTopUpRequest>
+
+export const CampaignTopUpResponse = object({
+  txDigest: string(),
+  topup: object()
+})
+export type CampaignTopUpResponse = Infer<typeof CampaignTopUpResponse>
+
 export const CampaignReferRequest = object({
   multisigAddress: string(),
   campaign_id: string(),
@@ -69,10 +90,8 @@ export type CampaignReferResponse = Infer<typeof CampaignReferResponse>
 
 export const CampaignClaimRequest = object({
   multisigAddress: string(),
-  secret_code: string(),
   referral_address: string(),
-  campaign_id: string(),
-  campaign_secret: string()
+  campaign_id: string()
 })
 export type CampaignClaimRequest = Infer<typeof CampaignClaimRequest>
 

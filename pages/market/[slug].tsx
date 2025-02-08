@@ -72,7 +72,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                         <MarketCreateDrawer createOpen={createOpen} onCreateChange={(open: boolean) => handleCreateOpen(open)}/>
                     </div>
                 </div>
-                <div className="mt-4 px-2">
+                {/* <div className="mt-4 px-2">
                     <Select
                         labelId="demo-simple-select-label"
                         id="demo-simple-select"
@@ -96,7 +96,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                         <MenuItem value={'PRODUCT_CAMPAIGN'}>Product Campaign</MenuItem>
                         <MenuItem value={'LOYALTY_CAMPAIGN'}>Loyalty Campaign</MenuItem>
                     </Select>
-                </div>
+                </div> */}
                 {market == 'AD_CAMPAIGN' && <TabGroup defaultIndex={activeIndex}>
                     <div className="w-full px-2">
                         <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>
@@ -136,8 +136,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                             </TabPanel>
                         ))}
                     </TabPanels>
-                </TabGroup>
-                }
+                </TabGroup>}
                 {market == 'PRODUCT_CAMPAIGN' && <TabGroup defaultIndex={activeIndex}>
                     <div className="w-full px-2">
                         <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>

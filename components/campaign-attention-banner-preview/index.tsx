@@ -10,6 +10,8 @@ import {
 } from "~/components/ui/drawer"
 import ShortPrimaryButton from "../ui/short-primary-button";
 import ShortSecondaryButton from "../ui/short-secondary-button";
+import ImageResizeDrawer from "../image-resizer-drawer";
+import { ScrollArea } from "../ui/scroll-area";
 
 const CampaignAdBannerPreview = ({
     isOpen,
@@ -25,7 +27,7 @@ const CampaignAdBannerPreview = ({
     const imageRef = useRef<HTMLImageElement>(null);
     const drawerContentRef = useRef<HTMLDivElement>(null);
     const [position, setPosition] = useState({ x: 50, y: 0 });
-
+    const [resizeOpen, setResizeOpen] = useState(false);
     const handlePositionChange = useCallback((e: React.MouseEvent<HTMLImageElement>) => {
         const rect = e.currentTarget.getBoundingClientRect();
         const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -158,70 +160,39 @@ const CampaignAdBannerPreview = ({
                             This preview shows how your banner will appear on mobile devices.
                             </DrawerDescription>
                         </DrawerHeader>
-                        {imagePreviewUrl && (
-                                <div className="bg-white">
-                                    <div className="flex justify-center items-center mb-4"> 
-                                        <img 
-                                            src={imagePreviewUrl} 
-                                            ref={imageRef} 
-                                            alt="channel banner preview" 
-                                            className="w-[340px] h-[170px] object-cover"
-                                            style={{
-                                                objectPosition: `${position.x}% ${position.y}%`
-                                            }}
-                                        />
+                        <ScrollArea className="[390px] h-[500px] rounded-md border">
+                            <div className="space-y-4">
+                                {imagePreviewUrl && (
+                                    <div className="space-y-4">
+                                        <div className="bg-white">
+                                        <div className="flex justify-center items-center mb-4"> 
+                                            <img 
+                                                src={imagePreviewUrl} 
+                                                ref={imageRef} 
+                                                alt="campaign banner preview" 
+                                                className="w-[390px] h-[550px] object-cover"
+                                                style={{
+                                                    objectPosition: `${position.x}% ${position.y}%`
+                                                }}
+                                            />
+                                        </div>
                                     </div>
+                                    {/* <div>
+                                        <div onClick={() => {
+                                            console.log('clicked')
+                                            setResizeOpen(true)
+                                            } } className="text-sky text-center mt-2 hover:cursor-pointer"> image not clear ?</div>
+                                        <ImageResizeDrawer resizeOpen={resizeOpen} onOpenChange={() => setResizeOpen(false)}/>
+                                    </div> */}
                                 </div>
-                            )}
+                                )}
+                            </div>
+                        </ScrollArea>
                     </div>
-                    <DrawerHeader>
-                        <DrawerTitle className="text-left text-violet-950">Resize and Set Focus</DrawerTitle>
-                        <DrawerDescription className="text-left text-violet-950">
-                        Click to set the focal point of your image.
-                        </DrawerDescription>
-                    </DrawerHeader>
-
-                    {/* Scrollable Content */}
-                    <div 
-                        ref={drawerContentRef}
-                        className="flex-1 overflow-y-auto"
-                    >
-                        <div className="p-4 space-y-4">
-                            {/* Large preview for setting focus point */}
-                            {imagePreviewUrl && (
-                                <div className="relative w-full">
-                                    <img 
-                                        src={imagePreviewUrl} 
-                                        alt="channel banner preview" 
-                                        className="w-full h-full object-cover cursor-crosshair"
-                                        style={{
-                                            objectPosition: `${position.x}% ${position.y}%`
-                                        }}
-                                        onClick={handlePositionChange}
-                                    />
-                                    {/* Focus point indicator */}
-                                    <div 
-                                        className="absolute w-6 h-6 pointer-events-none"
-                                        style={{
-                                            left: `${position.x}%`,
-                                            top: `${position.y}%`,
-                                            transform: 'translate(-50%, -50%)'
-                                        }}
-                                    >
-                                        <div className="absolute inset-0 border-4 border-sky rounded-full shadow-[0_0_0_2px_rgba(0,0,0,0.5)]" />
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
                     {/* Fixed Footer */}
-                    <div className="flex-none bg-white border-t">
+                    <div className="bg-white fixed bottom-0 left-0 right-0 z-50">
                         <DrawerFooter>
                             <div className="flex justify-center gap-x-4 items-center">
-                                {/* <button className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600">
-                                    Submit
-                                </button> */}
                                 <ShortPrimaryButton onClick={() => {
                                     uploadResizedImage().then((url) => {
                                         console.log('Uploaded image URL:', url);
@@ -232,9 +203,6 @@ const CampaignAdBannerPreview = ({
                                     <div className="text-white text-center">Save</div>
                                 </ShortPrimaryButton>
                                 <DrawerClose>
-                                    {/* <button className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50">
-                                        Cancel
-                                    </button> */}
                                     <ShortSecondaryButton onClick={() => onOpenChange(false)}>
                                         <div className="text-center text-violet-950">Cancel</div>
                                     </ShortSecondaryButton>
