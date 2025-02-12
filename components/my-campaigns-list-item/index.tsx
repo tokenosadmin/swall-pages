@@ -11,17 +11,16 @@ import moment from "moment";
 import CampaignListMenuItem from "components/campaign-list-menu-item";
 import { fetchPost, getChannelByEventId } from "client";
 import { convertWith4Decimals, getMultiplier } from "~/utils";
+import IconButton from "../ui/icon-button";
 
 
 export default function MyCampaignsListItem({campaign, myAddress, user}: {campaign: any, myAddress: string, user: any}) {
 
-    const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [claimedTokenMist, setClaimedTokenMist] = useState(0)
     const [countdown, setCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
     const [channel, setChannel] = useState<any>(null)
     const [coinName, setCoinName] = useState('')
     const [coinDecimals, setCoinDecimals] = useState(0)
-    const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState(0)
 
     useEffect(() => {
         const calculateCountdown = () => {
@@ -47,36 +46,24 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
         return () => clearInterval(interval);
     }, [campaign]);
 
-
-    // useEffect(() => {
-    //     const getClaimed = async () => {
-    //         let campaignData: any = await sui.getObject({
-    //             id: campaign.campaign_id,
-    //             options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-    //         })
-    //         setClaimedTokenMist(campaignData.data?.content?.fields.claimed_budget_token_mist)
-    //        // console.log(campaignData.data?.content?.fields.claimed_budget_token_mist)
-    //     }
-    //     getClaimed()
-    // }, [campaign])
-
     useEffect(() => {
-        const getChannel = async () => {
+        const getData = async () => {
             let channel = await getChannelByEventId(campaign.channel_event_id)
             setChannel(channel)
-            let coinMetadata = await sui.getCoinMetadata({
-                coinType: channel.payment_token_type
-            })
-            console.log('coinMetadata', coinMetadata)
-            setCoinName(coinMetadata?.name || '')
-            setCoinDecimals(coinMetadata?.decimals || 0)
+            let coinData = await fetchPost('/api/coin/getkv', {
+                typeName: campaign.payment_token_type
+            })  
+            if (coinData) {
+                setCoinName(coinData.name || '')
+                setCoinDecimals(coinData.decimals || 0)
+            }
             let campaignData: any = await sui.getObject({
                 id: campaign.campaign_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
             setClaimedTokenMist(campaignData.data?.content?.fields.claimed_budget_token_mist)
         }
-        getChannel()
+        getData()
     }, [campaign])
 
 
@@ -133,7 +120,7 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
                             <IoGiftOutline className="w-4 h-4"/>
                         </div>
                         <div className="text-sm text-violet-950">
-                                USD$ {campaign.budget_usd}  <span className="text-zinc-500 text-xs">≈  { convertWith4Decimals(campaign.budget_token_mist, coinDecimals)} {coinName} </span>
+                                USD$ {campaign.budget_usd}  <span className="text-zinc-500 text-xs">≈  {convertWith4Decimals(campaign.budget_token_mist, coinDecimals)} {coinName} </span>
                             </div>
                         </div>
                         <div className="text-sm text-violet-950 flex items-center gap-x-1">
@@ -161,9 +148,12 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
                         </a>
                     </div>
                 </div>
-                <div onClick={() => window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${campaign.owner}/${myAddress}`)} className="w-9 h-9 bg-sky rounded-full mt-4 mr-2 flex items-center justify-center">
+                {/* <div onClick={() => window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${campaign.owner}/${myAddress}`)} className="w-9 h-9 bg-sky rounded-full mt-4 mr-2 flex items-center justify-center">
                     <FaChevronRight className="w-4 h-4 text-white"/>
-                </div>
+                </div> */}
+                <IconButton onClick={() => window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${myAddress}/${myAddress}`)}>
+                    <FaChevronRight className="w-4 h-4 text-white"/>
+                </IconButton>
             </div>
         </div>
 

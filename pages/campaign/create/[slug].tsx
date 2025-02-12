@@ -3,7 +3,10 @@ import Joi from "joi";
 import { ArrowLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import * as Accordion from "@radix-ui/react-accordion";
-import { CAMPAIGN_CONFIRM_ROUTE, CAMPAIGN_MARKETPLACE_ROUTE, CAMPAIGN_MUTATEDB_API_ROUTE, CAMPAIGN_MUTATEKV_API_ROUTE, CAMPAIGN_MY_CAMPAIGNS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE, CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE, CAMPAIGN_STATS_MUTATEKV_API_ROUTE, CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE, CHANNEL_GET_ALL_API_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
+import { CAMPAIGN_CONFIRM_ROUTE, CAMPAIGN_MARKETPLACE_ROUTE, CAMPAIGN_MUTATEDB_API_ROUTE, CAMPAIGN_MUTATEKV_API_ROUTE, 
+    CAMPAIGN_MY_CAMPAIGNS_ROUTE, CAMPAIGN_POST_ROUTE, CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE, 
+    CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE, CAMPAIGN_STATS_MUTATEKV_API_ROUTE, CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE, 
+    CHANNEL_GET_ALL_API_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
 import CampaignInformation from "components/campaign-information";
 import { useEffect, useState } from "react";
 import { Moment } from "moment";
@@ -15,7 +18,7 @@ import { GetServerSideProps } from "next";
 import CreateCampaignDrawer from "components/create-campaign-drawer";
 import { sui } from "lib/api/shinami";
 import { supported, create, get } from "@github/webauthn-json";
-import { API_HOST, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SWALL_CHANNEL_PACKAGE_ID, SHARE_HOST, CAMPAIGN_FEE_OBJECT_ID, SWALL_COINS_PACKAGE_ID, CAMPAIGN_ORACLE_CAP_OBJECT_ID } from "lib/api/move";
+import { API_HOST, RPID, CAMPAIGN_ORACLE_OBJECT_ID, SHARE_HOST, CAMPAIGN_FEE_OBJECT_ID, SWALL_COINS_PACKAGE_ID, CAMPAIGN_ORACLE_CAP_OBJECT_ID, SWALL_CAMPAGIN_PACKAGE_ID } from "lib/api/move";
 import { useCampaignMutation } from "lib/hooks/api";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
@@ -27,7 +30,6 @@ import { truncate } from "utils/truncate";
 import ShortPrimaryButton from "~/components/ui/short-primary-button";
 import ShortSecondaryButton from "~/components/ui/short-secondary-button";
 import BottomNav from "~/components/nav/BottomNav";
-import { getMultiplier } from "~/utils";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -36,8 +38,8 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     return { props: { myAddress } };
 }
 
-export default withZkLoginSessionRequired( ({session, myAddress} 
-    : {session: any, myAddress: string, nostr: any}) => {
+export default withZkLoginSessionRequired(({session, myAddress} 
+    : {session: any, myAddress: string }) => {
 
         const {user, localSession} = session
 
@@ -75,10 +77,16 @@ export default withZkLoginSessionRequired( ({session, myAddress}
 
         useEffect(() => {
             const getData = async () => {
-                let coinMetadata = await sui.getCoinMetadata({coinType: coinType})
-                console.log('coinMetadata', coinMetadata)
-                setDecimals(coinMetadata?.decimals || 0)
-                setCoinName(coinMetadata?.name || "")
+            //    let coinMetadata = await sui.getCoinMetadata({coinType: coinType})
+                let coinData = await fetchPost("/api/coin/getkv", {
+                    typeName: coinType
+                })
+                if (!coinData) {
+                    throw new Error('Coin data not found')
+                }
+                console.log('coinMetadata', coinData)
+                setDecimals(coinData.decimals || 0)
+                setCoinName(coinData.name || "")
             }
             getData()
         }, [coinType])
@@ -510,7 +518,8 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     destination_url: destinationURL,
                     budget_usd: budget,
                     budget_token_mist: tx.campaign.budget_token_mist,
-                    price_token_mist: paymentTokenMist.toString(),
+                    price_token_mist: tokenUSDPriceMist.toString(),
+                    token_mist_value_per_claim: Math.floor(Number(paymentTokenMist) / Number(refereeTarget)).toString(),
                     payment_token_type: coinType,
                     number_of_target_referees: refereeTarget,
                     campaign_owner_reward_percentage: campaignOwnerReward,
@@ -518,7 +527,7 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     campaign_referee_reward_percentage: campaignOwnerReward,
                     campaign_post_id: tx.campaign.campaign_post_id,
                     campaign_id: tx.campaign.campaign_id,
-                    campaign_package_id: SWALL_CHANNEL_PACKAGE_ID,
+                    campaign_package_id: SWALL_CAMPAGIN_PACKAGE_ID,
                     campaign_oracle_id: CAMPAIGN_ORACLE_OBJECT_ID,
                     campaign_fee_id: CAMPAIGN_FEE_OBJECT_ID,
                     campaign_oracle_cap_id: CAMPAIGN_ORACLE_CAP_OBJECT_ID,
@@ -555,7 +564,7 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     campaign_referee_reward_percentage: 100 - campaignOwnerReward! - referrerReward!,
                     code: shareID,
                     status: 'ACTIVE',
-                    campaign_package_id: SWALL_CHANNEL_PACKAGE_ID,
+                    campaign_package_id: SWALL_CAMPAGIN_PACKAGE_ID,
                     campaign_oracle_id: CAMPAIGN_ORACLE_OBJECT_ID,
                     campaign_fee_id: CAMPAIGN_FEE_OBJECT_ID,
                     created_at: new Date().toISOString(),
@@ -577,10 +586,11 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     digest: tx.txDigest,
                     campaign_id: tx.campaign.campaign_id,
                     campaign_event_id: campaignEvent.id,
-                    campaign_package_id: SWALL_CHANNEL_PACKAGE_ID,
+                    campaign_package_id: SWALL_CAMPAGIN_PACKAGE_ID,
                     campaign_oracle_id: CAMPAIGN_ORACLE_OBJECT_ID,
                     coin_metadata_id: '',
                     topup_amount_usd: budget,
+                    token_mist_value_per_claim: Math.floor(Number(paymentTokenMist) / Number(refereeTarget)).toString(),
                     topup_amount_token_mist: paymentTokenMist.toString(),
                     price_token_mist: tokenUSDPriceMist.toString(),
                     remaining_amount_token_mist: paymentTokenMist.toString(),
@@ -588,8 +598,8 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     sender_address: myAddress,
                     current_address: user.wallet,
                     timestamp_ms: tx.topup.timestamp_ms,
+                    no_of_target_referees: refereeTarget,
                     status: 'ACTIVE',
-                    
                     campaign_fee_id: CAMPAIGN_FEE_OBJECT_ID,
                     created_at: new Date().toISOString(),
                     updated_at: new Date().toISOString()
@@ -622,7 +632,6 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                             Create Campaign
                         </div>
                     </div>
-                    {/* <div className="text-sky text-sm font-bold font-default leading-tight col-span-1"></div> */}
                 </div>
                 <div className="text-base font-bold text-violet-950 px-2 mt-2 font-default">Launch Your Campaign</div>
                 <div className="text-violet-950 font-default font-normal p-2 text-sm">
@@ -649,11 +658,9 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                             </Accordion.Trigger>
                         </Accordion.Header>
                         <Accordion.Content className="px-4">
-                            {/* <div className="text-violet-950 font-default font-normal text-sm"> */}
-                                <CampaignInformation campaignName={campaignName} onCampaignNameChange={handleCampaignNameChange} 
-                                country={country} onCountryChange={handleCountryChange}
-                                 campaignEndDate={campaignEndDate} onCampaignEndDateChange={handleCampaignEndDateChange} />
-                            {/* </div> */}
+                            <CampaignInformation campaignName={campaignName} onCampaignNameChange={handleCampaignNameChange} 
+                            country={country} onCountryChange={handleCountryChange}
+                            campaignEndDate={campaignEndDate} onCampaignEndDateChange={handleCampaignEndDateChange} />
                         </Accordion.Content>
                     </Accordion.Item>
                     <Accordion.Item value="item-2">
@@ -752,6 +759,6 @@ export default withZkLoginSessionRequired( ({session, myAddress}
                     </ShortSecondaryButton>
                 </div>
                 <BottomNav index={3} user={null}/>
-           </div>
+            </div>
         )
     })

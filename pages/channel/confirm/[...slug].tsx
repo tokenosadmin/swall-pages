@@ -1,11 +1,11 @@
 import { ArrowLeftIcon } from "@heroicons/react/24/outline"
 import { fetchPost, getChannelKV } from "client";
 import { IoWalletOutline } from "react-icons/io5";
-import { CHANNEL_FEE_USD, CHANNEL_OVERVIEW_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST, WALLET_HOME_ROUTE } from "const"
+import { CHANNEL_OVERVIEW_ROUTE, NETWORK_FEE_PERCENT, SUI_MIST, WALLET_HOME_ROUTE } from "const"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
 import { useEffect, useState } from "react";
-import { CHANNEL_ORACLE_OBJECT_ID, CHANNEL_PROTOCOL_FEE_OBJECT_ID } from "lib/api/move";
+import { CHANNEL_PROTOCOL_FEE_OBJECT_ID } from "lib/api/move";
 import { sui } from "lib/api/shinami";
 import ChannelFeeStructure from "components/channel-fee-structure";
 import BottomNav from "components/nav/BottomNav";
@@ -51,15 +51,6 @@ export default withZkLoginSessionRequired( ({ owner, channel, coinType }
 
 
     useEffect(() => {
-        // const getData = async () => {
-        //     let suiUsePriceData: any= await sui.getObject({
-        //         id: CHANNEL_ORACLE_OBJECT_ID,
-        //         options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-        //     })
-        //     console.log(suiUsePriceData.data?.content?.fields.price)
-        //     let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
-        //     setPrice(suiUSDMIST / SUI_MIST)
-        // }
         const getData = async () => {
             let channelFeeData: any= await sui.getObject({
                 id: CHANNEL_PROTOCOL_FEE_OBJECT_ID,

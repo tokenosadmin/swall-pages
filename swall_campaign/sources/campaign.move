@@ -25,7 +25,7 @@ module swall_campaign::campaign {
     const CAMPAIGN_ENDED: u64 = 4;
     const CAMPAIGN_FULLY_CLAIMED: u64 = 5;
     const NOT_VERIFIED: u64 = 6;
-    const INVALID_END_DATE: u64 = 7;
+    //const INVALID_END_DATE: u64 = 7;
     const REFERRAL_NOT_FOUND: u64 = 9;
 
     public struct CampaignAdminCap has key {
@@ -42,7 +42,8 @@ module swall_campaign::campaign {
         id: UID,
         owner: address,
         campaign_post_id: ID,
-        budget_token_mist: Balance<T>,
+        balance_token_mist: Balance<T>,
+        budget_token_mist: u64,
         budget_usd: u64,
         claimed_budget_token_mist: u64,
         no_of_target_referees: u64,
@@ -58,6 +59,7 @@ module swall_campaign::campaign {
         campaign_owner_reward_percentage: u64,
         campaign_referral_reward_percentage: u64,
         campaign_referee_reward_percentage: u64,
+        token_mist_value_per_claim: u64,
     }
 
     public struct CampaignPost has key {
@@ -77,6 +79,8 @@ module swall_campaign::campaign {
         campaign_id: ID,
         top_up_token_mist: u64,
         remaining_balance_token_mist_value: u64,
+        token_mist_value_per_claim: u64,
+        no_of_target_referees: u64,
         sender: address,
         timestamp_ms: u64
     }
@@ -86,6 +90,8 @@ module swall_campaign::campaign {
         campaign_id: ID,
         timestamp_ms: u64,
         top_up_token_mist: u64,
+        token_mist_value_per_claim: u64,
+        no_of_target_referees: u64,
         sender: address,
     }
 
@@ -199,17 +205,18 @@ module swall_campaign::campaign {
 
     public struct CampaignBalanceWithdrawn has copy, drop {
         campaign_id: ID,
-        timestamp_ms: u64,
+        withdraw_timestamp_ms: u64,
+        top_up_timestamp_ms: u64,
         sender: address,
     }
 
-    public struct CampaignExtended has copy, drop {
-        campaign_id: ID,
-        old_end_date: u64,
-        new_end_date: u64,
-        timestamp_ms: u64,
-        sender: address,
-    }
+    // public struct CampaignExtended has copy, drop {
+    //     campaign_id: ID,
+    //     old_end_date: u64,
+    //     new_end_date: u64,
+    //     timestamp_ms: u64,
+    //     sender: address,
+    // }
 
     public struct CampaignEnded has copy, drop {
         campaign_id: ID,
@@ -277,6 +284,7 @@ module swall_campaign::campaign {
         
         let budget_token_mist = coin::into_balance(payment_token_mist);
         let budget_token_mist_value = balance::value(&budget_token_mist);
+        let token_mist_value_per_claim = budget_token_mist_value / no_of_target_referees;
         debug::print(&budget_token_mist_value);
 
         let campaign_post = CampaignPost {
@@ -295,7 +303,8 @@ module swall_campaign::campaign {
             id: campaign_id,
             owner: sender(ctx),
             campaign_post_id: inner_id,
-            budget_token_mist: budget_token_mist,
+            balance_token_mist: budget_token_mist,
+            budget_token_mist: budget_token_mist_value,
             budget_usd: budget_usd,
             claimed_budget_token_mist: 0,
             no_of_target_referees: no_of_target_referees,
@@ -311,6 +320,7 @@ module swall_campaign::campaign {
             campaign_owner_reward_percentage: campaign_owner_reward_percentage,
             campaign_referral_reward_percentage: campaign_referral_reward_percentage,
             campaign_referee_reward_percentage: 100 - campaign_owner_reward_percentage - campaign_referral_reward_percentage,
+            token_mist_value_per_claim: token_mist_value_per_claim,
         };
         event::emit(CampaignCreated {
             campaign_id: inner_campaign_id,
@@ -358,6 +368,8 @@ module swall_campaign::campaign {
             campaign_id: object::uid_to_inner(&campaign.id),
             top_up_token_mist: budget_token_mist_value,
             remaining_balance_token_mist_value: budget_token_mist_value,
+            token_mist_value_per_claim: token_mist_value_per_claim,
+            no_of_target_referees: no_of_target_referees,
             sender: sender(ctx),
             timestamp_ms: clock::timestamp_ms(clock),
         };      
@@ -373,6 +385,8 @@ module swall_campaign::campaign {
             campaign_id: inner_campaign_id,
             timestamp_ms: clock::timestamp_ms(clock),
             top_up_token_mist: budget_token_mist_value,
+            token_mist_value_per_claim: token_mist_value_per_claim,
+            no_of_target_referees: no_of_target_referees,
             sender: sender(ctx),
         });
         transfer::transfer(campaign_post, sender(ctx));
@@ -431,9 +445,9 @@ module swall_campaign::campaign {
         let current_time = clock::timestamp_ms(clock);
         assert!(current_time <= campaign_end_date, CAMPAIGN_ENDED);
         // check if campaign has enough budget
-        let budget_token_mist_value = balance::value(&campaign.budget_token_mist);
+        assert!(campaign.no_of_target_referees >= campaign.no_of_claimed_referees, CAMPAIGN_FULLY_CLAIMED);
+        let budget_token_mist_value = campaign.budget_token_mist;
         let token_mist_value_per_claim = budget_token_mist_value / campaign.no_of_target_referees;
-        assert!(token_mist_value_per_claim > campaign.claimed_budget_token_mist, CAMPAIGN_FULLY_CLAIMED);
 
         let referral_exists = object_table::contains(&campaign.referrals, referral);
         assert!(referral_exists, REFERRAL_NOT_FOUND);
@@ -446,16 +460,13 @@ module swall_campaign::campaign {
         let token_mist_value_claimed_campaign_referral = token_mist_value_per_claim * campaign_referral_reward_percentage / 100;
         let token_mist_value_claimed_campaign_referee = token_mist_value_per_claim * (100 - campaign_owner_reward_percentage - campaign_referral_reward_percentage) / 100;
 
-        // let mut campaign_budget_coin = coin::from_balance(campaign.budget, ctx);
-        
-        //let campaign_budget_value = balance::value(&campaign.budget);
-        let balance_claimed_campaign_owner = balance::split(&mut campaign.budget_token_mist, token_mist_value_claimed_campaign_owner);
+        let balance_claimed_campaign_owner = balance::split(&mut campaign.balance_token_mist, token_mist_value_claimed_campaign_owner);
         //debug::print(&balance_claimed_campaign_owner);
         let amount_claimed_campaign_owner = coin::from_balance(balance_claimed_campaign_owner, ctx);
-        let balance_claimed_campaign_referral = balance::split(&mut campaign.budget_token_mist, token_mist_value_claimed_campaign_referral);
+        let balance_claimed_campaign_referral = balance::split(&mut campaign.balance_token_mist, token_mist_value_claimed_campaign_referral);
         //debug::print(&balance_claimed_campaign_referral);
         let amount_claimed_campaign_referral = coin::from_balance(balance_claimed_campaign_referral, ctx);
-        let balance_claimed_campaign_referee = balance::split(&mut campaign.budget_token_mist, token_mist_value_claimed_campaign_referee);
+        let balance_claimed_campaign_referee = balance::split(&mut campaign.balance_token_mist, token_mist_value_claimed_campaign_referee);
        // debug::print(&balance_claimed_campaign_referee);
         let amount_claimed_campaign_referee = coin::from_balance(balance_claimed_campaign_referee, ctx);
 
@@ -507,7 +518,7 @@ module swall_campaign::campaign {
         object_table::add(&mut campaign.claimers, sender(ctx), claim_metadata);
         campaign.no_of_claimed_referees = campaign.no_of_claimed_referees + 1;
 
-        update_top_ups(campaign, token_mist_value_per_claim);
+        update_top_up(campaign, token_mist_value_per_claim);
     }
 
     public entry fun claim_locked<T>(
@@ -524,9 +535,9 @@ module swall_campaign::campaign {
         let current_time = clock::timestamp_ms(clock);
         assert!(current_time <= campaign_end_date, CAMPAIGN_ENDED);
         // check if campaign has enough budget
-        assert!(campaign.no_of_target_referees > campaign.no_of_claimed_referees, CAMPAIGN_FULLY_CLAIMED);
-        let budget_token_mist_value = balance::value(&campaign.budget_token_mist);
-        let token_mist_value_per_claim = budget_token_mist_value / campaign.no_of_target_referees;
+        assert!(campaign.no_of_target_referees >= campaign.no_of_claimed_referees, CAMPAIGN_FULLY_CLAIMED);
+        //let budget_token_mist_value = balance::value(&campaign.budget_token_mist);
+        let token_mist_value_per_claim = campaign.budget_token_mist / campaign.no_of_target_referees;
         let campaign_owner_reward_percentage = campaign.campaign_owner_reward_percentage;
         let campaign_referral_reward_percentage = campaign.campaign_referral_reward_percentage;
         let campaign_referee_reward_percentage = 100 - campaign_owner_reward_percentage - campaign_referral_reward_percentage;
@@ -588,26 +599,27 @@ module swall_campaign::campaign {
             total_amount_token_mist: locked_claim.total_amount_token_mist,
             timestamp_ms: clock::timestamp_ms(clock),
         };
+        let token_mist_value_per_claim = locked_claim.total_amount_token_mist;
         // split campaign owner reward from budget
-        let campaign_owner_reward_token_mist = balance::split(&mut campaign.budget_token_mist, locked_claim.campaign_owner_reward_token_mist);
+        let campaign_owner_reward_token_mist = balance::split(&mut campaign.balance_token_mist, locked_claim.campaign_owner_reward_token_mist);
         let campaign_owner_reward_coin = coin::from_balance(campaign_owner_reward_token_mist, ctx);
         // transfer campaign owner reward to campaign owner
         transfer::public_transfer(campaign_owner_reward_coin, campaign.owner);
 
         // split referral reward from budget
-        let referral_reward_token_mist = balance::split(&mut campaign.budget_token_mist, locked_claim.referral_reward_token_mist);
+        let referral_reward_token_mist = balance::split(&mut campaign.balance_token_mist, locked_claim.referral_reward_token_mist);
         let referral_reward_coin = coin::from_balance(referral_reward_token_mist, ctx);
         // transfer referral reward to referral
         transfer::public_transfer(referral_reward_coin, locked_claim.referral);
 
         // split claimer reward from budget
-        let claimer_reward_token_mist = balance::split(&mut campaign.budget_token_mist, locked_claim.claimer_reward_token_mist);
+        let claimer_reward_token_mist = balance::split(&mut campaign.balance_token_mist, locked_claim.claimer_reward_token_mist);
         let claimer_reward_coin = coin::from_balance(claimer_reward_token_mist, ctx);
         // transfer claimer reward to claimer
         transfer::public_transfer(claimer_reward_coin, locked_claim.claimer);
 
         // unlock claim
-        let locked_claim = object_table::remove(&mut campaign.locked_claimers, sender(ctx));
+        let locked_claim = object_table::remove(&mut campaign.locked_claimers, locked_claimer);
         let claimer_reward_token_mist_value = locked_claim.claimer_reward_token_mist;
         event::emit(ClaimUnlocked {
             locked_claim_id: object::uid_to_inner(&locked_claim.id),
@@ -643,37 +655,54 @@ module swall_campaign::campaign {
         object_table::add(&mut campaign.claimers, sender(ctx), claim_metadata);
         campaign.no_of_claimed_referees = campaign.no_of_claimed_referees + 1;
 
-        update_top_ups(campaign, claimer_reward_token_mist_value);
+        update_top_up(campaign, token_mist_value_per_claim);
     }
 
     public entry fun top_up_campaign<T>(
         campaign: &mut Campaign<T>,
-        metadata: &CoinMetadata<T>,
         mut top_up_amount_token_mist: Coin<T>,
-        top_up_amount_usd: u64,
+        no_of_target_referees: u64,
+        token_mist_value_per_claim: u64,
         campaign_protocol_fee: &CampaignProtocolFee,
-        campaign_oracle: &CampaignOracle,
         clock: &Clock,
         ctx: &mut TxContext
     ) {
-        let multiplier = get_multiplier<T>(metadata);
-        let type_name = get_type_name<T>();
-        let top_up_amount_token_mist_value = coin::value(&top_up_amount_token_mist);
+        let campain_amount_token_mist_value = no_of_target_referees * token_mist_value_per_claim;
         let campaign_protocol_fee_percent = protocol::get_campaign_protocol_fee_percent(campaign_protocol_fee);
-        let campaign_protocol_fee_usd = top_up_amount_usd * campaign_protocol_fee_percent / 100;
-        let total_fee_usd = campaign_protocol_fee_usd + top_up_amount_usd;
-        let token_price_usd_mist = campaign_oracle::get_price(campaign_oracle, type_name );
+        let campaign_protocol_fee_token_mist = campain_amount_token_mist_value * campaign_protocol_fee_percent / 100;
+        let total_amount_token_mist_value = campain_amount_token_mist_value + campaign_protocol_fee_token_mist;
+        let top_up_amount_token_mist_value = coin::value(&top_up_amount_token_mist);
+        assert!(total_amount_token_mist_value <= top_up_amount_token_mist_value, INSUFFICIENT_FUND);
+        // let type_name = get_type_name<T>();
+        // let token_price_usd_mist = campaign_oracle::get_price(campaign_oracle, type_name );
+        // let total_fee_usd = total_amount_token_mist_value / token_price_usd_mist;
+        // assert!(top_up_amount_usd >= total_fee_usd, INSUFFICIENT_FUND);
 
-        let total_fee_token_mist = total_fee_usd * multiplier * multiplier / token_price_usd_mist;
-        assert!(top_up_amount_token_mist_value >= total_fee_token_mist, INSUFFICIENT_FUND);
-        
-        let campaign_protocol_fee_token_mist = campaign_protocol_fee_usd * multiplier * multiplier / token_price_usd_mist;
         let campaign_protocol_fee_wallet = protocol::get_campaign_protocol_fee_wallet(campaign_protocol_fee);
         let campaign_protocol_fee_coin = coin::split(&mut top_up_amount_token_mist, campaign_protocol_fee_token_mist, ctx);
         transfer::public_transfer(campaign_protocol_fee_coin, campaign_protocol_fee_wallet);
 
-        let budget = coin::into_balance(top_up_amount_token_mist);
-        balance::join(&mut campaign.budget_token_mist, budget);
+
+        
+        // let multiplier = get_multiplier<T>(metadata);
+        // let type_name = get_type_name<T>();
+        // let top_up_amount_token_mist_value = coin::value(&top_up_amount_token_mist);
+        // let campaign_protocol_fee_percent = protocol::get_campaign_protocol_fee_percent(campaign_protocol_fee);
+        // let campaign_protocol_fee_usd = top_up_amount_usd * campaign_protocol_fee_percent / 100;
+        // let total_fee_usd = campaign_protocol_fee_usd + top_up_amount_usd;
+        // let token_price_usd_mist = campaign_oracle::get_price(campaign_oracle, type_name );
+
+        // let total_fee_token_mist = total_fee_usd * multiplier * multiplier / token_price_usd_mist;
+        // assert!(top_up_amount_token_mist_value >= total_fee_token_mist, INSUFFICIENT_FUND);
+        
+        // let campaign_protocol_fee_token_mist = campaign_protocol_fee_usd * multiplier * multiplier / token_price_usd_mist;
+        // let campaign_protocol_fee_wallet = protocol::get_campaign_protocol_fee_wallet(campaign_protocol_fee);
+        // let campaign_protocol_fee_coin = coin::split(&mut top_up_amount_token_mist, campaign_protocol_fee_token_mist, ctx);
+        // transfer::public_transfer(campaign_protocol_fee_coin, campaign_protocol_fee_wallet);
+
+        let cmpaign_amount_token_mist = coin::into_balance(top_up_amount_token_mist);
+        balance::join(&mut campaign.balance_token_mist, cmpaign_amount_token_mist);
+        campaign.no_of_target_referees = campaign.no_of_target_referees + no_of_target_referees;
 
         let top_up_id = object::new(ctx);
         let inner_top_up_id = object::uid_to_inner(&top_up_id);
@@ -685,18 +714,22 @@ module swall_campaign::campaign {
         let top_up = CampaignTopUp {
             id: top_up_id,
             campaign_id: object::uid_to_inner(&campaign.id),
-            top_up_token_mist: top_up_amount_token_mist_value,
-            remaining_balance_token_mist_value: top_up_amount_token_mist_value,
+            top_up_token_mist: campain_amount_token_mist_value,
+            remaining_balance_token_mist_value: campain_amount_token_mist_value,
             sender: sender(ctx),
             timestamp_ms: clock::timestamp_ms(clock),
+            no_of_target_referees: no_of_target_referees,
+            token_mist_value_per_claim: token_mist_value_per_claim,
         };
         linked_table::push_front(&mut campaign.top_ups, top_up_key, top_up);
         event::emit(CampaignToppedUp {
             id: inner_top_up_id,
             campaign_id: object::uid_to_inner(&campaign.id),
             timestamp_ms: clock::timestamp_ms(clock),
-            top_up_token_mist: top_up_amount_token_mist_value,
+            top_up_token_mist: campain_amount_token_mist_value,
             sender: sender(ctx),
+            no_of_target_referees: no_of_target_referees,
+            token_mist_value_per_claim: token_mist_value_per_claim,
         });
     }
 
@@ -708,10 +741,12 @@ module swall_campaign::campaign {
     ) {
         // make sure locked claimer is sender
         let len = campaign.top_ups.length();
+        let mut top_up_timestamp_ms: u64 = 0;
         let mut i = 0;
         while (i < len) {
             let (_, top_up) = linked_table::pop_front<CampaignTopUpKey, CampaignTopUp>(&mut campaign.top_ups);
-            let withdrawn_balance = balance::split(&mut campaign.budget_token_mist, top_up.remaining_balance_token_mist_value);
+            top_up_timestamp_ms = top_up.timestamp_ms;
+            let withdrawn_balance = balance::split(&mut campaign.balance_token_mist, top_up.remaining_balance_token_mist_value);
             transfer::public_transfer(coin::from_balance(withdrawn_balance, ctx), top_up.sender);
             let CampaignTopUp {
                 id,
@@ -720,34 +755,79 @@ module swall_campaign::campaign {
                 remaining_balance_token_mist_value: _,
                 sender: _,
                 timestamp_ms: _,
+                no_of_target_referees: _,
+                token_mist_value_per_claim: _,
             } = top_up;
             object::delete(id);
             i = i + 1;
         };
         event::emit(CampaignBalanceWithdrawn {
             campaign_id: object::uid_to_inner(&campaign.id),
-            timestamp_ms: clock::timestamp_ms(clock),
+            withdraw_timestamp_ms: clock::timestamp_ms(clock),
+            top_up_timestamp_ms: top_up_timestamp_ms,
             sender: sender(ctx),
         });
     }
 
-    public entry fun extend_campaign<T>(
-        _: &CampaignPost,
+    fun new_campaign_top_up_key(sender: address, timestamp_ms: u64): CampaignTopUpKey {
+        CampaignTopUpKey {sender: sender, timestamp_ms: timestamp_ms}
+    }
+
+    public entry fun withdraw_balance_by_sender<T>(
         campaign: &mut Campaign<T>,
-        new_end_date: u64,
+        timestamp_ms: vector<u64>,
         clock: &Clock,
         ctx: &mut TxContext,
     ) {
-        assert!(new_end_date > campaign.campaign_end_date, INVALID_END_DATE);
-        campaign.campaign_end_date = new_end_date;  
-        event::emit(CampaignExtended {
-            campaign_id: object::uid_to_inner(&campaign.id),
-            old_end_date: campaign.campaign_end_date,
-            new_end_date: new_end_date,
-            timestamp_ms: clock::timestamp_ms(clock),
-            sender: sender(ctx)
-        });
+        let len = timestamp_ms.length();
+        let mut i = 0;
+        while (i < len) {
+            let top_up_timestamp_ms = timestamp_ms[i];
+            let key: CampaignTopUpKey = new_campaign_top_up_key(sender(ctx), timestamp_ms[i]);
+            //let key: CampaignTopUpKey = {sender: sender(ctx), timestamp_ms: timestamp_ms[i]};
+            let _top_up = linked_table::remove<CampaignTopUpKey, CampaignTopUp>(&mut campaign.top_ups, key);
+            let withdrawn_balance = balance::split(&mut campaign.balance_token_mist, _top_up.remaining_balance_token_mist_value);
+            transfer::public_transfer(coin::from_balance(withdrawn_balance, ctx), _top_up.sender);
+            let CampaignTopUp {
+                id,
+                campaign_id: _,
+                top_up_token_mist: _,
+                remaining_balance_token_mist_value: _,
+                sender: _,
+                timestamp_ms: _,
+                no_of_target_referees: _,
+                token_mist_value_per_claim: _,
+            } = _top_up;
+            object::delete(id);
+            i = i + 1;
+            event::emit(CampaignBalanceWithdrawn {
+                campaign_id: object::uid_to_inner(&campaign.id),
+                withdraw_timestamp_ms: clock::timestamp_ms(clock),
+                top_up_timestamp_ms: top_up_timestamp_ms,
+                sender: sender(ctx)
+            });
+        };
+        
+         
     }
+
+    // public entry fun extend_campaign<T>(
+    //     _: &CampaignPost,
+    //     campaign: &mut Campaign<T>,
+    //     new_end_date: u64,
+    //     clock: &Clock,
+    //     ctx: &mut TxContext,
+    // ) {
+    //     assert!(new_end_date > campaign.campaign_end_date, INVALID_END_DATE);
+    //     campaign.campaign_end_date = new_end_date;  
+    //     event::emit(CampaignExtended {
+    //         campaign_id: object::uid_to_inner(&campaign.id),
+    //         old_end_date: campaign.campaign_end_date,
+    //         new_end_date: new_end_date,
+    //         timestamp_ms: clock::timestamp_ms(clock),
+    //         sender: sender(ctx)
+    //     });
+    // }
 
     public entry fun end_campaign<T>(
         _: &CampaignPost,
@@ -763,22 +843,12 @@ module swall_campaign::campaign {
         });
     }
 
-    public fun update_top_ups<T>(campaign: &mut Campaign<T>, token_mist_value_per_claim: u64) {
-        let mut remaining_token_mist_value_per_claim = token_mist_value_per_claim;
-        while (remaining_token_mist_value_per_claim > 0) {
-            let (_, updated_token_mist_value_per_claim) = update_top_up_once(campaign, remaining_token_mist_value_per_claim);
-            remaining_token_mist_value_per_claim = updated_token_mist_value_per_claim;
-        };
-    }
-
-    public fun update_top_up_once<T>(campaign: &mut Campaign<T>, token_mist_value_per_claim: u64): (u64, u64) {
+    public fun update_top_up<T>(campaign: &mut Campaign<T>, token_mist_value_per_claim: u64) {
         let (first_top_up_key, mut first_top_up) = linked_table::pop_front<CampaignTopUpKey, CampaignTopUp>(&mut campaign.top_ups);
-        let mut remaining_token_mist_value_per_claim = token_mist_value_per_claim;
-        let remaining_token_mist_value = first_top_up.remaining_balance_token_mist_value;
-        if (remaining_token_mist_value > remaining_token_mist_value_per_claim) {
-            first_top_up.remaining_balance_token_mist_value = remaining_token_mist_value - remaining_token_mist_value_per_claim;
+        let remaining_token_mist_value = first_top_up.top_up_token_mist - token_mist_value_per_claim;
+        if (remaining_token_mist_value >=  token_mist_value_per_claim) {
+            first_top_up.remaining_balance_token_mist_value = remaining_token_mist_value;
             linked_table::push_front(&mut campaign.top_ups, first_top_up_key, first_top_up);
-            remaining_token_mist_value_per_claim = 0;
         } else {
             let CampaignTopUp {
                 id,
@@ -787,13 +857,44 @@ module swall_campaign::campaign {
                 remaining_balance_token_mist_value: _,
                 sender: _,
                 timestamp_ms: _,
+                token_mist_value_per_claim: _,
+                no_of_target_referees: _,
             } = first_top_up;
             object::delete(id);
-            remaining_token_mist_value_per_claim = remaining_token_mist_value_per_claim - remaining_token_mist_value;
-        };
-
-        (remaining_token_mist_value, remaining_token_mist_value_per_claim)
+        }
     }
+
+    // public fun update_top_ups<T>(campaign: &mut Campaign<T>, token_mist_value_per_claim: u64) {
+    //     let mut remaining_token_mist_value_per_claim = token_mist_value_per_claim;
+    //     while (remaining_token_mist_value_per_claim > 0) {
+    //         let (_, updated_token_mist_value_per_claim) = update_top_up_once(campaign, remaining_token_mist_value_per_claim);
+    //         remaining_token_mist_value_per_claim = updated_token_mist_value_per_claim;
+    //     };
+    // }
+
+    // public fun update_top_up_once<T>(campaign: &mut Campaign<T>, token_mist_value_per_claim: u64): (u64, u64) {
+    //     let (first_top_up_key, mut first_top_up) = linked_table::pop_front<CampaignTopUpKey, CampaignTopUp>(&mut campaign.top_ups);
+    //     let mut remaining_token_mist_value_per_claim = token_mist_value_per_claim;
+    //     let remaining_token_mist_value = first_top_up.remaining_balance_token_mist_value;
+    //     if (remaining_token_mist_value > remaining_token_mist_value_per_claim) {
+    //         first_top_up.remaining_balance_token_mist_value = remaining_token_mist_value - remaining_token_mist_value_per_claim;
+    //         linked_table::push_front(&mut campaign.top_ups, first_top_up_key, first_top_up);
+    //         remaining_token_mist_value_per_claim = 0;
+    //     } else {
+    //         let CampaignTopUp {
+    //             id,
+    //             campaign_id: _,
+    //             top_up_token_mist: _,
+    //             remaining_balance_token_mist_value: _,
+    //             sender: _,
+    //             timestamp_ms: _,
+    //         } = first_top_up;
+    //         object::delete(id);
+    //         remaining_token_mist_value_per_claim = remaining_token_mist_value_per_claim - remaining_token_mist_value;
+    //     };
+
+    //     (remaining_token_mist_value, remaining_token_mist_value_per_claim)
+    // }
 
     public fun get_multiplier<T>(metadata: &CoinMetadata<T>): u64 {
         let decimals = coin::get_decimals(metadata);

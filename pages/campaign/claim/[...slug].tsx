@@ -5,21 +5,14 @@ import { RPID } from "lib/api/move";
 import { useCampaignClaimMutation } from "lib/hooks/api";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
-import { useState } from "react";
-// import { Drawer } from "vaul";
-import {
-    Drawer,
-    DrawerClose,
-    DrawerContent,
-    DrawerDescription,
-    DrawerFooter,
-    DrawerHeader,
-    DrawerTitle,
-} from "~/components/ui/drawer"
-import { CAMPAIGN_CLAIM_MUTATEDB_API_ROUTE, CAMPAIGN_CLAIM_MUTATEKV_API_ROUTE } from "const";
-import { IoIosCloseCircle } from "react-icons/io";
-import HCaptcha from '@hcaptcha/react-hcaptcha';
-
+import { useEffect, useState } from "react";
+import { CAMPAIGN_CLAIM_MUTATEDB_API_ROUTE, CAMPAIGN_CLAIM_MUTATEKV_API_ROUTE, CAMPAIGN_TOPUP_GET_FIRST_BY_TIMESTAMP_API_ROUTE, CAMPAIGN_TOPUP_MUTATE_API_ROUTE, CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE, WALLET_HOME_ROUTE } from "const";
+import { GoogleReCaptchaProvider, GoogleReCaptchaCheckbox, useGoogleReCaptcha } from '@google-recaptcha/react';
+import { convertWith2Decimals, convertWith4Decimals, getMultiplier } from "~/utils";
+import { sui } from "~/lib/api/shinami";
+import BottomNav from "~/components/nav/BottomNav";
+import { IoWalletOutline } from "react-icons/io5";
+import IconButton from "~/components/ui/icon-button";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -45,150 +38,246 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 export default withZkLoginSessionRequired( ({session, campaign, owner, referral, myAddress} 
     : {session: any, isOpen: boolean, onClose: () => void, onConfirm: (text: string) => void, campaign: any, owner: any, referral: any, myAddress: any}) => {
     
-        const {user, localSession} = session
-        const [isOpen, setIsOpen] = useState(true)
-        const [errorMessage, setErrorMessage] = useState<any>(null);
-        const [challenge, setChallenge] = useState("");
-        const [claimLoading, setClaimLoading] = useState(false)
-        const { mutateAsync: claimCampaign, isPending: isClaiming } = useCampaignClaimMutation(setErrorMessage)
+    const {user, localSession} = session
+    const [errorMessage, setErrorMessage] = useState<any>(null);
+    const [challenge, setChallenge] = useState("");
+    const [claimLoading, setClaimLoading] = useState(false)
+    const [claimSuccess, setClaimSuccess] = useState(false)
+    const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState(0)
+    const [coinName, setCoinName] = useState('')
+    const [decimals, setDecimals] = useState(0)
+    const [tokenMistPerClaim, setTokenMistPerClaim] = useState(0)
+    const [usdMistPerClaim, setUsdMistPerClaim] = useState(0)
+    const { mutateAsync: claimCampaign, isPending: isClaiming } = useCampaignClaimMutation(setErrorMessage)
+    const [token, setToken] = useState('')
+    const [error, setError] = useState<Error | null>(null);
 
+    const handleError = async () => {
+        setError(error);
+        console.error('reCAPTCHA error:', error);
+    };
 
-        const onOpenChange = (open: boolean) => {
-            setIsOpen(open)
-        }
-
-        const handleClaim = async () => {
-
-            console.log('claim')
-            const credential = await get({
-                publicKey: {
-                  challenge,
-                  timeout: 6000,
-                  userVerification: "required",
-                  rpId: RPID,
-                },
-            });
-            const verifyRes = await fetch("/api/passkey/verify", {
-                method: "POST",
-                body: JSON.stringify({ credential }),
-                headers: {
-                  "Content-Type": "application/json",
-                },
-            });
-            if (verifyRes.ok) {
-                let claimResult = await claimCampaign({
-                    multisigAddress: myAddress,
-                    referral_address: referral,
-                    campaign_id: campaign.campaign_id,
-                    keyPair: localSession.ephemeralKeyPair,
-                })
-                console.log('claimResult', claimResult)
-                let claimBody = {
-                    digest: claimResult.txDigest,
-                    campaign_id: campaign.campaign_id,
-                    campaign_post_id: campaign.campaign_post_id,
-                    campaign_event_id: campaign.event_id,
-                    total_amount: claimResult.claim.total_amount,
-                    referee_address: claimResult.claim.referee_address,
-                    referee_amount: claimResult.claim.referee_amount,
-                    referral_address: claimResult.claim.referral_address,
-                    referral_amount: claimResult.claim.referral_amount,
-                    campaign_owner_address: claimResult.claim.campaign_owner_address,
-                    campaign_owner_amount: claimResult.claim.campaign_owner_amount,
-                    campaign_package_id: campaign.campaign_package_id,
-                    campaign_oracle_object_id: campaign.campaign_oracle_object_id,
-                    campaign_fee_object_id: campaign.campaign_fee_object_id,
-                    campaign_secret_object_id: campaign.campaign_secret_object_id,
-                    price_mist: campaign.price_mist,
-                    status: 'ACTIVE',
-                    created_at: new Date().toISOString(),
-                    updated_at: new Date().toISOString()
-                } 
-                let claimRes = await fetchPost(`${CAMPAIGN_CLAIM_MUTATEDB_API_ROUTE}`, claimBody)
-                let claimKVBody = {
-                    myAddress: myAddress,
-                    campaign_event_id: campaign.event_id,
-                    referral_address: claimResult.claim.referral_address,
-                    claim: claimRes
-                }
-                let claimKVRes = await fetchPost(`${CAMPAIGN_CLAIM_MUTATEKV_API_ROUTE}`, claimKVBody)
-                console.log('claimKVRes', claimKVRes)
-            } else {
-                setClaimLoading(false)
-                setErrorMessage('Failed to claim')
+    useEffect(() => {
+        const getData = async () => {
+            let coinData = await fetchPost("/api/coin/getkv", {
+                typeName: campaign.payment_token_type
+            })
+            if (!coinData) {
+                throw new Error('Coin data not found')
             }
+            console.log('coinData', coinData)
+            let tokenUSDPriceMist = coinData.usd_price_mist
+            console.log('tokenUSDPriceMist', tokenUSDPriceMist)
+            setTokenUSDPriceMist(tokenUSDPriceMist)
+            let coinName = coinData.name
+            console.log('coinName', coinName)
+            setCoinName(coinName)
+            let decimals = coinData.decimals
+            console.log('decimals', decimals)
+            setDecimals(decimals)
+            let tokenMistPerClaim = Math.round((campaign.budget_token_mist) / campaign.number_of_target_referees)
+            console.log('tokenMistPerClaim', tokenMistPerClaim)
+            setTokenMistPerClaim(tokenMistPerClaim)
+            let usdMistPerClaim = Math.round((tokenMistPerClaim * tokenUSDPriceMist) / getMultiplier(decimals))
+            console.log('usdMistPerClaim', usdMistPerClaim)
+            setUsdMistPerClaim(usdMistPerClaim)
+            let campaignData: any = await sui.getObject({
+                id: campaign.campaign_id,
+                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+            })
+            console.log('campaign claimed token mist', campaignData.data?.content?.fields.claimed_budget_token_mist)
+            console.log('campaign budget token mist', campaign.budget_token_mist)
         }
+        getData()
+    }, [campaign])
 
-        const handleCancel = () => {
-            //setIsOpen(false)
-            window.location.replace(`/campaign/post/${campaign.event_id}/${owner}/${referral}/${myAddress}`)
-        }
 
-        const handleVerificationSuccess = (token: string, ekey: string) => {
-            console.log('token', token)
-            console.log('ekey', ekey)
+    const handleClaim = async () => {
+       // console.log('claim')
+        const credential = await get({
+            publicKey: {
+                challenge,
+                timeout: 6000,
+                userVerification: "required",
+                rpId: RPID,
+            },
+        });
+        const verifyRes = await fetch("/api/passkey/verify", {
+            method: "POST",
+            body: JSON.stringify({ credential }),
+            headers: {
+                "Content-Type": "application/json",
+            },
+        });
+        if (verifyRes.ok) {
+            let input = 'Hello, world!'
+            const response = await fetch('/api/claim/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    input: input,
+                })
+            });
+            const data = await response.json();
+            const inputHex = Buffer.from(input).toString('hex');
+            // const verifyRes = await fetch('/api/verify', {
+            //     method: 'POST',
+            //     headers: {
+            //         'Content-Type': 'application/json',
+            //     },
+            //     body: JSON.stringify({
+            //         output: data.output,
+            //         input: inputHex,
+            //         public_key: '928744da5ffa614d65dd1d5659a8e9dd558e68f8565946ef3d54215d90cba015',
+            //         proof: data.proof,
+            //     })
+            // });
+            // const verifyData = await verifyRes.json();
+            // console.log('verifyData', verifyData)
+
+            let claimResult = await claimCampaign({
+                multisigAddress: myAddress,
+                referral_address: referral,
+                output: data.output,
+                input: inputHex,
+                public_key: '928744da5ffa614d65dd1d5659a8e9dd558e68f8565946ef3d54215d90cba015',
+                proof: data.proof,
+                campaign_id: campaign.campaign_id,
+                coin_type: campaign.payment_token_type,
+                campaign_package_id: campaign.campaign_package_id,
+                keyPair: localSession.ephemeralKeyPair,
+            })
+            console.log('claimResult', claimResult)
+            let claimBody = {
+                digest: claimResult.txDigest,
+                campaign_id: campaign.campaign_id,
+                campaign_post_id: campaign.campaign_post_id,
+                campaign_event_id: campaign.event_id,
+                token_mist_value_per_claim: claimResult.claim.total_amount_token_mist,
+                referee_address: claimResult.claim.referee_address,
+                referee_amount_token_mist: claimResult.claim.referee_amount_token_mist,
+                referral_address: claimResult.claim.referral_address,
+                referral_amount_token_mist: claimResult.claim.referral_amount_token_mist,
+                campaign_owner_address: claimResult.claim.campaign_owner_address,
+                campaign_owner_amount_token_mist: claimResult.claim.campaign_owner_amount_token_mist,
+                campaign_package_id: campaign.campaign_package_id,
+                campaign_oracle_id: campaign.campaign_oracle_id,
+                campaign_fee_id: campaign.campaign_fee_id,
+                price_token_mist: campaign.price_token_mist,
+                status: 'ACTIVE',
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString()
+            } 
+            let claimRes = await fetchPost(`${CAMPAIGN_CLAIM_MUTATEDB_API_ROUTE}`, claimBody)
+            let claimKVBody = {
+                myAddress: myAddress,
+                campaign_event_id: campaign.event_id,
+                referral_address: claimResult.claim.referral_address,
+                claim: claimRes
+            }
+            let claimKVRes = await fetchPost(`${CAMPAIGN_CLAIM_MUTATEKV_API_ROUTE}`, claimKVBody)
+            console.log('claimKVRes', claimKVRes)
+            let topup = await fetchPost(`${CAMPAIGN_TOPUP_GET_FIRST_BY_TIMESTAMP_API_ROUTE}`, {
+                campaign_id: campaign.campaign_id,
+                token_mist_per_claim: claimResult.claim.total_amount_token_mist,
+            })
+            console.log('topupRes', topup)
+            console.log('topup', Number(topup.token_mist_value_per_claim))
+            console.log('claimResult.claim.total_amount_token_mist', claimResult.claim.total_amount_token_mist)
+            console.log('Number(topup.remaining_amount_token_mist) - Number(claimResult.claim.total_amount_token_mist)', Number(topup.remaining_amount_token_mist) - Number(claimResult.claim.total_amount_token_mist))
+            if (topup.length > 0) {
+                let topUpBody = {
+                    digest: topup.txDigest,
+                    campaign_id: topup.campaign_id,
+                    campaign_event_id: topup.campaign_event_id,
+                    campaign_package_id: topup.campaign_package_id,
+                    campaign_oracle_id: topup.campaign_oracle_id,
+                    coin_metadata_id: topup.coin_metadata_id,
+                    topup_amount_usd: topup.topup_amount_usd,
+                    token_mist_value_per_claim: topup.topup_amount_token_mist,
+                    //no_of_target_referees: topup.no_of_target_referees - 1,
+                    price_token_mist: topup.price_token_mist,
+                    remaining_amount_token_mist: Number(topup.token_mist_value_per_claim) - Number(claimResult.claim.total_amount_token_mist),
+                    payment_token_type: topup.payment_token_type,
+                    sender_address: topup.sender_address,
+                    current_address: topup.current_address,
+                    timestamp_ms: topup.timestamp_ms,
+                    status: topup.status,
+                    campaign_fee_id: topup.campaign_fee_id,
+                    created_at: topup.created_at,
+                    updated_at: topup.updated_at
+                }
+                let topupRes = await fetchPost(`${CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE}`, topUpBody)
+                console.log('topupRes', topupRes)
+            }
+            console.log('claim done')
+            setClaimSuccess(true)
+            setClaimLoading(false)
+        } else {
+            setClaimLoading(false)
+            setErrorMessage('Failed to claim')
         }
+    }
+
+    const handleRecaptchaChange = (token: any) => {
+        setToken(token)
+        handleClaim()
+        setClaimLoading(true)
+    }
     
     return (
-    // <Drawer.Root dismissible={false} open={isOpen} onOpenChange={setIsOpen}>
-    //     <Drawer.Portal>
-    //         <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
-    //         <Drawer.Title className="text-white">Claim</Drawer.Title>
-    //         <Drawer.Content className="bg-purpple rounded-t-[10px] h-[50%] fixed bottom-0 left-0 right-0 px-5">
-                
-    //             <div className="flex justify-around mt-4">
-    //                 <button className="bg-sky py-3 rounded-xl" onClick={handleClaim}>
-    //                     <span className="font-bold text-white px-10">Claim</span>
-    //                 </button>
-                    
-    //                 <button onClick={handleCancel} className="bg-white py-3 rounded-xl">
-    //                     <span className="font-bold text-purpple px-10">Cancel</span>
-    //                 </button>
-    //             </div>
-    //         </Drawer.Content>
-    //     </Drawer.Portal>
-    // </Drawer.Root>
-        <Drawer open={isOpen} onOpenChange={onOpenChange}>
-            <DrawerContent className="fixed inset-x-0 bottom-0 h-[100vh] bg-white">
-                {/* Main container with flex column */}
-                <div className="flex flex-col h-full w-full">
-                    {/* Fixed Header */}
-                    <div className="flex-none bg-white z-10">
-                        <DrawerHeader>
-                            <DrawerTitle className="flex justify-end items-center">
-                                <button onClick={() => onOpenChange(false)}>
-                                    <IoIosCloseCircle className="w-8 h-8 text-sky"/>
-                                </button>
-                            </DrawerTitle>
-                            <DrawerDescription className="text-left text-violet-950 text-sm font-default">
-                            {/* This preview shows how your post image will appear on mobile devices. */}
-                            </DrawerDescription>
-                        </DrawerHeader>
-                        <HCaptcha
-                            sitekey="ca3ab896-3144-437a-a36a-3d2c92fc1816"
-                            onVerify={(token,ekey) => handleVerificationSuccess(token, ekey)}
-                            />
-                        {/* <div className="flex justify-center items-center">  
-                            <ScrollArea className="h-[calc(100vh-100px)]">
-                                <img src={originalImageUrl} className="w-full h-full py-2"/>
-                            </ScrollArea>
-                        </div> */}
-                    </div>
-
-                    {/* Fixed Footer */}
-                    {/* <div className="flex-none bg-white">
-                        <DrawerFooter>
-                            <div className="flex w-full items-center fixed bottom-5 left-0 px-2">
-                                <input value={message} onChange={(e) => setMessage(e.target.value)} className="w-full px-4" placeholder="Add a caption">
-                                </input>
-                                <div onClick={() => {onSubmit(message)}} className="mx-2 rounded-full p-1 flex justify-center items-center">
-                                    <IoMdSend className="text-sky w-8 h-8"/>
-                                </div>
-                            </div>
-                        </DrawerFooter>
-                    </div> */}
+    <div className="w-screen bg-yellow">
+        <div className="grid grid-rows-4 pb-20 h-screen">
+            <div className="flex items-center row-span-1 px-4">
+                <img src="/images/swall.png" width={119} height={76}/>
+            </div>
+            <div className="row-span-2 flex flex-col gap-y-6 justify-center items-center">
+                <div className="flex justify-center items-center text-6xl font-black font-default text-violet-950">
+                    USD {usdMistPerClaim && convertWith2Decimals(usdMistPerClaim, decimals)}
                 </div>
-            </DrawerContent>
-        </Drawer>
+                <div className="flex justify-center items-center text-base-normal">   
+                    Approxiamte {coinName} {tokenMistPerClaim && convertWith4Decimals(tokenMistPerClaim, decimals)}
+                </div>
+            </div>
+            <div className="row-span-1 flex flex-col justify-center items-center">
+                {!claimLoading && !claimSuccess && <GoogleReCaptchaProvider
+                    type="v2-checkbox"
+                    siteKey="6Ld0i9EqAAAAAGsF6Fge0tbNOlMvaNJskyhnvePt"
+                    onError={handleError}
+                >
+                    {/* secret key: 6Ld0i9EqAAAAAArFOXfpA0LuoMVDZ5K7o6aWJQFZ */}
+                    <GoogleReCaptchaCheckbox
+                        onChange={handleRecaptchaChange}
+                        onError={handleError}
+                    />
+                    {error && (
+                        <div className="text-red-500 text-sm">
+                            {error.message}
+                        </div>)}
+                </GoogleReCaptchaProvider>}
+                {claimSuccess && <div className="flex flex-col gap-y-4 justify-center items-center">
+                    <div className="text-base-bold">
+                        You’re all set! Your reward has been added to your wallet.
+                    </div>
+                    <div className="flex flex-col justify-center items-center">
+                        <IconButton
+                            onClick={() => {
+                                window.location.replace(`${WALLET_HOME_ROUTE}/${myAddress}`)
+                            }}
+                        >
+                            <IoWalletOutline className="text-white w-6 h-6" />
+                        </IconButton>
+                        <div className="text-sm-normal text-sky">Check Wallet</div>
+                    </div>
+                </div>}
+                {claimLoading && <div className="flex justify-center items-center text-xl font-black font-default text-violet-950">
+                    Claiming...
+                </div>}
+            </div>
+        </div>
+        <BottomNav index={3} user={user} />
+    </div>
     )
 })

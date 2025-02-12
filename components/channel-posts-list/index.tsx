@@ -8,13 +8,6 @@ import { POST_GET_BY_ADDRESS_AND_CHANNEL_API_ROUTE } from "const";
 import Loading from "components/loading";
 
 
-const dummyPosts = [
-  {
-      id: 1,
-      title: "Marvel Memes",
-  }
-]
-
 const ChannelPostsList = ({ owner, multisigAddress, channel, profile}: 
   {owner: string, multisigAddress: string, channel: any, profile: any}) => {
   const [posts,setPosts] = useState<any[]>([]);

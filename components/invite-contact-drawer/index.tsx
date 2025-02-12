@@ -18,41 +18,13 @@ interface CountdownDrawerProps {
 }
 
 const InviteContactDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, onClose, onConfirm, myProfile, inviteSent}) => {
-    const [price, setPrice] = useState<number>(0)
 
     const [text, setText] = useState<string>(`${myProfile.full_name} invites you to connect on Swall, a platform for meme-driven influencer marketing. Swall leverages Web3 rewards to empower communities to drive growth, boosting content distribution, and enabling users to earn tradeable digital assets through affiliate conversions. 
 Join Swall Now: https://swall.xyz`)
 
-    const getData = async () => {
-        let suiUsePriceData: any= await sui.getObject({
-            id: CHANNEL_ORACLE_OBJECT_ID,
-            options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-        })
-        console.log(suiUsePriceData.data?.content?.fields.price)
-        let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
-        setPrice(suiUSDMIST / SUI_MIST)
-    }
 
-    // useEffect(() => {
-    //     if (isOpen) {
-    //         setCountdown(initialCountdown); // Reset countdown when drawer is opened
-    //         getData(); // Fetch price when drawer is opened
 
-    //         const countdownInterval = setInterval(() => {
-    //             setCountdown(prevCountdown => {
-    //                 if (prevCountdown <= 1) {
-    //                     //clearInterval(countdownInterval);
-    //                     getData(); // Fetch price when countdown ends
-    //                     //setCountdown(initialCountdown); // Restart countdown
-    //                     return initialCountdown;
-    //                 }
-    //                 return prevCountdown - 1;
-    //             });
-    //         }, 1000);
 
-    //         return () => clearInterval(countdownInterval);
-    //     }
-    // }, [isOpen, initialCountdown]);
 
 
     return (

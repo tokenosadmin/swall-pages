@@ -69,7 +69,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
     }
 
     const handleInputChange = (event: any, newInputValue: string) => {
-        console.log('in handleInputChange ' + newInputValue)
+        //console.log('in handleInputChange ' + newInputValue)
         setInputValue(newInputValue)
     }
 
@@ -245,7 +245,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                         onImageUpload,
                         onImageUpdate,
                     } : {imageList: any, onImageUpload: any, onImageUpdate: any}) => (
-                        <>
+                        <div>
                             <div className="flex w-screen justify-center items-center">
                                 {/* {imageList.length > 0 ? '': <img src={avatar} className="w-14 h-14 rounded-full"/>} */}
                                 {imageList.map((image: any, index: any) => (
@@ -260,18 +260,11 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                                     </div>}
                                 
                             </div> 
-                            <div className='text-sm-normal mt-2'>Upload Profile Photo <span className='text-red-600'>*</span> (Max. 600x600px)</div>
-                            <div className='text-zinc-500 text-sm font-normal font-default leading-none mt-2'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div>
-                            {/* {({ imageList, onImageUpload, onImageRemoveAll, errors }) */}
-                            {({ errors } : {errors: any}) => (
-                                errors && <div>
-                                    {errors.maxNumber && <span>Number of selected images exceed maxNumber</span>}
-                                    {errors.acceptType && <span>Your selected file type is not allow</span>}
-                                    {errors.maxFileSize && <span>Selected file size exceed maxFileSize</span>}
-                                {/* {errors.resolution && <span>Selected file is not match your desired resolution</span>} */}
-                                </div>
-                            )}
-                        </>
+                            <div className='flex flex-col justify-center items-center mt-2'>
+                                <div className='text-sm-normal mt-2'>Upload Profile Photo <span className='text-red-600'>*</span> (Max. 600x600px)</div>
+                                <div className='text-zinc-500 text-sm font-normal font-default leading-none mt-2'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div>
+                            </div>
+                        </div>
                     )} 
                 </ImageUploading>
             </div>

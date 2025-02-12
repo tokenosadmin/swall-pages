@@ -28,6 +28,7 @@ export default async function handler(
               budget_usd,
               budget_token_mist,
               price_token_mist,
+              token_mist_value_per_claim,
               payment_token_type,
               number_of_target_referees,
               campaign_owner_reward_percentage,
@@ -43,7 +44,7 @@ export default async function handler(
               created_at,
               updated_at
             } = req.body;
-           // console.log('in access save or update ' + JSON.stringify(req.body))
+           console.log('in campaign mutatedb ' + JSON.stringify(req.body))
         
             try {
               const tx = await prisma.campaigns.upsert({
@@ -70,6 +71,7 @@ export default async function handler(
                     destination_url,
                     budget_usd,
                     budget_token_mist,
+                    token_mist_value_per_claim,
                     price_token_mist,
                     payment_token_type,
                     number_of_target_referees: parseInt(number_of_target_referees),
@@ -106,6 +108,7 @@ export default async function handler(
                   budget_usd,
                   budget_token_mist,
                   price_token_mist,
+                  token_mist_value_per_claim,
                   payment_token_type,
                   number_of_target_referees: parseInt(number_of_target_referees),
                   campaign_owner_reward_percentage: parseInt(campaign_owner_reward_percentage),
@@ -134,6 +137,7 @@ export default async function handler(
         }
         res.status(200).json( result )
       } catch (err) {
+        console.error("Failed to mutatedb campaign:", err);
         res.status(500).json({ err })
       }
 }

@@ -9,7 +9,7 @@ export default async function handler(
 ) {
 
     const coin = await kvclient.get(`${request.body.typeName}`);
-    console.log('in coin getkv', coin)
+    //console.log('in coin getkv', coin)
  
   return response.status(200).json(coin);
 }

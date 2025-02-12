@@ -289,7 +289,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
             let licenseTotal = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE}`, totalRes)
             console.log(licenseTotal)
             let channelReq = {
-                licenseSUIPrice: licenseSoldData.price as number / SUI_MIST,
+                licenseTokenPrice: licenseSoldData.price as number / SUI_MIST,
                 licenseUSDPrice: licenseSoldData.price_mist,
                 channel: channel.event_id
             }

@@ -2,19 +2,19 @@ import { IoChatboxOutline } from "react-icons/io5";
 import { IoGiftOutline } from "react-icons/io5";
 import { IoMdTime } from "react-icons/io";
 import { IoShareSocialOutline } from "react-icons/io5";
+import { IoSearchOutline } from "react-icons/io5";
 import { FaArrowUpRightFromSquare } from "react-icons/fa6";
 import { GetServerSideProps } from "next";
 import { useEffect } from "react";
 import { useState } from "react";
 import moment from "moment";
-import { DEFAULT_AVATAR } from "const";
+import { CAMPAIGN_MARKETPLACE_ROUTE, CHANNEL_DETAILS_ROUTE, DEFAULT_AVATAR } from "const";
 import { GiReceiveMoney } from "react-icons/gi";
-import { getCampaignKV, getPostByEventId, getProfileKV, incrementTotalAdImpressions, incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
-import { useRouter } from "next/router";
-import ChannelPostsListItem from "components/channel-posts-list-item";
+import { getCampaignKV, getChannelByEventId, getPostByEventId, getProfileKV, incrementTotalAdImpressions, incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
 import CampaignPostItem from "components/campaign-post-item";
 import IconButton from "~/components/ui/icon-button";
 import IconButtonDisabled from "~/components/ui/icon-button-disabled";
+import { sui } from "~/lib/api/shinami";
 
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
@@ -42,34 +42,33 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 export default function CampaignPostPage({campaign, profile, referral, myAddress}:
      {campaign: any, profile: any, owner: any, referral: any, myAddress: any}) {
 
-    const [image, setImage] = useState('');
-    const [caption, setCaption] = useState('');
     const [claim, setClaim] = useState(false);
     const [earn, setEarn] = useState(false);
     const [countdown, setCountdown] = useState(15);
-    const [createCampaignLoading, setCreateCampaignLoading] = useState(false);
     const [post, setPost] = useState(null);
-    const router = useRouter();
+    const [channel, setChannel] = useState<any>(null);
     const [campaignCountdown, setCampaignCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
     const [campaignEnded, setCampaignEnded] = useState(false);
-    const asPath = router.asPath;
-
-    useEffect(() => {
-        //console.log('post ' + post.content)
-       // let p = JSON.parse(post?.content);
-        let p = {
-            attach: '',
-            message: '',
-        }
-        setImage(p.attach);
-        setCaption(p.message);
-    }, [campaign])
+    const [fullyClaimed, setFullyClaimed] = useState(false);
 
     useEffect(() => {
         async function fetchPost() {
             let post = await getPostByEventId(campaign.post_event_id)
-            console.log('post', post)
+            //console.log('campaign ' + JSON.stringify(campaign))
+            // console.log('post', post)
             setPost(post)
+            let channel = await getChannelByEventId(campaign.channel_event_id)
+           // console.log('channel ' + JSON.stringify(channel))
+            setChannel(channel)
+            let campaignData: any = await sui.getObject({
+                id: campaign.campaign_id,
+                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
+            })
+            let no_of_target_referees = campaignData.data?.content?.fields.no_of_target_referees
+            let no_of_claimed_referees = campaignData.data?.content?.fields.no_of_claimed_referees
+            if (no_of_claimed_referees == no_of_target_referees) {
+                setFullyClaimed(true)
+            }
         }
         fetchPost()
     }, [campaign])
@@ -136,14 +135,24 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
         window.location.replace(`/campaign/refer/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
     }
 
+    const handleExplore = async () => {
+        await incrementTotalClicks(campaign.owner, campaign.event_id)
+        window.location.replace(`/${CAMPAIGN_MARKETPLACE_ROUTE}/${myAddress}`)
+    }
+
     const handleCTA = async () => {
         await incrementTotalClicks(campaign.owner, campaign.event_id)
-        //window.location.replace(`/campaign/claim/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
+        window.open(campaign.destination_url, '_blank')
     }
 
     const handleView = async () => {
         await incrementTotalClicks(campaign.owner, campaign.event_id)
         window.location.replace(`/chat/campaign/${campaign.event_id}/${campaign.owner}/${myAddress}`)
+    }
+
+    const handleJoin = async () => {
+        await incrementTotalClicks(campaign.owner, campaign.event_id)
+        window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel?.event_id}/${channel?.owner}/${myAddress}`)
     }
 
 
@@ -161,43 +170,41 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         </div>
                     </div>
                 </div>
-                <div className="bg-sky row-span-8"></div>
-                <div className="h-1/3 border-t-4 border-yellow w-full row-span-2">
-                    <div className="flex justify-between py-2 border-b-2 border-zinc-200 pr-2 pl-4">
-                        <div className="text-violet-950 text-base font-normal font-default leading-tight">
-                            <div className="text-violet-950 text-base font-bold font-default leading-tight">Redeem your coupon</div>
-                            <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Unlock your exclusive coupon and enjoy the benefits today!</div>
+                <div className="row-span-8 w-full h-full">
+                    <img src={campaign.ad_image} className="w-full h-full object-cover" />
+                </div>
+                <div className="h-1/3 border-t-4 border-yellow w-full row-span-3">
+                    <div className="grid grid-cols-3 items-center p-2 border-b-2 border-zinc-200">
+                        <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
+                            <div className="text-base-bold leading-tight">{campaign.cta_header}</div>
+                            <div className="text-sm-normal leading-tight">{campaign.cta_description}</div>
                         </div>
-                        <div onClick={handleCTA} className="flex flex-col items-center">
-                            {/* <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
-                                <FaArrowUpRightFromSquare className="w-5 h-5 text-white"/>
-                            </div> */}
-                            <IconButton onClick={handleCTA}>
-                                <FaArrowUpRightFromSquare className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sky text-sm font-semibold font-default leading-tight">Redeem</div>
+                        <div onClick={handleCTA} className="flex flex-col items-center col-span-1">
+                            <div className="flex flex-col justify-center items-center">
+                                <IconButton onClick={handleCTA}>
+                                    <FaArrowUpRightFromSquare className="w-5 h-5 text-white"/>
+                                </IconButton>
+                                <div className="text-sky text-sm-bold leading-tight">{campaign.cta_button}</div>
+                            </div>
                         </div>
                     </div>
-                    <div className="flex justify-between py-2 border-b-8 border-yellow px-4">
-                        <div className="text-violet-950 text-base font-normal font-default leading-tight">
-                            <div className="text-violet-950 text-base font-bold font-default leading-tight">Almost There!</div>
-                            <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Your cash reward will be ready once the countdown finishes. Hang tight!</div>
+                    <div className="grid grid-cols-3 items-center p-2 border-b-8 border-yellow">
+                        <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
+                            <div className="text-base-bold leading-tight">Almost There!</div>
+                            <div className="text-sm-normal leading-tight">Your cash reward will be ready once the countdown finishes. Hang tight!</div>
                         </div>
-                        {earn && <div onClick={handleEarn} className="flex flex-col items-center">
-                            {/* <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
-                                <GiReceiveMoney className="w-5 h-5 text-white"/>
-                            </div> */}
-                            <IconButton onClick={handleEarn}>
-                                <GiReceiveMoney className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sky text-sm font-semibold font-default leading-tight">Earn</div>
-                        </div>}
-                        {!earn && <div className="flex flex-col items-center">
-                            {/* <div className="flex gap-x-2"> */}
-                                <IconButton onClick={() => {}}>
-                                    <div className="text-white text-sm font-semibold font-default">{countdown}</div>
+                        {earn && <div onClick={handleEarn} className="flex flex-col items-center col-span-1">
+                            <div className="flex flex-col justify-center items-center">
+                                <IconButton onClick={handleEarn}>
+                                    <GiReceiveMoney className="w-5 h-5 text-white"/>
                                 </IconButton>
-                            {/* </div> */}
+                                <div className="text-sky text-sm-bold leading-tight">Earn</div>
+                            </div>
+                        </div>}
+                        {!earn && <div className="flex flex-col items-center col-span-1">
+                            <IconButton onClick={() => {}}>
+                                <div className="text-white text-sm font-semibold font-default">{countdown}</div>
+                            </IconButton>
                         </div>}
                     </div>
                 </div>
@@ -221,66 +228,82 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
             </div>
             <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
             <div className="fixed bottom-0 px-2 border-t-4 border-yellow w-full bg-white">
-                <div className="text-violet-950 text-base font-bold font-default leading-tight pt-2">Join the Fun and Cash In!</div>
-                <div className="flex justify-between pt-2 border-b-2 border-zinc-200">
-                    <div className="text-violet-950 text-sm font-normal font-default leading-tight">
-                        <div className="text-violet-950 text-sm font-bold font-default leading-tight">Catch the Hype</div>
-                        <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Check out what people are saying about the meme and jump into the buzz!</div>
+                <div className="grid grid-cols-4 items-center py-2 border-b-2 border-zinc-200">
+                    <div className="flex flex-col col-span-3">
+                        <div className="text-base-bold mb-2">Join the Fun and Cash In!</div>
+                        <div className="text-sm-normal leading-tight">
+                            <div className="text-sm-bold leading-tight">Catch the Hype</div>
+                            <div className="text-xs-normal leading-tight w-72">Check out what people are saying about the meme and jump into the buzz!</div>
+                        </div>
                     </div>
-                    <div onClick={handleView} className="flex flex-col items-center">
-                        {/* <div className="bg-sky w-10 h-10 rounded-full flex justify-center items-center">
-                            <IoChatboxOutline className="w-5 h-5 text-white"/>
-                        </div> */}
+                    <div onClick={handleView} className="flex flex-col items-center col-span-1">
                         <IconButton onClick={handleView}>
                             <IoChatboxOutline className="w-5 h-5 text-white"/>
                         </IconButton>
                         <div className="text-sky text-sm font-semibold font-default leading-tight">View</div>
                     </div>
                 </div>
-                <div className="flex justify-between pt-2 border-b-2 border-zinc-200">
-                    <div className="text-violet-950 text-sm font-normal font-default leading-tight">
-                        <div className="text-violet-950 text-sm font-bold font-default leading-tight">Claim Your Reward</div>
-                        <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
+                <div className="grid grid-cols-4 pt-2 border-b-2 border-zinc-200">
+                    <div className="flex flex-col col-span-3">
+                        <div className="text-sm-bold leading-tight">Claim Your Reward</div>
+                        <div className="text-xs-normal leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
                     </div>
-                    <div onClick={handleClaim} className="flex flex-col items-center">
+                    <div onClick={handleClaim} className="flex flex-col items-center col-span-1">
                         {campaignEnded &&
-                        <>
-                            <IconButtonDisabled>
+                        <div onClick={handleJoin}>
+                            <IconButton onClick={handleJoin}>
                                 <IoGiftOutline className="w-5 h-5 text-white"/>
-                            </IconButtonDisabled>
+                            </IconButton>
                             <div className="text-zinc-500 text-sm font-semibold font-default leading-tight">
-                                Claim
+                                Join
                             </div>
-                        </>}
-                        {!campaignEnded && 
-                        <>
+                        </div>}
+                        {fullyClaimed &&
+                        <div onClick={handleJoin}>
+                            <IconButton onClick={handleJoin}>
+                                <IoGiftOutline className="w-5 h-5 text-white"/>
+                            </IconButton>
+                            <div className="text-zinc-500 text-sm font-semibold font-default leading-tight">
+                                Join
+                            </div>
+                        </div>}
+                        {!campaignEnded && !fullyClaimed &&
+                        <div onClick={handleClaim}>
                             <IconButton onClick={handleClaim}>
                                 <IoGiftOutline className="w-5 h-5 text-white"/>
                             </IconButton>
                             <div className="text-sky text-sm font-semibold font-default leading-tight">
                                 Claim
                             </div>
-                        </>}
+                        </div>}
                     </div>
                 </div>
-                <div className="flex justify-between pt-2 border-b-8 border-yellow">
-                    <div className="text-violet-950 text-sm font-normal font-default leading-tight">
-                        <div className="text-violet-950 text-sm font-bold font-default leading-tight">Share & Multiply</div>
-                        <div className="text-violet-950 text-xs font-normal font-default leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
+                <div className="grid grid-cols-4 pt-2 border-b-8 border-yellow">
+                    <div className="flex flex-col col-span-3">
+                        <div className="text-sm-bold leading-tight">Share & Multiply</div>
+                        <div className="text-xs-normal leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
                     </div>
-                    <div onClick={handleShare} className="flex flex-col items-center">
-                        {campaignEnded && <>
-                            <IconButtonDisabled>
-                                <IoShareSocialOutline className="w-5 h-5 text-white"/>
-                            </IconButtonDisabled>
-                            <div className="text-zinc-500 text-sm font-semibold font-default leading-tight">Share</div>
-                        </>}
-                        {!campaignEnded && <>
+                    <div className="flex flex-col items-center col-span-1">
+                        {campaignEnded &&
+                        <div onClick={handleExplore}>
+                            <IconButton onClick={handleShare}>
+                                <IoSearchOutline className="w-5 h-5 text-white"/>
+                            </IconButton>
+                            <div className="text-zinc-500 text-sm font-semibold font-default leading-tight">Explore</div>
+                        </div>}
+                        {!campaignEnded && !fullyClaimed && <div onClick={handleShare}>
                             <IconButton onClick={handleShare}>
                                 <IoShareSocialOutline className="w-5 h-5 text-white"/>
                             </IconButton>
                             <div className="text-sky text-sm font-semibold font-default leading-tight">Share</div>
-                        </>}
+                        </div>}
+                        {fullyClaimed &&
+                        <div onClick={handleShare}>
+                            <IconButton onClick={handleShare}>
+                                <IoShareSocialOutline className="w-5 h-5 text-white"/>
+                            </IconButton>
+                            <div className="text-zinc-500 text-sm font-semibold font-default leading-tight">Share</div>
+                        </div>}
                     </div>
                 </div>
             </div>

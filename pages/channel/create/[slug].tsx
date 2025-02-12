@@ -14,7 +14,6 @@ import { CHANNEL_CONFIRM_ROUTE, CHANNEL_MUTATEDB_API_ROUTE, CHANNEL_MUTATEKV_API
     LICENSE_BUY_MUTATEDB_API_ROUTE,
     MEMBER_JOIN_API_ROUTE,
     MEMBER_MUTATEKV_API_ROUTE} from 'const';
-import { useRouter } from "next/router";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useChannelMutation } from "lib/hooks/api";
 import { get } from "@github/webauthn-json";
@@ -36,6 +35,8 @@ import IconButton from "~/components/ui/icon-button";
 import ChannelBannerPreview from "~/components/channel-banner-preview";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import BottomNav from "~/components/nav/BottomNav";
+import ShortPrimaryButton from "~/components/ui/short-primary-button";
+import ShortSecondaryButton from "~/components/ui/short-secondary-button";
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -411,7 +412,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
             let licenseAddressStats = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
             console.log(licenseAddressStats)
             let channelReq = {
-                licenseSUIPrice: 0,
+                licenseTokenPrice: 0,
                 licenseUSDPrice: 0,
                 channel: channelEvent.id
             }
@@ -605,10 +606,13 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 {errorMessage}
             </div>
             
-            <div className="grid grid-cols-2 px-4 gap-x-2 mt-4 pb-20">
-                <div onClick={onSubmit} className="bg-sky rounded-xl py-3 w-full text-center">
+            <div className="flex justify-center gap-x-4 mt-4 pb-20">
+                {/* <div onClick={onSubmit} className="bg-sky rounded-xl py-3 w-full text-center">
                     <span className="text-white font-bold">Create</span>
-                </div>
+                </div> */}
+                <ShortPrimaryButton onClick={onSubmit}>
+                    <div className=" text-white text-center">Create</div>
+                </ShortPrimaryButton>
                 <CreateChannelCountdownDrawer
                     isOpen={confirmOpen}
                     channelName={channelName}
@@ -623,9 +627,12 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                     onPaymentTokenMistChange={setPaymentTokenMist}
                     onCoinTypeChange={setCoinType}
                 />
-                <button onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="bg-white py-3 rounded-xl">
+                <ShortSecondaryButton onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)}>
+                    <div className=" text-violet-950 text-center">Cancel</div>
+                </ShortSecondaryButton>
+                {/* <button onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} className="bg-white py-3 rounded-xl">
                     <span className="font-bold text-purpple px-10">Cancel</span>
-                </button>
+                </button> */}
             </div>
             <BottomNav index={2} user={null}/>
         </div>

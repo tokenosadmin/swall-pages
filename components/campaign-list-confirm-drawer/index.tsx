@@ -3,6 +3,8 @@ import axios from "axios";
 import { fetchPost } from "client";
 import { RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE } from "const";
 import { Drawer } from "vaul";
+import ShortPrimaryButton from "../ui/short-primary-button";
+import ShortSecondaryButton from "../ui/short-secondary-button";
 
 
 const CampaignListDrawer = ({campaign, listed, listConfirm, onListConfirmChange }: 
@@ -42,19 +44,19 @@ const CampaignListDrawer = ({campaign, listed, listConfirm, onListConfirmChange 
                 <Drawer.Title className="text-white text-xl font-bold font-default p-5">{listed ? ('UnList Campaign in Marketplace') : ('List Campaign in Marketplace')}</Drawer.Title>
                 <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to {listed ? ('unlist') : ('list')} this campaign in the marketplace?</div>
                 {/* <div className="text-white text-sm font-normal font-default px-5 mt-2">Listing this campaign will make it available for other users to purchase. You can always unlist it later if needed.</div> */}
-                <div className="flex justify-around mt-20">
+                <div className="flex justify-center gap-x-4 mt-20">
                     {listed ? (
-                        <button onClick={hanleUnList} className="bg-sky py-3 rounded-xl">
-                            <span className="font-bold text-white px-10">Confirm</span>
-                        </button>
+                        <ShortPrimaryButton onClick={hanleUnList}>
+                            <div className="f text-white text-center">Confirm</div>
+                        </ShortPrimaryButton>
                     ) : (
-                        <button onClick={hanleList} className="bg-sky py-3 rounded-xl">
-                            <span className="font-bold text-white px-10">Confirm</span>
-                        </button>
+                        <ShortPrimaryButton onClick={hanleList}>
+                            <div className=" text-white text-center">Confirm</div>
+                        </ShortPrimaryButton>
                     )}
-                    <button onClick={() => onListConfirmChange(false)} className="bg-white py-3 rounded-xl">
-                        <span className="font-bold text-purpple px-10">Cancel</span>
-                    </button>
+                    <ShortSecondaryButton onClick={() => onListConfirmChange(false)}>
+                        <div className=" text-purpple text-center">Cancel</div>
+                    </ShortSecondaryButton>
                 </div>
             </Drawer.Content>
         </Drawer.Portal>

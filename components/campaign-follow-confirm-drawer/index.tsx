@@ -3,6 +3,8 @@ import axios from "axios";
 import { fetchPost } from "client";
 import { RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE } from "const";
 import { Drawer } from "vaul";
+import ShortPrimaryButton from "../ui/short-primary-button";
+import ShortSecondaryButton from "../ui/short-secondary-button";
 
 
 const CampaignFollowConfirmDrawer = ({campaign, followStatus, followConfirm, onFollowConfirmChange, myAddress, currentAddress}: 
@@ -53,17 +55,17 @@ const CampaignFollowConfirmDrawer = ({campaign, followStatus, followConfirm, onF
                 <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to {followStatus ? ('unfollow') : ('follow')} this campaign?</div>
                 <div className="flex justify-around mt-20">
                     {followStatus ? (
-                        <button onClick={hanleUnFollow} className="bg-sky py-3 rounded-xl">
-                            <span className="font-bold text-white px-10">Confirm</span>
-                        </button>
+                        <ShortPrimaryButton onClick={hanleUnFollow}>
+                            <div className=" text-white text-center">Confirm</div>
+                        </ShortPrimaryButton>
                     ) : (
-                        <button onClick={hanleFollow} className="bg-sky py-3 rounded-xl">
-                            <span className="font-bold text-white px-10">Confirm</span>
-                        </button>
+                        <ShortPrimaryButton onClick={hanleFollow}>
+                            <div className=" text-white text-center">Confirm</div>
+                        </ShortPrimaryButton>
                     )}
-                    <button onClick={() => onFollowConfirmChange(false)} className="bg-white py-3 rounded-xl">
-                        <span className="font-bold text-purpple px-10">Cancel</span>
-                    </button>
+                    <ShortSecondaryButton onClick={() => onFollowConfirmChange(false)}>
+                        <div className=" text-purpple text-center">Cancel</div>
+                    </ShortSecondaryButton>
                 </div>
             </Drawer.Content>
         </Drawer.Portal>

@@ -86,6 +86,7 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
         const [shareOpen, setShareOpen] = useState(false)
         const [loading, setLoading] = useState(true)
         const [link, setLink] = useState<string>('')
+        const [socialLinks, setSocialLinks] = useState<any>([])
         const router = useRouter()
 
         // console.log('in channel actions details isMember', isMember)
@@ -121,6 +122,11 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
                         // if (isMember) {
                         //     setIsMember(true)
                         // }
+                        let channelSocials = JSON.parse(channel.social_links)
+                        console.log('channelSocials', channelSocials.length)
+                        if (channelSocials.length > 0) {
+                            setSocialLinks(channelSocials)
+                        }
                     }
                 } catch(err) {
                     console.log(err)
@@ -247,12 +253,34 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
                         <ChannelActions isCreator={isCreator} isLicenseHolder={isLicenseHolder} isMember={isMember} channel={channel}
                         myProfile={myProfile} session={session} license={license} onLoadingChange={setLoading}/>
                     </div>
-                    <div className="text-sm font-bold font-default bg-white px-2">Description</div>
-                    <div className="text-sky text-xs font-normal font-default px-2 mt-2 h-40">
+                    <div className="text-sm-bold p-2">Description</div>
+                    <div className="text-sm-normal px-2 my-2">
                         {channel.channel_description}
                     </div>
+                    <div className="text-sm-bold p-2">Website</div>
+                    <div className="text-sm-normal px-2 my-2">
+                        <a href={channel.website} target="_blank" className="underline">{channel.website}</a>
+                    </div>
+                    {socialLinks.length > 0 && (
+                        <div className="flex flex-col">
+                            <div className="text-sm-bold p-2">Social Links</div>
+                            <div className="flex flex-col h-auto overflow-auto px-2">
+                                {socialLinks.map((link: any) => (
+                                    <div key={link.platform} className="text-sm-normal p-2 grid grid-cols-3 border-b border-zinc-200">
+                                        <div className="col-span-1">
+                                            {link.platform}
+                                        </div>
+                                        <div className="col-span-2">
+                                            <a href={link.url} target="_blank" className="underline">{link.url}</a>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                    
                     <div className="flex flex-col mt-2">
-                        <div className="text-lg font-bold font-default bg-white px-2 text-violet-950">License Price(Last 30 days)</div>
+                        <div className="text-sm-bold px-2">License Price(Last 30 days)</div>
                         <div className="flex flex-col h-auto overflow-auto mt-2">
                             <ChannelPriceHistoryList channel={channel}/>
                         </div>

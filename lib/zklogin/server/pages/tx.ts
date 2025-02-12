@@ -68,7 +68,6 @@ function sponsoredTxHandler<TAuth = unknown>(
       let tx;
       try {
         tx = await buildGaslessTx(req, user);
-        //console.log('tx in sponsoredTxHandler', JSON.stringify(tx))
       } catch (e) {
         if (!(e instanceof InvalidRequest)) throw e;
         return res.status(400).json({ error: e.message });
@@ -113,7 +112,7 @@ function execHandler<TAuth = unknown, TRes = unknown>(
         let multisigAddressRaw = response[0].multisig_address_raw
         const multiSigPublicKey = new MultiSigPublicKey(base64ToUint8Array(multisigAddressRaw))
         const suiAddres = multiSigPublicKey.toSuiAddress();
-        console.log("suiAddres in execHandler ", suiAddres)
+        //console.log("suiAddres in execHandler ", suiAddres)
        // console.log('in execHandler user.wallet', user.wallet)
         const zkSignature2 = assembleZkLoginSignature(user, body.signature);
         multiSig = multiSigPublicKey.combinePartialSignatures([zkSignature2]);

@@ -27,7 +27,7 @@ import { Kind } from "nostr-tools";
 import JoinDrawer from "components/join-drawer";
 import ExitDrawer from "components/exit-drawer";
 import IconButton from "../ui/icon-button";
-import { convertWith2Decimals, getMultiplier } from "~/utils";
+import { convertWith2Decimals, convertWith4Decimals, getMultiplier } from "~/utils";
 
 
 export default function ChannelActions ({isCreator, isLicenseHolder, isMember, channel, session, license, myProfile, onLoadingChange } 
@@ -59,18 +59,19 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 id: channel?.channel_pool_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
             })
-            let coinType = channelPool.data?.content?.fields?.payment_token_type
+            //let coinType = channelPool.data?.content?.fields?.payment_token_type
             //console.log('coinType', coinType)
-            setCoinType(`0x${coinType}`)
+            //setCoinType(`0x${coinType}`)
+            setCoinType(channel.payment_token_type)
             let coinData = await fetchPost("/api/coin/getkv", {
-                typeName: `0x${coinType}`
+                typeName: channel.payment_token_type
             })
             if (!coinData) {
                 throw new Error('Coin data not found')
             }
             setDecimals(coinData.decimals)
             setCoinName(coinData.name)
-            let buyProtocolFee = channelPool.data?.content?.fields?.param.fields.buy_protocol_fee
+            let buyProtocolFee =  channelPool.data?.content?.fields?.param.fields.buy_protocol_fee
            // console.log('buyProtocolFee', buyProtocolFee)
             setBuyProtocolFee(buyProtocolFee)
             let buySubjectFee = channelPool.data?.content?.fields?.param.fields.buy_subject_fee
@@ -179,6 +180,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 payment_token_type: licenseCreatedData.payment_token_type,
                 channel_oracle_id: channel?.channel_oracle_id,
                 channel_package_id: channel?.channel_package_id,
+                interval_id: channel?.interval_id,
                 type: LICENSE_TRANSACTION_TYPE.BUY,
                 buy_protocol_fee: licenseCreatedData.buy_protocol_fee,
                 buy_subject_fee: licenseCreatedData.buy_subject_fee,
@@ -203,7 +205,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
             let licenseTotal = await fetchPost(`${LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE}`, totalRes)
             console.log(licenseTotal)
             let channelReq = {
-                licenseSUIPrice: convertWith2Decimals(paymentTokenMist, decimals),
+                licenseTokenPrice: convertWith4Decimals(paymentTokenMist, decimals),
                 licenseUSDPrice: convertWith2Decimals(toBeBoughtPriceUSDMist, decimals),
                 channel: channel.event_id
             }

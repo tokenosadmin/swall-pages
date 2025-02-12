@@ -91,7 +91,13 @@ export type CampaignReferResponse = Infer<typeof CampaignReferResponse>
 export const CampaignClaimRequest = object({
   multisigAddress: string(),
   referral_address: string(),
-  campaign_id: string()
+  output: string(),
+  input: string(),
+  public_key: string(),
+  proof: string(),
+  campaign_id: string(),
+  campaign_package_id: string(),
+  coin_type: string()
 })
 export type CampaignClaimRequest = Infer<typeof CampaignClaimRequest>
 

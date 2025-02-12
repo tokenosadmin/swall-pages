@@ -12,7 +12,7 @@ export default function ChannelPriceHistoryItem({priceHistoryKey} : {priceHistor
             let priceHistory = await fetchPost('/api/getPriceHistoryKV', {
                 keyByDay: priceHistoryKey
             })
-            //console.log('in price history ' + priceHistoryKey + ' ' + JSON.stringify(priceHistory))
+            console.log('in price history ' + priceHistoryKey + ' ' + JSON.stringify(priceHistory))
             setPriceHistory(priceHistory)
         }
         getPriceHistory()
@@ -28,7 +28,7 @@ export default function ChannelPriceHistoryItem({priceHistoryKey} : {priceHistor
                 $ {priceHistory?.licenseUSDPrice}
             </td>
             <td className="p-2 text-sm font-default text-violet-950">
-                {priceHistory?.licenseSUIPrice}
+                {priceHistory?.licenseTokenPrice}
             </td>
             <td className="p-2 text-sm font-default text-violet-950">
                 {priceHistory?.licenseTotal}

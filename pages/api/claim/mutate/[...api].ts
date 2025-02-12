@@ -11,7 +11,7 @@ import {
 import { mask, validate } from "superstruct";
 import {  CampaignClaimRequest, CampaignClaimResponse, CampaignReferResponse, CampaignRequest } from "lib/shared/interfaces";
 import { ClaimCreated } from "types";
-
+import { bcs } from '@mysten/bcs';
 
 const buildTx: GaslessTransactionBuilder = async ( req ) => {
     const [error, body] = validate(req.body, CampaignClaimRequest);
@@ -21,20 +21,38 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
   
     console.log("Preparing create buy tx for zkLogin wallet", myAddress);
 
+    console.log('body in claim mutate', body)
+
     return await buildGaslessTransaction((txb) => {
         console.log('in channel mutate buildGaslessTransaction ', myAddress)
         txb.setSender(myAddress)
         // Source code for this example Move function:
         // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
+        const outputBytes = Buffer.from(req.body.output, 'hex');
+        const inputBytes = Buffer.from(req.body.input, 'hex');
+        const publicKeyBytes = Buffer.from(req.body.public_key, 'hex');
+        const proofBytes = Buffer.from(req.body.proof, 'hex');
+
+        const output = bcs.vector(bcs.u8()).serialize(outputBytes).toBytes();
+        const input = bcs.vector(bcs.u8()).serialize(inputBytes).toBytes();
+        const publicKey = bcs.vector(bcs.u8()).serialize(publicKeyBytes).toBytes();
+        const proof = bcs.vector(bcs.u8()).serialize(proofBytes).toBytes();
+        
+        
         txb.moveCall({
-            target: `${SWALL_CAMPAGIN_PACKAGE_ID}::campaign::claim`,
+            target: `${body.campaign_package_id}::campaign::claim`,
             arguments: [
-                txb.pure.string(body.secret_code),
+                txb.pure(output),
+                txb.pure(input),
+                txb.pure(publicKey),
+                txb.pure(proof),
                 txb.pure.address(body.referral_address),
-                txb.object(body.campaign_id),
-                txb.object(body.campaign_secret),
+                txb.object(`${body.campaign_id}`),
                 txb.object('0x6'),
             ],
+            typeArguments: [
+                req.body.coin_type
+            ]
         });
     }, {
         sender: myAddress,

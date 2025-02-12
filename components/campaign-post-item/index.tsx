@@ -5,24 +5,27 @@ import { useEffect, useState } from "react";
 import { FaGift } from "react-icons/fa";
 import { FaFlag } from "react-icons/fa";
 import { IoChatboxSharp } from "react-icons/io5";
+import PostOriginal from "../post-original";
 
 
 export default function CampaignPostItem ({post, profile, owner}: {post: any, profile: any, owner: string}) {
 
-    const router = useRouter();
-    const [image, setImage] = useState(null);
+    const [thumbnailImage, setThumbnailImage] = useState(null);
+    const [originalImage, setOriginalImage] = useState(null);
     const [caption, setCaption] = useState('');
+    const [isOpen, setIsOpen] = useState(false);
     useEffect(() => {
-        //console.log('post ' + post)
+        //console.log('post ' + JSON.stringify(post))
         if (post) {
-            let p = JSON.parse(post.content);
-            setImage(p.attach);
-            setCaption(p.message);
+            let p = JSON.parse(post?.content);
+            setThumbnailImage(p?.attach);
+            setOriginalImage(p?.attach_original);
+            setCaption(p?.message);
         }
     }, [post])
 
     return (
-    <div key={post?.event_id} className="flex flex-col w-full mt-4 border-b border-b-gray-400 px-2">
+    <div key={post?.event_id} className="flex flex-col w-full mt-4 px-2">
         <div className="flex justify-between items-center">
             <div className="flex gap-x-2 items-center">
                 <div className="">
@@ -37,8 +40,9 @@ export default function CampaignPostItem ({post, profile, owner}: {post: any, pr
             <div className="text-zinc-500 text-base font-normal font-default leading-tight w-full break-words">{caption}</div>
             <div className="flex justify-center mt-2">
                 {/* <div className=" bg-yellow"></div> */}
-                <img src={image!} className="w-52 h-64" />
+                <img onClick={() => setIsOpen(true)} src={thumbnailImage!} className="w-52 h-64" />
             </div>
+            <PostOriginal isOpen={isOpen} onOpenChange={setIsOpen} originalImageUrl={originalImage!}/>
         </div>
     </div>
     )

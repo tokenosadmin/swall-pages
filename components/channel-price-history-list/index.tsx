@@ -6,6 +6,7 @@ import ChannelOverViewMemberItem from "components/channel-overview-member-item";
 import ChannelOverviewLicenseItem from "components/channel-overview-license-item";
 import ChannelPriceHistoryItem from "components/channel-price-history-item";
 import Loading from "components/loading";
+import { fetchPost } from "~/client";
 
 const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
   const [keys, setKeys] = useState<any[]>([]);
@@ -13,12 +14,20 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
-  const router = useRouter()
-
+  const [coinName, setCoinName] = useState<string>("")
 
   useEffect(() => {
     const getData = async () => {
-        //console.log('in channel price history list ' + JSON.stringify(channel))
+        // TODO: get coinmetadata from channel payment token type
+        //console.log('channel.payment_token_type', channel.payment_token_type)
+        let coinData = await fetchPost("/api/coin/getkv", {
+            typeName: channel.payment_token_type
+        })
+       // console.log('coinData', coinData)
+        if (!coinData) {
+            throw new Error('Coin data not found')
+        }
+        setCoinName(coinData.name)
         axios
             .post('/api/channel/totalKV', { channel_event_id: channel.event_id })
             .then((res) => {
@@ -55,7 +64,7 @@ const ChannelPriceHistoryList = ({channel}: {channel: any}) => {
                         Price (USD)
                     </th>
                     <th className="font-bold p-2">
-                        Price (SUI)
+                        Price ({coinName})
                     </th>
                     <th className="font-bold p-2">
                         Total

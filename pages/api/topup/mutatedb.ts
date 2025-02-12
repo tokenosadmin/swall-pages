@@ -14,7 +14,9 @@ export default async function handler(req: any, res: any) {
       topup_amount_token_mist,
       price_token_mist,
       remaining_amount_token_mist,
+      no_of_target_referees,
       payment_token_type,
+      token_mist_value_per_claim,
       sender_address,
       current_address,
       timestamp_ms,
@@ -22,7 +24,7 @@ export default async function handler(req: any, res: any) {
       updated_at
     } = req.body;
 
-    //console.log('in refer mutatedb', req.body);
+    console.log('in topup mutatedb', req.body);
 
     try {
       const tx = await prisma.campaign_topups.upsert({
@@ -40,7 +42,9 @@ export default async function handler(req: any, res: any) {
           topup_amount_token_mist,
           price_token_mist,
           remaining_amount_token_mist,
+        //  no_of_target_referees: parseInt(no_of_target_referees),
           payment_token_type,
+          token_mist_value_per_claim,
           sender_address,
           current_address,
           timestamp_ms,
@@ -58,7 +62,9 @@ export default async function handler(req: any, res: any) {
           topup_amount_token_mist,
           price_token_mist,
           remaining_amount_token_mist,
+         // no_of_target_referees: parseInt(no_of_target_referees),
           payment_token_type,
+          token_mist_value_per_claim,
           sender_address,
           current_address,
           timestamp_ms,

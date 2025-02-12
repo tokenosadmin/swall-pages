@@ -62,16 +62,13 @@ export function ZkLoginSessionProvider({ children }: PropsWithChildren) {
  */
 export function withZkLoginSessionRequired<P extends object, T = unknown>(
   Component: FunctionComponent<P & { session: ZkLoginSessionActive<T> }>,
-  //Loading: FunctionComponent<P> = () => <p>Loading zklogin session...</p>,
   Loading: FunctionComponent<P> = () => <ZkLoginSessionLoading text="Loading zkLogin session..." />,
   Redirecting: FunctionComponent<P> = () => <ZkLoginSessionLoading text="Redirecting to login page..." />,
 ): FunctionComponent<P> {
   const WrappedComponent: FunctionComponent<P> = (props) => {
     const session = useZkLoginSession<T>();
     const router = useRouter();
-    //console.log('in withZkLoginSessionRequired', JSON.stringify(session))
     if (session.isLoading) return <Loading {...props} />;
-    //console.log('in withZkLoginSessionRequired', JSON.stringify(session.user))
     if (!session.user) {
       void router.push({
         pathname: LOGIN_PAGE_PATH,

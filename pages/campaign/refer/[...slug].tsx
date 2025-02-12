@@ -147,7 +147,7 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
         };
 
     return (
-        <div className="bg-yellow h-auto w-full">
+        <div className="bg-yellow h-screen w-full">
             <img src='/images/swall.png' className="px-2 py-4 w-1/3"/>
             <div className="flex flex-col items-center justify-center w-full mt-10">
                 <div>
@@ -199,7 +199,7 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
                                 </span>
                             </div>
                         </div>
-                        <div className="mt-8 px-32">
+                        <div className="mt-8 flex justify-center">
                             {/* <button onClick={() => handleShareClick(link)} className="bg-sky text-white px-4 py-2 rounded-lg w-full">
                                 <span className="text-base font-extrabold font-default">Share</span>
                             </button> */}
@@ -209,7 +209,7 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
                         </div>
                     </div>  
                 }
-                {link.length === 0 && <div onClick={handleReferClick} className="w-full px-12 mt-4">
+                {link.length === 0 && <div onClick={handleReferClick} className="w-full flex justify-center mt-4">
                     {/* <button className="bg-sky text-white px-4 py-2 rounded-lg w-full">
                         <span className="text-base font-extrabold font-default">Generate Link</span>
                     </button> */}

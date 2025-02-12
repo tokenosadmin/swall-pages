@@ -272,6 +272,7 @@ model campaigns {
   budget_usd                          String
   budget_token_mist                   String
   price_token_mist                    String
+  token_mist_value_per_claim          String
   payment_token_type                  String
   number_of_target_referees           Int
   campaign_owner_reward_percentage    Int
@@ -315,7 +316,7 @@ model campaign_claims {
   campaign_id                         String
   campaign_post_id                    String
   campaign_event_id                   String
-  total_amount_token_mist             String
+  token_mist_value_per_claim          String
   referee_address                     String
   referee_amount_token_mist           String
   referral_address                    String
@@ -370,6 +371,8 @@ model campaign_topups {
   coin_metadata_id                    String
   topup_amount_usd                    String
   topup_amount_token_mist             String
+  token_mist_value_per_claim          String
+  no_of_target_referees               Int？
   price_token_mist                    String
   remaining_amount_token_mist         String
   payment_token_type                  String

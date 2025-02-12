@@ -535,7 +535,7 @@ export const incrementTotalImpressions = async (owner: string, campaign_event_id
         },
     });
     const data = await result.json();
-    console.log('incrementTotalImpressions', data)
+   // console.log('incrementTotalImpressions', data)
     return data
 }
 

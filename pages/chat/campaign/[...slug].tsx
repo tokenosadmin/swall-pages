@@ -113,16 +113,16 @@ export default function CampaignChatPage({campaign, myAddress, myProfile }
                     <ReplyMessagesList post={post} myProfile={myProfile}/>
                 </div>
                 <div className="border-t-4 border-yellow w-full row-span-1">
-                    <div className="flex justify-between py-2 border-b-8 border-yellow px-4">
-                        <div className="text-violet-950 text-base font-normal font-default leading-tight">
-                            <div className="text-violet-950 text-base font-bold font-default leading-tight">Unlock More Rewards</div>
-                            <div className="text-violet-950 text-sm font-normal font-default leading-tight w-72">Access exclusive rewards, connect with the community, and explore latest content.</div>
+                    <div className="grid grid-cols-4 py-2 border-b-8 border-yellow px-4">
+                        <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-3">
+                            <div className="text-base-bold leading-tight">Unlock More Rewards</div>
+                            <div className="text-sm-normal leading-tight">Access exclusive rewards, connect with the community, and explore latest content.</div>
                         </div>
-                        <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${channel?.owner}/${myAddress}`)} className="flex flex-col items-center">
+                        <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${channel?.owner}/${myAddress}`)} className="flex flex-col items-center col-span-1 hover:cursor-pointer">
                             <IconButton onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${channel?.owner}/${myAddress}`)}>
                                 <FaArrowRightToBracket className="w-5 h-5 text-white"/>
                             </IconButton>
-                            <div className="text-sky text-sm font-semibold font-default leading-tight">Join</div>
+                            <div className="text-sky text-sm-bold leading-tight">Join</div>
                         </div>
                     </div>
                 </div>

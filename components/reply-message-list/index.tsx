@@ -17,7 +17,7 @@ const ReplyMessagesList = ({post, myProfile}: {post: any, myProfile: any}) => {
             if (replies.length === 0) {
                 setNoMessages(true);
             }
-        }, 120000); // 2 minutes in milliseconds
+        }, 5000); // 2 minutes in milliseconds
 
         return () => clearTimeout(timer);
     }, [replies])
