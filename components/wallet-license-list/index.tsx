@@ -10,14 +10,6 @@ import WalletLicenseItem from "components/wallet-license-item";
 import Loading from "components/loading";
 
 
-// const defaultLicenses = [
-//     {id: 1, avatar: '', name: 'Couple Quirks', current_price: '1,888', bought_price: '1,088'},
-//     {id: 2, avatar: '', name: 'Marvel Memes', current_price: '988', bought_price: '1,088'},
-//     {id: 3, avatar: '', name: 'Doge Comedy Club', current_price: '888', bought_price: '1,688'},
-//     {id: 3, avatar: '', name: 'Holy Shiba', current_price: '2,888', bought_price: '1,088'},
-//     {id: 3, avatar: '', name: 'Programmer Jokes', current_price: '1,888', bought_price: '1,388'}
-// ]
-
 
 export default function WalletLicenseList({ myAddress, licenseSelected, onLicenseSelect, price }
     : {myAddress: string, licenseSelected: any, onLicenseSelect: (license: any) => void, price: number}) {
@@ -74,7 +66,6 @@ export default function WalletLicenseList({ myAddress, licenseSelected, onLicens
         //setSelectedLicense(value);
         onLicenseSelect(value);
     }
-  
   
     return (
         <>

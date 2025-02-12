@@ -6,7 +6,6 @@ import { IoMdAdd, IoMdRemove } from "react-icons/io";
 import { FiShoppingCart } from "react-icons/fi";
 import { HiOutlineChartSquareBar } from "react-icons/hi";
 import { FaFaucetDrip } from "react-icons/fa6";
-import { MdContentCopy } from "react-icons/md";
 import { truncateMiddle } from "utils/truncate"
 import { useRouter } from "next/router";
 import { ApiError, withZkLoginSessionRequired } from "lib/zklogin/client";
@@ -35,7 +34,7 @@ import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
 import WalletLicenseSingle from "components/wallet-licnse-single";
 import Loading from "components/loading";
-import { convertSUIMistToUSD } from "~/utils";
+import { convertSUIMistToUSD, convertWith2Decimals, convertWith4Decimals } from "~/utils";
 import IconButton from "~/components/ui/icon-button";
 import { LuBookMinus, LuTv } from "react-icons/lu";
 
@@ -46,9 +45,9 @@ const tabs = [
     {id: 2, name: 'Licenses'}
 ]
 
-const tokens = [
-    {id: 1, avatar: '', name: 'SUI', network: 'SUI Network', fait: '$68,888.88 (USD)', balance:'1,000,888.88 CKB'},
-]
+// const tokens = [
+//     {id: 1, avatar: '', name: 'SUI', network: 'SUI Network', fait: '$68,888.88 (USD)', balance:'1,000,888.88 CKB'},
+// ]
 
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -111,7 +110,45 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
     const [paymentTokenMist, setPaymentTokenMist] = useState<number>(0)
     const [toBeSoldPriceUSDMist, setToBeSoldPriceUSDMist] = useState<number>(0)
     const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN}`)
+    const [tokens, setTokens] = useState<any[]>([])
 
+
+    useEffect(() => {
+        const getCoins = async () => {
+            const coins = await fetchPost("/api/coin/getAll", {})
+            //console.log('coins ', coins)
+            // setCoins(coins)
+            let tokens: any[] = []
+            let fiatBalance = 0
+            for (let coin of coins) {
+                let coinData = await fetchPost("/api/coin/getkv", {
+                    typeName: coin.type_name
+                })
+                //console.log('coinData ', coinData)
+                if (coinData) {
+                    let balance = await sui.getBalance({owner: myProfile.multisig_address, coinType: coin.type_name})
+                    let token = {
+                        id: coinData.id,
+                        name: coinData.name,
+                        symbol: coinData.symbol,
+                        icon_url: coinData.icon_url,
+                        decimals: coinData.decimals,
+                        priceMist: coinData.usd_price_mist,
+                        balance: balance.totalBalance
+                    }
+                    tokens.push(token)
+                    let fbalance = convertWith2Decimals( Number(balance.totalBalance) * Number(coinData.usd_price_mist), Number(coinData.decimals) * 2)
+                    fiatBalance  = fiatBalance + fbalance
+                   // console.log('fiatBalance ', fiatBalance)
+                }
+            }
+            setTokens(tokens)
+            setFiatBalance(fiatBalance)
+        }
+        getCoins()
+    }, [])
+
+    
     useEffect(() => {
         const getPrice = async () => {
            // console.log('in get price', channel?.channel_pool_id)
@@ -150,6 +187,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
             //     setBalance(Number(balance.totalBalance))
             // }
             // setFiatBalance(Number(convertSUIMistToUSD(Number(balance.totalBalance), suiUSDMIST)))
+
         }
         getPrice()
     }, [channel])
@@ -183,25 +221,6 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
         }
     }, [licenseSelected])
 
-
-    const getFaucet = async () => {
-        setError('')
-        const host = 'https://faucet.testnet.sui.io'
-        //const recipient = '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'
-        //const res = await requestSuiFromFaucetV1({ host, recipient });
-       //const balance = await sui.getBalance({ owner : '0xf91da7aa8d2236ef9d1939e92d18dd5af71a188801e01307d84d76768980ad5b'})
-        let recipient = myProfile.multisig_address
-        let res = await fetchPost("/api/faucet", {host, recipient})
-        console.log('in test ' + JSON.stringify(res))
-        if (res.error) {
-            setError(res.error)
-        } else {
-            let {balance, response} = res
-            setBalance(balance.totalBalance)
-            setFaucet(response)
-            console.log('in test ' + JSON.stringify(balance) + ' ' + JSON.stringify(response))
-        }
-    }
 
     const handleSellConfirm = async () => {
         setError("");
@@ -324,10 +343,6 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
         setSellOpen(true)
     }
 
-    // if (isSelling) {
-    //     return <Loading text="Selling license..."/>
-    // }
-
     if (sellLoading) {
         return (
             <Loading text="Selling license..." />
@@ -352,7 +367,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                 <div className="flex items-center mt-2 w-full gap-x-4 px-2">
                     <div className="text-violet-950 text-4xl font-black font-default"> <span className="text-violet-950 text-lg font-bold font-default">≈</span> ${fiatBalance} <span className="text-violet-950 text-base font-bold font-default">(USD)</span></div>
                     {/* <div className="text-violet-950 text-3xl font-black font-default text-center mt-4">{(balance / SUI_MIST).toFixed(2)} SUI</div> */}
-                    <div className="flex mx-auto">
+                    {/* <div className="flex mx-auto">
                         <Toast.Provider swipeDirection="up">
                             <div className="flex flex-col items-center">
                                 <div onClick={getFaucet}  className='bg-sky rounded-full w-12 h-12 flex items-center justify-center'>
@@ -370,8 +385,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                             </Toast.Root>
                             <Toast.Viewport />
                         </Toast.Provider> 
-
-                    </div>
+                    </div> */}
                 </div>
                 {activeIndex == 0 && (<div className="flex justify-around my-4 px-2">
                     <div onClick={() => setDepositOpen(true)}  className="flex flex-col items-center">
@@ -469,19 +483,22 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                     <TabPanel key={tab.id}>
                         {activeIndex == 0 && (
                             <div className="flex flex-col h-auto px-2 overflow-auto">
-                                {tokens && tokens.map(t => (
-                                    <div key={t.id} className="flex items-center shadow-lg px-2 py-4 justify-between mt-2">
-                                        <div className="flex gap-x-2 items-center">
-                                            <img src='/images/sui.png' alt={t.name} className="w-9 h-9 rounded-full" />
+                                {tokens && tokens.map((t: any) => (
+                                    <div key={t.id} className="grid grid-cols-3 px-2 py-4 justify-between mt-2">
+                                        <div className="col-span-1 flex gap-x-2">
+                                            <img src={t.icon_url} alt={t.name} className="w-9 h-9 rounded-full" />
                                             <div className="text-sm font-bold font-default text-purpple">{t.name}</div>
                                         </div>
-                                            <div className="text-sm font-normal font-default text-purpple">{t.network}</div>
-                                        <div className="flex flex-col items-center">
-                                            <div className="text-sm font-bold font-defaul text-purpple">${fiatBalance}</div>
-                                            <div className="text-sm font-normal font-defaul">{ balance/SUI_MIST}</div>
+                                        <div className="col-span-1 flex flex-col items-end">
+                                            <div className="text-sm font-normal font-default text-purpple">SUI TEST Network</div>
+                                        </div>
+                                        <div className="col-span-1 flex flex-col items-end">
+                                            <div className="text-sm font-bold font-defaul text-purpple">$ {convertWith2Decimals( Number(t.balance) * Number(t.priceMist), Number(t.decimals) * 2)}</div>
+                                            <div className="text-sm font-normal font-defaul">{ convertWith4Decimals(t.balance, t.decimals) }</div>
                                             </div>
                                     </div>)
                                 )}
+                                {/* {JSON.stringify(tokens)} */}
                             </div>)
                         }
                         {activeIndex == 1 && (

@@ -6,6 +6,7 @@ import { sui } from "lib/api/shinami";
 import { useEffect, useState } from "react";
 import { truncate, truncateMiddle } from "utils/truncate";
 import { SWALL_COINS_PACKAGE_ID } from "~/lib/api/move";
+import { convertWith2Decimals } from "~/utils";
 
 
 export default function WalletLicenseSingle({ licenseSelected, licenseToBeSold, onLicenseChange, price }
@@ -13,6 +14,7 @@ export default function WalletLicenseSingle({ licenseSelected, licenseToBeSold, 
 
     const [channel, setChannel] = useState<any>(null)
     const [currentPrice, setCurrentPrice] = useState(0)
+    const [boughtPrice, setBoughtPrice] = useState(0)
     const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN}`)
     const [decimals, setDecimals] = useState(0)
     const [coinName, setCoinName] = useState('')
@@ -43,7 +45,8 @@ export default function WalletLicenseSingle({ licenseSelected, licenseToBeSold, 
                 setSellProtocolFee(sellProtocolFee)
                 //getSellSubjectFee()
                 //console.log('channel pool ' + JSON.stringify(channelPool.data?.content?.fields?.price))
-                setCurrentPrice(channelPool.data?.content?.fields?.price)
+                setCurrentPrice(channelPool.data?.content?.fields?.current_price_usd_mist)
+                setBoughtPrice(channelPool.data?.content?.fields?.last_price_usd_mist)
             }
         }
         getData()
@@ -77,9 +80,9 @@ export default function WalletLicenseSingle({ licenseSelected, licenseToBeSold, 
                 </div>
                 <div className="flex justify-between px-2 items-center">
                     <div>
-                        <div className="text-base font-semibold font-default text-purpple">{channel && channel.channel_name && truncate(channel.channel_name, 18)}</div>
-                        <div className="text-sm font-normal font-default text-purpple">$ {Math.floor(currentPrice / SUI_MIST * 100 * price) / 100} Current Price</div>
-                        <div className="text-sm font-normal font-default text-purppl">$ {Math.floor(licenseToBeSold?.price * 100 * price / SUI_MIST) / 100} Bought Price</div>
+                        <div className="text-base font-semibold font-default text-purpple">{channel && channel.channel_name && truncateMiddle(channel.channel_name, 18, '...')}</div>
+                        <div className="text-sm font-normal font-default text-purpple">$ {convertWith2Decimals(currentPrice, decimals)} Current Price</div>
+                        <div className="text-sm font-normal font-default text-purppl">$ {convertWith2Decimals(boughtPrice, decimals)} Bought Price</div>
                     </div>
                     <RadioGroup.Item id={licenseToBeSold?.event_id} value={licenseToBeSold} className="w-6 h-6 rounded-full border-2 border-violet-950">
                         <RadioGroup.Indicator className="relative flex size-full items-center justify-center after:rounded-full after:bg-violet-950 after:block after:size-[12px]"/>

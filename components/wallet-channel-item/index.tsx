@@ -32,7 +32,7 @@ export default function WalletChannelItem({multisigAddress, channel}
     }, [multisigAddress]);
 
     return (
-        <div key={channel.id} className="w-44 h-auto shadow-lg px-2">
+        <div key={channel.id} className="w-44 h-auto shadow-lg">
             <div className="w-44 h-32">
                 {channel.banner ? <img src={channel.banner} alt="banner" className="w-full h-full object-cover" /> 
                 : <div className="w-full h-full bg-yellow"></div>}
