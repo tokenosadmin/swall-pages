@@ -14,7 +14,7 @@ async function handler(
         let data: any[]  = await prisma.$queryRaw`SELECT *
         FROM coins where status = 'ACTIVE'`
         
-        console.log('result ', data)
+        //console.log('result ', data)
 
        // let count = Number(data.length)
 

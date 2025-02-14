@@ -140,7 +140,7 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
 
             return () => clearInterval(countdownInterval);
         }
-    }, [isOpen, initialCountdown, coinType]);
+    }, [isOpen, initialCountdown]);
 
     return (
         <div className="">
@@ -148,7 +148,7 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                 <Drawer.Portal>
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Review license Sale</Drawer.Title>
-                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[90%] fixed bottom-0 left-0 right-0 px-5">
+                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[80%] fixed bottom-0 left-0 right-0 px-5">
                     <div className="text-white text-xl font-bold font-default py-2">Review License Sale</div>
                     <div className="text-white text-base font-normal font-default">
                         Before proceeding, review the information to ensure everything is correct.
@@ -178,7 +178,8 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                             <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ $ {toBeSoldPriceUSDMist && convertWith4Decimals(toBeSoldPriceUSDMist * (sellProtocolFee / 100), decimals)} </div>
                             <div className="text-violet-950 text-sm font-normal font-default">{paymentTokenMist && convertWith4Decimals(paymentTokenMist * sellProtocolFee / 100, decimals)} {coinName}</div>
                         </div>
-
+                        <div>protocol fee {sellProtocolFee}</div>
+                        <div>subject fee {sellSubjectFee}</div>
                         <div className="flex justify-between mt-2 pb-2">
                             <div className="text-zinc-500 text-sm font-bold font-default">Net Amount (USD) ≈ $ {toBeSoldPriceUSDMist && convertWith4Decimals(toBeSoldPriceUSDMist * ((100 - sellProtocolFee - sellSubjectFee) / 100), decimals)} </div>
                             <div className="text-violet-950 text-sm font-normal font-default">{paymentTokenMist && convertWith4Decimals(paymentTokenMist * ((100 - sellProtocolFee - sellSubjectFee) / 100), decimals)} {coinName}</div>

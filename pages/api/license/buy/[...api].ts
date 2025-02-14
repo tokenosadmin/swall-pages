@@ -6,7 +6,6 @@
 // insert channel kv
 
 import { gas, sui } from "lib/api/shinami";
-import { SWALL_CHANNEL_PACKAGE_ID, INTERVAL_OBJECT_ID, API_HOST,  } from 'lib/api/move'
 import { buildGaslessTransaction } from "@shinami/clients/sui";
 import { first } from "lib/shared/utils";
 import {
@@ -18,7 +17,7 @@ import {
 } from "lib/zklogin/server/pages";
 import { mask, validate } from "superstruct";
 import {  BuyLicenseRequest, LicenseResponse, } from "lib/shared/interfaces";
-import { ChannelCreated, LicenseCreated } from "types";
+import { LicenseBought } from "types";
 
 
 const buildTx: GaslessTransactionBuilder = async ( req ) => {
@@ -32,7 +31,7 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
     //let coindata = await sui.getCoins({owner: multisigAddress})
     
     let coindata = await sui.getCoins({owner: multisigAddress, coinType: req.body.typeName})
-    console.log('coindata', coindata)
+    //console.log('coindata', coindata)
 
     const coinMetadata = await sui.getCoinMetadata({ coinType: req.body.typeName });
     if (!coinMetadata) {
@@ -81,31 +80,11 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
 const parseTxRes: TransactionResponseParser<LicenseResponse> = async (req, txRes, user) => {
     // Requires "showEvents: true" in tx response options.
     const event = first(txRes.events);
-    let channelDigest = req.body.channel_digest
     if (!event) throw new Error("Event missing from tx response");
 
-    let licenseCreatedData = txRes.events?.at(0)?.parsedJson as LicenseCreated;
-    // let licenseBody = {
-    //     digest: txRes.digest,
-    //     channel_digest: channelDigest,
-    //     current_address: user.wallet,
-    //     owner: licenseCreatedData.buyer,
-    //     license_id: licenseCreatedData.license_id,
-    //     channel_pool_id: licenseCreatedData.channel_pool_id,
-    //     price: licenseCreatedData.price,
-    //     type: LICENSE_TRANSACTION_TYPE.BUY,
-    //     buy_protocol_fee: licenseCreatedData.buy_protocol_fee,
-    //     buy_subject_fee: licenseCreatedData.buy_subject_fee,
-    //     coefficient: licenseCreatedData.coefficient,
-    //     timestamp_ms: licenseCreatedData.timestamp_ms,
-    //     package_id: `${SWALL_CHANNEL_PACKAGE_ID}`,
-    //     interval_id: `${INTERVAL_OBJECT_ID}`,
-    //     created_at: new Date(),
-    //     updated_at: new Date()
-    // }
-    // const licenseRes = await fetchPost(`${API_HOST}${LICENSE_MUTATEDB_API_ROUTE}`, licenseBody)
+    let licenseBoughtData = txRes.events?.at(0)?.parsedJson as LicenseBought;
 
-    return { txDigest: txRes.digest, license: licenseCreatedData };
+    return { txDigest: txRes.digest, license: licenseBoughtData };
 };
 
 

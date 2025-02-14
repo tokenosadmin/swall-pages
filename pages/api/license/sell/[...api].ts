@@ -22,6 +22,7 @@ import { LicenseSold } from "types";
 
 
 const buildTx: GaslessTransactionBuilder = async ( req ) => {
+    console.log('req.body', req.body)
     const [error, body] = validate(req.body, SellLicenseRequest);
     if (error) throw new InvalidRequest(error.message);
 
@@ -43,6 +44,7 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 txb.object(body.channel_fee_object_id),
                 txb.object(body.channel_pool_id),
                 txb.object(coinMetadata.id!),
+                txb.object(body.channel_oracle_id),
                 txb.object('0x6'),
                 txb.object(`${body.channel_interval_object_id}`)
             ],

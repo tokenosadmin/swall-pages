@@ -4,7 +4,7 @@ module swall_coin::sui_coin;
 
 
 use sui::coin::{Self};
-
+use sui::url;
 public struct SUI_COIN has drop {}
 
 #[allow(unused_const)]
@@ -20,9 +20,9 @@ fun init(witness: SUI_COIN, ctx: &mut TxContext) {
             witness,
             9,
             b"SUI_COIN",
-            b"SUI TEST",
-            b"",
-            option::none(),
+            b"SUI SWALL",
+            b"SUI EQUIVALENT in Swall Test Network",
+            option::some(url::new_unsafe_from_bytes(b"https://gnjx74jylvco0rku.public.blob.vercel-storage.com/coin/XtWgMAJ-On2hYyvl7FCw23e03YM2jALpmNerLe.png")),
             ctx,
     );
     transfer::public_freeze_object(metadata);

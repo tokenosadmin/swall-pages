@@ -32,7 +32,7 @@ export default function CampaignBudget({budget, onBudgetChange, refereeTarget, o
             let coinData = await fetchPost("/api/coin/getkv", {
                 typeName: coinType
             })
-            console.log('coinData', coinData)
+           // console.log('coinData', coinData)
             if (!coinData) {
                 throw new Error('Coin data not found')
             }
@@ -60,7 +60,7 @@ export default function CampaignBudget({budget, onBudgetChange, refereeTarget, o
         let coinData = await fetchPost("/api/coin/getkv", {
             typeName: newCoinType
         })
-        console.log('coinData', coinData)
+       // console.log('coinData', coinData)
         if (!coinData) {
             throw new Error('Coin data not found')
         }

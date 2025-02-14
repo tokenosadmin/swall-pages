@@ -4,15 +4,18 @@ import { useEffect, useState } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { API_HOST } from "lib/api/move";
-import { getChannelKV } from "client";
+import { fetchPost, getChannelKV } from "client";
 import { sui } from "lib/api/shinami";
 import WalletLicenseItem from "components/wallet-license-item";
 import Loading from "components/loading";
 
 
 
-export default function WalletLicenseList({ myAddress, licenseSelected, onLicenseSelect, price }
-    : {myAddress: string, licenseSelected: any, onLicenseSelect: (license: any) => void, price: number}) {
+export default function WalletLicenseList({ myAddress, licenseSelected, 
+    onLicenseSelect, onCoinTypeChange, onDecimalsChange, onCoinNameChange, }
+    : {myAddress: string, licenseSelected: any, onLicenseSelect: (license: any) => void, 
+        onCoinTypeChange: (coinType: string) => void, onDecimalsChange: (decimals: number) => void, 
+        onCoinNameChange: (coinName: string) => void }) {
     const [licenses, setLicenses] = useState<any[]>([]);
     const [hasMore, setHasMore] = useState(true);
     const [page, setPage] = useState(2);
@@ -61,9 +64,20 @@ export default function WalletLicenseList({ myAddress, licenseSelected, onLicens
       return <Loading text="Loading licenses..." />
     }
 
-    const handleLicenseChange = (value: string) => {
-        console.log('license select ' + JSON.stringify(value))
-        //setSelectedLicense(value);
+    const handleLicenseChange = async (value: any) => {
+       // console.log('license select ' + JSON.stringify(value))
+        let paymentTokenType = value.payment_token_type
+        onCoinTypeChange(`0x${value.payment_token_type}`)
+        let coinData = await fetchPost("/api/coin/getkv", {
+            typeName: `0x${paymentTokenType}`
+        })
+        //console.log('coinData ', coinData)
+        if (coinData) {
+            //console.log('coinData ', coinData.decimals)
+            onCoinTypeChange(`0x${paymentTokenType}`)
+            onDecimalsChange(coinData.decimals)
+            onCoinNameChange(coinData.name)
+        }
         onLicenseSelect(value);
     }
   
@@ -82,7 +96,7 @@ export default function WalletLicenseList({ myAddress, licenseSelected, onLicens
             >
                 <RadioGroup.Root value={licenseSelected} onValueChange={handleLicenseChange} className="grid grid-cols-2 gap-4">
                     {licenses && licenses.map(license => (
-                        <WalletLicenseItem key={license.id} myAddress={myAddress} license={license} price={price} />
+                        <WalletLicenseItem key={license.id} myAddress={myAddress} license={license} />
                         )
                     )}
                 </RadioGroup.Root>

@@ -64,7 +64,7 @@ export default withZkLoginSessionRequired( ({ owner, channel, coinType }
             let coinData = await fetchPost("/api/coin/getkv", {
                 typeName: coinType
             })
-            console.log('coinData', coinData)
+           // console.log('coinData', coinData)
             if (!coinData) {
                 throw new Error('Coin data not found')
             }

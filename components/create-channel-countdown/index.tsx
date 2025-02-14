@@ -148,8 +148,8 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
                                     <SelectValue placeholder="SUI TEST"/>
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="sui_coin">SUI TEST</SelectItem>
-                                    <SelectItem value="stable_coin">USD COIN</SelectItem>
+                                    <SelectItem value="sui_coin">SUI SWALL</SelectItem>
+                                    <SelectItem value="stable_coin">USDC SWALL</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>

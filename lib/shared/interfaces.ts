@@ -129,6 +129,7 @@ export const SellLicenseRequest = object({
   multisigAddress: string(),
   channel_package_object_id: string(),
   channel_fee_object_id: string(),
+  channel_oracle_id: string(),
   channel_interval_object_id: string(),
   channel_pool_id: string(),
   typeName: string(),

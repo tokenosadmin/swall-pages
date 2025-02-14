@@ -69,7 +69,7 @@ export default withZkLoginSessionRequired( ({campaign, campaignStats}: {campaign
             let coinData = await fetchPost('/api/coin/getkv', {
                 typeName: campaign.payment_token_type
             })  
-            console.log('coinData', coinData)
+            //console.log('coinData', coinData)
             if (coinData) {
                 setCoinName(coinData.name || '')
                 setCoinDecimals(coinData.decimals || 0)
@@ -86,7 +86,7 @@ export default withZkLoginSessionRequired( ({campaign, campaignStats}: {campaign
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
             setBudgetUSD(campaignData.data?.content?.fields.budget_usd)
-            setBudgetTokenMist(campaignData.data?.content?.fields.budget_token_mist)
+            setBudgetTokenMist(campaignData.data?.content?.fields.budget_token_mist_value)
             setNumOfReferrals(campaignData.data?.content?.fields.no_of_referrals)
             setNumOfReferees(campaignData.data?.content?.fields.no_of_claimed_referees)
             setCampaignOwnerRewardPercentage(campaignData.data?.content?.fields.campaign_owner_reward_percentage)
@@ -94,7 +94,7 @@ export default withZkLoginSessionRequired( ({campaign, campaignStats}: {campaign
             setCampaignRefereeRewardPercentage(campaignData.data?.content?.fields.campaign_referee_reward_percentage)
             setCampaignEndDate(campaignData.data?.content?.fields.campaign_end_date)
             setCampaignStartDate(campaignData.data?.content?.fields.campaign_start_date)
-            setClaimedTokenMist(campaignData.data?.content?.fields.claimed_budget_token_mist)
+            setClaimedTokenMist(campaignData.data?.content?.fields.claimed_budget_token_mist_value)
         }
         getClaimed()
     }, [campaign])
@@ -149,12 +149,12 @@ export default withZkLoginSessionRequired( ({campaign, campaignStats}: {campaign
                                 <IoGiftOutline className="w-4 h-4"/>
                             </div>
                             <div className="text-sm text-violet-950">
-                            USD$ {campaign.budget_usd}  <span className="text-zinc-500 text-xs">≈ ({ convertWith2Decimals(campaign.budget_token_mist, coinDecimals)} {coinName}) </span>
+                            USD$ {campaign.budget_usd}  <span className="text-zinc-500 text-xs">≈ ({ convertWith2Decimals(campaign.budget_token_mist_value, coinDecimals)} {coinName}) </span>
                             </div>
                         </div>
                         <div className="text-sm text-violet-950 flex items-center gap-x-1">
                             <div className="text-sm text-violet-950">
-                            {Math.round((Number(claimedTokenMist) / Number(campaign.budget_token_mist)) * 100)} %
+                            {Math.round((Number(claimedTokenMist) / Number(campaign.budget_token_mist_value)) * 100)} %
                             </div>
                             <div className="text-sm text-violet-950">
                                 Claimed

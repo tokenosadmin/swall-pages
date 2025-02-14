@@ -8,7 +8,7 @@ module swall_coin::stable_coin;
 public struct STABLE_COIN has drop {}
 
 use sui::coin::{Self, Coin};
-
+use sui::url;
 /// The amount of Mist per Sui token based on the fact that mist is
 /// 10^-9 of a Sui token
 #[allow(unused_const)]
@@ -25,9 +25,9 @@ fun init(witness: STABLE_COIN, ctx: &mut TxContext) {
             witness,
             6,
             b"USD_COIN",
-            b"USD COIN",
-            b"",
-            option::none(),
+            b"USDC SWALL",
+            b"USDC EQUIVALENT in Swall Test Network",
+            option::some(url::new_unsafe_from_bytes(b"https://gnjx74jylvco0rku.public.blob.vercel-storage.com/coin/XtWgMAJ-On2hYyvl7FCw23e03YM2jALpmNerLe.png")),
             ctx,
     );
     transfer::public_freeze_object(metadata);

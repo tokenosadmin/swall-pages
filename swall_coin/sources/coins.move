@@ -65,9 +65,9 @@ module swall_coin::coins {
         transfer::share_object(pool);
     }
 
-    public fun claim<T> (pool: &mut CoinPool<T>, recipient: address, metadata: &CoinMetadata<T>, ctx: &mut TxContext) {
+    public fun claim<T> (pool: &mut CoinPool<T>, recipient: address, amount: u64, metadata: &CoinMetadata<T>, ctx: &mut TxContext) {
         let multiplier = get_multiplier(metadata);
-        let claim = balance::split(&mut pool.balance, 10 * multiplier);
+        let claim = balance::split(&mut pool.balance, amount * multiplier);
         let claim_amount = coin::from_balance(claim, ctx);
         let type_name = get_type_name<T>();
         event::emit({

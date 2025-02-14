@@ -10,7 +10,7 @@ import {
 } from "lib/zklogin/server/pages";
 import { mask, validate } from "superstruct";
 import {  CampaignTopUpRequest, CampaignTopUpResponse } from "lib/shared/interfaces";
-import { TopUpCreated } from "types";
+import { CampaignToppedUp } from "types";
 
 
 const buildTx: GaslessTransactionBuilder = async ( req ) => {
@@ -71,7 +71,7 @@ const parseTxRes: TransactionResponseParser<CampaignTopUpResponse> = async (req,
     const event = first(txRes.events);
     if (!event) throw new Error("Event missing from tx response");
 
-    let topupCreatedData = txRes.events?.at(0)?.parsedJson as TopUpCreated;
+    let topupCreatedData = txRes.events?.at(0)?.parsedJson as CampaignToppedUp;
 
 
     return { txDigest: txRes.digest, topup: topupCreatedData };

@@ -61,7 +61,7 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
                 id: campaign.campaign_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
-            setClaimedTokenMist(campaignData.data?.content?.fields.claimed_budget_token_mist)
+            setClaimedTokenMist(campaignData.data?.content?.fields.claimed_budget_token_mist_value)
         }
         getData()
     }, [campaign])
@@ -120,12 +120,12 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
                             <IoGiftOutline className="w-4 h-4"/>
                         </div>
                         <div className="text-sm text-violet-950">
-                                USD$ {campaign.budget_usd}  <span className="text-zinc-500 text-xs">≈  {convertWith4Decimals(campaign.budget_token_mist, coinDecimals)} {coinName} </span>
+                                USD$ {campaign.budget_usd}  <span className="text-zinc-500 text-xs">≈  {convertWith4Decimals(campaign.budget_token_mist_value, coinDecimals)} {coinName} </span>
                             </div>
                         </div>
                         <div className="text-sm text-violet-950 flex items-center gap-x-1">
                         <div className="text-sm text-violet-950">
-                            {Math.floor((Number(claimedTokenMist) / Number(campaign.budget_token_mist)) * 10000) / 100}%
+                            {Math.floor((Number(claimedTokenMist) / Number(campaign.budget_token_mist_value)) * 10000) / 100}%
                         </div>
                         <div className="text-sm text-violet-950">
                             Claimed

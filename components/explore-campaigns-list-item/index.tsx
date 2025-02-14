@@ -95,7 +95,7 @@ export default function ExploreCampaignsListItem({campaign, myAddress, user}: {c
                 id: campaign.campaign_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
-            setClaimedTokenMist(campaignData.data?.content?.fields.claimed_budget_token_mist)
+            setClaimedTokenMist(campaignData.data?.content?.fields.claimed_budget_token_mist_value)
         }
         getData()
     }, [campaign])
@@ -159,7 +159,7 @@ export default function ExploreCampaignsListItem({campaign, myAddress, user}: {c
                             <IoGiftOutline className="w-4 h-4"/>
                         </div>
                         <div className="text-sm text-violet-950">
-                                USD$ {campaign.budget_usd}  <span className="text-zinc-500 text-xs">≈ { convertWith4Decimals(campaign.budget_token_mist, coinDecimals)} {coinName} </span>
+                                USD$ {campaign.budget_usd}  <span className="text-zinc-500 text-xs">≈ { convertWith4Decimals(campaign.budget_token_mist_value, coinDecimals)} {coinName} </span>
                             </div>
                         </div>
                         <div className="text-sm text-violet-950 flex items-center gap-x-1">

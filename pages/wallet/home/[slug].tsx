@@ -85,10 +85,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
     : {session: any, myProfile: any, defaultIndex: number, licenseToBeSold: any }) => {
     const { user, localSession , isLoading } : { user: any, isLoading: boolean, localSession: any } = session;
     const [activeIndex, setActiveIndex] = useState(defaultIndex);
-    const [ckbCopy, setCkbCopy] = useState(false)
     const [error, setError] = useState('')
-    const [faucet, setFaucet] = useState('')
-    const [faucetDone, setFaucetDone] = useState(false)
     const router = useRouter()
     const [balance, setBalance] = useState(0)
     const [sellLoading, setSellLoading] = useState(false)
@@ -216,6 +213,24 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                 if (channelRes) {
                     setChannel(channelRes)
                 }
+                getSellSubjectFee()
+                let channelPool: any = await sui.getObject({
+                    id: channelRes.channel_pool_id,
+                    options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
+                })
+                let sellProtocolFee = channelPool.data?.content?.fields?.param.fields.sell_protocol_fee
+                setSellProtocolFee(sellProtocolFee)
+
+                // let coinType = licenseToBeSold.payment_token_type
+                // setCoinType(`0x${coinType}`)
+                // let coinData = await fetchPost("/api/coin/getkv", {
+                //     typeName: `0x${coinType}`
+                // })
+                // console.log('coinData', coinData)
+                // if (coinData) {
+                //     setDecimals(coinData.decimals)
+                //     setCoinName(coinData.name)
+                // }
             }
             getData()
         }
@@ -243,10 +258,11 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
             setSellLoading(true)
             let tx = await sellLicense({
                 multisigAddress: myProfile.multisig_address,
-                channel_package_object_id: channel.package_id,
+                channel_package_object_id: channel.channel_package_id,
                 channel_fee_object_id: channel.channel_fee_id,
                 channel_interval_object_id: channel.interval_id,
                 channel_pool_id: channel.channel_pool_id,
+                channel_oracle_id: channel.channel_oracle_id,
                 typeName: coinType,
                 keyPair: localSession.ephemeralKeyPair,
 
@@ -277,17 +293,16 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                 channel_event_id: channel.event_id,
                 license_id: licenseSoldData.license_id,
                 channel_pool_id: licenseSoldData.channel_pool_id,
-                price_token_mist: licenseSoldData.price_mist,
+                license_price_usd_token_mist: licenseSoldData.sold_license_price_usd_token_mist,
                 payment_token_type: coinType,
-                channel_oracle_id: channel.oracle_id,
-                channel_package_id: channel.package_id,
+                channel_oracle_id: channel.channel_oracle_id,
+                channel_package_id: channel.channel_package_id,
                 interval_id: channel.interval_id,
                 sell_protocol_fee: licenseSoldData.sell_protocol_fee,
                 sell_subject_fee: licenseSoldData.sell_subject_fee,
                 coefficient: licenseSoldData.coefficient,
                 timestamp_ms: licenseSoldData.timestamp_ms,
                 type: LICENSE_TRANSACTION_TYPE.SELL,
-
                 updated_at: new Date(),
                 status: LICENSE_STATUS.ACTIVE
             }
@@ -309,7 +324,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
             console.log(licenseTotal)
             let channelReq = {
                 licenseTokenPrice: licenseSoldData.price as number / SUI_MIST,
-                licenseUSDPrice: licenseSoldData.price_mist,
+                licenseUSDPrice: licenseSoldData.sold_license_price_usd_token_mist,
                 channel: channel.event_id
             }
 
@@ -336,11 +351,17 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
     }
 
     const handleSell = () => {
+        setError('')
         if (!licenseSelected) {
             setError('Please select a license to sell')
             return
         }
         setSellOpen(true)
+    }
+
+    const handleCoinTypeChange = (coinType: string) => {
+        console.log('coinType', coinType)
+        setCoinType(coinType)
     }
 
     if (sellLoading) {
@@ -518,11 +539,15 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                                 )} 
                                 {licenseToBeSold ? (
                                     <div className="mt-4 pb-20">
-                                        <WalletLicenseSingle licenseSelected={licenseSelected} licenseToBeSold={licenseToBeSold} onLicenseChange={handleLicenseSelect} price={(suiUSDMIST/ SUI_MIST)}/>
+                                        <WalletLicenseSingle licenseSelected={licenseSelected} licenseToBeSold={licenseToBeSold} 
+                                        onLicenseChange={handleLicenseSelect} onCoinTypeChange={handleCoinTypeChange} 
+                                        onDecimalsChange={setDecimals} onCoinNameChange={setCoinName}/>
                                     </div>
                                 ) : (
                                     <div className="mt-4 pb-20">
-                                        <WalletLicenseList myAddress={myProfile.multisig_address} licenseSelected={licenseSelected} onLicenseSelect={handleLicenseSelect} price={(suiUSDMIST/ SUI_MIST)}/>
+                                        <WalletLicenseList myAddress={myProfile.multisig_address} licenseSelected={licenseSelected} 
+                                        onLicenseSelect={handleLicenseSelect} onCoinNameChange={setCoinName} 
+                                        onCoinTypeChange={handleCoinTypeChange} onDecimalsChange={setDecimals} />
                                     </div>
                                 )}
                             </div>

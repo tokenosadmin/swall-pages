@@ -43,9 +43,9 @@ module swall_campaign::campaign {
         owner: address,
         campaign_post_id: ID,
         balance_token_mist: Balance<T>,
-        budget_token_mist: u64,
+        budget_token_mist_value: u64,
         budget_usd: u64,
-        claimed_budget_token_mist: u64,
+        claimed_budget_token_mist_value: u64,
         no_of_target_referees: u64,
         no_of_claimed_referees: u64,
         no_of_referrals: u64,
@@ -77,7 +77,7 @@ module swall_campaign::campaign {
     public struct CampaignTopUp has key, store {
         id: UID,
         campaign_id: ID,
-        top_up_token_mist: u64,
+        top_up_token_mist_value: u64,
         remaining_balance_token_mist_value: u64,
         token_mist_value_per_claim: u64,
         no_of_target_referees: u64,
@@ -89,7 +89,7 @@ module swall_campaign::campaign {
         id: ID,
         campaign_id: ID,
         timestamp_ms: u64,
-        top_up_token_mist: u64,
+        top_up_token_mist_value: u64,
         token_mist_value_per_claim: u64,
         no_of_target_referees: u64,
         sender: address,
@@ -99,7 +99,7 @@ module swall_campaign::campaign {
         campaign_post_id: ID,
         timestamp_ms: u64,
         campaign_id: ID,
-        budget_token_mist: u64,
+        budget_token_mist_value: u64,
         budget_usd: u64,
         campaign_end_date: u64,
         campaign_start_date: u64,
@@ -136,12 +136,12 @@ module swall_campaign::campaign {
         id: UID,
         campaign_id: ID,
         referee_address: address,
-        referee_amount_token_mist: u64,
+        referee_amount_token_mist_value: u64,
         referral_address: address,
-        referral_amount_token_mist: u64,
+        referral_amount_token_mist_value: u64,
         campaign_owner_address: address,
-        campaign_owner_amount_token_mist: u64,
-        total_amount_token_mist: u64,
+        campaign_owner_amount_token_mist_value: u64,
+        token_mist_value_per_claim: u64,
         timestamp_ms: u64
     }  
 
@@ -170,12 +170,12 @@ module swall_campaign::campaign {
         claim_id: ID,
         campaign_id: ID,
         campaign_owner_address: address,
-        campaign_owner_amount_token_mist: u64,
+        campaign_owner_amount_token_mist_value: u64,
         referee_address: address,
-        referee_amount_token_mist: u64,
+        referee_amount_token_mist_value: u64,
         referral_address: address,
-        referral_amount_token_mist: u64,
-        total_amount_token_mist: u64,
+        referral_amount_token_mist_value: u64,
+        token_mist_value_per_claim: u64,
         campaign_end_date: u64,
         timestamp_ms: u64
     }
@@ -304,9 +304,9 @@ module swall_campaign::campaign {
             owner: sender(ctx),
             campaign_post_id: inner_id,
             balance_token_mist: budget_token_mist,
-            budget_token_mist: budget_token_mist_value,
+            budget_token_mist_value: budget_token_mist_value,
             budget_usd: budget_usd,
-            claimed_budget_token_mist: 0,
+            claimed_budget_token_mist_value: 0,
             no_of_target_referees: no_of_target_referees,
             no_of_claimed_referees: 0,
             no_of_referrals: 0,
@@ -326,7 +326,7 @@ module swall_campaign::campaign {
             campaign_id: inner_campaign_id,
             timestamp_ms: clock::timestamp_ms(clock),
             campaign_post_id: inner_id,
-            budget_token_mist: budget_token_mist_value,
+            budget_token_mist_value: budget_token_mist_value,
             budget_usd: budget_usd,
             campaign_end_date: campaign_end_date,
             campaign_start_date: campaign_start_date,
@@ -366,7 +366,7 @@ module swall_campaign::campaign {
         let campaign_top_up = CampaignTopUp {
             id: campaign_top_up_id,
             campaign_id: object::uid_to_inner(&campaign.id),
-            top_up_token_mist: budget_token_mist_value,
+            top_up_token_mist_value: budget_token_mist_value,
             remaining_balance_token_mist_value: budget_token_mist_value,
             token_mist_value_per_claim: token_mist_value_per_claim,
             no_of_target_referees: no_of_target_referees,
@@ -384,7 +384,7 @@ module swall_campaign::campaign {
             id: campaign_top_up_inner_id,
             campaign_id: inner_campaign_id,
             timestamp_ms: clock::timestamp_ms(clock),
-            top_up_token_mist: budget_token_mist_value,
+            top_up_token_mist_value: budget_token_mist_value,
             token_mist_value_per_claim: token_mist_value_per_claim,
             no_of_target_referees: no_of_target_referees,
             sender: sender(ctx),
@@ -446,7 +446,7 @@ module swall_campaign::campaign {
         assert!(current_time <= campaign_end_date, CAMPAIGN_ENDED);
         // check if campaign has enough budget
         assert!(campaign.no_of_target_referees >= campaign.no_of_claimed_referees, CAMPAIGN_FULLY_CLAIMED);
-        let budget_token_mist_value = campaign.budget_token_mist;
+        let budget_token_mist_value = campaign.budget_token_mist_value;
         let token_mist_value_per_claim = budget_token_mist_value / campaign.no_of_target_referees;
 
         let referral_exists = object_table::contains(&campaign.referrals, referral);
@@ -471,7 +471,7 @@ module swall_campaign::campaign {
         let amount_claimed_campaign_referee = coin::from_balance(balance_claimed_campaign_referee, ctx);
 
         // update claimed budget
-        campaign.claimed_budget_token_mist = campaign.claimed_budget_token_mist 
+        campaign.claimed_budget_token_mist_value = campaign.claimed_budget_token_mist_value 
         + token_mist_value_claimed_campaign_owner 
         + token_mist_value_claimed_campaign_referral 
         + token_mist_value_claimed_campaign_referee;
@@ -486,12 +486,12 @@ module swall_campaign::campaign {
             id: claim_id,
             campaign_id: object::uid_to_inner(&campaign.id),
             campaign_owner_address: campaign.owner,
-            campaign_owner_amount_token_mist: token_mist_value_claimed_campaign_owner,
+            campaign_owner_amount_token_mist_value: token_mist_value_claimed_campaign_owner,
             referee_address: sender(ctx),
-            referee_amount_token_mist: token_mist_value_claimed_campaign_referee,
+            referee_amount_token_mist_value: token_mist_value_claimed_campaign_referee,
             referral_address: referral,
-            referral_amount_token_mist: token_mist_value_claimed_campaign_referral,
-            total_amount_token_mist: token_mist_value_per_claim,
+            referral_amount_token_mist_value: token_mist_value_claimed_campaign_referral,
+            token_mist_value_per_claim: token_mist_value_per_claim,
             timestamp_ms: clock::timestamp_ms(clock),
         };
         let claim_metadata = ClaimMetadata {
@@ -505,12 +505,12 @@ module swall_campaign::campaign {
             claim_id: inner_claim_id,
             campaign_id: object::uid_to_inner(&campaign.id),
             campaign_owner_address: campaign.owner,
-            campaign_owner_amount_token_mist: token_mist_value_claimed_campaign_owner,
+            campaign_owner_amount_token_mist_value: token_mist_value_claimed_campaign_owner,
             referee_address: sender(ctx),
-            referee_amount_token_mist: token_mist_value_claimed_campaign_referee,
+            referee_amount_token_mist_value: token_mist_value_claimed_campaign_referee,
             referral_address: referral,
-            referral_amount_token_mist: token_mist_value_claimed_campaign_referral,
-            total_amount_token_mist: token_mist_value_per_claim,
+            referral_amount_token_mist_value: token_mist_value_claimed_campaign_referral,
+            token_mist_value_per_claim: token_mist_value_per_claim,
             campaign_end_date: campaign.campaign_end_date,
             timestamp_ms: clock::timestamp_ms(clock),
         });
@@ -537,7 +537,7 @@ module swall_campaign::campaign {
         // check if campaign has enough budget
         assert!(campaign.no_of_target_referees >= campaign.no_of_claimed_referees, CAMPAIGN_FULLY_CLAIMED);
         //let budget_token_mist_value = balance::value(&campaign.budget_token_mist);
-        let token_mist_value_per_claim = campaign.budget_token_mist / campaign.no_of_target_referees;
+        let token_mist_value_per_claim = campaign.budget_token_mist_value / campaign.no_of_target_referees;
         let campaign_owner_reward_percentage = campaign.campaign_owner_reward_percentage;
         let campaign_referral_reward_percentage = campaign.campaign_referral_reward_percentage;
         let campaign_referee_reward_percentage = 100 - campaign_owner_reward_percentage - campaign_referral_reward_percentage;
@@ -591,12 +591,12 @@ module swall_campaign::campaign {
             id: object::new(ctx),
             campaign_id: object::uid_to_inner(&campaign.id),
             campaign_owner_address: campaign.owner,
-            campaign_owner_amount_token_mist: locked_claim.campaign_owner_reward_token_mist,
+            campaign_owner_amount_token_mist_value: locked_claim.campaign_owner_reward_token_mist,
             referee_address: locked_claim.claimer,
-            referee_amount_token_mist: locked_claim.claimer_reward_token_mist,
+            referee_amount_token_mist_value: locked_claim.claimer_reward_token_mist,
             referral_address: locked_claim.referral,
-            referral_amount_token_mist: locked_claim.referral_reward_token_mist,
-            total_amount_token_mist: locked_claim.total_amount_token_mist,
+            referral_amount_token_mist_value: locked_claim.referral_reward_token_mist,
+            token_mist_value_per_claim: locked_claim.total_amount_token_mist,
             timestamp_ms: clock::timestamp_ms(clock),
         };
         let token_mist_value_per_claim = locked_claim.total_amount_token_mist;
@@ -714,7 +714,7 @@ module swall_campaign::campaign {
         let top_up = CampaignTopUp {
             id: top_up_id,
             campaign_id: object::uid_to_inner(&campaign.id),
-            top_up_token_mist: campain_amount_token_mist_value,
+            top_up_token_mist_value: campain_amount_token_mist_value,
             remaining_balance_token_mist_value: campain_amount_token_mist_value,
             sender: sender(ctx),
             timestamp_ms: clock::timestamp_ms(clock),
@@ -726,7 +726,7 @@ module swall_campaign::campaign {
             id: inner_top_up_id,
             campaign_id: object::uid_to_inner(&campaign.id),
             timestamp_ms: clock::timestamp_ms(clock),
-            top_up_token_mist: campain_amount_token_mist_value,
+            top_up_token_mist_value: campain_amount_token_mist_value,
             sender: sender(ctx),
             no_of_target_referees: no_of_target_referees,
             token_mist_value_per_claim: token_mist_value_per_claim,
@@ -751,7 +751,7 @@ module swall_campaign::campaign {
             let CampaignTopUp {
                 id,
                 campaign_id: _,
-                top_up_token_mist: _,
+                top_up_token_mist_value: _,
                 remaining_balance_token_mist_value: _,
                 sender: _,
                 timestamp_ms: _,
@@ -791,7 +791,7 @@ module swall_campaign::campaign {
             let CampaignTopUp {
                 id,
                 campaign_id: _,
-                top_up_token_mist: _,
+                top_up_token_mist_value: _,
                 remaining_balance_token_mist_value: _,
                 sender: _,
                 timestamp_ms: _,
@@ -845,7 +845,7 @@ module swall_campaign::campaign {
 
     public fun update_top_up<T>(campaign: &mut Campaign<T>, token_mist_value_per_claim: u64) {
         let (first_top_up_key, mut first_top_up) = linked_table::pop_front<CampaignTopUpKey, CampaignTopUp>(&mut campaign.top_ups);
-        let remaining_token_mist_value = first_top_up.top_up_token_mist - token_mist_value_per_claim;
+        let remaining_token_mist_value = first_top_up.top_up_token_mist_value - token_mist_value_per_claim;
         if (remaining_token_mist_value >=  token_mist_value_per_claim) {
             first_top_up.remaining_balance_token_mist_value = remaining_token_mist_value;
             linked_table::push_front(&mut campaign.top_ups, first_top_up_key, first_top_up);
@@ -853,7 +853,7 @@ module swall_campaign::campaign {
             let CampaignTopUp {
                 id,
                 campaign_id: _,
-                top_up_token_mist: _,
+                top_up_token_mist_value: _,
                 remaining_balance_token_mist_value: _,
                 sender: _,
                 timestamp_ms: _,

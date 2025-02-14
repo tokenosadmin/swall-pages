@@ -21,7 +21,7 @@ async function handler(
                     channel_owner,
                     license_id,
                     channel_pool_id,
-                    price_token_mist,
+                    license_price_usd_token_mist,
                     payment_token_type,
                     channel_oracle_id,
                     channel_package_id,
@@ -37,6 +37,7 @@ async function handler(
                     updated_at,
                     status
                } = req.body;
+            console.log('in buy license tx ' + JSON.stringify(req.body))
             
             try {
                 let tx = await prisma.$transaction([
@@ -62,7 +63,7 @@ async function handler(
                             channel_owner,
                             license_id,
                             channel_pool_id,
-                            price_token_mist,
+                            license_price_usd_token_mist,
                             payment_token_type,
                             channel_oracle_id,
                             channel_package_id,
@@ -93,6 +94,7 @@ async function handler(
             }
             res.status(200).json( result )
         } catch (err) {
+            console.error("Failed to buy license:", err);
             res.status(500).json({ err })
         }
 

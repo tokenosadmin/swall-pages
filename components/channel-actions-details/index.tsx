@@ -1,29 +1,24 @@
 import { IoIosSend } from "react-icons/io";
-import { TbLicense } from "react-icons/tb";
 import { LuBookMinus, LuBookPlus } from "react-icons/lu";
-import { HiMiniUserGroup } from "react-icons/hi2";
 import { IoChatboxOutline } from "react-icons/io5";
 import { useRouter } from "next/router";
 import { MdOutlineGroupAdd } from "react-icons/md";
 import { MdOutlineGroupRemove } from "react-icons/md";
 import { fetchPost } from "client";
 import { get } from "@github/webauthn-json";
-import { CHANNEL_DETAILS_ROUTE, LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, 
+import { LICENSE_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, 
     LICENSE_CHANNEL_OVERVIEW_PLUS_KV_API_ROUTE, LICENSE_BUY_MUTATEDB_API_ROUTE, LICENSE_MUTATEKV_API_ROUTE, 
     LICENSE_STATUS, LICENSE_TRANSACTION_TYPE, MEMBER_ADDRESS_OVERVIEW_MINUS_KV_API_ROUTE, 
     MEMBER_ADDRESS_OVERVIEW_PLUS_KV_API_ROUTE, POST_CHANNEL_ROUTE, 
-    PROTOCOL_DESTINATION, SUI_MIST, WALLET_HOME_ROUTE, MEMBER_STATUS,MEMBER_EXIT_API_ROUTE, MEMBER_JOIN_API_ROUTE,
-    MEMBER_MUTATEKV_API_ROUTE,
-    MEMBER_REMOVEKV_API_ROUTE,
-    CHAT_CHANNEL_ROUTE} from "const";
+    WALLET_HOME_ROUTE, MEMBER_STATUS,MEMBER_EXIT_API_ROUTE, MEMBER_JOIN_API_ROUTE,
+    MEMBER_MUTATEKV_API_ROUTE, MEMBER_REMOVEKV_API_ROUTE, CHAT_CHANNEL_ROUTE} from "const";
 import { ravenAtom } from "atoms";
 import { useAtom } from "jotai";
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { API_HOST, INTERVAL_OBJECT_ID, RPID, SWALL_CHANNEL_PACKAGE_ID, SWALL_COINS_PACKAGE_ID } from "lib/api/move";
 import BuyLicenseCountdownDrawer from "components/buy-license-countdown-drawer";
 import { sui } from "lib/api/shinami";
 import { useLicenseBuyMutation } from "lib/hooks/api";
-import { Kind } from "nostr-tools";
 import JoinDrawer from "components/join-drawer";
 import ExitDrawer from "components/exit-drawer";
 import IconButton from "../ui/icon-button";
@@ -108,21 +103,10 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
     const handleBuyConfirm = async () => {
         setInbalance(false)
         let balance = await sui.getBalance({owner: myProfile.multisig_address, coinType: coinType})
-        // Get license price from channel pool
-        // let channelPool: any = await sui.getObject({
-        //     id: channel.channel_pool_id,
-        //     options: {
-        //         showContent: true
-        //     }
-        // })
-        // console.log(channelPool.data?.content?.fields?.price)
-        // let price = channelPool.data?.content?.fields?.price
-        console.log('in balance', balance.totalBalance)
+        console.log('in balance', JSON.stringify(balance))
         console.log('required balance', paymentTokenMist)
         // TODO get license price
         if (parseInt(balance.totalBalance) < paymentTokenMist) {
-            console.log('in balance', balance.totalBalance)
-            console.log('required balance', paymentTokenMist)
             setInbalance(true)
             return 
         }
@@ -166,6 +150,7 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
             // licenseEventTags.push(['license_id', tx.license.license_id])
             // let licenseEvent = await raven!.createOnChainEvent(Kind.Text, license, licenseEventTags)
             let licenseCreatedData = tx.license
+            console.log('licenseCreatedData', licenseCreatedData)
             let licenseBody = { 
                 pubkey: myProfile.pubkey,
                 channel_digest: channel.digest,
@@ -176,8 +161,8 @@ export default function ChannelActions ({isCreator, isLicenseHolder, isMember, c
                 channel_owner: channel.owner,
                 license_id: licenseCreatedData.license_id,
                 channel_pool_id: licenseCreatedData.channel_pool_id,
-                price_token_mist: licenseCreatedData.price_mist,
-                payment_token_type: licenseCreatedData.payment_token_type,
+                license_price_usd_token_mist: licenseCreatedData.bought_license_price_usd_token_mist,
+                payment_token_type: coinType,
                 channel_oracle_id: channel?.channel_oracle_id,
                 channel_package_id: channel?.channel_package_id,
                 interval_id: channel?.interval_id,

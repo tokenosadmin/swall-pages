@@ -65,10 +65,11 @@ export type ChannelCreated = {
     avatar: string
 }
 
-export type LicenseCreated = {
+export type LicenseBought = {
     license_id: string,
     channel_pool_id: string,
-    price: number,
+    bought_license_price_usd_token_mist: number,
+    payment_token_type: string,
     buyer: string,
     buy_protocol_fee: number,
     buy_subject_fee: number,
@@ -88,11 +89,15 @@ export type LicenseSold = {
 }
 
 export type CampaignCreated = {
-    id: string,
-    campaign_id: string,
     campaign_post_id: string,
     timestamp_ms: number,
+    campaign_id: string,
+    budget_token_mist_value: number,
+    budget_usd: number,
+    campaign_end_date: number,
+    campaign_start_date: number,
     owner: string,
+    payment_token_type: string,
 }
 
 export type ReferralCreated = {
@@ -106,14 +111,59 @@ export type ReferralCreated = {
 export type ClaimCreated = {
     claim_id: string,
     campaign_id: string,
-    claimer: string,
-    amount_claimed: number,
+    campaign_owner_address: string,
+    campaign_owner_amount_token_mist_value: number,
+    referee_address: string,
+    referee_amount_token_mist_value: number,
+    referral_address: string,
+    referral_amount_token_mist_value: number,
+    token_mist_value_per_claim: number,
+    campaign_end_date: number,
     timestamp_ms: number,
 }
 
-export type TopUpCreated = {
-    id: string,
+export type LockedClaimCreated = {
+    locked_claim_id: string,
     campaign_id: string,
-    top_up_token_mist: number,
+    campaign_owner: string,
+    campaign_owner_reward_token_mist: number,
+    referral: string,
+    referral_reward_token_mist: number,
+    claimer: string,
+    claimer_reward_token_mist: number,
+    total_amount_token_mist: number,
     timestamp_ms: number,
 }
+
+export type ClaimUnlocked = {
+    locked_claim_id: string,
+    claim_id: string,
+    campaign_id: string,
+    claimer: string,
+    amount_claimed_token_mist: number,
+    timestamp_ms: number,
+}
+
+export type CampaignToppedUp = {
+    id: string,
+    campaign_id: string,
+    top_up_token_mist_value: number,
+    token_mist_value_per_claim: number,
+    no_of_target_referees: number,
+    sender: string,
+    timestamp_ms: number,
+}
+
+export type CampaignBalanceWithdrawn = {
+    campaign_id: string,
+    withdraw_timestamp_ms: number,
+    top_up_timestamp_ms: number,
+    sender: string,
+}
+
+export type CampaignEnded = {
+    campaign_id: string,
+    timestamp_ms: number,
+    sender: string,
+}
+

@@ -360,7 +360,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 channel_owner: myAddress,
                 license_id: licenseCreatedData.license_id,
                 channel_pool_id: licenseCreatedData.channel_pool_id,
-                price_token_mist: tokenUSDPriceMist.toString(),
+                license_price_usd_token_mist: '0',
                 payment_token_type: coinType,
                 channel_oracle_id: CHANNEL_ORACLE_OBJECT_ID,
                 channel_package_id: SWALL_CHANNEL_PACKAGE_ID,

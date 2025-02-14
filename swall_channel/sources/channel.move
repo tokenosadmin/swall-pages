@@ -52,7 +52,7 @@ module swall_channel::channel {
     public struct License has key, store {
         id: UID,
         channel_id: ID,
-        price_mist: u64,
+        bought_license_price_usd_token_mist: u64,
         payment_token_type: String,
         owner: address,
         timestamp_ms: u64
@@ -62,7 +62,7 @@ module swall_channel::channel {
         id: UID,
         license_id: ID,
         channel_pool_id: ID,
-        price_mist: u64,
+        license_price_usd_token_mist: u64,
         payment_token_type: String,
         owner: address,
         timestamp_ms: u64
@@ -78,10 +78,10 @@ module swall_channel::channel {
         timestamp_ms: u64
     }
 
-    public struct LicenseCreated has copy, drop {
+    public struct LicenseBought has copy, drop {
         license_id: ID,
         channel_pool_id: ID,
-        price_mist: u64,
+        bought_license_price_usd_token_mist: u64,
         payment_token_type: String,
         buyer: address,
         buy_protocol_fee: u64,
@@ -93,7 +93,7 @@ module swall_channel::channel {
     public struct LicenseSold has copy, drop {
         license_id: ID,
         channel_pool_id: ID,
-        price_mist: u64,
+        sold_license_price_usd_token_mist: u64,
         payment_token_type: String,
         sell_subject_fee: u64,
         sell_protocol_fee: u64,
@@ -250,7 +250,7 @@ module swall_channel::channel {
             id: license_id,
             channel_id: inner_id,
             payment_token_type: type_name,
-            price_mist: 0,
+            bought_license_price_usd_token_mist: 0,
             owner: sender(ctx),
             timestamp_ms: clock.timestamp_ms(),
         };
@@ -258,16 +258,16 @@ module swall_channel::channel {
             id: license_metadata_id,
             license_id: inner_license_id,
             channel_pool_id: inner_pool_id,
-            price_mist: 0,
+            license_price_usd_token_mist: 0,
             payment_token_type: type_name,
             owner: sender(ctx),
             timestamp_ms: clock.timestamp_ms(),
         };
         event::emit(
-            LicenseCreated {
+            LicenseBought {
                 license_id: inner_license_id,
                 channel_pool_id: inner_pool_id,
-                price_mist: 0,
+                bought_license_price_usd_token_mist: 0,
                 payment_token_type: type_name,
                 buyer: sender(ctx),
                 buy_protocol_fee: channel_pool.param.buy_protocol_fee,
@@ -370,7 +370,7 @@ module swall_channel::channel {
             let license = License {
                 id: license_id,
                 channel_id: object::uid_to_inner(&channel_pool.id),
-                price_mist: current_price_usd_mist,
+                bought_license_price_usd_token_mist: current_price_usd_mist,
                 payment_token_type: type_name,
                 owner: sender(ctx),
                 timestamp_ms: clock.timestamp_ms(),
@@ -380,15 +380,15 @@ module swall_channel::channel {
                 license_id: inner_license_id,
                 channel_pool_id: object::uid_to_inner(&channel_pool.id),
                 payment_token_type: type_name,
-                price_mist: current_price_usd_mist,
+                license_price_usd_token_mist: current_price_usd_mist,
                 owner: sender(ctx),
                 timestamp_ms: clock.timestamp_ms(),
             };
             event::emit(
-                LicenseCreated {
+                LicenseBought {
                     license_id: inner_license_id,
                     channel_pool_id: object::uid_to_inner(&channel_pool.id),
-                    price_mist: current_price_usd_mist,
+                    bought_license_price_usd_token_mist: current_price_usd_mist,
                     payment_token_type: type_name,
                     buyer: sender(ctx),
                     buy_subject_fee: license_subject_fee_percent,
@@ -408,6 +408,7 @@ module swall_channel::channel {
         channel_protocol_fee: &ChannelProtocolFee,
         channel_pool: &mut ChannelPool<T>, 
         metadata: &CoinMetadata<T>,
+        channel_oracle: &ChannelOracle,
         clock: &Clock, 
         interval: &Interval,
         ctx: &mut TxContext) {
@@ -417,20 +418,29 @@ module swall_channel::channel {
             let bought_ms = object_table::borrow(&channel_pool.licenses, sender(ctx)).timestamp_ms;
             let sold_ms = clock::timestamp_ms(clock);
             let sell_subject_fee_percent = get_subject_fee(interval, bought_ms, sold_ms);
-
-            let protocol_fee_percent = channel_pool.param.sell_protocol_fee;
+            let sell_protocol_fee_percent = channel_pool.param.sell_protocol_fee;
+            let buy_protocol_fee_percent = channel_pool.param.buy_protocol_fee;
+            let buy_subject_fee_percent = channel_pool.param.buy_subject_fee;
             let coefficient = channel_pool.param.coefficient;
             let type_name = get_type_name<T>();
+            assert!(type_name == channel_pool.payment_token_type, TOKEN_NOT_SUPPORTED);
 
+            let multiplier = get_multiplier<T>(metadata);
+            let token_price_usd_mist = channel_oracle::get_price(channel_oracle, type_name);
+            
             let to_be_sold_price_usd_mist = channel_pool.last_price_usd_mist;
-            let subjectFee = to_be_sold_price_usd_mist * sell_subject_fee_percent / 100;
-            let protocolFee = to_be_sold_price_usd_mist * protocol_fee_percent / 100;
+            let to_be_sold_price_token_mist = to_be_sold_price_usd_mist * multiplier / token_price_usd_mist;
+            let buySubjectFee = to_be_sold_price_token_mist * buy_subject_fee_percent / 100;
+            let buyProtocolFee = to_be_sold_price_token_mist * buy_protocol_fee_percent / 100;
             // remove coin from pool
-            let mut revenue = balance::split(&mut channel_pool.balance, to_be_sold_price_usd_mist -  subjectFee -  protocolFee);
+            let mut revenue = balance::split(&mut channel_pool.balance, to_be_sold_price_token_mist -  buySubjectFee -  buyProtocolFee);
+            let revenue_value = balance::value(&revenue);
+            let sellSubjectFee = revenue_value * sell_subject_fee_percent / 100;
+            let sellProtocolFee = revenue_value * sell_protocol_fee_percent / 100;
 
-            let subject = balance::split(&mut revenue, subjectFee);
+            let subject = balance::split(&mut revenue, sellSubjectFee);
             let subject_coin = coin::from_balance(subject, ctx);
-            let protocol = balance::split(&mut revenue, protocolFee);
+            let protocol = balance::split(&mut revenue, sellProtocolFee);
             let protocol_coin = coin::from_balance(protocol, ctx);
 
             let revenue_coin = coin::from_balance(revenue, ctx);
@@ -445,7 +455,7 @@ module swall_channel::channel {
                 id: license_id,
                 license_id:  _,
                 channel_pool_id:  _,
-                price_mist: _,
+                license_price_usd_token_mist: _,
                 payment_token_type: _,
                 owner: _,
                 timestamp_ms: _
@@ -455,11 +465,11 @@ module swall_channel::channel {
             event::emit(LicenseSold{
                 license_id: inner_license_id,
                 channel_pool_id: object::uid_to_inner(&channel_pool.id),
-                price_mist: to_be_sold_price_usd_mist,
+                sold_license_price_usd_token_mist: to_be_sold_price_usd_mist,
                 payment_token_type: type_name,
                 seller: sender(ctx),
                 sell_subject_fee: sell_subject_fee_percent,
-                sell_protocol_fee: protocol_fee_percent,
+                sell_protocol_fee: sell_protocol_fee_percent,
                 coefficient: coefficient,
                 timestamp_ms: clock.timestamp_ms(),
             });

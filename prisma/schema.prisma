@@ -221,7 +221,7 @@ model licenses {
   channel_owner                 String
   license_id                    String  
   channel_pool_id               String
-  price_token_mist              String
+  license_price_usd_token_mist  String
   payment_token_type            String
   channel_oracle_id             String
   channel_package_id            String
@@ -270,7 +270,7 @@ model campaigns {
   cta_button                          String?
   destination_url                     String?
   budget_usd                          String
-  budget_token_mist                   String
+  budget_token_mist_value             String
   price_token_mist                    String
   token_mist_value_per_claim          String
   payment_token_type                  String
@@ -311,25 +311,25 @@ model campaign_referrals {
 }
 
 model campaign_claims {
-  id                                  String  @id @default(cuid())
-  digest                              String  @unique
-  campaign_id                         String
-  campaign_post_id                    String
-  campaign_event_id                   String
-  token_mist_value_per_claim          String
-  referee_address                     String
-  referee_amount_token_mist           String
-  referral_address                    String
-  referral_amount_token_mist          String
-  campaign_owner_address              String
-  campaign_owner_amount_token_mist    String 
-  campaign_package_id                 String
-  campaign_oracle_id                  String
-  campaign_fee_id                     String
-  price_token_mist                    String
-  status                              String   @default("ACTIVE")
-  created_at                          DateTime  @default(now())
-  updated_at                          DateTime  @updatedAt
+  id                                          String  @id @default(cuid())
+  digest                                      String  @unique
+  campaign_id                                 String
+  campaign_post_id                            String
+  campaign_event_id                           String
+  token_mist_value_per_claim                  String
+  referee_address                             String
+  referee_amount_token_mist_value             String
+  referral_address                            String
+  referral_amount_token_mist_value            String
+  campaign_owner_address                      String
+  campaign_owner_amount_token_mist_value      String 
+  campaign_package_id                         String
+  campaign_oracle_id                          String
+  campaign_fee_id                             String
+  price_token_mist                            String
+  status                                      String   @default("ACTIVE")
+  created_at                                  DateTime  @default(now())
+  updated_at                                  DateTime  @updatedAt
   @@unique(name: "identifier", [referee_address, campaign_event_id])
 }
 
@@ -368,13 +368,12 @@ model campaign_topups {
   campaign_event_id                   String
   campaign_oracle_id                  String
   campaign_package_id                 String
-  coin_metadata_id                    String
   topup_amount_usd                    String
-  topup_amount_token_mist             String
+  topup_amount_token_mist_value       String
   token_mist_value_per_claim          String
-  no_of_target_referees               Int？
+  no_of_target_referees               Int
   price_token_mist                    String
-  remaining_amount_token_mist         String
+  remaining_amount_token_mist_value   String
   payment_token_type                  String
   sender_address                      String
   current_address                     String

@@ -29,6 +29,6 @@ flavor = "sui"
 
 [env.suiscan-test]
 chain-id = "4c78adac"
-original-published-id = "0x6d5bbd69f33488b481099c92e2530346de635b8861fbc62151fdeb400d51bdfc"
-latest-published-id = "0x6d5bbd69f33488b481099c92e2530346de635b8861fbc62151fdeb400d51bdfc"
+original-published-id = "0xc952c5ccc342a8a5c209aa0542b2c4c562feeec4722c09b2d5d25bfe4ab7c9f7"
+latest-published-id = "0xc952c5ccc342a8a5c209aa0542b2c4c562feeec4722c09b2d5d25bfe4ab7c9f7"
 published-version = "1"

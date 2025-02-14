@@ -17,10 +17,8 @@ import {
     zkLoginTxExecHandler,
 } from "lib/zklogin/server/pages";
 import { mask, validate } from "superstruct";
-import {  ChannelRequest, ChannelResponse, CommonResponse, } from "lib/shared/interfaces";
-import { NETWORK_FEE_PERCENT, SUI_MIST } from "const";
-import { ChannelCreated, LicenseCreated } from "types";
-import { fetchPost } from "client";
+import {  ChannelRequest, ChannelResponse } from "lib/shared/interfaces";
+import { ChannelCreated, LicenseBought } from "types";
 
 
 const buildTx: GaslessTransactionBuilder = async ( req ) => {
@@ -35,10 +33,10 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
     if (!coinMetadata) {
         throw new Error("Coin metadata not found");
     }
-   console.log('type name', req.body.typeName)
+   //console.log('type name', req.body.typeName)
 
     let coindata = await sui.getCoins({owner: multisigAddress, coinType: req.body.typeName})
-    console.log('coindata', coindata)
+    // console.log('coindata', coindata)
     return await buildGaslessTransaction((txb) => {
        // console.log('in channel mutate buildGaslessTransaction ', body.multisigAddress)
         txb.setSender(body.multisigAddress)
@@ -89,7 +87,7 @@ const parseTxRes: TransactionResponseParser<ChannelResponse> = async (req, txRes
 
     let channelCreatedData = txRes.events?.at(0)?.parsedJson as ChannelCreated;
 
-    let licenseCreatedData = txRes.events?.at(1)?.parsedJson as LicenseCreated;
+    let licenseCreatedData = txRes.events?.at(1)?.parsedJson as LicenseBought;
 
     return { txDigest: txRes.digest, channel: channelCreatedData, license: licenseCreatedData };
 };

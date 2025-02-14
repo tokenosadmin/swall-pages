@@ -61,7 +61,7 @@ export default withZkLoginSessionRequired( ({session, campaign, coinType, myAddr
             let coinData = await fetchPost("/api/coin/getkv", {
                 typeName: coinType
             })
-            console.log('coinData', coinData)
+            //console.log('coinData', coinData)
             if (!coinData) {
                 throw new Error('Coin data not found')
             }

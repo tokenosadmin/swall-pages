@@ -65,7 +65,7 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
             if (!coinData) {
                 throw new Error('Coin data not found')
             }
-            console.log('coinData', coinData)
+            //console.log('coinData', coinData)
             let tokenUSDPriceMist = coinData.usd_price_mist
             console.log('tokenUSDPriceMist', tokenUSDPriceMist)
             setTokenUSDPriceMist(tokenUSDPriceMist)
@@ -75,7 +75,7 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
             let decimals = coinData.decimals
             console.log('decimals', decimals)
             setDecimals(decimals)
-            let tokenMistPerClaim = Math.round((campaign.budget_token_mist) / campaign.number_of_target_referees)
+            let tokenMistPerClaim = Math.floor((campaign.budget_token_mist_value) / campaign.number_of_target_referees)
             console.log('tokenMistPerClaim', tokenMistPerClaim)
             setTokenMistPerClaim(tokenMistPerClaim)
             let usdMistPerClaim = Math.round((tokenMistPerClaim * tokenUSDPriceMist) / getMultiplier(decimals))
@@ -85,8 +85,8 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
                 id: campaign.campaign_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
-            console.log('campaign claimed token mist', campaignData.data?.content?.fields.claimed_budget_token_mist)
-            console.log('campaign budget token mist', campaign.budget_token_mist)
+            console.log('campaign claimed token mist', campaignData.data?.content?.fields.claimed_budget_token_mist_value)
+            console.log('campaign budget token mist', campaign.budget_token_mist_value)
         }
         getData()
     }, [campaign])
@@ -155,17 +155,17 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
                 campaign_id: campaign.campaign_id,
                 campaign_post_id: campaign.campaign_post_id,
                 campaign_event_id: campaign.event_id,
-                token_mist_value_per_claim: claimResult.claim.total_amount_token_mist,
+                token_mist_value_per_claim: claimResult.claim.token_mist_value_per_claim,
                 referee_address: claimResult.claim.referee_address,
-                referee_amount_token_mist: claimResult.claim.referee_amount_token_mist,
+                referee_amount_token_mist_value: claimResult.claim.referee_amount_token_mist_value,
                 referral_address: claimResult.claim.referral_address,
-                referral_amount_token_mist: claimResult.claim.referral_amount_token_mist,
+                referral_amount_token_mist_value: claimResult.claim.referral_amount_token_mist_value,
                 campaign_owner_address: claimResult.claim.campaign_owner_address,
-                campaign_owner_amount_token_mist: claimResult.claim.campaign_owner_amount_token_mist,
+                campaign_owner_amount_token_mist_value: claimResult.claim.campaign_owner_amount_token_mist_value,
                 campaign_package_id: campaign.campaign_package_id,
                 campaign_oracle_id: campaign.campaign_oracle_id,
                 campaign_fee_id: campaign.campaign_fee_id,
-                price_token_mist: campaign.price_token_mist,
+                price_token_mist: tokenUSDPriceMist,
                 status: 'ACTIVE',
                 created_at: new Date().toISOString(),
                 updated_at: new Date().toISOString()
@@ -181,12 +181,12 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
             console.log('claimKVRes', claimKVRes)
             let topup = await fetchPost(`${CAMPAIGN_TOPUP_GET_FIRST_BY_TIMESTAMP_API_ROUTE}`, {
                 campaign_id: campaign.campaign_id,
-                token_mist_per_claim: claimResult.claim.total_amount_token_mist,
+                token_mist_per_claim: claimResult.claim.token_mist_value_per_claim,
             })
             console.log('topupRes', topup)
             console.log('topup', Number(topup.token_mist_value_per_claim))
-            console.log('claimResult.claim.total_amount_token_mist', claimResult.claim.total_amount_token_mist)
-            console.log('Number(topup.remaining_amount_token_mist) - Number(claimResult.claim.total_amount_token_mist)', Number(topup.remaining_amount_token_mist) - Number(claimResult.claim.total_amount_token_mist))
+            console.log('claimResult.claim.token_mist_value_per_claim', claimResult.claim.token_mist_value_per_claim)
+            console.log('Number(topup.remaining_amount_token_mist) - Number(claimResult.claim.token_mist_value_per_claim)', Number(topup.remaining_amount_token_mist) - Number(claimResult.claim.token_mist_value_per_claim))
             if (topup.length > 0) {
                 let topUpBody = {
                     digest: topup.txDigest,
@@ -197,9 +197,9 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
                     coin_metadata_id: topup.coin_metadata_id,
                     topup_amount_usd: topup.topup_amount_usd,
                     token_mist_value_per_claim: topup.topup_amount_token_mist,
-                    //no_of_target_referees: topup.no_of_target_referees - 1,
-                    price_token_mist: topup.price_token_mist,
-                    remaining_amount_token_mist: Number(topup.token_mist_value_per_claim) - Number(claimResult.claim.total_amount_token_mist),
+                    no_of_target_referees: topup.no_of_target_referees - 1,
+                    price_token_mist: tokenUSDPriceMist,
+                    remaining_amount_token_mist: Number(topup.token_mist_value_per_claim) - Number(claimResult.claim.token_mist_value_per_claim),
                     payment_token_type: topup.payment_token_type,
                     sender_address: topup.sender_address,
                     current_address: topup.current_address,
@@ -212,7 +212,6 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
                 let topupRes = await fetchPost(`${CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE}`, topUpBody)
                 console.log('topupRes', topupRes)
             }
-            console.log('claim done')
             setClaimSuccess(true)
             setClaimLoading(false)
         } else {
