@@ -244,26 +244,30 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
                 <div className="grid grid-cols-4 pt-2 border-b-2 border-zinc-200">
-                    <div className="flex flex-col col-span-3">
+                    {!campaignEnded && !fullyClaimed && <div className="flex flex-col col-span-3">
                         <div className="text-sm-bold leading-tight">Claim Your Reward</div>
                         <div className="text-xs-normal leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
-                    </div>
+                    </div>}
+                    {(campaignEnded || fullyClaimed) && <div className="flex flex-col col-span-3">
+                        <div className="text-sm-bold leading-tight">Join the Channel</div>
+                        <div className="text-xs-normal leading-tight w-72">Be part of the community! Share rewards, grow together, and boost your earnings effortlessly!!</div>
+                    </div>}
                     <div onClick={handleClaim} className="flex flex-col items-center col-span-1">
                         {campaignEnded &&
                         <div onClick={handleJoin}>
                             <IconButton onClick={handleJoin}>
                                 <IoGiftOutline className="w-5 h-5 text-white"/>
                             </IconButton>
-                            <div className="text-zinc-500 text-sm font-semibold font-default leading-tight">
+                            <div className="text-sm-bold text-sky leading-tight">
                                 Join
                             </div>
                         </div>}
                         {fullyClaimed &&
-                        <div onClick={handleJoin}>
+                        <div onClick={handleJoin} className="flex flex-col items-center">
                             <IconButton onClick={handleJoin}>
                                 <IoGiftOutline className="w-5 h-5 text-white"/>
                             </IconButton>
-                            <div className="text-zinc-500 text-sm font-semibold font-default leading-tight">
+                            <div className="text-sm-bold text-sky leading-tight">
                                 Join
                             </div>
                         </div>}
@@ -279,10 +283,14 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
                 <div className="grid grid-cols-4 pt-2 border-b-8 border-yellow">
-                    <div className="flex flex-col col-span-3">
+                    {!campaignEnded && !fullyClaimed && <div className="flex flex-col col-span-3">
                         <div className="text-sm-bold leading-tight">Share & Multiply</div>
                         <div className="text-xs-normal leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
-                    </div>
+                    </div>}
+                    {(campaignEnded || fullyClaimed) && <div className="flex flex-col col-span-3">
+                        <div className="text-sm-bold leading-tight">Unlock More Rewards</div>
+                        <div className="text-xs-normal leading-tight w-72">Explore campaigns to claim higher rewards and earn more every day!</div>
+                    </div>}
                     <div className="flex flex-col items-center col-span-1">
                         {campaignEnded &&
                         <div onClick={handleExplore}>
@@ -298,11 +306,11 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                             <div className="text-sky text-sm font-semibold font-default leading-tight">Share</div>
                         </div>}
                         {fullyClaimed &&
-                        <div onClick={handleShare}>
-                            <IconButton onClick={handleShare}>
-                                <IoShareSocialOutline className="w-5 h-5 text-white"/>
+                        <div onClick={handleExplore}>
+                            <IconButton onClick={handleExplore}>
+                                <IoSearchOutline className="w-5 h-5 text-white"/>
                             </IconButton>
-                            <div className="text-zinc-500 text-sm font-semibold font-default leading-tight">Share</div>
+                            <div className="text-sm-bold text-sky leading-tight">Explore</div>
                         </div>}
                     </div>
                 </div>

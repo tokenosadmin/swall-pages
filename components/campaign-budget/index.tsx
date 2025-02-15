@@ -128,11 +128,11 @@ export default function CampaignBudget({budget, onBudgetChange, refereeTarget, o
                     handleCoinSelect(value)
                 }}>
                     <SelectTrigger className="w-[150px] text-violet-950">
-                        <SelectValue placeholder="SUI TEST"/>
+                        <SelectValue placeholder="SUI SWALL"/>
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="sui_coin">SUI TEST</SelectItem>
-                        <SelectItem value="stable_coin">USD COIN</SelectItem>
+                        <SelectItem value="sui_coin">SUI SWALL</SelectItem>
+                        <SelectItem value="stable_coin">USDC SWALL</SelectItem>
                     </SelectContent>
                 </Select>
             </div>

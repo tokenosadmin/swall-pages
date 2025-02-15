@@ -11,7 +11,7 @@ import {
 import { mask, validate } from "superstruct";
 import {  CampaignRequest, CampaignResponse } from "lib/shared/interfaces";
 import { NETWORK_FEE_PERCENT, SUI_MIST } from "const";
-import { CampaignCreated, ReferralCreated, TopUpCreated } from "types";
+import { CampaignCreated, CampaignToppedUp, ReferralCreated } from "types";
 import moment from "moment";
 
 
@@ -95,7 +95,7 @@ const parseTxRes: TransactionResponseParser<CampaignResponse> = async (req, txRe
     let referralCreatedData = txRes.events?.at(1)?.parsedJson as ReferralCreated;
     console.log('in campaign mutate parseTxRes referralCreatedData', referralCreatedData)
 
-    let topupCreatedData = txRes.events?.at(2)?.parsedJson as TopUpCreated;
+    let topupCreatedData = txRes.events?.at(2)?.parsedJson as CampaignToppedUp ;
     console.log('in campaign mutate parseTxRes topupCreatedData', topupCreatedData)
 
     return { txDigest: txRes.digest, campaign: campaignCreatedData, referral: referralCreatedData, topup: topupCreatedData };

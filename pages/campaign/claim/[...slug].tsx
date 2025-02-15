@@ -121,6 +121,7 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
                 })
             });
             const data = await response.json();
+            console.log('data', data)
             const inputHex = Buffer.from(input).toString('hex');
             // const verifyRes = await fetch('/api/verify', {
             //     method: 'POST',
@@ -181,33 +182,34 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
             console.log('claimKVRes', claimKVRes)
             let topup = await fetchPost(`${CAMPAIGN_TOPUP_GET_FIRST_BY_TIMESTAMP_API_ROUTE}`, {
                 campaign_id: campaign.campaign_id,
-                token_mist_per_claim: claimResult.claim.token_mist_value_per_claim,
+                //token_mist_per_claim: claimResult.claim.token_mist_value_per_claim,
             })
             console.log('topupRes', topup)
-            console.log('topup', Number(topup.token_mist_value_per_claim))
-            console.log('claimResult.claim.token_mist_value_per_claim', claimResult.claim.token_mist_value_per_claim)
-            console.log('Number(topup.remaining_amount_token_mist) - Number(claimResult.claim.token_mist_value_per_claim)', Number(topup.remaining_amount_token_mist) - Number(claimResult.claim.token_mist_value_per_claim))
+            //console.log('topup', Number(topup[0].token_mist_value_per_claim))
+           // console.log('claimResult.claim.token_mist_value_per_claim', claimResult.claim.token_mist_value_per_claim)
+           // console.log('Number(topup.remaining_amount_token_mist) - Number(claimResult.claim.token_mist_value_per_claim)', Number(topup[0].remaining_amount_token_mist) - Number(claimResult.claim.token_mist_value_per_claim))
             if (topup.length > 0) {
                 let topUpBody = {
-                    digest: topup.txDigest,
-                    campaign_id: topup.campaign_id,
-                    campaign_event_id: topup.campaign_event_id,
-                    campaign_package_id: topup.campaign_package_id,
-                    campaign_oracle_id: topup.campaign_oracle_id,
-                    coin_metadata_id: topup.coin_metadata_id,
-                    topup_amount_usd: topup.topup_amount_usd,
-                    token_mist_value_per_claim: topup.topup_amount_token_mist,
-                    no_of_target_referees: topup.no_of_target_referees - 1,
+                    digest: claimResult.txDigest,
+                    campaign_id: topup[0].campaign_id,
+                    campaign_event_id: topup[0].campaign_event_id,
+                    campaign_package_id: topup[0].campaign_package_id,
+                    campaign_oracle_id: topup[0].campaign_oracle_id,
+                    coin_metadata_id: topup[0].coin_metadata_id,
+                    topup_amount_usd: topup[0].topup_amount_usd,
+                    topup_amount_token_mist_value: topup[0].topup_amount_token_mist_value,
+                    token_mist_value_per_claim: topup[0].token_mist_value_per_claim,
+                    no_of_target_referees: topup[0].no_of_target_referees - 1,
                     price_token_mist: tokenUSDPriceMist,
-                    remaining_amount_token_mist: Number(topup.token_mist_value_per_claim) - Number(claimResult.claim.token_mist_value_per_claim),
-                    payment_token_type: topup.payment_token_type,
-                    sender_address: topup.sender_address,
-                    current_address: topup.current_address,
-                    timestamp_ms: topup.timestamp_ms,
-                    status: topup.status,
-                    campaign_fee_id: topup.campaign_fee_id,
-                    created_at: topup.created_at,
-                    updated_at: topup.updated_at
+                    remaining_amount_token_mist_value: (Number(topup[0].remaining_amount_token_mist_value) - Number(claimResult.claim.token_mist_value_per_claim)).toString(),
+                    payment_token_type: topup[0].payment_token_type,
+                    sender_address: topup[0].sender_address,
+                    current_address: topup[0].current_address,
+                    timestamp_ms: topup[0].timestamp_ms,
+                    status: topup[0].status,
+                    campaign_fee_id: topup[0].campaign_fee_id,
+                    created_at: topup[0].created_at,
+                    updated_at: topup[0].updated_at
                 }
                 let topupRes = await fetchPost(`${CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE}`, topUpBody)
                 console.log('topupRes', topupRes)

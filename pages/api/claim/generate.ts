@@ -29,7 +29,8 @@ export default async function handler(
         const secretKey = 'c0cbc5bf0b2f992fe14fee0327463c7b03d14cbbcb38ce2584d95ee0c112b40b';
 
         const command = `bin/ecvrf-cli prove --input ${inputHex} --secret-key ${secretKey}`;
-
+        let proof = ''
+        let output = ''
         exec(command, (error: any, stdout: any, stderr: any) => {
             if (error) {
                 console.error(`exec error: ${error}`);
@@ -58,6 +59,8 @@ export default async function handler(
                 }
                 //console.log(output);
             }
+            //output = output
+           // proof = proof
             const result = {
                 proof: proof,
                 output: output
@@ -67,6 +70,7 @@ export default async function handler(
                 ...result
             });
         });
+       // return res.status(200).json({output, proof});
     } catch (error) {
         console.error('ECVRF Error:', error);
         return res.status(500).json({

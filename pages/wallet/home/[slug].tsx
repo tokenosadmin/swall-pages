@@ -135,7 +135,8 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                     }
                     tokens.push(token)
                     let fbalance = convertWith2Decimals( Number(balance.totalBalance) * Number(coinData.usd_price_mist), Number(coinData.decimals) * 2)
-                    fiatBalance  = fiatBalance + fbalance
+                    console.log('fbalance ', fbalance)
+                    fiatBalance  = Math.round((Number(fiatBalance) + Number(fbalance)) * 100) / 100
                    // console.log('fiatBalance ', fiatBalance)
                 }
             }
@@ -327,7 +328,6 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                 licenseUSDPrice: licenseSoldData.sold_license_price_usd_token_mist,
                 channel: channel.event_id
             }
-
             let licenseChannelTotal = await fetchPost(`${LICENSE_CHANNEL_OVERVIEW_MINUS_KV_API_ROUTE}`, channelReq)
             console.log(licenseChannelTotal)
             window.location.replace(`${API_HOST}${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?activeIndex=2`)

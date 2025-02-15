@@ -125,7 +125,7 @@ export default function MyCampaignsListItem({campaign, myAddress, user}: {campai
                         </div>
                         <div className="text-sm text-violet-950 flex items-center gap-x-1">
                         <div className="text-sm text-violet-950">
-                            {Math.floor((Number(claimedTokenMist) / Number(campaign.budget_token_mist_value)) * 10000) / 100}%
+                            {Math.round((Number(claimedTokenMist) / Number(campaign.budget_token_mist_value)) * 100)}%
                         </div>
                         <div className="text-sm text-violet-950">
                             Claimed

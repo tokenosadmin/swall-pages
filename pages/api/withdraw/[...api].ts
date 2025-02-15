@@ -16,10 +16,8 @@ import {
     zkLoginTxExecHandler,
 } from "lib/zklogin/server/pages";
 import { mask, validate } from "superstruct";
-import {  ChannelRequest, ChannelResponse, CommonResponse, WithdrawRequest, } from "lib/shared/interfaces";
-import { NETWORK_FEE_PERCENT, SUI_MIST } from "const";
-import { ChannelCreated, LicenseCreated } from "types";
-import { fetchPost } from "client";
+import { ChannelResponse, WithdrawRequest, } from "lib/shared/interfaces";
+import { getMultiplier } from "~/utils";
 
 
 const buildTx: GaslessTransactionBuilder = async ( req ) => {
@@ -49,7 +47,7 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
                 i = i + 1;   
             }
         }
-        const [amountCoin] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [Number(req.body.amount * SUI_MIST)])
+        const [amountCoin] = txb.splitCoins(txb.object(coindata.data[0].coinObjectId), [Number(req.body.amount * getMultiplier(req.body.decimals))])
        // console.log('amountCoin', JSON.stringify(amountCoin))
         txb.transferObjects([txb.object(amountCoin)], req.body.recipientAddress)
 

@@ -15,16 +15,15 @@ export default async function handler(
         if (req.method === 'POST') {
             const {
                 campaign_id,
-                token_mist_per_claim,
             } = req.body;
            console.log('in getFirstByTimestamp ' + JSON.stringify(req.body))
 
-           let half_token_mist_per_claim_number = BigInt(token_mist_per_claim)  / BigInt(2)
+           //let half_token_mist_per_claim_number = BigInt(token_mist_per_claim)  / BigInt(2)
         
             try {
                 let topups: any[] = await prisma.$queryRaw`
                 select * from campaign_topups 
-                where CAST(remaining_amount_token_mist AS BIGINT) > ${half_token_mist_per_claim_number}
+                where no_of_target_referees > 0
                 and campaign_id = ${campaign_id}
                 order by timestamp_ms LIMIT 1;`
               res.status(200).json(topups);
@@ -39,6 +38,7 @@ export default async function handler(
         }
         res.status(200).json( result )
     } catch (err) {
+        console.error("Failed to get topup by timestamp:", err);
         res.status(500).json({ err })
     }
 }

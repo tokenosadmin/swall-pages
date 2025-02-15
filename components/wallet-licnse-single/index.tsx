@@ -34,10 +34,10 @@ export default function WalletLicenseSingle({ licenseSelected, licenseToBeSold, 
                 })
                 let coinType = licenseToBeSold.payment_token_type
                 console.log('coinType', coinType)
-                setCoinType(`0x${coinType}`)
-                onCoinTypeChange(`0x${coinType}`)
+                setCoinType(`${coinType}`)
+                onCoinTypeChange(`${coinType}`)
                 let coinData = await fetchPost("/api/coin/getkv", {
-                    typeName: `0x${coinType}`
+                    typeName: `${coinType}`
                 })
                 console.log('coinData', coinData)
                 if (!coinData) {
