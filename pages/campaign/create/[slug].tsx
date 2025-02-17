@@ -524,7 +524,7 @@ export default withZkLoginSessionRequired(({session, myAddress}
                     number_of_target_referees: refereeTarget,
                     campaign_owner_reward_percentage: campaignOwnerReward,
                     campaign_referral_reward_percentage: referrerReward,
-                    campaign_referee_reward_percentage: campaignOwnerReward,
+                    campaign_referee_reward_percentage: 100 - campaignOwnerReward! - referrerReward!,
                     campaign_post_id: tx.campaign.campaign_post_id,
                     campaign_id: tx.campaign.campaign_id,
                     campaign_package_id: SWALL_CAMPAGIN_PACKAGE_ID,

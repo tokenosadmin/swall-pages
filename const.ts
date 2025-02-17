@@ -107,7 +107,7 @@ export const NETWORK_FEE_PERCENT = 6
 
 export const CHANNEL_FEE_USD= 5
 
-export const WITHDRAW_LIMIT_PER_DAY = 10 * SUI_MIST
+export const WITHDRAW_LIMIT_PER_DAY = 10
 
 export const TOTAL_KV_API_ROUTE = '/api/totalKV'
 

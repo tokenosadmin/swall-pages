@@ -2,7 +2,7 @@ import { CHANNEL_FEE_USD, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
 import { CAMPAIGN_ORACLE_OBJECT_ID } from "lib/api/move";
 import { sui } from "lib/api/shinami";
 import { useEffect, useState } from "react";
-import { convertWith2Decimals, getMultiplier } from "~/utils";
+import { convertWith2Decimals, convertWith4Decimals, getMultiplier } from "~/utils";
 
 export default function CampaignFeeStructure({budget, refereeTarget, campaignOwnerReward, referrerReward,
      decimals, tokenUSDPriceMist, coinName} 
@@ -99,7 +99,7 @@ export default function CampaignFeeStructure({budget, refereeTarget, campaignOwn
             </div>
             <div className="flex justify-between">
                 <div className="text-zinc-500 text-sm font-bold font-default">Token ({coinName})</div>
-                <div className="text-violet-950 text-sm font-bold font-default">≈ {paymentTokenMistValue && convertWith2Decimals(paymentTokenMistValue, decimals)} {coinName}</div>
+                <div className="text-violet-950 text-sm font-bold font-default">≈ {paymentTokenMistValue && convertWith4Decimals(paymentTokenMistValue, decimals)} {coinName}</div>
             </div>
         </div>
     </div>

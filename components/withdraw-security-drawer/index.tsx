@@ -48,7 +48,7 @@ export default function WithdrawSecurityDrawer({isOpen, onClose, onConfirm}: {is
                         <span className="font-bold text-violet-950 px-10">Cancel</span>
                     </button>
                 </div> */}
-                <div className="flex justify-center mt-5">
+                <div className="flex justify-center mt-5 gap-x-4">
                     <ShortPrimaryButton onClick={onConfirm}>
                         <div className="text-white text-center">Confirm</div>
                     </ShortPrimaryButton>

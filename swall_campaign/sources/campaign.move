@@ -266,24 +266,32 @@ module swall_campaign::campaign {
         let campaign_id = object::new(ctx);
         let inner_campaign_id = object::uid_to_inner(&campaign_id);
 
-        let multiplier = get_multiplier<T>(metadata);
+        let multiplier: u256 = get_multiplier<T>(metadata) as u256;
         let type_name = get_type_name<T>();
-        let payment_token_mist_value = coin::value(&payment_token_mist);
-        let campaign_protocol_fee_percent = protocol::get_campaign_protocol_fee_percent(campaign_protocol_fee);
-        let campaign_protocol_fee_usd = budget_usd * campaign_protocol_fee_percent / 100;
-        let total_fee_usd = campaign_protocol_fee_usd + budget_usd;
-        let token_price_usd_mist = campaign_oracle::get_price(campaign_oracle, type_name );
-
-        let total_fee_token_mist = total_fee_usd * multiplier * multiplier / token_price_usd_mist;
+        let payment_token_mist_value = coin::value(&payment_token_mist) as u256;
+        let campaign_protocol_fee_percent = protocol::get_campaign_protocol_fee_percent(campaign_protocol_fee) as u256;
+        let budget_usd_integer_value = budget_usd as u256 * 10000;
+        let campaign_protocol_fee_usd_ineger_value = budget_usd_integer_value * campaign_protocol_fee_percent / 10000;
+        let total_fee_usd_integer_value = campaign_protocol_fee_usd_ineger_value + budget_usd_integer_value;
+        let token_price_usd_mist = campaign_oracle::get_price(campaign_oracle, type_name ) as u256;
+        debug::print(&token_price_usd_mist);
+       // let total_fee_usd_mist_value_mist_value = total_fee_usd_hundred_value * multiplier;
+       // debug::print(&total_fee_usd_hundred_value);
+       // debug::print(&total_fee_usd_mist_value_mist_value);
+        let total_fee_token_mist = total_fee_usd_integer_value * multiplier * multiplier / (token_price_usd_mist * 10000);
+        debug::print(&payment_token_mist_value);
+        debug::print(&total_fee_token_mist);
         assert!(payment_token_mist_value >= total_fee_token_mist, INSUFFICIENT_FUND);
-        
-        let campaign_protocol_fee_token_mist = campaign_protocol_fee_usd * multiplier * multiplier / token_price_usd_mist;
+
+        let campaign_protocol_fee_token_mist = (campaign_protocol_fee_usd_ineger_value * multiplier * multiplier / (token_price_usd_mist * 10000)) as u64;
         let campaign_protocol_fee_wallet = protocol::get_campaign_protocol_fee_wallet(campaign_protocol_fee);
         let campaign_protocol_fee_coin = coin::split(&mut payment_token_mist, campaign_protocol_fee_token_mist, ctx);
         transfer::public_transfer(campaign_protocol_fee_coin, campaign_protocol_fee_wallet);
         
-        let budget_token_mist = coin::into_balance(payment_token_mist);
-        let budget_token_mist_value = balance::value(&budget_token_mist);
+        let budget_token_mist_value = (budget_usd_integer_value * multiplier * multiplier / (token_price_usd_mist * 10000)) as u64;
+        let budget_coin = coin::split(&mut payment_token_mist, budget_token_mist_value, ctx);
+        let budget_token_mist = coin::into_balance(budget_coin);
+        //let budget_token_mist_value = balance::value(&budget_token_mist);
         let token_mist_value_per_claim = budget_token_mist_value / no_of_target_referees;
         debug::print(&budget_token_mist_value);
 
@@ -390,8 +398,10 @@ module swall_campaign::campaign {
             sender: sender(ctx),
         });
         transfer::transfer(campaign_post, sender(ctx));
+        transfer::public_transfer(payment_token_mist, sender(ctx));
         transfer::share_object(campaign);
     }
+
 
     public entry fun add_referral<T>(
         campaign: &mut Campaign<T>,
@@ -673,24 +683,10 @@ module swall_campaign::campaign {
         let total_amount_token_mist_value = campain_amount_token_mist_value + campaign_protocol_fee_token_mist;
         let top_up_amount_token_mist_value = coin::value(&top_up_amount_token_mist);
         assert!(total_amount_token_mist_value <= top_up_amount_token_mist_value, INSUFFICIENT_FUND);
-        // let type_name = get_type_name<T>();
-        // let token_price_usd_mist = campaign_oracle::get_price(campaign_oracle, type_name );
-        // let total_fee_usd = total_amount_token_mist_value / token_price_usd_mist;
-        // assert!(top_up_amount_usd >= total_fee_usd, INSUFFICIENT_FUND);
 
         let campaign_protocol_fee_wallet = protocol::get_campaign_protocol_fee_wallet(campaign_protocol_fee);
         let campaign_protocol_fee_coin = coin::split(&mut top_up_amount_token_mist, campaign_protocol_fee_token_mist, ctx);
         transfer::public_transfer(campaign_protocol_fee_coin, campaign_protocol_fee_wallet);
-
-
-        
-        // let multiplier = get_multiplier<T>(metadata);
-        // let type_name = get_type_name<T>();
-        // let top_up_amount_token_mist_value = coin::value(&top_up_amount_token_mist);
-        // let campaign_protocol_fee_percent = protocol::get_campaign_protocol_fee_percent(campaign_protocol_fee);
-        // let campaign_protocol_fee_usd = top_up_amount_usd * campaign_protocol_fee_percent / 100;
-        // let total_fee_usd = campaign_protocol_fee_usd + top_up_amount_usd;
-        // let token_price_usd_mist = campaign_oracle::get_price(campaign_oracle, type_name );
 
         // let total_fee_token_mist = total_fee_usd * multiplier * multiplier / token_price_usd_mist;
         // assert!(top_up_amount_token_mist_value >= total_fee_token_mist, INSUFFICIENT_FUND);
@@ -699,8 +695,8 @@ module swall_campaign::campaign {
         // let campaign_protocol_fee_wallet = protocol::get_campaign_protocol_fee_wallet(campaign_protocol_fee);
         // let campaign_protocol_fee_coin = coin::split(&mut top_up_amount_token_mist, campaign_protocol_fee_token_mist, ctx);
         // transfer::public_transfer(campaign_protocol_fee_coin, campaign_protocol_fee_wallet);
-
-        let cmpaign_amount_token_mist = coin::into_balance(top_up_amount_token_mist);
+        let top_up_amount_token_mist_coin = coin::split(&mut top_up_amount_token_mist, campain_amount_token_mist_value, ctx);
+        let cmpaign_amount_token_mist = coin::into_balance(top_up_amount_token_mist_coin);
         balance::join(&mut campaign.balance_token_mist, cmpaign_amount_token_mist);
         campaign.no_of_target_referees = campaign.no_of_target_referees + no_of_target_referees;
 
@@ -731,6 +727,7 @@ module swall_campaign::campaign {
             no_of_target_referees: no_of_target_referees,
             token_mist_value_per_claim: token_mist_value_per_claim,
         });
+        transfer::public_transfer(top_up_amount_token_mist, sender(ctx));
     }
 
     public entry fun withdraw_balance_by_admin<T>(

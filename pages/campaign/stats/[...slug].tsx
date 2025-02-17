@@ -149,7 +149,7 @@ export default withZkLoginSessionRequired( ({campaign, campaignStats}: {campaign
                                 <IoGiftOutline className="w-4 h-4"/>
                             </div>
                             <div className="text-sm text-violet-950">
-                            USD$ {campaign.budget_usd}  <span className="text-zinc-500 text-xs">≈ ({ convertWith2Decimals(campaign.budget_token_mist_value, coinDecimals)} {coinName}) </span>
+                            USD$ {campaign.budget_usd}  <span className="text-zinc-500 text-xs">≈ ({ convertWith4Decimals(campaign.budget_token_mist_value, coinDecimals)} {coinName}) </span>
                             </div>
                         </div>
                         <div className="text-sm text-violet-950 flex items-center gap-x-1">

@@ -202,14 +202,14 @@ module swall_channel::channel {
             coefficient: 1,
         };
         let type_name = get_type_name<T>();
+        let multiplier = get_multiplier<T>(metadata);
         let value = coin::value(&payment_mist);
         let token_price_usd_mist = channel_oracle::get_price(channel_oracle, type_name);
         let channel_fee_usd = protocol::get_channel_protocol_fee_price(channel_protocol_fee);
         let network_fee_percent = protocol::get_channel_protocol_fee_percent(channel_protocol_fee);
-        let network_fee_usd = channel_fee_usd * network_fee_percent / 100;
-        let total_fee_usd = channel_fee_usd + network_fee_usd;
-        let multiplier = get_multiplier<T>(metadata);
-        let channel_fee_token_mist = total_fee_usd * multiplier * multiplier / token_price_usd_mist;
+        let network_fee_usd_mist_value = channel_fee_usd * multiplier * network_fee_percent / 100;
+        let total_fee_usd_mist_value = channel_fee_usd * multiplier + network_fee_usd_mist_value;
+        let channel_fee_token_mist = total_fee_usd_mist_value * multiplier / token_price_usd_mist;
 
         debug::print(&value);
         debug::print(&channel_fee_token_mist);

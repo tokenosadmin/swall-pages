@@ -46,8 +46,8 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
     const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState(0)
     const [coinName, setCoinName] = useState('')
     const [decimals, setDecimals] = useState(0)
-    const [tokenMistPerClaim, setTokenMistPerClaim] = useState(0)
-    const [usdMistPerClaim, setUsdMistPerClaim] = useState(0)
+    const [tokenMistRefereePerClaim, setTokenMistRefereePerClaim] = useState(0)
+    const [usdMistRefereePerClaim, setUsdMistRefereePerClaim] = useState(0)
     const { mutateAsync: claimCampaign, isPending: isClaiming } = useCampaignClaimMutation(setErrorMessage)
     const [token, setToken] = useState('')
     const [error, setError] = useState<Error | null>(null);
@@ -67,26 +67,26 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
             }
             //console.log('coinData', coinData)
             let tokenUSDPriceMist = coinData.usd_price_mist
-            console.log('tokenUSDPriceMist', tokenUSDPriceMist)
+            //console.log('tokenUSDPriceMist', tokenUSDPriceMist)
             setTokenUSDPriceMist(tokenUSDPriceMist)
             let coinName = coinData.name
-            console.log('coinName', coinName)
+            //console.log('coinName', coinName)
             setCoinName(coinName)
             let decimals = coinData.decimals
-            console.log('decimals', decimals)
+            //console.log('decimals', decimals)
             setDecimals(decimals)
-            let tokenMistPerClaim = Math.floor((campaign.budget_token_mist_value) / campaign.number_of_target_referees)
-            console.log('tokenMistPerClaim', tokenMistPerClaim)
-            setTokenMistPerClaim(tokenMistPerClaim)
-            let usdMistPerClaim = Math.round((tokenMistPerClaim * tokenUSDPriceMist) / getMultiplier(decimals))
-            console.log('usdMistPerClaim', usdMistPerClaim)
-            setUsdMistPerClaim(usdMistPerClaim)
+            let tokenMistRefereePerClaim = Math.round((campaign.budget_token_mist_value) * (campaign.campaign_referee_reward_percentage / 100) / campaign.number_of_target_referees)
+            //console.log('tokenMistRefereePerClaim', tokenMistRefereePerClaim)
+            setTokenMistRefereePerClaim(tokenMistRefereePerClaim)
+            let usdMistRefereePerClaim = Math.round((tokenMistRefereePerClaim * tokenUSDPriceMist) / getMultiplier(decimals))
+            //console.log('usdMistRefereePerClaim', usdMistRefereePerClaim)
+            setUsdMistRefereePerClaim(usdMistRefereePerClaim)
             let campaignData: any = await sui.getObject({
                 id: campaign.campaign_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
             })
-            console.log('campaign claimed token mist', campaignData.data?.content?.fields.claimed_budget_token_mist_value)
-            console.log('campaign budget token mist', campaign.budget_token_mist_value)
+           // console.log('campaign claimed token mist', campaignData.data?.content?.fields.claimed_budget_token_mist_value)
+           // console.log('campaign budget token mist', campaign.budget_token_mist_value)
         }
         getData()
     }, [campaign])
@@ -97,7 +97,7 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
         const credential = await get({
             publicKey: {
                 challenge,
-                timeout: 6000,
+                timeout: 60000,
                 userVerification: "required",
                 rpId: RPID,
             },
@@ -121,7 +121,7 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
                 })
             });
             const data = await response.json();
-            console.log('data', data)
+            //console.log('data', data)
             const inputHex = Buffer.from(input).toString('hex');
             // const verifyRes = await fetch('/api/verify', {
             //     method: 'POST',
@@ -179,12 +179,12 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
                 claim: claimRes
             }
             let claimKVRes = await fetchPost(`${CAMPAIGN_CLAIM_MUTATEKV_API_ROUTE}`, claimKVBody)
-            console.log('claimKVRes', claimKVRes)
+            //console.log('claimKVRes', claimKVRes)
             let topup = await fetchPost(`${CAMPAIGN_TOPUP_GET_FIRST_BY_TIMESTAMP_API_ROUTE}`, {
                 campaign_id: campaign.campaign_id,
                 //token_mist_per_claim: claimResult.claim.token_mist_value_per_claim,
             })
-            console.log('topupRes', topup)
+           // console.log('topupRes', topup)
             //console.log('topup', Number(topup[0].token_mist_value_per_claim))
            // console.log('claimResult.claim.token_mist_value_per_claim', claimResult.claim.token_mist_value_per_claim)
            // console.log('Number(topup.remaining_amount_token_mist) - Number(claimResult.claim.token_mist_value_per_claim)', Number(topup[0].remaining_amount_token_mist) - Number(claimResult.claim.token_mist_value_per_claim))
@@ -212,7 +212,7 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
                     updated_at: topup[0].updated_at
                 }
                 let topupRes = await fetchPost(`${CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE}`, topUpBody)
-                console.log('topupRes', topupRes)
+               // console.log('topupRes', topupRes)
             }
             setClaimSuccess(true)
             setClaimLoading(false)
@@ -236,10 +236,10 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
             </div>
             <div className="row-span-2 flex flex-col gap-y-6 justify-center items-center">
                 <div className="flex justify-center items-center text-6xl font-black font-default text-violet-950">
-                    USD {usdMistPerClaim && convertWith2Decimals(usdMistPerClaim, decimals)}
+                    USD {usdMistRefereePerClaim && convertWith2Decimals(usdMistRefereePerClaim, decimals)}
                 </div>
                 <div className="flex justify-center items-center text-base-normal">   
-                    Approxiamte {coinName} {tokenMistPerClaim && convertWith4Decimals(tokenMistPerClaim, decimals)}
+                    Approxiamte {coinName} {tokenMistRefereePerClaim && convertWith4Decimals(tokenMistRefereePerClaim, decimals)}
                 </div>
             </div>
             <div className="row-span-1 flex flex-col justify-center items-center">

@@ -146,11 +146,13 @@ module swall_campaign::campaign_oracle {
 
     #[test_only]
     public fun fetch_campaign_oracle(ctx: &mut TxContext) {
+        let cap = CampaignOracleCap { id: object::new(ctx) }; // Create a new admin capability object
         let campaign_oracle = CampaignOracle {
             id: object::new(ctx),
             oraceles: object_table::new(ctx),
         };
         transfer::share_object(campaign_oracle);
+        transfer::public_transfer(cap, ctx.sender()); // Transfer the admin capability to the sender.
     }
 }
 
