@@ -103,6 +103,8 @@ export default withZkLoginSessionRequired( ({campaign, campaignStats}: {campaign
         const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
         const now = moment();
         const calculateCountdown = () => {
+            const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
+            const now = moment();
             setCountdown({
                 days: futureDate.diff(now, 'days'),
                 hours: futureDate.diff(now, 'hours') % 24,

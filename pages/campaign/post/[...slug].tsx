@@ -94,6 +94,8 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
         const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
         const now = moment();
         const calculateCountdown = () => {
+            const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
+            const now = moment();
             setCampaignCountdown({
                 days: futureDate.diff(now, 'days'),
                 hours: futureDate.diff(now, 'hours') % 24,
@@ -104,7 +106,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
         // Initial calculation
         calculateCountdown();
-        console.log(campaign.campaign_end_date)
+        //console.log(campaign.campaign_end_date)
         if (moment().isAfter(moment(campaign.campaign_end_date))) {
             setCampaignEnded(true);
         }

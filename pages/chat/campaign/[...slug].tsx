@@ -69,6 +69,8 @@ export default function CampaignChatPage({campaign, myAddress, myProfile }
             const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
             const now = moment();
             const calculateCountdown = () => {
+                const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
+                const now = moment();
                 setCampaignCountdown({
                     days: futureDate.diff(now, 'days'),
                     hours: futureDate.diff(now, 'hours') % 24,
@@ -76,7 +78,6 @@ export default function CampaignChatPage({campaign, myAddress, myProfile }
                     seconds: futureDate.diff(now, 'seconds') % 60
                 });
             };
-    
             // Initial calculation
             calculateCountdown();
             
@@ -89,7 +90,6 @@ export default function CampaignChatPage({campaign, myAddress, myProfile }
                 setCampaignCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0 });
                 return;
             }
-    
             // Cleanup interval on component unmount
             return () => clearInterval(interval);
         }, []);
