@@ -66,7 +66,7 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
         onDecimalsChange(coinData.decimals)
         setCoinName(coinData.name)
         //onCoinTypeChange(coinType)
-        //console.log('channelFeeUSD', typeof (channelFeeUSD), Number(channelFeeUSD))
+        console.log('channelFeeUSD', typeof (channelFeeUSD), Number(channelFeeUSD))
         let TOTAL_FEE_USD = Number(channelFeeUSD) + Number(channelFeeUSD) * NETWORK_FEE_PERCENT / 100
         console.log('TOTAL_FEE_USD', TOTAL_FEE_USD)
         let multiplier = getMultiplier(coinData.decimals)
