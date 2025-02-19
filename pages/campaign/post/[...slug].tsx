@@ -91,11 +91,9 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
     }, [countdown, claim]);
 
     useEffect(() => {
+        const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
+        const now = moment();
         const calculateCountdown = () => {
-            const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
-            //const futureDate = moment(campaign.campaign_end_date);
-            //console.log(futureDate)
-            const now = moment();
             setCampaignCountdown({
                 days: futureDate.diff(now, 'days'),
                 hours: futureDate.diff(now, 'hours') % 24,
@@ -113,6 +111,13 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
         // Update every second
         const interval = setInterval(calculateCountdown, 1000);
+
+        const diff = futureDate.diff(now);
+        if (diff <= 0) {
+            clearInterval(interval);
+            setCampaignCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+            return;
+        }
 
         // Cleanup interval on component unmount
         return () => clearInterval(interval);

@@ -100,11 +100,9 @@ export default withZkLoginSessionRequired( ({campaign, campaignStats}: {campaign
     }, [campaign])
 
     useEffect(() => {
+        const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
+        const now = moment();
         const calculateCountdown = () => {
-            const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
-            //const futureDate = moment(campaign.campaign_end_date);
-            //console.log(futureDate)
-            const now = moment();
             setCountdown({
                 days: futureDate.diff(now, 'days'),
                 hours: futureDate.diff(now, 'hours') % 24,
@@ -118,6 +116,13 @@ export default withZkLoginSessionRequired( ({campaign, campaignStats}: {campaign
 
         // Update every second
         const interval = setInterval(calculateCountdown, 1000);
+
+        const diff = futureDate.diff(now);
+        if (diff <= 0) {
+            clearInterval(interval);
+            setCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+            return;
+        }
 
         // Cleanup interval on component unmount
         return () => clearInterval(interval);
