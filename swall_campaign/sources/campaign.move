@@ -268,18 +268,15 @@ module swall_campaign::campaign {
 
         let multiplier: u256 = get_multiplier<T>(metadata) as u256;
         let type_name = get_type_name<T>();
-        let payment_token_mist_value = coin::value(&payment_token_mist) as u256;
-        let campaign_protocol_fee_percent = protocol::get_campaign_protocol_fee_percent(campaign_protocol_fee) as u256;
         let budget_usd_integer_value = budget_usd as u256 * 10000;
-        let campaign_protocol_fee_usd_ineger_value = budget_usd_integer_value * campaign_protocol_fee_percent / 10000;
+        debug::print(&budget_usd_integer_value);
+        let campaign_protocol_fee_usd_ineger_value = get_campaign_protocol_fee(campaign_protocol_fee, budget_usd, no_of_target_referees);
+        debug::print(&campaign_protocol_fee_usd_ineger_value);
         let total_fee_usd_integer_value = campaign_protocol_fee_usd_ineger_value + budget_usd_integer_value;
         let token_price_usd_mist = campaign_oracle::get_price(campaign_oracle, type_name ) as u256;
-        debug::print(&token_price_usd_mist);
-       // let total_fee_usd_mist_value_mist_value = total_fee_usd_hundred_value * multiplier;
-       // debug::print(&total_fee_usd_hundred_value);
-       // debug::print(&total_fee_usd_mist_value_mist_value);
         let total_fee_token_mist = total_fee_usd_integer_value * multiplier * multiplier / (token_price_usd_mist * 10000);
-        debug::print(&payment_token_mist_value);
+        let payment_token_mist_value = coin::value(&payment_token_mist) as u256;
+       // debug::print(&payment_token_mist_value);
         debug::print(&total_fee_token_mist);
         assert!(payment_token_mist_value >= total_fee_token_mist, INSUFFICIENT_FUND);
 
@@ -400,6 +397,19 @@ module swall_campaign::campaign {
         transfer::transfer(campaign_post, sender(ctx));
         transfer::public_transfer(payment_token_mist, sender(ctx));
         transfer::share_object(campaign);
+    }
+
+    fun get_campaign_protocol_fee(campaign_protocol_fee: &CampaignProtocolFee, budget_usd: u64, number_of_target_referees: u64) : u256 {
+        let campaign_protocol_fee_percent = protocol::get_campaign_protocol_fee_percent(campaign_protocol_fee) as u256;
+        let budget_usd_integer_value = budget_usd as u256 * 10000;
+        let mut campaign_protocol_fee_usd_ineger_value = budget_usd_integer_value * campaign_protocol_fee_percent / 100;
+        // minimum campaign protocol fee is (number of claim txs + number of refer txs) * gas fee * 10000
+        let minimum_campaign_protocol_fee_usd_integer_value = ((number_of_target_referees + number_of_target_referees) * 2) as u256;
+        if (campaign_protocol_fee_usd_ineger_value < minimum_campaign_protocol_fee_usd_integer_value) {
+            campaign_protocol_fee_usd_ineger_value = minimum_campaign_protocol_fee_usd_integer_value;
+        };
+        let reuslt = campaign_protocol_fee_usd_ineger_value;       
+        reuslt
     }
 
 

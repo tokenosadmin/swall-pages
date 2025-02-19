@@ -3,7 +3,7 @@ import axios from "axios"
 import { fetchPost, getProfileKV } from "client";
 import { getNostrKV } from "client/nostr";
 import Loading from "components/loading";
-import { CHANNEL_SUFFIX, CHAT_DM_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_MY_DETAILS_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, CONTACT_UNFOLLOW_API_ROUTE, LICENSE_SUFFIX, 
+import { CHANNEL_SUFFIX, CHAT_DM_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_MY_DETAILS_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, CONTACT_UNFOLLOW_API_ROUTE, FOLLOW_STATUS, LICENSE_SUFFIX, 
     MEMBER_SUFFIX, PROFILE_GET_BY_EVENT_ID_API_ROUTE, TOTAL_KV_API_ROUTE } from "const"
 import { useAtom } from "jotai";
 import router from "next/router"
@@ -75,7 +75,7 @@ export default function MyContactGrid( { followingContact, myAddress, myProfile,
             follower_multisig_address: myAddress,
             follower_current_address: user.wallet,
             event_id: event?.id,
-            status: 'INACTIVE',
+            status: FOLLOW_STATUS.INACTIVE,
             updated_at: new Date()  
         }
         let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
@@ -117,7 +117,7 @@ export default function MyContactGrid( { followingContact, myAddress, myProfile,
                 </div>
             </div>
             <div className="flex justify-end gap-x-2">
-                <div onClick={() => {window.location.replace(`${CHAT_DM_ROUTE}/${followingContact.following_pubkey}/${followingContact.following_multisig_address}`)}} className="border border-sky rounded-3xl px-2 py-1 flex gap-x-2 items-center">
+                <div onClick={() => {window.location.replace(`${CHAT_DM_ROUTE}/${followingContact.following_multisig_address}/${myProfile?.multisig_address}`)}} className="border border-sky rounded-3xl px-2 py-1 flex gap-x-2 items-center">
                     <div className="w-4 h-4 text-sky">
                         <IoChatboxEllipsesOutline />
                     </div>

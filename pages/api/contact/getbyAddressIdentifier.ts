@@ -18,11 +18,9 @@ export default async function handler(
                 follower_multisig_address,
                 following_multisig_address
             } = req.body;
-           // console.log('in access save or update ' + JSON.stringify(req.body))
-        
+
             try {
               	const contact = await prisma.contacts.findUnique({
-
 					where: {
 						identifier: {
 							follower_multisig_address: follower_multisig_address,

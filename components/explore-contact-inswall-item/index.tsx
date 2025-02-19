@@ -1,6 +1,6 @@
 import axios from "axios"
 import { useRouter } from "next/router"
-import { CHANNEL_SUFFIX, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, CONTACT_UNFOLLOW_API_ROUTE, LICENSE_SUFFIX, MEMBER_SUFFIX, PROFILE_GET_BY_EVENT_ID_API_ROUTE, PROFILE_GET_BY_MULTISIG_ADDRESS_API_ROUTE, TOTAL_KV_API_ROUTE } from "const"
+import { CHANNEL_SUFFIX, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, CONTACT_UNFOLLOW_API_ROUTE, FOLLOW_STATUS, LICENSE_SUFFIX, MEMBER_SUFFIX, PROFILE_GET_BY_EVENT_ID_API_ROUTE, PROFILE_GET_BY_MULTISIG_ADDRESS_API_ROUTE, TOTAL_KV_API_ROUTE } from "const"
 import { use, useEffect, useState } from "react"
 import { truncate, truncateMiddle } from "utils/truncate"
 import { FaBookmark } from "react-icons/fa"
@@ -89,7 +89,7 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
             follower_multisig_address: myAddress,
             follower_current_address: user.wallet,
             event_id: event?.id,
-            status: 'ACTIVE',
+            status: FOLLOW_STATUS.PENDING,
             created_at: new Date(),
             updated_at: new Date()  
         }

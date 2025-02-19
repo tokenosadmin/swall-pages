@@ -74,7 +74,9 @@ export const LICENSE_TYPE = {
 
 export const FOLLOW_STATUS = {
     ACTIVE: 'ACTIVE',
-    INACTIVE: 'INACTIVE'
+    INACTIVE: 'INACTIVE',
+    PENDING: 'PENDING',
+    REJECTED: 'REJECTED'
 }
 
 export const REPLY_STATUS = {

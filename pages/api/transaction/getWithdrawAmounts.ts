@@ -13,8 +13,9 @@ async function handler(
         //console.log(req.body.myAddress)
         let data: any[]  = await prisma.$queryRaw`SELECT *
         FROM transaction_balances, transactions
-        ON transaction_balances.transaction_digest = transactions.digest
-        where transactions.sender = ${req.body.myAddress}`
+        where transaction_balances.transaction_digest = transactions.digest
+        and transactions.sender = ${req.body.myAddress}
+        and transaction_balances.coin_type = ${req.body.coinType}`
         
        // console.log('result ', data)
 

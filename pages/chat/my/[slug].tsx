@@ -9,12 +9,9 @@ import { GetServerSideProps } from "next";
 import { getProfileKV } from "client";
 import MyChannelChats from "components/my-chats-channel-list";
 import MyChatsReplyList from "components/my-chats-reply-list";
-import { getNostrKV } from "client/nostr";
-
 
 const tabs = [
     {id: 0, name: 'Direct'},
-    // {id: 2, name: 'Assets', component: <MyAssets/>, url: '/profile/asset'},
     {id: 1, name: 'Channel'},
     {id: 2, name: 'Post'}
 ]

@@ -140,9 +140,13 @@ export default function CampaignBudget({budget, onBudgetChange, refereeTarget, o
             campaignOwnerReward={campaignOwnerReward} referrerReward={referrerReward}
             decimals={decimals} tokenUSDPriceMist={tokenUSDPriceMist} coinName={coinName}/>
             <div className="flex flex-col gap-y-2 mt-4">
-                <div className="text-violet-950 text-xs font-normal font-default">Note:</div>
-                <div className="text-violet-950 text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
-                <div className="text-violet-950 text-xs font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
+                <div className="text-xs-normal">Note:</div>
+                <div className="text-xs-normal">#Percentage of reward given to the campaign owner and referrer per referee’s claim. 
+                    For details, visit our support page.</div>
+                <div className="text-xs-normal">*Percentage of budget allocated for all referees. 
+                    For details, visit our support page. </div>
+                <div className="text-xs-normal">*A minimum network fee is applied if the budget is less than
+                    the total gas fee for reward claims. For details, visit our support page. </div>
             </div>
         </div>
     )

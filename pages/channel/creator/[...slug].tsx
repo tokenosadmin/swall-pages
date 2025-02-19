@@ -18,7 +18,7 @@ import { HiMiniUserGroup } from "react-icons/hi2";
 import { SlUserFollow, SlUserUnfollow} from "react-icons/sl";
 import * as Toast from '@radix-ui/react-toast';
 import { CHANNEL_CREATE_ROUTE, CHANNEL_DETAILS_ROUTE, CHAT_DM_ROUTE, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_GET_FOLLOWING_LIST_API_ROUTE, 
-    CONTACT_UNFOLLOW_API_ROUTE, DEFAULT_PICTURE, PROFILE_QR_ROUTE } from "const";
+    CONTACT_UNFOLLOW_API_ROUTE, DEFAULT_PICTURE, FOLLOW_STATUS, PROFILE_QR_ROUTE } from "const";
 import { truncateMiddle } from "utils/truncate";
 import { customAlphabet } from 'nanoid'
 import ContactPostsList from "components/contact-posts-list";
@@ -194,7 +194,7 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
                 follower_multisig_address: followerProfile.multisig_address,
                 follower_current_address: user.wallet,
                 event_id: event?.id,
-                status: 'ACTIVE',
+                status: FOLLOW_STATUS.PENDING,
                 created_at: new Date(),
                 updated_at: new Date()  
             }

@@ -92,8 +92,8 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
             updated_at: new Date(),
             status: CHAT_STATUS.ACTIVE
         }
-        let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
-        console.log('dm res ' + JSON.stringify(dmRes))
+        // let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
+        // console.log('dm res ' + JSON.stringify(dmRes))
         let dmKV = {
             myAddress: fromAddress,
             toAddress: toAddress,

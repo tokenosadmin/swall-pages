@@ -1,7 +1,7 @@
 import { ArrowLeftIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline"
 import { getProfileKV } from "client"
 import BottomNav from "components/nav/BottomNav"
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next"
 import { useEffect } from "react"
@@ -9,14 +9,21 @@ import { useRouter } from "next/router"
 import { CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE } from "const"
 import MyContacts from "components/my-contacts"
 import { RiContactsLine, RiGroupLine } from "react-icons/ri";
-import { getNostrKV } from "client/nostr"
+import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
+import MyContactsRejected from "~/components/my-contacts-rejected"
+import MyContactsPending from "~/components/my-contacts-pending"
+import MyContactsActive from "~/components/my-contacts-active"
 
+const tabs = [
+    {id: 0, name: 'Accepted'},
+    {id: 1, name: 'Pending'},
+    {id: 2, name: 'Rejected'}
+]
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
 
     let myAddress = slug
-    let nostrRes = await getNostrKV(myAddress)
     let profileRes = await getProfileKV(myAddress)
     let myProfile = null
     if (profileRes) {
@@ -33,6 +40,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile}
         const {user} = session
     
         const [search, setSearch] = useState<boolean>(false)
+        const [activeIndex, setActiveIndex] = useState<number>(0)
         const router = useRouter()
 
         const handleSearch = (e: any) => {
@@ -78,9 +86,50 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile}
                         </div>
                     </div>
                 </div>
-                <div>
+                <TabGroup defaultIndex={activeIndex}>
+                    <div className="w-full px-2">
+                        <TabList className='grid grid-cols-3 bg-gray-200 mt-4 w-full rounded-lg'>
+                            {tabs.map((tab) => (
+                            <Tab as={Fragment} key={tab.id}>
+                                {({ selected }) =>                         
+                                    <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
+                                        : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
+                                        onClick={() => {
+                                            setActiveIndex(tab.id)
+                                        }}
+                                    >
+                                    {tab.name}
+                                    </button>
+                                }
+                            </Tab>
+                            ))}
+                        </TabList>
+                    </div>
+                    <TabPanels className='pt-2'>
+                        {tabs.map((tab) => (
+                            <TabPanel key={tab.id}>
+                                {tab.id == 0 && (
+                                    <div className="flex flex-col h-auto px-2 overflow-auto">
+                                        <MyContactsActive myAddress={myAddress} myProfile={myProfile} user={user}/>
+                                    </div>)
+                                }
+                                {tab.id == 1 && (
+                                    <div className="flex flex-col h-auto px-2 overflow-auto">
+                                        <MyContactsPending myAddress={myAddress} myProfile={myProfile} user={user}/>
+                                    </div>
+                                )}
+                                {tab.id == 2 && (
+                                    <div className="flex flex-col h-auto px-2 overflow-auto">
+                                        <MyContactsRejected myAddress={myAddress} myProfile={myProfile} user={user}/>
+                                    </div>
+                                )}
+                            </TabPanel>
+                        ))}
+                    </TabPanels>
+                </TabGroup>
+                {/* <div>
                     <MyContacts myAddress={myAddress} myProfile={myProfile} user={user}/>
-                </div>
+                </div> */}
                 <BottomNav index={0} user={null} />
             </div>
         )

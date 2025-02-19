@@ -130,7 +130,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                 follower_multisig_address: follower_address,
                 follower_current_address: user.wallet,
                 event_id: event?.id,
-                status: FOLLOW_STATUS.ACTIVE,
+                status: FOLLOW_STATUS.PENDING,
                 created_at: new Date(),
                 updated_at: new Date()  
             }

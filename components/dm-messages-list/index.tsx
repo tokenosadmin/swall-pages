@@ -22,7 +22,7 @@ const DMMessagesList = ( {toAddress, fromAddress, toProfile, nostr, fromProfile}
         if (directMessages.length === 0) {
             setNoMessages(true);
         }
-    }, 120000); // 2 minutes in milliseconds
+    }, 6000); // 2 minutes in milliseconds
 
         return () => clearTimeout(timer);
     }, [directMessages])

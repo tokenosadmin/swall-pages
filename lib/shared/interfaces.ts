@@ -138,6 +138,8 @@ export type SellLicenseRequest = Infer<typeof SellLicenseRequest>
 
 export const WithdrawRequest = object({
   multisigAddress: string(),
+  decimals: string(),
+  typeName: string(),
   amount: string(),
   recipientAddress: string(),
   coin_count: string(),

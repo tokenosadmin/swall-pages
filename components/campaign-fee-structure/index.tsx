@@ -1,20 +1,37 @@
 import { CHANNEL_FEE_USD, NETWORK_FEE_PERCENT, SUI_MIST } from "const";
-import { CAMPAIGN_ORACLE_OBJECT_ID } from "lib/api/move";
-import { sui } from "lib/api/shinami";
-import { useEffect, useState } from "react";
 import { convertWith2Decimals, convertWith4Decimals, getMultiplier } from "~/utils";
+import Decimal from 'decimal.js';
+import { useEffect, useState } from "react";
 
 export default function CampaignFeeStructure({budget, refereeTarget, campaignOwnerReward, referrerReward,
      decimals, tokenUSDPriceMist, coinName} 
     : {budget: number, refereeTarget: number, campaignOwnerReward: number, referrerReward: number, 
         decimals: number, tokenUSDPriceMist: number, coinName: string}) {
+    const [networkFeeUSD, setNetworkFeeUSD] = useState<number>(0)
+    const [totalAmountUSD, setTotalAmountUSD] = useState<number>(0)
+    const [paymentTokenMistValue, setPaymentTokenMistValue] = useState<number>(0)
 
-    let networkFeeUSD = Number(budget) * NETWORK_FEE_PERCENT / 100
-    let totalAmountUSD = Number(budget) + networkFeeUSD
-    // console.log('TOTAL_FEE_USD', TOTAL_FEE_USD)
-    let multiplier = getMultiplier(decimals)
-    let paymentTokenMistValue = Math.round(totalAmountUSD * multiplier * multiplier / tokenUSDPriceMist)
-    console.log('paymentTokenMistValue', paymentTokenMistValue)
+    useEffect(() => {
+        if (budget && refereeTarget && tokenUSDPriceMist) {
+            console.log('budget', budget)
+            let networkFeeUSD: number = (new Decimal(budget).mul(NETWORK_FEE_PERCENT).div(100)).toNumber()
+            let minimumCampaignProtocolFeeUSD = (new Decimal(Number(refereeTarget) + Number(refereeTarget)).mul(2)).div(10000).toNumber()
+            console.log('minimumCampaignProtocolFeeUSD', minimumCampaignProtocolFeeUSD)
+            if (minimumCampaignProtocolFeeUSD > networkFeeUSD) {
+                networkFeeUSD = minimumCampaignProtocolFeeUSD
+            }
+            setNetworkFeeUSD(networkFeeUSD)
+            let totalAmountUSD = new Decimal(budget).add(networkFeeUSD).toNumber()
+            setTotalAmountUSD(totalAmountUSD)
+            console.log('TOTAL_FEE_USD', totalAmountUSD)
+            let multiplier = getMultiplier(decimals)
+            let paymentTokenMistValue = Math.round(totalAmountUSD * multiplier * multiplier / tokenUSDPriceMist)
+            setPaymentTokenMistValue(paymentTokenMistValue)
+            console.log('paymentTokenMistValue', paymentTokenMistValue)
+        }
+    }, [budget, refereeTarget, tokenUSDPriceMist])
+
+
 
     // useEffect(() => {
     //     const getPrice = async () => {

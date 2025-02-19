@@ -15,90 +15,100 @@ const MyChannelChats = ( { myAddress, myProfile }:
   { myAddress: string, myProfile: any } ) => {
   const [chats, setChats] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(true);
-  const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
   const [cursor, setCursor] = useState<string>('0');
+  //const [fromCursor, setFromCursor] = useState<string>('0');
+  //const [toCursor, setToCursor] = useState<string>('0');
 
   const fetchMoreDataKV = async () => {
-        console.log('in test fetchMoreData ' + cursor)
+        // console.log('in test fetchMoreData ' + cursor)
+        // if (cursor === '0') {
+        //     return
+        // }
+        // let res = await fetchPost("/api/chat/getMyChatsKV", { cursor: cursor, count: 2, myAddress: myAddress })
+        // console.log('in test fetchMoreDataKV ' + JSON.stringify(res))
+        // setCursor(res[0])
+        // let newChats = []
+        // if (res[1] && res[1].length > 0) {
+        //     for (let i = 0; i < res[1].length; i++) {
+        //         let chat = res[1][i]
+        //         let value = await fetchPost("/api/getValueByKey", { key: chat })
+        //         newChats.push(value)
+        //         console.log('in test useEffect ' + chat)
+        //     }
+        // }
+        // setChats((prevItems) => [...prevItems, ...newChats]);
+        // setLoading(false)
         if (cursor === '0') {
             return
         }
-        let res = await fetchPost("/api/chat/getMyChatsKV", { cursor: cursor, count: 2, myAddress: myAddress })
-        console.log('in test fetchMoreDataKV ' + JSON.stringify(res))
-        setCursor(res[0])
-        let newChats = []
-        if (res[1] && res[1].length > 0) {
-            for (let i = 0; i < res[1].length; i++) {
-                let chat = res[1][i]
-                let value = await fetchPost("/api/getValueByKey", { key: chat })
-                newChats.push(value)
-                console.log('in test useEffect ' + chat)
+        let chats: string[] = []
+        let res = await fetchPost("/api/chat/getMyChatsFromsKV", {cursor: '0', count: 2, myAddress: myAddress})
+        console.log('in test useEffect Froms' + JSON.stringify(res))
+        if (res) {
+            setCursor(res.cursor)
+            for (let i = 0; i < res.values.length; i++) {
+                if (!chats.includes(res.values[i])) {
+                    chats.push(res.values[i])
+                }
             }
         }
-        setChats((prevItems) => [...prevItems, ...newChats]);
-        setLoading(false)
+        // Fetch the values for the keys and sort them by updated_at
+        const chatsWithValues = await Promise.all(chats.map(async (key) => {
+            const value = await fetchPost("/api/getValueByKey", { key: key });
+            return { key, value };
+        }));
+        chatsWithValues.sort((a, b) => new Date(b.value.updated_at).getTime() - new Date(a.value.updated_at).getTime());
+        const sortedDms = chatsWithValues.map(c => c.value);
+        setChats((prevItems) => [...prevItems, ...sortedDms]);
+        let hasMoreValue = res.cursor !== '0'
+        setHasMore(hasMoreValue) 
     };
 
     useEffect(() => {
         const getData = async () => {
-            let res = await fetchPost("/api/chat/getMyChatsKV", {cursor: '0', count: 4, myAddress: myAddress})
-            console.log('in test useEffect ' + JSON.stringify(res))
-            if (res && res.length === 2) {
-                console.log('in test useEffect ' + res[0])
-                console.log('in test useEffect ' + res[1])
-                setCursor(res[0])
-                let newChats = []
-                if (res[1] && res[1].length > 0) {
-                    for (let i = 0; i < res[1].length; i++) {
-                        let chat = res[1][i]
-                        let value = await fetchPost("/api/getValueByKey", { key: chat })
-                        newChats.push(value)
-                        console.log('in test useEffect ' + chat)
+            // let res = await fetchPost("/api/chat/getMyChatsKV", {cursor: '0', count: 4, myAddress: myAddress})
+            // console.log('in test useEffect ' + JSON.stringify(res))
+            // if (res && res.length === 2) {
+            //     console.log('in test useEffect ' + res[0])
+            //     console.log('in test useEffect ' + res[1])
+            //     setCursor(res[0])
+            //     let newChats = []
+            //     if (res[1] && res[1].length > 0) {
+            //         for (let i = 0; i < res[1].length; i++) {
+            //             let chat = res[1][i]
+            //             let value = await fetchPost("/api/getValueByKey", { key: chat })
+            //             newChats.push(value)
+            //             console.log('in test useEffect ' + chat)
+            //         }
+            //     }
+            //     setChats((prevItems) => [...prevItems, ...newChats]);
+            // }
+            let chats: string[] = []
+            let res = await fetchPost("/api/chat/getMyChatsKV", {cursor: '0', count: 2, myAddress: myAddress})
+            console.log('in test useEffect Froms' + JSON.stringify(res))
+            if (res) {
+                setCursor(res.cursor)
+                for (let i = 0; i < res.values.length; i++) {
+                    if (!chats.includes(res.values[i])) {
+                        chats.push(res.values[i])
                     }
                 }
-                setChats((prevItems) => [...prevItems, ...newChats]);
             }
+            // Fetch the values for the keys and sort them by updated_at
+            const chatsWithValues = await Promise.all(chats.map(async (key) => {
+                const value = await fetchPost("/api/getValueByKey", { key: key });
+                return { key, value };
+            }));
+            chatsWithValues.sort((a, b) => new Date(b.value.updated_at).getTime() - new Date(a.value.updated_at).getTime());
+            const sortedDms = chatsWithValues.map(c => c.value);
+            setChats((prevItems) => [...prevItems, ...sortedDms]);
+            let hasMoreValue = res.cursor !== '0'
+            setHasMore(hasMoreValue)
             setLoading(false)
         }
         getData()
     }, [myAddress])  
-
-//   const fetchMoreData = () => {
-//     axios
-//         .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
-//         .then((res) => {
-//             //setItems(res.data)
-//             if (res.data.length === 0) {
-//             setHasMore(false);
-//             }  else {
-//                 setChats((prevItems) => [...prevItems, ...res.data]);
-//             }
-//         })
-//         .catch((err) => console.log(err));
-//         setLoading(false)
-//     setPage((prevPage) => prevPage + 1);
-//   };
-
-
-
-//   useEffect(() => {
-//     const getData = async () => {
-//       axios
-//             .post(`${CHAT_GET_MY_CHATS_API_ROUTE}`, { myAddress: myAddress,  currentPage: 1, pageSize: 20 })
-//             .then((res) => {
-//             //console.log('in my contacts ' + JSON.stringify(res.data))
-//             if (res.data.length === 0) {
-//                 setHasMore(false);
-//             }  else {
-//                 setChats(res.data);
-//             }
-//             setLoading(false)
-//             })
-//             .catch((err) => console.log(err));
-//     }
-//     getData();
-//   }, [myAddress]);
 
   if (loading) {
     return <Loading text="Loading chats..." />
@@ -106,33 +116,18 @@ const MyChannelChats = ( { myAddress, myProfile }:
 
 
   return (
-    // <InfiniteScroll
-    //     dataLength={chats.length}
-    //     next={fetchMoreData}
-    //     hasMore={hasMore}
-    //     loader={loading && <Loading text="Loading"/>}
-    //     endMessage={
-    //         <p style={{ textAlign: 'center' }}>
-    //         {/* {chats.length > 0 && <b>no more data</b>} */}
-    //         </p>}
-    // >
         <div
             role="list"
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white py-2"
         >
-            {/* {chats && chats.length > 0 ? chats.map(chat => (
-                <MyChatsChannelItem key={chat.event_id} chat={chat}/>
-            )) :<div className="text-center text-purpple mt-2">No dms yet....</div>}
-            {cursor !== '0' && <button onClick={fetchMoreData}>Fetch More</button>} */}
-            {chats.length > 0 ? chats.map(chat => (
-                <>
-                    <MyChatsChannelItem key={chat.event_id} chat={chat}/>
-                    {cursor !== '0' && <button className="text-sky text-base text-center font-normal font-default mt-2 underline" 
-                    onClick={fetchMoreDataKV}>Fetch More</button>}
-                </> 
-            )) 
-            :
-            <div className="w-screen grid grid-rows-3 justify-center items-center">
+            {chats && chats.length > 0 && chats.map(c => (
+                <MyChatsChannelItem key={c.event_id} chat={c}/>
+            ))}
+            {hasMore && <div className="flex justify-center items-center mt-2">
+                <button className="text-sky text-base text-center font-normal font-default mt-2 underline" 
+                onClick={fetchMoreDataKV}>Fetch More</button>
+            </div>}
+            {chats && chats.length === 0 && <div className="w-screen grid grid-rows-3 justify-center items-center">
                 <div className="row-span-1">
                 </div>
                 <div className="row-span-2">
@@ -171,7 +166,6 @@ const MyChannelChats = ( { myAddress, myProfile }:
                 </div>
             </div>}
         </div>
-    // </InfiniteScroll>
   );
 };
 

@@ -60,29 +60,10 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
     const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState<number>(0)
     const [decimals, setDecimals] = useState<number>(0)
     const [value, setValue] = useState<string>("sui_coin")
-    const { mutate: withdrawMutate, isPending: isWithdrawPending } = useWithdrawMutation()
-
+    const { mutateAsync: withdrawMutate, isPending: isWithdrawPending } = useWithdrawMutation()
+    const [withdrawLoading, setWithdrawLoading] = useState(false)
     useEffect(() => {
         const getData = async () => {
-            // let API_HOST2 = 'https://api.binance.com'
-            // axios
-            //     .get(`${API_HOST2}/api/v3/ticker/price?symbol=SUIUSDT`)
-            //     .then((res) => {
-            //         console.log(JSON.stringify(res.data))
-            //         if (res.data) {
-            //             //let pr = res.data.filter((p: any) => p.symbol === 'SUIUSDT')
-            //             //console.log(pr[0])
-            //             setPrice(res.data.price)
-            //         }
-            //     })
-            //     .catch((err) => console.log(err))
-            // let suiUsePriceData: any= await sui.getObject({
-            //     id: CHANNEL_ORACLE_OBJECT_ID,
-            //     options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-            // })
-            // console.log(suiUsePriceData.data?.content?.fields.price)
-            // let suiUSDMIST = suiUsePriceData.data?.content?.fields.price
-            // setSuiUSDMIST(suiUSDMIST)
             let newCoinType = `${SWALL_COINS_PACKAGE_ID}::${value}::${value.toUpperCase()}`
             setValue(value)
             setCoinType(newCoinType)
@@ -138,19 +119,23 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
             return
         }
         let balance = await sui.getBalance({owner: multisigAddress, coinType: coinType})
-
-        if (Number(balance.totalBalance) < Number(amount) * tokenUSDPriceMist) {
+        console.log('balance', balance.totalBalance)
+        if (Number(balance.totalBalance) < Number(amount) * getMultiplier(decimals)) {
             setConfirm(true)
             setInsufficientBalance(true)
             return
         }
         let withdrawAmounts = await fetchPost("/api/transaction/getWithdrawAmounts", {
-            myAddress: multisigAddress
+            myAddress: multisigAddress,
+            coinType: coinType
         })
-        console.log('withdrawAmounts', withdrawAmounts)
-        let withdrawnAmount = 0
+        console.log('amount', amount)
+        let withdrawnAmount = Number(amount)
         if (withdrawAmounts.length > 0) {
-            withdrawnAmount = withdrawAmounts.reduce((acc: number, curr: any) => acc + Number(curr.amount), 0)
+            //withdrawnAmount = withdrawAmounts.reduce((acc: number, curr: any) => acc + Number(curr.amount), 0)
+            for (let i = 0; i < withdrawAmounts.length; i++) {
+                withdrawnAmount += Number(withdrawAmounts[i].amount);
+            }
         }
         console.log('withdrawnAmount', withdrawnAmount)
         if (withdrawnAmount > WITHDRAW_LIMIT_PER_DAY) {
@@ -161,51 +146,38 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
         setConfirm(true)
     }
 
-    // const handleConfirm = async () => {
-    //     let coindata = await sui.getCoins({owner: multisigAddress})
-    //     let balance = await sui.getBalance({owner: multisigAddress})
-    //     let coin_count = balance.coinObjectCount.toString()
-
-    //     const tx = new Transaction();
-    //     tx.setSender(multisigAddress)
-    //     const [amountCoin] = tx.splitCoins(tx.object(coindata.data[0].coinObjectId), [Number(amount) * SUI_MIST + SUI_MIST / 10])
-    //     console.log(amountCoin)
-    //     const [coin] = tx.splitCoins(tx.gas, [100]);
-    //     //tx.setGasPayment([coin])
-    //     tx.setGasBudget(SUI_MIST / 10);
-    //     // tx.setGasOwner('0x0842d08d7ad533fd63a8b058eb0bb93daf762da81da5728222ce13800c82332e')
-    //     //tx.transferObjects([coin], '0x0842d08d7ad533fd63a8b058eb0bb93daf762da81da5728222ce13800c82332e');
-    //     tx.transferObjects([amountCoin], recipientAddress)
-    //     await tx.build({ client: sui, onlyTransactionKind: false });
-    //    // const sponsoredTx = Transaction.fromKind(kindBytes);
-
-        
-
-    //     const { bytes, signature } = await  tx.sign({ client: sui, signer: localSession.keyPair });
-    //     let res = await sui.executeTransactionBlock({
-    //         transactionBlock: bytes,
-    //         signature,
-    //         requestType: 'WaitForLocalExecution',
-    //         options: {
-    //             showEffects: true,
-    //         },
-    //     })
-    //     console.log(res)
-    // }
-
     const handleWithdraw = async () => {
-        let balance = await sui.getBalance({owner: multisigAddress})
+        //setSecurityAlert(false)
+        setWithdrawLoading(true)
+        let balance = await sui.getBalance({owner: multisigAddress, coinType: coinType})
         let coin_count = balance.coinObjectCount.toString()
-        let res = await withdrawMutate({
+        let tx: any = await withdrawMutate({
             multisigAddress: multisigAddress, 
             amount: amount, 
+            decimals: decimals.toString(),
+            typeName: coinType,
             recipientAddress: recipientAddress, 
             coin_count: coin_count,
             keyPair: localSession.ephemeralKeyPair
         })
-        console.log(res)
-        setConfirm(false)
+        
+       // console.log(res)
+        //setConfirm(false)
         //window.location.replace(`${WALLET_HOME_ROUTE}`)
+        console.log('tx', tx)
+        let withdrawBody = {
+            digest: tx.txDigest,
+            sender: multisigAddress, 
+            checkpoint_sequence_no: '',
+            total_gas_fee: '',
+            raw_json: '',
+            status: '',
+            amount: amount, 
+            coin_type: coinType,
+        }
+        let withdrawRes = await fetchPost("/api/withdraw/mutatedb", withdrawBody)
+        console.log('withdrawRes', withdrawRes)
+        window.location.replace(`${WALLET_HOME_ROUTE}/${multisigAddress}`)
     }
 
     const handleCancel = () => {
@@ -242,7 +214,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
         //onPaymentTokenMistChange(paymentTokenMistValue)
     }
 
-    if (isWithdrawPending) {
+    if (withdrawLoading) {
         return <Loading text="Withdrawing..."/>
     }
 
@@ -308,23 +280,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                 <div className="px-4 flex flex-col gap-y-2 mt-4">
                     <div className=" text-red-600 text-sm font-bold font-default">Insufficient balance. Please adjust the amount to continue.</div>
                 </div>)}
-                {/* <div className="flex justify-around mt-5">
-                    {!withdrawLimitExceeded && !insufficientBalance && (
-                    <button onClick={() => setSecurityAlert(true)} className="bg-sky py-3 rounded-xl">
-                        <span className="font-bold text-white px-10">Withdraw</span>
-                    </button>)}
-                    {withdrawLimitExceeded && (
-                    <button className="bg-sky/50 py-3 rounded-xl">
-                        <span className="font-bold text-white px-10">Withdraw</span>
-                    </button>)}
-                    {insufficientBalance && (
-                    <button className="bg-sky py-3 rounded-xl">
-                        <span className="font-bold text-white px-10">Topup</span>
-                    </button>)}
-                    <button onClick={handleCancel} className="border bg-white border-violet-950 py-3 rounded-xl">
-                        <span className="font-bold text-violet-950 px-10">Cancel</span>
-                    </button>
-                </div> */}
                 <div className="mt-5 flex justify-center gap-x-4">
                     {!withdrawLimitExceeded && !insufficientBalance && (
                     <ShortPrimaryButton onClick={() => setSecurityAlert(true)}>   
@@ -445,46 +400,6 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                     placeholder="Enter wallet type"
                 /> 
             </div>
-            {/* <div className="px-4">
-                <div className="text-violet-950 text-sm font-default leading-snug mt-2">
-                    Please provide the following information.
-                </div>
-                <div className="flex items-center mt-2">
-                    <Checkbox.Root
-                        className="flex w-5 h-5 appearance-none items-center justify-center rounded bg-white border border-violet-950 outline-none hover:bg-violet3"
-                        checked={checked} onCheckedChange={onCheckboxChange}
-                        id="c1"
-                    >
-                        <Checkbox.Indicator className="text-violet11">
-                        {checked && (
-                            <CheckIcon className="w-4 h-4 text-violet-950"/>
-                        )}
-                        </Checkbox.Indicator>
-
-                    </Checkbox.Root>
-                    <label
-                        className="pl-[15px] text-sm leading-none text-violet-950"
-                        htmlFor="c1"
-                    >
-                        I am the owner of this wallet address.
-                    </label>
-                </div>
-                <div className="text-violet-950 mt-2">
-                    <div>Recipient or Wallet Name <span className="text-red-500">*</span></div>
-                </div>  
-                <input type="text" className="text-violet-950 text-sm font-default mt-2
-                leading-snug p-2 w-full rounded-xl bg-gray-300"
-                    placeholder="Enter your wallet address"
-                />
-                <div className="text-violet-950 text-sm mt-2">
-                    <div>Wallet Type <span className="text-red-500">*</span></div>
-                    <div>(Example: MetaMask, Trust, Binance, or Ledger.)</div>
-                </div>  
-                <input type="text" className="text-violet-950 text-sm font-default leading-snug mt-2
-                p-2 w-full rounded-xl bg-gray-300"
-                    placeholder="Enter your wallet address"
-                />
-            </div> */}
             {error && <div className="text-red-500 text-sm font-default leading-snug mt-2 text-center">{error}</div>}
             <div className="mt-5 flex justify-center gap-x-4 pb-20">
                 <ShortPrimaryButton onClick={handleNext}>   

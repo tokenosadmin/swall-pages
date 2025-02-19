@@ -16,7 +16,7 @@ import {
     zkLoginTxExecHandler,
 } from "lib/zklogin/server/pages";
 import { mask, validate } from "superstruct";
-import { ChannelResponse, WithdrawRequest, } from "lib/shared/interfaces";
+import { ChannelResponse, CommonResponse, WithdrawRequest, } from "lib/shared/interfaces";
 import { getMultiplier } from "~/utils";
 
 
@@ -60,15 +60,17 @@ const buildTx: GaslessTransactionBuilder = async ( req ) => {
     })
 };
 
-const parseTxRes: TransactionResponseParser<ChannelResponse> = async (req, txRes, user) => {
+const parseTxRes: TransactionResponseParser<CommonResponse> = async (req, txRes, user) => {
     // Requires "showEvents: true" in tx response options.
     const event = first(txRes.events);
+    
    // if (!event) throw new Error("Event missing from tx response");
 
     // let channelCreatedData = txRes.events?.at(0)?.parsedJson as ChannelCreated;
 
     // let licenseCreatedData = txRes.events?.at(1)?.parsedJson as LicenseCreated;
 
+    //console.log('txRes', txRes)
     return { txDigest: txRes.digest };
 };
 

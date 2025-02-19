@@ -14,7 +14,7 @@ export default async function handler(req: any, res: any) {
       coin_type,
     } = req.body;
 
-    console.log('in topup mutatedb', req.body);
+    console.log('in withdraw mutatedb', req.body);
 
     try {
         const tx = await prisma.transactions.create({

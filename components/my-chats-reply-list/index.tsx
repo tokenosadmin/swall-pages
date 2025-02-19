@@ -18,81 +18,93 @@ const MyChatsReplyList = ( { myAddress, myProfile }: { myAddress: string, myProf
   const [loading, setLoading] = useState(true);
   const [cursor, setCursor] = useState<string>('0');
 
-  const fetchMoreData = () => {
-    axios
-        .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
-        .then((res) => {
-            //setItems(res.data)
-            if (res.data.length === 0) {
-            setHasMore(false);
-            }  else {
-                setReplies((prevItems) => [...prevItems, ...res.data]);
-            }
-        })
-        .catch((err) => console.log(err));
-        setLoading(false)
-    setPage((prevPage) => prevPage + 1);
-  };
+//   const fetchMoreData = () => {
+//     axios
+//         .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { myAddress: myAddress,  currentPage: page, pageSize: 20 })
+//         .then((res) => {
+//             //setItems(res.data)
+//             if (res.data.length === 0) {
+//             setHasMore(false);
+//             }  else {
+//                 setReplies((prevItems) => [...prevItems, ...res.data]);
+//             }
+//         })
+//         .catch((err) => console.log(err));
+//         setLoading(false)
+//     setPage((prevPage) => prevPage + 1);
+//   };
 
 
-  useEffect(() => {
-    const getData = async () => {
-      axios
-          .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { myAddress: myAddress,  currentPage: 1, pageSize: 20 })
-          .then((res) => {
-            //console.log('in my contacts ' + JSON.stringify(res.data))
-            if (res.data.length === 0) {
-              setHasMore(false);
-            }  else {
-                setReplies(res.data);
-            }
-            setLoading(false)
-          })
-          .catch((err) => console.log(err));
-    }
-    getData();
-  }, [myAddress]);
+//   useEffect(() => {
+//     const getData = async () => {
+//       axios
+//           .post(`${REPLY_GET_MY_REPLIES_API_ROUTE}`, { myAddress: myAddress,  currentPage: 1, pageSize: 20 })
+//           .then((res) => {
+//             //console.log('in my contacts ' + JSON.stringify(res.data))
+//             if (res.data.length === 0) {
+//               setHasMore(false);
+//             }  else {
+//                 setReplies(res.data);
+//             }
+//             setLoading(false)
+//           })
+//           .catch((err) => console.log(err));
+//     }
+//     getData();
+//   }, [myAddress]);
 
   const fetchMoreDataKV = async () => {
         console.log('in test fetchMoreData ' + cursor)
         if (cursor === '0') {
             return
         }
-        let res = await fetchPost("/api/reply/getMyRepliesKV", { cursor: cursor, count: 2 })
-        console.log('in test fetchMoreData ' + JSON.stringify(res))
-        setCursor(res[0])
-        let newReplies = []
-        if (res[1] && res[1].length > 0) {
-            for (let i  = 0; i < res[1].length; i++) {
-                let reply = res[1][i]
-                let value = await fetchPost("/api/getValueByKey", { key: reply })
-                newReplies.push(value)
-                //console.log('in test useEffect ' + dm)
+        let replies: string[] = []
+        let res = await fetchPost("/api/reply/getMyRepliesKV", {cursor: '0', count: 2, myAddress: myAddress})
+        console.log('in test useEffect' + JSON.stringify(res))
+        if (res) {
+            setCursor(res.cursor)
+            for (let i = 0; i < res.values.length; i++) {
+                if (!replies.includes(res.values[i])) {
+                    replies.push(res.values[i])
+                }
             }
         }
-        setReplies((prevItems) => [...prevItems, ...newReplies]);
+        // Fetch the values for the keys and sort them by updated_at
+        const repliesWithValues = await Promise.all(replies.map(async (key) => {
+            const value = await fetchPost("/api/getValueByKey", { key: key });
+            return { key, value };
+        }));
+        repliesWithValues.sort((a, b) => new Date(b.value.updated_at).getTime() - new Date(a.value.updated_at).getTime());
+        const sortedReplies = repliesWithValues.map(c => c.value);
+        setReplies((prevItems) => [...prevItems, ...sortedReplies]);
+        let hasMoreValue = res.cursor !== '0'
+        setHasMore(hasMoreValue)
         setLoading(false)
     };
 
 useEffect(() => {
     const getData = async () => {
-        let res = await fetchPost("/api/reply/getMyRepliesKV", {cursor: '0', count: 4})
-        console.log('in test useEffect ' + JSON.stringify(res))
-        if (res && res.length === 2) {
-            console.log('in test useEffect ' + res[0])
-            console.log('in test useEffect ' + res[1])
-            setCursor(res[0])
-            let newReplies = []
-            if (res[1] && res[1].length > 0) {
-                for (let i = 0; i < res[1].length; i++) {
-                    let reply = res[1][i]
-                    let value = await fetchPost("/api/getValueByKey", { key: reply })
-                    newReplies.push(value)
-                    //console.log('in test useEffect ' + dm)
+        let replies: string[] = []
+        let res = await fetchPost("/api/reply/getMyRepliesKV", {cursor: '0', count: 2, myAddress: myAddress})
+        console.log('in test useEffect' + JSON.stringify(res))
+        if (res) {
+            setCursor(res.cursor)
+            for (let i = 0; i < res.values.length; i++) {
+                if (!replies.includes(res.values[i])) {
+                    replies.push(res.values[i])
                 }
             }
-            setReplies((prevItems) => [...prevItems, ...newReplies]);
         }
+        // Fetch the values for the keys and sort them by updated_at
+        const repliesWithValues = await Promise.all(replies.map(async (key) => {
+            const value = await fetchPost("/api/getValueByKey", { key: key });
+            return { key, value };
+        }));
+        repliesWithValues.sort((a, b) => new Date(b.value.updated_at).getTime() - new Date(a.value.updated_at).getTime());
+        const sortedReplies = repliesWithValues.map(c => c.value);
+        setReplies((prevItems) => [...prevItems, ...sortedReplies]);
+        let hasMoreValue = res.cursor !== '0'
+        setHasMore(hasMoreValue)
         setLoading(false)
     }
     getData()
@@ -118,15 +130,14 @@ useEffect(() => {
             role="list"
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white py-2"
         >
-            {replies.length > 0 ? replies.map(c => (
-                <div>
-                    <MyChatsReplyItem key={c.id} chat={c} myProfile={myProfile}/>
-                    {cursor !== '0' && <button className="text-sky text-base text-center font-normal font-default mt-2 underline" 
-                    onClick={fetchMoreDataKV}>Fetch More</button>}
-                </div>
-            )) 
-            :
-            <div className="w-screen grid grid-rows-3 justify-center items-center">
+            {replies && replies.length > 0 && replies.map(c => (
+                <MyChatsReplyItem key={c.id} chat={c} myProfile={myProfile}/>
+            ))}
+            {hasMore && <div className="flex justify-center items-center mt-2">
+                <button className="text-sky text-base text-center font-normal font-default mt-2 underline" 
+                onClick={fetchMoreDataKV}>Fetch More</button>
+            </div>}
+            {replies.length === 0 && <div className="w-screen grid grid-rows-3 justify-center items-center">
                 <div className="row-span-1">
                 </div>
                 <div className="row-span-2">

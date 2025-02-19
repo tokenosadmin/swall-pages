@@ -1,9 +1,6 @@
-import axios from "axios"
-import { CHANNEL_SUFFIX, CHAT_DM_ROUTE, CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_OUT_SWALL_DETAILS_ROUTE, DEFAULT_PICTURE, LICENSE_SUFFIX, 
-    MEMBER_SUFFIX, PROFILE_GET_BY_EVENT_ID_API_ROUTE, TOTAL_KV_API_ROUTE } from "const"
-import router from "next/router"
+import { CHAT_DM_ROUTE } from "const"
 import { useEffect, useState } from "react"
-import { truncate, truncateMiddle } from "utils/truncate"
+import { truncate } from "utils/truncate"
 import { LuChevronRight } from "react-icons/lu";
 import { getProfileKV } from "client"
 import moment from "moment"
