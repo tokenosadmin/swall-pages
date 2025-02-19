@@ -96,7 +96,9 @@ export default function WalletLicenseList({ myAddress, licenseSelected,
             >
                 <RadioGroup.Root value={licenseSelected} onValueChange={handleLicenseChange} className="grid grid-cols-2 gap-4">
                     {licenses && licenses.map(license => (
-                        <WalletLicenseItem key={license.id} myAddress={myAddress} license={license} />
+                        <div key={license.id} className="flex justify-center">
+                            <WalletLicenseItem key={license.id} myAddress={myAddress} license={license} />
+                        </div>
                         )
                     )}
                 </RadioGroup.Root>

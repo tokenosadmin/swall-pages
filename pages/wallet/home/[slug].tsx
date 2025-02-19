@@ -505,21 +505,20 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                         {activeIndex == 0 && (
                             <div className="flex flex-col h-auto px-2 overflow-auto">
                                 {tokens && tokens.map((t: any) => (
-                                    <div key={t.id} className="grid grid-cols-3 px-2 py-4 justify-between mt-2">
-                                        <div className="col-span-1 flex gap-x-2">
+                                    <div key={t.id} className="grid grid-cols-3 px-2 py-4 mt-2">
+                                        <div className="col-span-1 flex gap-x-2 items-center">
                                             <img src={t.icon_url} alt={t.name} className="w-9 h-9 rounded-full" />
                                             <div className="text-sm font-bold font-default text-purpple">{t.name}</div>
                                         </div>
-                                        <div className="col-span-1 flex flex-col items-end">
+                                        <div className="col-span-1 flex flex-col items-end justify-center">
                                             <div className="text-sm font-normal font-default text-purpple">SUI TEST Network</div>
                                         </div>
-                                        <div className="col-span-1 flex flex-col items-end">
+                                        <div className="col-span-1 flex flex-col items-end justify-center">
                                             <div className="text-sm font-bold font-defaul text-purpple">$ {convertWith2Decimals( Number(t.balance) * Number(t.priceMist), Number(t.decimals) * 2)}</div>
                                             <div className="text-sm font-normal font-defaul">{ convertWith4Decimals(t.balance, t.decimals) }</div>
                                             </div>
                                     </div>)
                                 )}
-                                {/* {JSON.stringify(tokens)} */}
                             </div>)
                         }
                         {activeIndex == 1 && (

@@ -32,15 +32,14 @@ export default function WalletLicenseItem({ myAddress, license,  }
                     id: channel.channel_pool_id,
                     options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
                 })
-                //console.log(channelPool.data?.content?.fields?.current_price_usd_mist)
                 setCurrentPrice(channelPool.data?.content?.fields?.current_price_usd_mist)
                 setToBeSoldPrice(channelPool.data?.content?.fields?.last_price_usd_mist)
+                console.log('channelPool.data?.content?.fields?.last_price_usd_mist ',  channelPool.data?.content?.fields?.last_price_usd_mist)
                 setBoughtPrice(license.license_price_usd_token_mist)
-                console.log('license ', license.payment_token_type)
-                let paymentTokenType = license.payment_token_type
+                //let paymentTokenType = license.payment_token_type
                 //console.log('paymentTokenType ', paymentTokenType)
                 let coinData = await fetchPost("/api/coin/getkv", {
-                    typeName: `0x${paymentTokenType}`
+                    typeName: license.payment_token_type
                 })
                 //console.log('coinData ', coinData)
                 if (coinData) {
