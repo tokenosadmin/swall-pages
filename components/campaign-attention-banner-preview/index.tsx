@@ -10,7 +10,6 @@ import {
 } from "~/components/ui/drawer"
 import ShortPrimaryButton from "../ui/short-primary-button";
 import ShortSecondaryButton from "../ui/short-secondary-button";
-import ImageResizeDrawer from "../image-resizer-drawer";
 import { ScrollArea } from "../ui/scroll-area";
 
 const CampaignAdBannerPreview = ({

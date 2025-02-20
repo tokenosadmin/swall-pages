@@ -44,8 +44,8 @@ const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChan
     );
 };
 
-export default function ReplyMessageInput ({post, channel, multisigAddress, owner, myProfile, user, nostr}
-    : {post: any, channel: any, multisigAddress: any, owner: string, myProfile: any, user: any, nostr: any}) {
+export default function ReplyMessageInput ({post, channel, multisigAddress, owner, myProfile, user}
+    : {post: any, channel: any, multisigAddress: any, owner: string, myProfile: any, user: any}) {
     const [message, setMessage] = useState('');
     const [isOpen, setIsOpen] = useState(false);
     const [originalImage, setOriginalImage] = useState<any>(null)
@@ -106,7 +106,7 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
         let event = await raven!.sendReply(channelTarget, content, [], post!.event_id)
         console.log('event id is ' + event.id)
         let replayBody = {
-            pubkey: nostr!.pub,
+            pubkey: myProfile.pubkey,
             multisig_address: multisigAddress,
             current_address: user.wallet,
             event_id: event.id,
@@ -117,8 +117,8 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
             created_at: new Date(),
             updated_at: new Date()
         }
-        let replyRes = await fetchPost(REPLY_MUTATE_API_ROUTE, replayBody)
-        console.log('reply res ' + JSON.stringify(replyRes))
+        //let replyRes = await fetchPost(REPLY_MUTATE_API_ROUTE, replayBody)
+       // console.log('reply res ' + JSON.stringify(replyRes))
         let replyKVBody = {
             myAddress: user.wallet,
             post_event_id: post.event_id,
@@ -161,7 +161,7 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
             let event = await raven!.sendReply(channel, content, [], post!.event_id)
             console.log('event id is ' + event.id)
             let replayBody = {
-                pubkey: nostr!.pub,
+                pubkey: myProfile.pubkey,
                 multisig_address: multisigAddress,
                 current_address: user.wallet,
                 event_id: event.id,
@@ -172,8 +172,8 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
                 created_at: new Date(),
                 updated_at: new Date()
             }
-            let replyRes = await fetchPost(REPLY_MUTATE_API_ROUTE, replayBody)
-            console.log('reply res ' + JSON.stringify(replyRes))
+           // let replyRes = await fetchPost(REPLY_MUTATE_API_ROUTE, replayBody)
+           // console.log('reply res ' + JSON.stringify(replyRes))
             let replyKVBody = {
                 myAddress: user.wallet,
                 post_event_id: post.event_id,

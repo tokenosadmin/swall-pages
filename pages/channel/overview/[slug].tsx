@@ -1,7 +1,5 @@
-import { getNostrKV } from "client/nostr";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
-// import Carousel from 'react-multi-carousel';
 import "react-multi-carousel/lib/styles.css";
 import { ArrowLeftIcon, MagnifyingGlassIcon, PlusCircleIcon, BookmarkIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import ChannelCarouselGrid from 'components/channel-carousel-grid';
@@ -13,8 +11,7 @@ import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
 import { fetchPost } from "client";
 import ChannelOverviewMemberList from "components/channel-overview-member-list";
 import ChannelOverviewLicenseList from "components/channel-overview-license-list";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_EXPLORE_ROUTE, CHANNEL_GET_ALL_API_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE, CHANNEL_MYCHANNELS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE } from "const";
-import Link from "next/link";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_API_ROUTE, CHANNEL_GET_ALL_API_ROUTE, CHANNEL_MYCHANNELS_API_ROUTE } from "const";
 import Loading from "components/loading";
 import ExploreChannelsList from "components/explore-channels-list";
 import axios from "axios";

@@ -33,7 +33,7 @@ export default withZkLoginSessionRequired(
         {session: any, toAddress: string, toProfile: any }) => {
         const {user} = session
         const [fromAddress, setFromAddress] = useState<string>('')
-        const [nostr, setNostr] = useState<any>(null)
+        //const [nostr, setNostr] = useState<any>(null)
         const [fromProfile, setFromProfile] = useState<any>(null)
         const [loading, setLoading] = useState<boolean>(true)
 
@@ -44,10 +44,10 @@ export default withZkLoginSessionRequired(
                     if (fromAddress) {
                         setFromAddress(fromAddress)
                     }
-                    let nostr = await getNostrKV(fromAddress)
-                    if (nostr) {
-                        setNostr(nostr)
-                    }
+                    // let nostr = await getNostrKV(fromAddress)
+                    // if (nostr) {
+                    //     setNostr(nostr)
+                    // }
                     let fromProfile = await getProfileKV(fromAddress)
                     if (fromProfile) {
                         setFromProfile(fromProfile)
@@ -83,10 +83,10 @@ export default withZkLoginSessionRequired(
                     <div className="w-8 h-8 text-violet-950 flex items-center justify-center"><LuChevronRight/></div>  
                 </div>
                 {/* {JSON.stringify(toProfile)} */}
-                <ChatMessagesList toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} nostr={nostr} fromProfile={fromProfile}/>
+                <ChatMessagesList toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} fromProfile={fromProfile}/>
 
                 <div className="w-screen fixed bottom-2 px-2 bg-white">
-                    <MessageInput toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} nostr={nostr} 
+                    <MessageInput toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} 
                     fromProfile={fromProfile} currentAddress={user.wallet}/>
                 </div>
             </div>

@@ -22,8 +22,8 @@ import {
 import moment from "moment";
 
 
-export default function DMMessageInput ({toAddress, fromAddress, toProfile, nostr, fromProfile, currentAddress}
-    : {toAddress: string, fromAddress: string, toProfile: any, nostr: any, fromProfile: any, currentAddress: string}) {
+export default function DMMessageInput ({toAddress, fromAddress, toProfile,  fromProfile, currentAddress}
+    : {toAddress: string, fromAddress: string, toProfile: any, fromProfile: any, currentAddress: string}) {
     const [message, setMessage] = useState('');
     const [isOpen, setIsOpen] = useState(false);
     const [image, setImage] = useState<any>([]);
@@ -82,7 +82,7 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
         let dm = {
             id: '',
             from_pubkey: fromProfile.pubkey,
-            to_pubkey     :    toProfile.pubkey,
+            to_pubkey: toProfile.pubkey,
             from_current_address: currentAddress,
             from_multisig_address: fromAddress,
             to_multisig_address: toAddress,
@@ -131,15 +131,15 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile, nost
                 created_at : new Date(),
                 updated_at: new Date()
             }
-            let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
-            console.log('dm res ' + JSON.stringify(dmRes))
+           // let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
+           // console.log('dm res ' + JSON.stringify(dmRes))
             let dmKV = {
                 myAddress: fromAddress,
                 toAddress: toAddress,
                 dm: dm
             }
             let dmKVRes = await fetchPost(`${DM_KV_MUTATE_API_ROUTE}`, dmKV)
-            console.log('dmKV res ' + JSON.stringify(dmKVRes))
+        console.log('dmKV res ' + JSON.stringify(dmKVRes))
 
            
         } catch (err) {

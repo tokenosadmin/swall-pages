@@ -1,21 +1,15 @@
 import { ravenAtom } from "atoms";
-import axios from "axios"
 import { fetchPost, getProfileKV } from "client";
-import { getNostrKV } from "client/nostr";
 import Loading from "components/loading";
 import { CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, 
     CONTACT_UNFOLLOW_API_ROUTE, FOLLOW_STATUS } from "const"
 import { useAtom } from "jotai";
-import router from "next/router"
 import { useEffect, useState } from "react"
 import { BsPersonX } from "react-icons/bs";
 import { BsPersonPlus } from "react-icons/bs";
 import { truncate } from "utils/truncate"
 import ContactAcceptDrawer from "../contact-accept-drawer";
-import ContactRejectDrawer from "../contact-reject-drawer";
 import ContactRemoveDrawer from "../contact-remove-drawer";
-
-
 
 
 export default function MyContactGridRejected ( { rejectedContact, myAddress, myProfile, user }
@@ -23,8 +17,6 @@ export default function MyContactGridRejected ( { rejectedContact, myAddress, my
 
     const [followingProfile, setFollowingProfile] = useState<any>(null)
     const [loading, setLoading] = useState<boolean>(false)
-    const [nostr, setNostr] = useState<any>(null)
-    const [following, setFollowing] = useState<boolean>(false)
     const [raven] = useAtom(ravenAtom)
     const [acceptOpen, setAcceptOpen] = useState<boolean>(false)
     const [removeOpen, setRemoveOpen] = useState<boolean>(false)
@@ -37,11 +29,11 @@ export default function MyContactGridRejected ( { rejectedContact, myAddress, my
             if (profileRes) {
                 setFollowingProfile(profileRes)
             }
-            let nostr = await getNostrKV(myAddress)
+            //let nostr = await getNostrKV(myAddress)
             //console.log('nostr', nostr)
-            if (nostr) {
-                setNostr(nostr)
-            }
+           // if (nostr) {
+           //     setNostr(nostr)
+           // }
             // let myProfile = await getProfileKV(multisigAddress, nostr.pub)
             // if (myProfile) {
             //     setFollowerProfile(myProfile)
@@ -52,7 +44,7 @@ export default function MyContactGridRejected ( { rejectedContact, myAddress, my
     }, [])
 
     const handleAccept = async () => {
-        console.log('in handle unfollow click')
+       // console.log('in handle unfollow click')
         // get follower list
         let followers_list = await fetchPost(`${CONTACT_GET_FOLLOWERS_LIST_API_ROUTE}`, {
             multisigAddress: rejectedContact.following_multisig_address
@@ -82,12 +74,12 @@ export default function MyContactGridRejected ( { rejectedContact, myAddress, my
             updated_at: new Date()  
         }
         let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
-        console.log(contactRes)
+        //console.log(contactRes)
         window.location.reload()
     }
 
     const handleRemove = async () => {
-        console.log('in handle remove click')
+        //console.log('in handle remove click')
         let contact = {
             following_multisig_address: rejectedContact.following_multisig_address,
             following_pubkey: rejectedContact.following_pubkey,
@@ -99,7 +91,7 @@ export default function MyContactGridRejected ( { rejectedContact, myAddress, my
             updated_at: new Date()  
         }
         let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
-        console.log(contactRes)
+        //console.log(contactRes)
         window.location.reload()
     }
 

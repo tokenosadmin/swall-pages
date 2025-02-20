@@ -78,7 +78,7 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
         }
         let content = JSON.stringify({message: message})
         let event = await raven!.sendCommunityMessage(targetChannel, content)
-        console.log('event id is ' + event.id)
+        //console.log('event id is ' + event.id)
         let chatMessage = {
             pubkey: myProfile.pubkey,
             event_id : event.id,
@@ -89,8 +89,8 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
             created_at : new Date(),
             updated_at: new Date()
         }
-        let chatMessageRes = await fetchPost(`${CHAT_CHANNEL_MUTATE_API_ROUTE}`, chatMessage)
-        console.log('chatMessage res ' + JSON.stringify(chatMessageRes))
+       // let chatMessageRes = await fetchPost(`${CHAT_CHANNEL_MUTATE_API_ROUTE}`, chatMessage)
+       // console.log('chatMessage res ' + JSON.stringify(chatMessageRes))
         let chatMessageKV = {
             myAddress: myProfile.multisig_address,
             channel_event_id: channel.event_id,
@@ -138,7 +138,7 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
                 created_at : new Date(),
                 updated_at: new Date()
             }
-            let chatMessageRes = await fetchPost(`${CHAT_CHANNEL_MUTATE_API_ROUTE}`, chatMessage)
+            //let chatMessageRes = await fetchPost(`${CHAT_CHANNEL_MUTATE_API_ROUTE}`, chatMessage)
             let chatMessageKV = {
                 myAddress: myProfile.multisig_address,
                 channel_event_id: channel.event_id,
@@ -147,7 +147,7 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
             let chatMessageKVRes = await fetchPost(`${CHAT_CHANNEL_KV_MUTATE_API_ROUTE}`, chatMessageKV)
             console.log('chatMessageKV res ' + JSON.stringify(chatMessageKVRes))
             setCaption('')
-            console.log('chatMessage res ' + JSON.stringify(chatMessageRes))
+            //console.log('chatMessage res ' + JSON.stringify(chatMessageRes))
             
         } catch (err) {
             console.error(err)

@@ -6,7 +6,6 @@ import { useRouter } from "next/router";
 import ReplyMessagesList from "components/reply-message-list";
 import ReplyMessageInput from "components/reply-message-input";
 import { GetServerSideProps } from "next";
-import { getNostrKV } from "client/nostr";
 import { getPostByEventId, getProfileKV } from "client";
 import { getChannelKV } from "client";
 import { useEffect } from "react";
@@ -36,12 +35,10 @@ export default withZkLoginSessionRequired(
     ({session, owner, channel, post, profile} 
     : {session: any, owner: string, channel: any, post: any, profile: any}) => {
         const router = useRouter()
-        //console.log('in post details ' + JSON.stringify(profile))
         const {user} = session
         const [image, setImage] = useState(null);
         const [caption, setCaption] = useState('');
         const [myProfile, setMyProfile] = useState(null);
-        const [nostr, setNostr] = useState(null);
         const [loading, setLoading] = useState(true);
         const [multisigAddress, setMultisigAddress] = useState(null);
 
@@ -59,10 +56,10 @@ export default withZkLoginSessionRequired(
                     if (multisigAddress) {
                         setMultisigAddress(multisigAddress)
                     }
-                    let nostr = await getNostrKV(multisigAddress)
-                    if (nostr) {
-                        setNostr(nostr)
-                    }
+                    // let nostr = await getNostrKV(multisigAddress)
+                    // if (nostr) {
+                    //     setNostr(nostr)
+                    // }
                     let myProfile = await getProfileKV(multisigAddress)
                     if (myProfile) {
                         setMyProfile(myProfile)
@@ -144,7 +141,7 @@ export default withZkLoginSessionRequired(
                     <ReplyMessagesList post={post} myProfile={myProfile}/>
                 </div>
                 <div className="w-screen fixed bottom-0 px-2 bg-white">
-                    <ReplyMessageInput post={post} channel={channel} multisigAddress={multisigAddress} owner={owner} myProfile={myProfile} user={user} nostr={nostr}/>
+                    <ReplyMessageInput post={post} channel={channel} multisigAddress={multisigAddress} owner={owner} myProfile={myProfile} user={user}/>
                 </div>
             </div>
         )

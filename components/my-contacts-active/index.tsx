@@ -9,6 +9,7 @@ import MyContactGrid from "components/my-contact-grid";
 import { CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_MYCONTACTS_API_ROUTE, FOLLOW_STATUS } from "const";
 import Loading from "components/loading";
 import IconButton from "../ui/icon-button";
+import MyContactGridActive from "../my-contact-grid-active";
 
 const MyContactsActive = ( { myAddress, myProfile, user }: { myAddress: string, myProfile: any, user: any } ) => {
   const [contacts, setContacts] = useState<any[]>([]);
@@ -74,7 +75,7 @@ const MyContactsActive = ( { myAddress, myProfile, user }: { myAddress: string, 
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white shadow-sm rounded-xl"
         >
             {contacts.length > 0 ? contacts.map(c => (
-                <MyContactGrid key={c.id} followingContact={c} myAddress={myAddress} myProfile={myProfile} user={user}/>
+                <MyContactGridActive key={c.id} followingContact={c} myAddress={myAddress} myProfile={myProfile} user={user}/>
             )) 
             :
             <div className="w-screen grid grid-rows-3 justify-center items-center">

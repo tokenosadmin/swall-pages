@@ -21,9 +21,7 @@ export default function MyContactGrid( { followingContact, myAddress, myProfile,
 
     const [followingProfile, setFollowingProfile] = useState<any>(null)
     const [loading, setLoading] = useState<boolean>(false)
-    const [nostr, setNostr] = useState<any>(null)
     const [following, setFollowing] = useState<boolean>(false)
-   // const [followerProfile, setFollowerProfile] = useState<any>(null)
     const [raven] = useAtom(ravenAtom)
 
     useEffect(() => {
@@ -34,11 +32,11 @@ export default function MyContactGrid( { followingContact, myAddress, myProfile,
             if (profileRes) {
                 setFollowingProfile(profileRes)
             }
-            let nostr = await getNostrKV(myAddress)
+           // let nostr = await getNostrKV(myAddress)
             //console.log('nostr', nostr)
-            if (nostr) {
-                setNostr(nostr)
-            }
+            // if (nostr) {
+            //     setNostr(nostr)
+            // }
             // let myProfile = await getProfileKV(multisigAddress, nostr.pub)
             // if (myProfile) {
             //     setFollowerProfile(myProfile)
@@ -71,7 +69,7 @@ export default function MyContactGrid( { followingContact, myAddress, myProfile,
         let contact = {
             following_multisig_address: followingContact.following_multisig_address,
             following_pubkey: followingContact.following_pubkey,
-            follower_pubkey: nostr.pub,
+            follower_pubkey: myProfile.pubkey,
             follower_multisig_address: myAddress,
             follower_current_address: user.wallet,
             event_id: event?.id,

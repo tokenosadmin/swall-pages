@@ -7,8 +7,8 @@ import useLiveDirectMessages from "hooks/use-live-direct-messages";
 import { useEffect, useState } from "react";
 
 
-const DMMessagesList = ( {toAddress, fromAddress, toProfile, nostr, fromProfile} 
-    : {toAddress: string, fromAddress: string, toProfile: any, nostr: any, fromProfile: any} ) => {
+const DMMessagesList = ( {toAddress, fromAddress, toProfile, fromProfile} 
+    : {toAddress: string, fromAddress: string, toProfile: any, fromProfile: any} ) => {
 
    // const [directMessages] = useAtom(directMessagesAtom);
    const directMessages = useLiveDirectMessages(toProfile?.pubkey)
