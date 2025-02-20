@@ -48,17 +48,20 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
             console.log('in handle refer click')
             setCreateRefer(true)
             try {
-                let originalLink = `${API_HOST}${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${myAddress}/$${myAddress}`
-                let sharedLink = ''
+                let originalLink = `${API_HOST}${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${myAddress}/${myAddress}`
+                //let sharedLink = ''
                 let keyExists = await checkShareKeyExistsKV(myAddress, campaign.event_id)
-                let shareID = ''
+                //let shareID = ''
                 if (keyExists && keyExists.length > 0) {
                     let key = keyExists[0]
                     console.log('key', key)
                     if (key) {
                         let code = key.split(':')[2]
-                        sharedLink = `${SHARE_HOST}/${code}`
+                        let sharedLink = `${SHARE_HOST}/${code}`
+                        let shareID = code 
                         let result = await createShareKV(myAddress, campaign.event_id, shareID, originalLink)
+                        setLink(sharedLink)
+                        setCreateRefer(false)
                         console.log('result', result)
                     }
 
@@ -67,8 +70,8 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
                         '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
                         6
                     )
-                    shareID = nanoid()
-                    sharedLink = `${SHARE_HOST}/${shareID}`
+                    let shareID = nanoid()
+                    let sharedLink = `${SHARE_HOST}/${shareID}`
 
                     let referResult = await createCampaignRefer({
                         multisigAddress: myAddress,
@@ -107,9 +110,9 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
                     
                     let result = await createShareKV(myAddress, campaign.event_id, shareID, originalLink)
                     console.log('result', result)
+                    setLink(sharedLink)
+                    setCreateRefer(false)
                 }
-                setLink(sharedLink)
-                setCreateRefer(false)
 
             } catch (error) {
                 setErrorMessage(error)
@@ -147,7 +150,7 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
         };
 
     return (
-        <div className="bg-yellow h-screen w-full">
+        <div className="bg-yellow h-full w-full">
             <img src='/images/swall.png' className="px-2 py-4 w-1/3"/>
             <div className="flex flex-col items-center justify-center w-full mt-10">
                 <div>

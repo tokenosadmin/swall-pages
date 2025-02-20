@@ -184,8 +184,8 @@ export default withZkLoginSessionRequired(
                 window.location.reload()
             } catch (err) {
                 console.error(err)
-                setCreatingPost(false)
-                //alert(err)
+                //setCreatingPost(false)
+                alert(err)
             }
         }
 
