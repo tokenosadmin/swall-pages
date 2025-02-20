@@ -92,7 +92,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
              )
              let shareID = nanoid()
              let sharedLink = `${SHARE_HOST}/${shareID}`
-             let originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}`
+             let originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}/${myAddress}`
              let result = await createShareKV(myAddress, existingProfile.pubkey, shareID, originalLink)
              console.log('result', result)
              setLink(sharedLink)
