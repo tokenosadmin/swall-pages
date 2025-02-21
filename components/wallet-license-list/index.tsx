@@ -67,14 +67,14 @@ export default function WalletLicenseList({ myAddress, licenseSelected,
     const handleLicenseChange = async (value: any) => {
        // console.log('license select ' + JSON.stringify(value))
         let paymentTokenType = value.payment_token_type
-        onCoinTypeChange(`0x${value.payment_token_type}`)
+        onCoinTypeChange(`${value.payment_token_type}`)
         let coinData = await fetchPost("/api/coin/getkv", {
-            typeName: `0x${paymentTokenType}`
+            typeName: `${paymentTokenType}`
         })
         //console.log('coinData ', coinData)
         if (coinData) {
             //console.log('coinData ', coinData.decimals)
-            onCoinTypeChange(`0x${paymentTokenType}`)
+            onCoinTypeChange(`${paymentTokenType}`)
             onDecimalsChange(coinData.decimals)
             onCoinNameChange(coinData.name)
         }

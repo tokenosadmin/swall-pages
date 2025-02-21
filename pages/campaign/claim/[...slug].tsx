@@ -175,7 +175,7 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
             let claimKVBody = {
                 myAddress: myAddress,
                 campaign_event_id: campaign.event_id,
-                referral_address: claimResult.claim.referral_address,
+                referee_address: claimResult.claim.referee_address,
                 claim: claimRes
             }
             let claimKVRes = await fetchPost(`${CAMPAIGN_CLAIM_MUTATEKV_API_ROUTE}`, claimKVBody)

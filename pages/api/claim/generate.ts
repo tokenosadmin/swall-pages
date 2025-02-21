@@ -1,6 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import path from 'path';
 import fs from 'fs';
+import { exec } from 'child_process';
+import { promisify } from 'util';
+
+const execAsync = promisify(exec);
 
 
 export default async function handler(
@@ -46,7 +50,11 @@ export default async function handler(
             const originalPath = path.join(process.cwd(), 'bin', binaryName);
             fs.copyFileSync(originalPath, tmpBinaryPath);
             fs.chmodSync(tmpBinaryPath, '755');
-          }
+        }
+
+        // const command = `${tmpBinaryPath} prove --input ${input} --secret-key ${process.env.SECRET_KEY}`;
+    
+        // const { stdout } = await execAsync(command);
 
         const command = `${tmpBinaryPath} prove --input ${inputHex} --secret-key ${secretKey}`;
         let proof = ''

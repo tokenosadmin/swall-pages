@@ -221,17 +221,6 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                 })
                 let sellProtocolFee = channelPool.data?.content?.fields?.param.fields.sell_protocol_fee
                 setSellProtocolFee(sellProtocolFee)
-
-                // let coinType = licenseToBeSold.payment_token_type
-                // setCoinType(`0x${coinType}`)
-                // let coinData = await fetchPost("/api/coin/getkv", {
-                //     typeName: `0x${coinType}`
-                // })
-                // console.log('coinData', coinData)
-                // if (coinData) {
-                //     setDecimals(coinData.decimals)
-                //     setCoinName(coinData.name)
-                // }
             }
             getData()
         }

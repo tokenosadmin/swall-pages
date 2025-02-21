@@ -178,8 +178,6 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                             <div className="text-zinc-500 text-sm font-normal font-default">Network Fee ≈ $ {toBeSoldPriceUSDMist && convertWith4Decimals(toBeSoldPriceUSDMist * (sellProtocolFee / 100), decimals)} </div>
                             <div className="text-violet-950 text-sm font-normal font-default">{paymentTokenMist && convertWith4Decimals(paymentTokenMist * sellProtocolFee / 100, decimals)} {coinName}</div>
                         </div>
-                        <div>protocol fee {sellProtocolFee}</div>
-                        <div>subject fee {sellSubjectFee}</div>
                         <div className="flex justify-between mt-2 pb-2">
                             <div className="text-zinc-500 text-sm font-bold font-default">Net Amount (USD) ≈ $ {toBeSoldPriceUSDMist && convertWith4Decimals(toBeSoldPriceUSDMist * ((100 - sellProtocolFee - sellSubjectFee) / 100), decimals)} </div>
                             <div className="text-violet-950 text-sm font-normal font-default">{paymentTokenMist && convertWith4Decimals(paymentTokenMist * ((100 - sellProtocolFee - sellSubjectFee) / 100), decimals)} {coinName}</div>
