@@ -18,11 +18,9 @@ import { GetServerSideProps } from "next";
 import { getMultisigKV } from "client/multisig";
 import * as Separator from "@radix-ui/react-separator";
 import { CheckCircleIcon, EllipsisHorizontalCircleIcon, MinusCircleIcon, PlusCircleIcon, XCircleIcon } from "@heroicons/react/24/outline";
-import { fetchPost, getEmail1KV, getEmail2KV, getAddressMainKV, getExistingEmail1KV, getExistingMainKV, getExistingEmail2KV } from "client";
-import { Drawer } from "vaul";
+import { fetchPost, getEmail1KV, getEmail2KV, getAddressMainKV } from "client";
 import DeleteEmail1Drawer from "components/delete-email1-drawer";
 import Loading from "components/loading";
-import { LoadingDots } from "components/icons";
 import LongPrimaryButtonDisable from "~/components/ui/long-primary-button-disable";
 import LongPrimaryButton from "~/components/ui/long-primary-button";
 import LongPrimaryButtonLoading from "~/components/ui/long-primary-button-loading";
@@ -31,7 +29,6 @@ import DeleteEmail2Drawer from "~/components/delete-email2-drawer";
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
-    let wallet = slug
     let addressMultisigExists = null
     const multisigResponse = await getMultisigKV(slug)
     if (multisigResponse) {
@@ -52,6 +49,10 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     if (email2CheckResponse) {
         addressEmail2Exists = email2CheckResponse
     }
+    // console.log('addressEmail1Exists', addressEmail1Exists)
+    // console.log('addressEmail2Exists', addressEmail2Exists)
+    // console.log('addressMainExists', addressMainExists)
+    // console.log('addressMultisigExists', addressMultisigExists)
     // let existingMain = null
     // const mainRes = await getExistingMainKV(slug)
     // if (mainRes) {
@@ -92,31 +93,35 @@ export default withZkLoginSessionRequired( (
     const [email2Error, setEmail2Error] = useState<any>(null);
     const [isCreating, setIsCreating] = useState<boolean>(false);
     const email1new: boolean = router.query[NEW_EMAIL1_IDENTIFIER] ? true : false
+    //console.log('email1new', email1new)
     const email2new: boolean = router.query[NEW_EMAIL2_IDENTIFIER] ? true : false
+    //console.log('email2new', email2new)
     const mainChange: boolean = router.query[MAIN_CHANGE_IDENTIFIER] ? true : false
+    //console.log('mainChange', mainChange)
     const mainnew: boolean = router.query[AUTH_IDENTIFIER] ? true : false
+    //console.log('mainnew', mainnew)
     const redirect = router.query.redirectTo
     const asPath = router.asPath
 
     useEffect(() => {
         const addMain = async () => {
             if (user.wallet) {
-                console.log('in addMain ' +JSON.stringify(addressMainExists))
                 let redirectURL = ''
                 if (redirect && redirect.length > 0 && redirect !== asPath) {
                     redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}?redirectTo=${redirect}`
                 } else {
                     redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
                 }
-                //console.log('addressMainExists', addressMainExists)
-                if (addressMainExists) {
-                    setMain(addressMainExists)
-                    router.replace(redirectURL, undefined, { shallow: true })
-                    return
-                }
-                console.log('mainnew', mainnew)
-                //console.log('existingMain', JSON.stringify(existingMain))
+                
                 if (mainnew) {
+                    if (addressMainExists) {
+                        window.sessionStorage.removeItem(MAIN_SUFFIX)   
+                        let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {myAddress: user.wallet})
+                        console.log('removeResult', removeResult)
+                        // setMain(addressMainExists)
+                        // router.replace(redirectURL, undefined, { shallow: true })
+                        // return
+                    }
                     if (addressMultisigExists) {
                         setUsed(addressMultisigExists);
                         // remove URL newIdentifier param
@@ -129,8 +134,8 @@ export default withZkLoginSessionRequired( (
                         router.push(redirectURL, undefined, { shallow: true })
                         return
                     }
-                    window.sessionStorage.removeItem(MAIN_SUFFIX)
-                    let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
+                    //window.sessionStorage.removeItem(MAIN_SUFFIX)
+                    //let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {myAddress: user.wallet})
                     //console.log('removeResult', removeResult)
                     const newrecord = {
                         provider: user.oidProvider,
@@ -174,7 +179,17 @@ export default withZkLoginSessionRequired( (
                 } else {
                     redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
                 }
-                if (mainChange && !addressMainExists) {
+                //window.sessionStorage.removeItem(MAIN_SUFFIX)
+                //let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {myAddress: user.wallet})
+                if (mainChange) {
+                    //if (addressMainExists) {
+                    //    window.sessionStorage.removeItem(MAIN_SUFFIX)
+                    //    let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {myAddress: user.wallet})
+                    //    console.log('removeResult', removeResult)
+                        // setMain(addressMainExists)
+                        // router.replace(redirectURL, undefined, { shallow: true })
+                        // return
+                   // }
                     if (addressMultisigExists) {
                         setUsed(addressMultisigExists);
                         //console.log('multisigCheck', JSON.stringify(existingMultisig))
@@ -187,8 +202,8 @@ export default withZkLoginSessionRequired( (
                         router.push(redirectURL, undefined, { shallow: true })
                         return
                     }
-                    window.sessionStorage.removeItem(MAIN_SUFFIX)
-                    let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
+                    //window.sessionStorage.removeItem(MAIN_SUFFIX)
+                    //let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {myAddress: user.wallet})
                     //console.log('removeResult', removeResult)
                     const newrecord = {
                         provider: user.oidProvider,
@@ -233,12 +248,18 @@ export default withZkLoginSessionRequired( (
                 } else {
                     redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
                 }
-                if (addressEmail1Exists) {
-                    setEmail1(addressEmail1Exists)
-                    router.replace(redirectURL, undefined, { shallow: true })
-                    return
-                }
+
+                //console.log('email1new', email1new)
                 if (email1new) {
+                    if (addressEmail1Exists) {
+                        // setEmail1(addressEmail1Exists)
+                        // window.sessionStorage.setItem(EMAIL1_SUFFIX, JSON.stringify(newrecord))
+                        // router.replace(redirectURL, undefined, { shallow: true })
+                        // return
+                        window.sessionStorage.removeItem(EMAIL1_SUFFIX)
+                        let removeResult = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {myAddress: user.wallet})
+                        console.log('removeResult', removeResult)
+                    }
                     if (addressMultisigExists) {
                         setUsed(addressMultisigExists);
                         // remove URL newIdentifier param
@@ -253,7 +274,7 @@ export default withZkLoginSessionRequired( (
                         //console.log('mainCheck', mainCheck)
                         router.replace(redirectURL, undefined, { shallow: true })
                         return
-                    }
+                    } 
                     const newrecord = {
                         provider: user.oidProvider,
                         identifier: user.identifier,
@@ -269,17 +290,17 @@ export default withZkLoginSessionRequired( (
                         key: `${user.wallet}:${EMAIL1_SUFFIX}`,
                     };
                     let createResult = await fetchPost(RECOVERY_EMAIL1_CREATE_KV_API_ROUTE, {current_address: user.wallet, newrecord: newrecord})
-                    // console.log('createResult', createResult)
+                    //console.log('createResult in addEmail1', createResult)
                     window.sessionStorage.setItem(EMAIL1_SUFFIX, JSON.stringify(newrecord))
                     //router.push(redirectURL, undefined, { shallow: true })
                 }
-                    const retrieveResult = window.sessionStorage.getItem(EMAIL1_SUFFIX)
-                //console.log('retrieveResult', retrieveResult)
-                    if (retrieveResult) {
+                const retrieveResult = window.sessionStorage.getItem(EMAIL1_SUFFIX)
+                //console.log('retrieveResult in addEmail1', retrieveResult)
+                if (retrieveResult) {
                     let email1 = JSON.parse(retrieveResult)
                     setEmail1(email1)
-                    }
-                    router.replace(redirectURL, undefined, { shallow: true })
+                }
+                router.replace(redirectURL, undefined, { shallow: true })
             }
         }
         addEmail1()
@@ -294,12 +315,17 @@ export default withZkLoginSessionRequired( (
                 } else {
                     redirectURL = window.location.origin + `${RECOVERY_CREATE_ROUTE}/${user.wallet}`
                 }
-                if (addressEmail2Exists) {
-                    setEmail2(addressEmail2Exists)
-                    router.replace(redirectURL, undefined, { shallow: true })
-                    return
-                }
+               // console.log('email2new', email2new)
                 if (email2new) {
+                    if (addressEmail2Exists) {
+                        // setEmail2(addressEmail2Exists)
+                        // window.sessionStorage.setItem(EMAIL2_SUFFIX, JSON.stringify(newrecord))
+                        // router.replace(redirectURL, undefined, { shallow: true })
+                        // return
+                        window.sessionStorage.removeItem(EMAIL2_SUFFIX)
+                        let removeResult = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {myAddress: user.wallet})
+                        console.log('removeResult', removeResult)
+                    }
                     if (addressMultisigExists) {
                         setUsed(addressMultisigExists);
                         // remove URL newIdentifier param
@@ -453,9 +479,9 @@ export default withZkLoginSessionRequired( (
             addresses.push(email2record.address)
            let multisigKVResult = await createMultisigKV(addresses, msAddress)
            //console.log('multisigKVResult', JSON.stringify(multisigKVResult))
-           const removedmain = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {})
-           const removedemail1 = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {})
-           const removedemail2 = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {})
+           const removedmain = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {myAddress: mainrecord.address})
+           const removedemail1 = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {myAddress: email1record.address})
+           const removedemail2 = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {myAddress: email2record.address})
            await fetchPost(RECOVERY_PRE_PROFILE_CREATE_KV_API_ROUTE, {current_address: msAddress, newrecord: mainrecord})
             // console.log('removedmain', JSON.stringify(removedmain))
             // console.log('removedemail1', JSON.stringify(removedemail1))
@@ -511,28 +537,6 @@ export default withZkLoginSessionRequired( (
         } catch (error) {
         console.error('Error creating recovery:', error);
         }
-    }
-
-    // const handleDeleteEmail1 = async () => {
-    //     const storedEmail1: any = window.sessionStorage.getItem('email1');
-    //     if (storedEmail1) {
-    //         window.sessionStorage.removeItem('email1');
-    //         let result = await fetchPost(RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE, {})
-    //         console.log('result', JSON.stringify(result))
-    //         setEmail1(null)
-    //     }
-    //     setEmail1Delete(false)
-    // }
-
-    const handleDeleteEmail2 = async () => {
-        const storedEmail2: any = window.sessionStorage.getItem('email2');
-        if (storedEmail2) {
-            window.sessionStorage.removeItem('email2');
-            let result = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {})
-            console.log('result', JSON.stringify(result))
-            setEmail2(null)
-        }
-        setEmail2Delete(false)
     }
 
     const handleMainChange = () => {
@@ -600,7 +604,7 @@ export default withZkLoginSessionRequired( (
                             <MinusCircleIcon className="w-6 h-6 text-white"/>
                         </IconButton>
                     </div>
-                    <DeleteEmail1Drawer email1DeleteOpen={email1Delete} 
+                    <DeleteEmail1Drawer email1DeleteOpen={email1Delete} myAddress={user.wallet}
                     onEmail1DeleteOpenChange={setEmail1Delete} onEmail1Change={setEmail1}/>
                 </>
                 : 
@@ -627,7 +631,7 @@ export default withZkLoginSessionRequired( (
                             </IconButton>
                         </div>
                     </div>
-                    <DeleteEmail2Drawer email2DeleteOpen={email2Delete} 
+                    <DeleteEmail2Drawer email2DeleteOpen={email2Delete} myAddress={user.wallet}
                     onEmail2DeleteOpenChange={setEmail2Delete} onEmail2Change={setEmail2}/>
                 </>
                 : 

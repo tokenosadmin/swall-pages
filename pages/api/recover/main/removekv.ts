@@ -9,15 +9,19 @@ export default async function handler(
   response: NextApiResponse,
 ) {
 
-    let keys = await kvclient.keys(`*:${MAIN_SUFFIX}`)
-    console.log('keys', JSON.stringify(keys))
-    let deleted = []
-    for (let key of keys) {
-        let res = await kvclient.getdel(key)
-        console.log('deleted', JSON.stringify(deleted))
-        deleted.push(res)
-    }
+    // let keys = await kvclient.keys(`*:${MAIN_SUFFIX}`)
+    // console.log('keys', JSON.stringify(keys))
+    // let deleted = []
+    // for (let key of keys) {
+    //     let res = await kvclient.getdel(key)
+    //     console.log('deleted', JSON.stringify(deleted))
+    //     deleted.push(res)
+    // }
+    console.log('request.body.myAddress', request.body.myAddress)
+
+    let result = await kvclient.getdel(`${request.body.myAddress}:${MAIN_SUFFIX}`)
+    //console.log('result', JSON.stringify(result))
 
 
-  return response.status(200).json({ deleted });
+  return response.status(200).json(result);
 }

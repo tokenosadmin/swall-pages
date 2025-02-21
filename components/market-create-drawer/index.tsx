@@ -1,7 +1,7 @@
 import { MinusCircleIcon } from "@heroicons/react/24/outline";
 import axios from "axios";
 import { fetchPost } from "client";
-import { CAMPAIGN_CREATE_ROUTE, RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE } from "const";
+import { CAMPAIGN_CREATE_ROUTE } from "const";
 import { useRouter } from "next/router";
 import { Drawer } from "vaul";
 

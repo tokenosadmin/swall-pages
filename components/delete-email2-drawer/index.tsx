@@ -6,14 +6,15 @@ import ShortPrimaryButton from "../ui/short-primary-button";
 import ShortSecondaryButton from "../ui/short-secondary-button";
 
 
-const DeleteEmail2Drawer = ({email2DeleteOpen, onEmail2DeleteOpenChange, onEmail2Change}: 
-    {email2DeleteOpen: boolean, onEmail2DeleteOpenChange: (open: boolean) => void, onEmail2Change: (email2: any) => void}) => {
+const DeleteEmail2Drawer = ({email2DeleteOpen, onEmail2DeleteOpenChange, onEmail2Change, myAddress}: 
+    {email2DeleteOpen: boolean, onEmail2DeleteOpenChange: (open: boolean) => void, 
+        onEmail2Change: (email2: any) => void, myAddress: string}) => {
 
     const handleDeleteEmail2 = async () => {
         const storedEmail2: any = window.sessionStorage.getItem('email2');
         if (storedEmail2) {
             window.sessionStorage.removeItem('email2');
-            let result = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {})
+            let result = await fetchPost(RECOVERY_EMAIL2_REMOVE_KV_API_ROUTE, {myAddress: myAddress})
             console.log('result', JSON.stringify(result))
             onEmail2Change(null)
         }

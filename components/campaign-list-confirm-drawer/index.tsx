@@ -1,7 +1,4 @@
-import { MinusCircleIcon } from "@heroicons/react/24/outline";
 import axios from "axios";
-import { fetchPost } from "client";
-import { RECOVERY_EMAIL1_REMOVE_KV_API_ROUTE } from "const";
 import { Drawer } from "vaul";
 import ShortPrimaryButton from "../ui/short-primary-button";
 import ShortSecondaryButton from "../ui/short-secondary-button";
