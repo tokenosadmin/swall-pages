@@ -32,6 +32,11 @@ export default async function handler(
 
         //const binaryPath = path.join(process.cwd(), 'bin', 'ecvrf-cli');
 
+        const arch = process.arch;
+        const platform = process.platform;
+        
+        console.log(`Setting up binaries for ${platform}-${arch}`);
+
         const tmpDir = '/tmp';
         const binaryName = 'ecvrf-cli';
         const tmpBinaryPath = path.join(tmpDir, binaryName);
