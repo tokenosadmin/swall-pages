@@ -30,17 +30,20 @@ export default async function handler(
         const inputHex = Buffer.from(input).toString('hex');
         const secretKey = 'c0cbc5bf0b2f992fe14fee0327463c7b03d14cbbcb38ce2584d95ee0c112b40b';
 
-        const binaryPath = path.join(process.cwd(), 'bin', 'ecvrf-cli');
+        //const binaryPath = path.join(process.cwd(), 'bin', 'ecvrf-cli');
+
+        const tmpDir = '/tmp';
+        const binaryName = 'ecvrf-cli';
+        const tmpBinaryPath = path.join(tmpDir, binaryName);
 
         // Check if binary exists
-        if (!fs.existsSync(binaryPath)) {
-            return res.status(500).json({ 
-                error: 'ECVRF binary not found', 
-                details: `Binary not found at ${binaryPath}` 
-            });
-        }
+        if (!fs.existsSync(tmpBinaryPath)) {
+            const originalPath = path.join(process.cwd(), 'bin', binaryName);
+            fs.copyFileSync(originalPath, tmpBinaryPath);
+            fs.chmodSync(tmpBinaryPath, '755');
+          }
 
-        const command = `chmod +x ${binaryPath} && ${binaryPath} prove --input ${inputHex} --secret-key ${secretKey}`;
+        const command = `${tmpBinaryPath} prove --input ${inputHex} --secret-key ${secretKey}`;
         let proof = ''
         let output = ''
         exec(command, (error: any, stdout: any, stderr: any) => {
