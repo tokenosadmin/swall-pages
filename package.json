@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "postinstall": "chmod +x ./bin/ecvrf-cli",
+    "postinstall": "chmod +x ./bin/ecvrf-cli-linux-x64",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
