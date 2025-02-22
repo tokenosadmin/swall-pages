@@ -35,28 +35,10 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
               })
               .catch((err) => console.log(err))
 
-            // axios
-            //   .post(CHECK_MEMBER_ROLE_API_ROUTE, { channel_event_id: channel.channel_event_id, owner: myAddress })
-            //   .then((res) => {
-            //     //console.log(res.data)
-            //     if (res.data) {
-            //         setIsMember(true)
-            //     } else {
-            //         setIsMember(false)
-            //     }
-            //   })
-            //   .catch((err) => console.log(err))
-
         }
         getData()
-    }, [myAddress, channel.channel_event_id]);
+    }, [myAddress, channel.event_id]);
 
-    // useEffect(() => {
-    //     if (role && role.isMember) {
-    //         //console.log(role)
-    //         setIsMember(true)
-    //     }
-    // }, [role])
 
     return (
     <div key={channel.id} 
@@ -92,7 +74,7 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
                 </div>
             </div>
             <div>
-                <IconButton onClick={() => router.push(`${CHANNEL_DETAILS_ROUTE}/${channel.channel_event_id}/${channel.owner}/${myAddress}`)}>
+                <IconButton onClick={() => router.push(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myAddress}`)}>
                     <FaChevronRight className="w-5 h-5 text-white"/>
                 </IconButton>
             </div>

@@ -1,7 +1,7 @@
 import { checkMultisigExists } from "client";
 import { getMultisigKV } from "client/multisig";
 import Loading from "components/loading";
-import { CHANNEL_EXPLORE_ROUTE, CHANNEL_OVERVIEW_ROUTE, RECOVERY_CREATE_ROUTE } from "const";
+import { CHANNEL_OVERVIEW_ROUTE } from "const";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { useRouter } from "next/router";
 import { useEffect } from "react";

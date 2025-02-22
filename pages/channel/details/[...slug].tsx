@@ -28,14 +28,14 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 
     let license = null
     let channel = await getChannelKV(owner, channel_id)
-    if (!channel) {
-        return { 
-            redirect: {
-                destination: '/channelNotFound',
-                permanent: false,
-            },
-        }
-    }
+    // if (!channel) {
+    //     return { 
+    //         redirect: {
+    //             destination: '/channelNotFound',
+    //             permanent: false,
+    //         },
+    //     }
+    // }
     let myProfile = await getProfileKV(myAddress)
     // if (!profile) {
     //     return { 

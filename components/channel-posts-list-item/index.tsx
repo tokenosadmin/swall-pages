@@ -48,12 +48,12 @@ export default function ChannelPostsListItem ({post, profile, owner}: {post: any
             <PostOriginal isOpen={isOpen} onOpenChange={setIsOpen} originalImageUrl={originalImage!}/>
             <div className="flex gap-x-2 mt-2 justify-center pb-4">
                 <div onClick={() => router.push(`${POST_DETAILS_ROUTE}/${post?.event_id}/${owner}`)} 
-                className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">
+                className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group hover:cursor-pointer">
                     <div className="text-sky w-4 h-4 group-hover:text-sky/60"><IoChatboxSharp /></div>
                     <span className="text-sky text-sm font-bold group-hover:text-sky/60">Chat</span>
-                    <div className="bg-sky text-sm text-white font-bold rounded-full px-1 group-hover:bg-sky/60">99+</div>
+                    {/* <div className="bg-sky text-sm text-white font-bold rounded-full px-1 group-hover:bg-sky/60">99+</div> */}
                 </div>
-                <div className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">
+                {/* <div className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">
                     <div className="text-sky w-4 h-4 group-hover:text-sky/60"><FaGift /></div>
                     <span className="text-sky text-sm font-bold group-hover:text-sky/60">Tip</span>
                     <div className="bg-sky text-sm text-white font-bold rounded-full px-1 group-hover:bg-sky/60">99+</div>
@@ -61,7 +61,7 @@ export default function ChannelPostsListItem ({post, profile, owner}: {post: any
                 <div className="px-4 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1 group">
                     <div className="text-sky w-4 h-4 group-hover:text-sky/60"><FaFlag /></div>
                     <span className="text-sky text-sm font-bold group-hover:text-sky/60">Block</span>
-                </div>
+                </div> */}
             </div>
         </div>
         {/* <input type="file" className="hidden" id="upload">

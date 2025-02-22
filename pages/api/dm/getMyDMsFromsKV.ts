@@ -8,7 +8,7 @@ export default async function handler (
   response: NextApiResponse,
 ) {
 
-    const { cursor, count } = request.body;
+    const { cursor, count, myAddress } = request.body;
     let values: any[] = []
     //console.log('cursor ' + cursor)
     //console.log('count ' + count)
@@ -21,7 +21,7 @@ export default async function handler (
     // console.log('froms ' + froms);
     // result = result.concat(tos);
     // result = result.concat(froms);
-    const fromPattern = `${request.body.myAddress}:*:dm`;
+    const fromPattern = `${myAddress}:*:dm`;
     const froms = await kvclient.scan(cursor,{match: fromPattern, count: count, type: 'string'});
 
     if (froms && froms[1] && froms[1].length > 0) {

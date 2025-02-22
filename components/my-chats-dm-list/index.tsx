@@ -5,7 +5,7 @@ import axios from "axios";
 import { useRouter } from "next/router";
 import { RiGroupLine } from "react-icons/ri";
 import { GrChannel } from "react-icons/gr";
-import { CHANNEL_EXPLORE_ROUTE, CHAT_GET_MY_DMs_API_ROUTE, CONTACT_EXPLORE_ROUTE } from "const";
+import { CHANNEL_OVERVIEW_ROUTE, CONTACT_EXPLORE_ROUTE } from "const";
 import MyChatsDMItem from "components/my-chats-dm-item";
 import Loading from "components/loading";
 import IconButton from "../ui/icon-button";
@@ -105,6 +105,7 @@ useEffect(() => {
 
 
   return (
+    <>
         <div
             role="list"
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white py-2"
@@ -112,11 +113,7 @@ useEffect(() => {
             {dms && dms.length > 0 && dms.map(c => (
                 <MyChatsDMItem key={c.event_id} chat={c}/>
             ))}
-            {hasMore && <div className="flex justify-center items-center mt-2">
-                <button className="text-sky text-base text-center font-normal font-default mt-2 underline" 
-                onClick={fetchMoreDataKV}>Fetch More</button>
-            </div>}
-            {dms && dms.length === 0 && <div className="w-screen grid grid-rows-3 justify-center items-center">
+            {dms && dms.length === 0 && <div className="w-screen grid grid-rows-4 justify-center items-center">
                 <div className="row-span-1">
                 </div>
                 <div className="row-span-2">
@@ -140,9 +137,9 @@ useEffect(() => {
                           </div>
                       </div>
 
-                        <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}`)}>
+                        <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}/${myAddress}`)}>
                             <div className="flex justify-center items-center mt-2">
-                              <IconButton onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
+                              <IconButton onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}/${myAddress}`)}>
                                 <GrChannel className="w-6 h-6 text-white"/>
                               </IconButton>
                             </div>
@@ -156,6 +153,11 @@ useEffect(() => {
                 </div>
             </div>}
         </div>
+        {hasMore && dms && dms.length > 0 && <div className="flex justify-center items-center mt-2">
+            <button className="text-sky text-center text-base font-normal font-default underline" 
+            onClick={fetchMoreDataKV}>Load More</button>
+        </div>}
+    </>
     );
 };
 

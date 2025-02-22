@@ -4,7 +4,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import axios from "axios";
 import { RiGroupLine } from "react-icons/ri";
 import { GrChannel } from "react-icons/gr";
-import { CHANNEL_EXPLORE_ROUTE, CONTACT_EXPLORE_ROUTE, REPLY_GET_MY_REPLIES_API_ROUTE } from "const";
+import { CHANNEL_OVERVIEW_ROUTE, CONTACT_EXPLORE_ROUTE } from "const";
 import MyChatsReplyItem from "components/my-chats-reply-item";
 import Loading from "components/loading";
 import IconButton from "../ui/icon-button";
@@ -59,7 +59,7 @@ const MyChatsReplyList = ( { myAddress, myProfile }: { myAddress: string, myProf
             return
         }
         let replies: string[] = []
-        let res = await fetchPost("/api/reply/getMyRepliesKV", {cursor: '0', count: 2, myAddress: myAddress})
+        let res = await fetchPost("/api/reply/getMyRepliesKV", {cursor: cursor, count: 2, myAddress: myAddress})
         console.log('in test useEffect' + JSON.stringify(res))
         if (res) {
             setCursor(res.cursor)
@@ -116,16 +116,7 @@ useEffect(() => {
   }
 
   return (
-    // <InfiniteScroll
-    //     dataLength={replies.length}
-    //     next={fetchMoreData}
-    //     hasMore={hasMore}
-    //     loader={loading && <Loading text="Loading"/>}
-    //     endMessage={
-    //         <p style={{ textAlign: 'center' }}>
-    //         {/* {replies.length > 0 && <b>no more data</b>} */}
-    //         </p>}
-    // >
+    <>
         <div
             role="list"
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white py-2"
@@ -133,11 +124,7 @@ useEffect(() => {
             {replies && replies.length > 0 && replies.map(c => (
                 <MyChatsReplyItem key={c.id} chat={c} myProfile={myProfile}/>
             ))}
-            {hasMore && <div className="flex justify-center items-center mt-2">
-                <button className="text-sky text-base text-center font-normal font-default mt-2 underline" 
-                onClick={fetchMoreDataKV}>Fetch More</button>
-            </div>}
-            {replies.length === 0 && <div className="w-screen grid grid-rows-3 justify-center items-center">
+            {replies.length === 0 && <div className="w-screen grid grid-rows-4 justify-center items-center">
                 <div className="row-span-1">
                 </div>
                 <div className="row-span-2">
@@ -160,9 +147,9 @@ useEffect(() => {
                                 Explore Contacts
                             </div>
                         </div>
-                        <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
+                        <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}/${myAddress}`)}>
                             <div className="flex justify-center items-center mt-2">
-                              <IconButton onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
+                              <IconButton onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}/${myAddress}`)}>
                                 <GrChannel className="w-6 h-6 text-white"/>
                                 </IconButton>
                             </div>
@@ -176,7 +163,11 @@ useEffect(() => {
                 </div>
             </div>}
         </div>
-    // </InfiniteScroll>
+        {hasMore && replies && replies.length > 0 && <div className="flex justify-center items-center mt-2">
+            <button className="text-sky text-base text-center font-normal font-default underline" 
+            onClick={fetchMoreDataKV}>Load More</button>
+        </div>}
+    </>
   );
 };
 

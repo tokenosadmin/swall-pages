@@ -58,7 +58,8 @@ export default function MyChatsChannelItem( {chat}: {chat: any} ) {
 
 
     return (
-        <div onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${chat.channel_event_id}/${channel?.owner}/${chat.multisig_address}`)} className="flex justify-between items-center border-b border-zinc-200 py-2">
+        <div onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${chat.channel_event_id}/${channel?.owner}/${chat.multisig_address}`)} 
+        className="flex justify-between items-center border-b border-zinc-200 py-2 group hover:bg-zinc-50">
             <div className="flex items-center w-full gap-x-2">
                 { channel?.banner ? (
                     <img src={channel?.banner} alt="avatar" className="w-14 h-14 rounded-xl" />

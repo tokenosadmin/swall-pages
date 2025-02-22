@@ -7,7 +7,6 @@ import moment from "moment"
 
 export default function MyChatsReplyItem( {chat, myProfile}: {chat: any, myProfile: any} ) {
 
-   // const [profile, setProfile] = useState<any>(null)
     const [messageCaption, setMessageCaption] = useState<any>(null)
     const [messageContent, setMessageContent] = useState<any>(null)
     const [post, setPost] = useState<any>(null)
@@ -15,26 +14,9 @@ export default function MyChatsReplyItem( {chat, myProfile}: {chat: any, myProfi
     const [wrongFormat, setWrongFormat] = useState<any>(false)
 
 
-    // useEffect(() => {
-    //     const getProfile = async () => {
-    //         //console.log(chat)
-    //         let profile = await getProfileKV(chat.multisig_address)
-    //         if (profile) {
-    //             setProfile(profile)
-    //            // console.log(profile)
-    //         }
-    //     }
-    //     getProfile()
-    // }, [chat])
-
     useEffect(() => {
         const getData= async () => {
-            //console.log(chat)
-            // let profile = await get
-            // if (profile) {
-            //     setProfile(profile)
-            //    // console.log(profile)
-            // }
+
 
             axios.post(POST_GET_BY_EVENT_ID_API_ROUTE, {
                 event_id: chat.post_event_id
@@ -79,19 +61,17 @@ export default function MyChatsReplyItem( {chat, myProfile}: {chat: any, myProfi
     const date = moment(chat.created_at).format('HH:mm DD/MM/YYYY');
 
     return (
-        <div onClick={() => window.location.replace(`${POST_DETAILS_ROUTE}/${chat.post_event_id}/${post?.owner}`)} className="flex justify-between items-center border-b border-zinc-200 py-2">
-            {/* <div className="flex items-center w-full gap-x-2"> */}
-                {/* <div className="w-14 h-14 rounded-full bg-zinc-200"></div> */}
-                <div className="flex flex-col">
-                    <div className="text-zinc-500 text-xs font-normal font-default">{date}</div>
-                    <div className="text-violet-900 text-base font-bold font-default">{ postMessage && truncate(postMessage, 40)}</div>
-                    <div className="text-sm font-normal font-default break-all">
-                        { messageContent && <div>{messageContent && truncate(messageContent, 40)}</div> }
-                        { messageCaption && <div>{messageCaption && truncate(messageCaption, 40)}</div> }
-                        { wrongFormat && <div></div> }
-                    </div>
+        <div onClick={() => window.location.replace(`${POST_DETAILS_ROUTE}/${chat.post_event_id}/${post?.multisig_address}`)} 
+        className="flex justify-between items-center border-b border-zinc-200 py-2 group hover:bg-zinc-50">
+            <div className="flex flex-col">
+                <div className="text-zinc-500 text-xs font-normal font-default">{date}</div>
+                <div className="text-violet-900 text-base font-bold font-default">{ postMessage && truncate(postMessage, 40)}</div>
+                <div className="text-sm font-normal font-default break-all">
+                    { messageContent && <div>{messageContent && truncate(messageContent, 40)}</div> }
+                    { messageCaption && <div>{messageCaption && truncate(messageCaption, 40)}</div> }
+                    { wrongFormat && <div></div> }
                 </div>
-            {/* </div> */}
+            </div>
             <div className="w-8 h-8 text-zinc-500"><LuChevronRight /></div>
         </div>
     )

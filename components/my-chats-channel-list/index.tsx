@@ -1,10 +1,8 @@
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import InfiniteScroll from "react-infinite-scroll-component";
-import axios from "axios";
+import React, { useState, useEffect, } from "react";
 import { RiGroupLine } from "react-icons/ri";
 import { GrChannel } from "react-icons/gr";
-import { CHANNEL_EXPLORE_ROUTE, CHAT_GET_MY_CHATS_API_ROUTE, CONTACT_EXPLORE_ROUTE } from "const";
+import { CHANNEL_OVERVIEW_ROUTE, CONTACT_EXPLORE_ROUTE } from "const";
 import MyChatsChannelItem from "components/my-chats-channel-item";
 import Loading from "components/loading";
 import IconButton from "../ui/icon-button";
@@ -17,8 +15,6 @@ const MyChannelChats = ( { myAddress, myProfile }:
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
   const [cursor, setCursor] = useState<string>('0');
-  //const [fromCursor, setFromCursor] = useState<string>('0');
-  //const [toCursor, setToCursor] = useState<string>('0');
 
   const fetchMoreDataKV = async () => {
         // console.log('in test fetchMoreData ' + cursor)
@@ -43,7 +39,7 @@ const MyChannelChats = ( { myAddress, myProfile }:
             return
         }
         let chats: string[] = []
-        let res = await fetchPost("/api/chat/getMyChatsFromsKV", {cursor: '0', count: 2, myAddress: myAddress})
+        let res = await fetchPost("/api/chat/getMyChatsKV", {cursor: cursor, count: 2, myAddress: myAddress})
         console.log('in test useEffect Froms' + JSON.stringify(res))
         if (res) {
             setCursor(res.cursor)
@@ -116,6 +112,7 @@ const MyChannelChats = ( { myAddress, myProfile }:
 
 
   return (
+    <>
         <div
             role="list"
             className="divide-y divide-gray-100 mt-2 overflow-hidden bg-white py-2"
@@ -123,11 +120,7 @@ const MyChannelChats = ( { myAddress, myProfile }:
             {chats && chats.length > 0 && chats.map(c => (
                 <MyChatsChannelItem key={c.event_id} chat={c}/>
             ))}
-            {hasMore && <div className="flex justify-center items-center mt-2">
-                <button className="text-sky text-base text-center font-normal font-default mt-2 underline" 
-                onClick={fetchMoreDataKV}>Fetch More</button>
-            </div>}
-            {chats && chats.length === 0 && <div className="w-screen grid grid-rows-3 justify-center items-center">
+            {chats && chats.length === 0 && <div className="w-screen grid grid-rows-4 justify-center items-center">
                 <div className="row-span-1">
                 </div>
                 <div className="row-span-2">
@@ -150,9 +143,9 @@ const MyChannelChats = ( { myAddress, myProfile }:
                                 Explore Contacts
                             </div>
                         </div>
-                        <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
+                        <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}/${myAddress}`)}>
                             <div className="flex justify-center items-center mt-2">
-                              <IconButton onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
+                              <IconButton onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}/${myAddress}`)}>
                                 <GrChannel className="w-6 h-6 text-white"/>
                               </IconButton>
                             </div>
@@ -166,6 +159,11 @@ const MyChannelChats = ( { myAddress, myProfile }:
                 </div>
             </div>}
         </div>
+        {hasMore && chats && chats.length > 0 && <div className="flex justify-center items-center mt-2">
+            <button className="text-sky text-base text-center font-normal font-default underline" 
+            onClick={fetchMoreDataKV}>Load More</button>
+        </div>}
+    </>
   );
 };
 

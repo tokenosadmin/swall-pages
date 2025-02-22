@@ -17,7 +17,7 @@ import MyContactsActive from "~/components/my-contacts-active"
 const tabs = [
     {id: 0, name: 'Accepted'},
     {id: 1, name: 'Pending'},
-    {id: 2, name: 'Rejected'}
+    // {id: 2, name: 'Rejected'}
 ]
 
 export const getServerSideProps: GetServerSideProps = async (context: any) => {
@@ -118,11 +118,11 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile}
                                         <MyContactsPending myAddress={myAddress} myProfile={myProfile} user={user}/>
                                     </div>
                                 )}
-                                {tab.id == 2 && (
+                                {/* {tab.id == 2 && (
                                     <div className="flex flex-col h-auto px-2 overflow-auto">
                                         <MyContactsRejected myAddress={myAddress} myProfile={myProfile} user={user}/>
                                     </div>
-                                )}
+                                )} */}
                             </TabPanel>
                         ))}
                     </TabPanels>

@@ -126,7 +126,7 @@ export default withZkLoginSessionRequired(
                         </div>
                     )}
                     <div className="flex gap-x-2 my-4">
-                        <div className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1">
+                        {/* <div className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1">
                             <div className="text-sky w-4 h-4"><FaGift /></div>
                             <span className="text-sky text-sm font-bold">Tip</span>
                             <div className="bg-sky text-sm text-white font-bold rounded-full px-1">99+</div>
@@ -134,7 +134,7 @@ export default withZkLoginSessionRequired(
                         <div className="px-4 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1">
                             <div className="text-sky w-4 h-4"><FaFlag /></div>
                             <span className="text-sky text-sm font-bold">Block</span>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
                 <div className="px-2 pb-14">

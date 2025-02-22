@@ -36,14 +36,14 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     }
 
     let myProfile = await getProfileKV(myAddress)
-    // if (!profile) {
-    //     return { 
-    //         redirect: {
-    //             destination: '/addressNotFound',
-    //             permanent: false,
-    //         },
-    //     }
-    // }
+    if (!myProfile) {
+        return { 
+            redirect: {
+                destination: '/addressNotFound',
+                permanent: false,
+            },
+        }
+    }
     let isCreator = false
     let isMember = false
     let isLicenseHolder = false
@@ -159,7 +159,7 @@ export default withZkLoginSessionRequired(
                         </Popover.Root>
                     </div>
                 </div>
-                <div className="flex justify-between items-center mt-2 p-2 bg-yellow">
+                <div className="flex justify-around items-center mt-2 p-2 bg-yellow">
                     <div className="flex items-center gap-x-2">
                         <div>
                             <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>

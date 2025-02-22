@@ -9,7 +9,7 @@ import { GetServerSideProps } from "next";
 import { checkShareKeyExistsKV, createShareKV, getProfileKV } from "client";
 import Image from 'next/image'
 import { LuTv } from "react-icons/lu";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_EXPLORE_ROUTE, CONTACT_MY_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, POST_CHANNEL_ROUTE, PROFILE_EDIT_ROUTE, PROFILE_INVITE_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_OVERVIEW_ROUTE, CONTACT_MY_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, POST_CHANNEL_ROUTE, PROFILE_EDIT_ROUTE, PROFILE_INVITE_ROUTE } from "const";
 import Loading from "components/loading";
 import moment from "moment-timezone";
 import IconButton from "~/components/ui/icon-button";
@@ -136,8 +136,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                             <div className="text-white text-xs-normal">Lest's chat</div>
                         </div>
                         
-                        <div onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)} className="group flex flex-col items-center hover:cursor-pointer">
-                            <IconButton onClick={() => window.location.replace(`${CHANNEL_EXPLORE_ROUTE}/${myAddress}`)}>
+                        <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}/${myAddress}`)} className="group flex flex-col items-center hover:cursor-pointer">
+                            <IconButton onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}/${myAddress}`)}>
                                 <UsersIcon className="h-6 w-6 text-white"/>
                             </IconButton>
                             <div className="text-white text-xs-normal">Explore Channels</div>

@@ -120,7 +120,7 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
         //let replyRes = await fetchPost(REPLY_MUTATE_API_ROUTE, replayBody)
        // console.log('reply res ' + JSON.stringify(replyRes))
         let replyKVBody = {
-            myAddress: user.wallet,
+            myAddress: multisigAddress,
             post_event_id: post.event_id,
             reply: JSON.stringify(replayBody)
         }

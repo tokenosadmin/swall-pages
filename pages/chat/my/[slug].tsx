@@ -37,7 +37,7 @@ export default withZkLoginSessionRequired(
 
         return (
         <div className="w-screen h-auto">
-            <div className="grid grid-cols-3 px-2">
+            <div className="grid grid-cols-3 px-2 mt-2">
                 <div className="col-span-1">
                 </div>
                 <div className="col-span-1">
@@ -55,7 +55,7 @@ export default withZkLoginSessionRequired(
                     </div>
                 </div>
             </div>
-            <TabGroup defaultIndex={activeIndex}>
+            <TabGroup defaultIndex={activeIndex} className="w-ful pb-20">
                 <div className="w-full px-2">
                     <TabList className='grid grid-cols-3 bg-gray-200 mt-4 w-full rounded-lg'>
                         {tabs.map((tab) => (
