@@ -276,7 +276,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                     </input>
                 </div>
                 <div className="flex-col justify-start items-start inline-flex w-full">
-                    <div className="text-sm-normal">Username (Choose a short user handle) <span className='text-red-600'>*</span></div>
+                    <div className="text-sm-normal">Username <span className='text-red-600'>*</span>(Max. 30 characters)</div>
                     <input value={userName} onChange={handleUserNameChange} 
                     className="text-violet-950 text-base font-normal font-default" placeholder='Enter username'>
                     </input>
@@ -289,13 +289,13 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                     </input>
                 </div>
                 <div className="flex-col justify-start items-start inline-flex w-full">
-                    <div className="text-sm-normal">Status <span className='text-red-600'>*</span></div>
+                    <div className="text-sm-normal">Status (Max. 50 characters)</div>
                     <input value={status} onChange={handleStatusChange} 
                     className="text-violet-950 text-base font-normal font-default" placeholder='Enter status'>
                     </input>
                 </div>
                 <div className="flex-col justify-start items-start inline-flex w-full">
-                    <div className="text-sm-normal">About Me <span className='text-red-600'>*</span></div>
+                    <div className="text-sm-normal">About Me <span className='text-red-600'>*</span>(Max. 160 characters)</div>
                     <textarea rows={5} value={bio} onChange={handleBioChange} 
                     className="w-full p-2 bg-zinc-500/30 text-base font-normal font-default
                     items-center gap-2.5 rounded-lg inline-flex text-violet-950 outline-none" placeholder='Share a few words about yourself'>
@@ -306,7 +306,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                     <Autocomplete
                         id="country-select"
                         sx={{
-                            width: 260,
+                            width: '100%',
                             borderRadius: 3,
                             padding: 1,
                             backgroundColor: 'rgba(130.69, 130.69, 130.69, 0.30)',

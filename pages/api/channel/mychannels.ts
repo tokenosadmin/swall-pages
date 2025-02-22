@@ -11,7 +11,7 @@ export default async function handler(
         try {
             //console.log(req.body.slug)
             let channels: any[] = await prisma.$queryRaw`
-            SELECT distinct m.channel_event_id, c.banner, c.channel_name, 
+            SELECT distinct m.channel_event_id as event_id, c.banner, c.channel_name, 
             c.channel_description, 'Joined' As type, c.created_at, c.owner, c.pubkey
             FROM members m
             LEFT JOIN channels c ON m.channel_event_id = c.event_id

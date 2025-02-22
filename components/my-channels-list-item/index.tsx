@@ -16,9 +16,9 @@ export default function MyChannelsListItem({channel, myAddress}: {channel: any, 
 
     useEffect(() => {
         const getData = async () => {
-            //console.log(JSON.stringify(channel))
+            console.log('channel', channel)
             axios
-              .post(MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.channel_event_id })
+              .post(MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.event_id })
               .then((res) => {
                 //console.log(res.data)
                 setMemberTotal(res.data) 
@@ -26,7 +26,7 @@ export default function MyChannelsListItem({channel, myAddress}: {channel: any, 
               .catch((err) => console.log(err))
 
             axios
-              .post(LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.channel_event_id })
+              .post(LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.event_id })
               .then((res) => {
                 //console.log(res.data)
                 setLicenseTotal(res.data)

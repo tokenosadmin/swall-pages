@@ -195,7 +195,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, redirectTo}
     return (
         <div>
             <div className='flex justify-between items-center px-2 mt-2'>
-                <div onClick={() => window.location.href = '/profile'} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
+                <div onClick={() => window.location.replace(`${PROFILE_EDIT_ROUTE}/${myAddress}`)} className='text-sky w-5 h-5'><ArrowLeftIcon/></div>
                 <div className='text-center text-sky text-lg font-bold font-default leading-snug'>Import Nostr Account</div>
                 {/* <img src={`${DEFAULT_AVATAR}`} className='h-8 w-8 rounded-full'/> */}
                 <div></div>

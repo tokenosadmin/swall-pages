@@ -247,11 +247,16 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                 } : {imageList: any, onImageUpload: any, onImageUpdate: any}) => (
                     <>
                         <div className="flex w-screen justify-center items-center">
-                            {/* {imageList.length > 0 ? '': <img src={avatar} className="w-14 h-14 rounded-full"/>} */}
                             {imageList.map((image: any, index: any) => (
-                                <div key={index} className="flex justify-center items-center w-full">
+                                <div className='flex justify-center items-center'>
+                                    <div key={index} className="flex justify-center items-center w-full">
                                         <img onClick={() => onImageUpdate(index)} src={avatar} alt="" className='w-20 h-20 rounded-full'/>
+                                    </div>
+                                    <div className=''>
+                                        <PencilSquareIcon className="w-20 h-20 text-violet-950"></PencilSquareIcon>
+                                    </div>
                                 </div>
+                                
                             ))}
                             {imageList.length == 0 && 
                                 <div onClick={onImageUpload} className='w-20 h-20 rounded-full bg-slate-200 flex justify-center items-center'>
@@ -260,8 +265,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                                 </div>}
                             
                         </div> 
-                        <div className='text-sm-normals mt-2'>Upload Profile Photo <span className='text-red-600'>*</span> (Max. 600x600px)</div>
-                        <div className='text-zinc-500 text-sm font-normal font-default leading-none'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div>
+                        <div className='text-sm-normal mt-2'>Upload Profile Photo<span className='text-red-600'>*</span> (Max. 600x600px)</div>
+                        <div className='text-zinc-500 text-sm-normal'>Supported formats: SVG, PNG, or JPG (Up to 2 MB)</div>
                         {/* {({ imageList, onImageUpload, onImageRemoveAll, errors }) */}
                         {({ errors } : {errors: any}) => (
                             errors && <div>
@@ -283,7 +288,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                 </input>
             </div>
             <div className="flex-col justify-start items-start inline-flex w-full">
-                <div className="text-violet-950 text-sm font-normal font-default">Username (Choose a short user handle) <span className='text-red-600'>*</span></div>
+                <div className="text-violet-950 text-sm font-normal font-default">Username<span className='text-red-600'>*</span>(Max. 30 characters)</div>
                 <input value={userName} onChange={handleUserNameChange} 
                 className="text-violet-950 text-base font-normal font-default" placeholder='Enter username'>
                 </input>
@@ -295,24 +300,24 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
                 </input>
             </div>
             <div className="flex-col justify-start items-start inline-flex w-full">
-                <div className="text-violet-950 text-sm font-normal font-default">Status <span className='text-red-600'>*</span></div>
+                <div className="text-sm-normal">Status (Max. 50 characters)</div>
                 <input value={status} onChange={handleStatusChange} 
-                className="text-violet-950 text-base font-normal font-default" placeholder='Enter status'>
+                className="text-base-normal" placeholder='Enter status'>
                 </input>
             </div>
             <div className="flex-col justify-start items-start inline-flex w-full">
-                <div className="text-violet-950 text-sm font-normal font-default">About Me <span className='text-red-600'>*</span></div>
+                <div className="text-violet-950 text-sm font-normal font-default">About Me <span className='text-red-600'>*</span>(Max. 160 characters)</div>
                 <textarea rows={5} value={bio} onChange={handleBioChange} 
                 className="w-full p-2 bg-zinc-500/30 text-base font-normal font-default
                 items-center gap-2.5 rounded-lg inline-flex text-violet-950 outline-none" placeholder='Share a few words about yourself'>
                 </textarea>
             </div>
-            <div>
+            <div className='w-full'>
                 <div className="text-violet-950 text-sm font-normal font-default">Country or Region<span className='text-red-600'>*</span></div>
                 <Autocomplete
                     id="country-select"
                     sx={{
-                        width: 260,
+                        width: '100%',
                         borderRadius: 3,
                         padding: 1,
                         backgroundColor: 'rgba(130.69, 130.69, 130.69, 0.30)',

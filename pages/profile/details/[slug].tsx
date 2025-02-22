@@ -109,7 +109,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                     <div className="text-center text-white text-lg font-bold font-default leading-snug pt-2 w-full relative">
                         Profile
                         {/* <PencilSquareIcon className="text-white absolute bottom-0 right-10"/> */}
-                        <div onClick={() => window.location.replace(`${PROFILE_EDIT_ROUTE}`)} className="text-white absolute top-2 right-3">
+                        <div onClick={() => window.location.replace(`${PROFILE_EDIT_ROUTE}/${myAddress}`)} className="text-white absolute top-2 right-3">
                             <PencilSquareIcon className="w-6 h-6"></PencilSquareIcon>
                         </div>
                     </div>
@@ -158,7 +158,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                     </div>
                 </div>
             </div>
-            <div className="h-auto bg-white w-screen px-4 pb-20">
+            <div className="h-auto bg-white w-screen px-4 pb-20 mt-4">
                 <div className="text-base-bold">About Me</div>
                 <div className="text-[#838383] text-sm-normal py-4 break-words">
                     {profile?.bio}

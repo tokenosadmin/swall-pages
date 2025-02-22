@@ -164,7 +164,7 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                 <>
                                     {!myChannel && <div className="flex flex-col h-auto overflow-scroll pb-20">
                                         {myItems && myItems.length > 0 ? 
-                                            <div className='pb-8 relative px-2 w-screen h-[325px] bg-yellow'>
+                                            <div className='pb-8 relative px-2 w-screen h-[280px] bg-yellow'>
                                                 {myItems && myItems.length > 1 && <div
                                                 className="flex justify-between items-center py-1">
                                                     <div>

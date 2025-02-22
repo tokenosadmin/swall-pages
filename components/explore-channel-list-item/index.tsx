@@ -18,7 +18,7 @@ export default function ExploreChannelsListItem({channel, myAddress}: {channel: 
         const getData = async () => {
             //console.log(JSON.stringify(channel))
             axios
-              .post(MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.channel_event_id })
+              .post(MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.event_id })
               .then((res) => {
                 //console.log(res.data)
                 setMemberTotal(res.data) 

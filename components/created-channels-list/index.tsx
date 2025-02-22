@@ -11,7 +11,6 @@ const CreatedChannelsList = ( {myAddress} : {myAddress: string}) => {
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(2);
   const [loading, setLoading] = useState(true);
-  const router = useRouter()
 
   const fetchMoreData = () => {
     axios

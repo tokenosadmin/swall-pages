@@ -18,9 +18,9 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
 
     useEffect(() => {
         const getData = async () => {
-
+            console.log('channel in channel carousel grid', channel)
             axios
-              .post(MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.channel_event_id })
+              .post(MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.event_id })
               .then((res) => {
                 //console.log(res.data)
                 setMemberTotal(res.data) 
@@ -28,7 +28,7 @@ export default function ChannelCarouselGrid({myAddress, channel}: {myAddress: an
               .catch((err) => console.log(err))
 
             axios
-              .post(LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.channel_event_id })
+              .post(LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, { channel_event_id: channel.event_id })
               .then((res) => {
                 //console.log(res.data)
                 setLicenseTotal(res.data)

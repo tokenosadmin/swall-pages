@@ -69,7 +69,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
                 <div className="w-8 h-8 text-violet-950 flex items-center justify-center"><LuChevronRight/></div>  
             </div>
             <div className="flex flex-col gap-y-3 px-4 mt-2">
-                <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${profile?.multisig_address}`)} className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
+                <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${profile?.multisig_address}`)} className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
                     <WalletIcon className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Wallet</div>
                 </div>
@@ -101,13 +101,13 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
                     <IoHelpCircleOutline className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Help Center</div>
                 </div>
-                <div className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
+                <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
                     <IoDocumentTextOutline className="h-6 w-6 text-sky group-hover:text-white"/>
                     <div className="text-sky text-base font-bold font-default group-hover:text-white">Terms of Use</div>
                 </div>
                 <Dialog.Root open={isOpen} onOpenChange={setIsOpen} >
                     <Dialog.Trigger asChild className="">
-                        <div className="group shadow-lg flex p-2 gap-x-4 hover:bg-sky">
+                        <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
                             <IoLogOutOutline className="h-6 w-6 text-sky group-hover:text-white"/>
                             <div className="text-sky text-base font-bold font-default group-hover:text-white">Logout</div>
                         </div>
