@@ -5,7 +5,6 @@ import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { ArrowLeftIcon, ChatBubbleLeftEllipsisIcon, ChevronRightIcon, ClipboardDocumentIcon, EllipsisVerticalIcon, KeyIcon, MagnifyingGlassIcon, QrCodeIcon} from "@heroicons/react/24/outline";
 import { IoShareSocialOutline } from "react-icons/io5";
 import { AiOutlinePlus } from "react-icons/ai";
-import { FaBookmark, FaPlus, FaRegBookmark } from "react-icons/fa6";
 import * as Popover from '@radix-ui/react-popover';
 import { GetServerSideProps } from "next"
 import { useRouter } from "next/router";
@@ -24,7 +23,6 @@ import { customAlphabet } from 'nanoid'
 import ContactPostsList from "components/contact-posts-list";
 import ContactChannelsList from "components/contact-channels-list";
 import { nip19 } from "nostr-tools";
-import { getMultisigKV } from "client/multisig";
 import { API_HOST } from "lib/api/move";
 import { SHARE_HOST } from "lib/api/move";
 import ShareDrawer from "components/share-drawer";
@@ -32,6 +30,8 @@ import FollowDrawer from "components/follow-drawer";
 import UnfollowDrawer from "components/unfollow-drawer";
 import QRShareDrawer from "~/components/qr-share-drawer";
 import IconButton from "~/components/ui/icon-button";
+import moment from "moment-timezone";
+import ContactSummary from "~/components/contact-summary";
 
 const tabs = [
     {id: 0, name: 'Posts'},
@@ -304,7 +304,7 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
                         </div>
                     </div>
                 </div>
-                <div className="h-fit bg-white relative">
+                {/* <div className="h-fit bg-white relative">
                     <div className="flex flex-col justify-center items-center gap-y-2">
                         <div className="w-20 h-20 rounded-full bg-gray-200 mt-4">
                             {creator ? <Image src={creator.avatar} width={500} height={500}  className="rounded-full" alt="profile"/> 
@@ -319,7 +319,7 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
                         <div className="text-center text-violet-950 text-xl font-bold font-default">{creator.full_name}</div>
                         <div className="text-center text-violet-950 text-xs font-normal font-default">{creator.status}</div>
                         <div className="text-center text-violet-950 text-xs font-normal font-default">{creator.website}</div>
-                        <div className="text-center text-violet-950 text-xs font-normal font-default">Joined Nostr {creator.joined}</div>
+                        <div className="text-center text-violet-950 text-xs font-normal font-default">Joined Nostr {creator.joined && moment(creator.joined).format('YYYY-MM-DD')}</div>
                         <div className="flex justify-between w-full px-5">
                             <div className="flex items-center gap-x-2">
                                 <div className="w-3 h-3 text-purpple"><KeyIcon/></div>
@@ -382,6 +382,10 @@ export default withZkLoginSessionRequired( ({session, channel, creator, follower
                             )}
                         </div>
                     </div>
+                </div> */}
+                <div className="h-fit bg-white relative">
+                    <ContactSummary following_address={following_address} following_profile={creator} follower_address={followerProfile.multisig_address} 
+                        follower_profile={followerProfile} user={user}/>
                 </div>
                 <div className="h-auto bg-white w-screen px-4 pb-20">
                     <div className="text-purpple text-base font-bold font-default">About Me</div>

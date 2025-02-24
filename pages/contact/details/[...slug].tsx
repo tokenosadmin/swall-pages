@@ -1,6 +1,6 @@
 
 
-import { ArrowLeftIcon, ChevronRightIcon, ClipboardDocumentIcon, KeyIcon, PlusCircleIcon, ShareIcon, UsersIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon, ClipboardDocumentIcon } from "@heroicons/react/24/outline";
 import { ChatBubbleLeftEllipsisIcon } from "@heroicons/react/24/outline";
 import * as Toast from '@radix-ui/react-toast';
 import { fetchPost, getProfileKV } from "client";
@@ -12,22 +12,22 @@ import { Fragment, useEffect, useState } from "react";
 import Image from "next/image";
 import { QrCodeIcon } from "@heroicons/react/24/outline";
 import router from "next/router";
-import MyPostsGallery from "components/posts-gallery";
-import MyChannelsGallery from "components/channels-gallery";
 import { truncateMiddle } from "utils/truncate";
 import { SlUserFollow, SlUserUnfollow } from "react-icons/sl";
-import axios from "axios";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
 import { ravenAtom } from "atoms";
-import { getNostrKV } from "client/nostr";
 import { nip19 } from "nostr-tools";
 import ContactChannelsList from "components/contact-channels-list";
 import ContactPostsList from "components/contact-posts-list";
-import { f } from "node_modules/@vercel/blob/dist/create-folder-Oa5wYhFM";
 import Loading from "components/loading";
 import FollowDrawer from "~/components/follow-drawer";
 import IconButton from "~/components/ui/icon-button";
 import BottomNav from "~/components/nav/BottomNav";
+import moment from "moment-timezone";
+import QRShareDrawer from "~/components/qr-share-drawer";
+import { SHARE_HOST } from "~/lib/api/move";
+import UnfollowDrawer from "~/components/unfollow-drawer";
+import ContactSummary from "~/components/contact-summary";
 
 const tabs = [
     {id: 0, name: 'Posts'},
@@ -39,45 +39,70 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     const { slug } = context.params as { slug: string };
     // let following_pubkey = slug[0]
     let following_address = slug[0]
-    let follower_address = slug[1]
+    //let follower_address = slug[1]
     let following_profile = null
-    let follower_profile = null
+    //let follower_profile = null
     let followingProfileRes = await getProfileKV(following_address)
     if (followingProfileRes) {
         following_profile = followingProfileRes
     }
-    let followerProfileRes = await getProfileKV(follower_address)
-    if (followerProfileRes) {
-        follower_profile = followerProfileRes
-    }
+    // let followerProfileRes = await getProfileKV(follower_address)
+    // if (followerProfileRes) {
+    //     follower_profile = followerProfileRes
+    // }
 
-    return { props: { following_address, following_profile, follower_address, follower_profile } };
+    return { props: { following_address, following_profile} };
 }
 
-export default withZkLoginSessionRequired( ({session, following_address, following_profile, follower_address, follower_profile}
-    : {session: any, following_address: string, following_profile: any, follower_address: any, follower_profile: any}  ) => {
+export default withZkLoginSessionRequired( ({session, following_address, following_profile}
+    : {session: any, following_address: string, following_profile: any }  ) => {
 
         const { user } = session
 
-        // const [follower_address, setFollowerAddress] = useState<string>('')
-        // const [follower_profile, setFollowerProfile] = useState<any>(null)
+        const [follower_address, setFollowerAddress] = useState<string>('')
+        const [follower_profile, setFollowerProfile] = useState<any>(null)
         const [isLoading, setIsLoading] = useState<boolean>(true)
         const [isFollowing, setIsFollowing] = useState<boolean>(false)
         const [pubCopy, setPubCopy] = useState<boolean>(false)
         const [activeIndex, setActiveIndex] = useState(0)
         const [followOpen, setFollowOpen] = useState(false)
         const [unfollowOpen, setUnfollowOpen] = useState(false)
+        const [QRshareOpen, setQRshareOpen] = useState(false)
+        const [link, setLink] = useState<string>('')
         const [raven] = useAtom(ravenAtom)
 
         useEffect(() => {
             const getData = async () => {   
-                // let multisig = await fetchPost(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
-                //     wallet: user.wallet
-                // })
-                // setFollowerAddress(multisig)
-                // let nostrRes = await getNostrKV(multisig)
+                let multisig = await fetchPost(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
+                    wallet: user.wallet
+                })
+                console.log('follower address', multisig)
+                setFollowerAddress(multisig)
+                setLink(`${SHARE_HOST}/${following_address}`)
+               // let nostrRes = await getNostrKV(multisig)
                 // let profileRes = await getProfileKV(multisig)
                 // setFollowerProfile(profileRes)
+                // let following = await fetchPost(`${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
+                //     follower_multisig_address: follower_address,
+                //     following_multisig_address: following_address
+                // })
+                // console.log('following', following)
+                // if (following) {
+                //     setIsFollowing(true)
+                // }
+            }
+            getData()
+            setIsLoading(false)
+        }, [following_address])
+
+        useEffect(() => {
+            const getData = async () => {
+                let multisig = await fetchPost(`${MULTISIG_RETRIEVE_KV_ROUTE}`, {
+                    wallet: user.wallet
+                })
+                console.log('multisig', multisig)
+                let profileRes = await getProfileKV(multisig)
+                setFollowerProfile(profileRes)
                 let following = await fetchPost(`${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
                     follower_multisig_address: follower_address,
                     following_multisig_address: following_address
@@ -88,8 +113,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                 }
             }
             getData()
-            setIsLoading(false)
-        }, [following_address])
+        }, [follower_address])
 
         const handlePubCopyClick = () => {
             navigator.clipboard.writeText(following_profile.pubkey) // Write text to clipboard
@@ -126,7 +150,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
             let contact = {
                 following_multisig_address: following_address,
                 following_pubkey: following_profile.pubkey,
-                follower_pubkey: follower_profile.pubkey,
+                follower_pubkey: follower_profile?.pubkey,
                 follower_multisig_address: follower_address,
                 follower_current_address: user.wallet,
                 event_id: event?.id,
@@ -173,7 +197,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
             let contact = {
                 following_multisig_address: following_address,
                 following_pubkey: following_profile.pubkey, 
-                follower_pubkey: follower_profile.pubkey,
+                follower_pubkey: follower_profile?.pubkey,
                 follower_multisig_address: follower_address,
                 follower_current_address: user.wallet,
                 event_id: newEvent?.id,
@@ -192,18 +216,17 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
             setUnfollowOpen(open)
         }
 
-
         if (isLoading) {
             return <Loading text="Loading contact..." />
         }
 
         return (
             <div className="w-screen h-auto relative overflow-auto">
-                <div className="h-fit bg-white">
+                {/* <div className="h-fit bg-white">
                     <div className="grid grid-cols-3 px-2 pt-2">
                         <div className="col-span-1">
                             <div className="flex items-center">
-                                <ArrowLeftIcon onClick={() => router.replace(`${CONTACT_EXPLORE_ROUTE}`)} className="w-6 h-6 text-sky"/>
+                                <ArrowLeftIcon onClick={() => router.replace(`${CONTACT_EXPLORE_ROUTE}/${follower_address}`)} className="w-6 h-6 text-sky"/>
                             </div>
                         </div>
                         <div className="col-span-1">
@@ -223,13 +246,14 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                             <Image src={DEFAULT_PICTURE} width={500} height={500}  className="rounded-full" alt="profile"/>
                             }
                         </div>
-                        <div onClick={() => window.location.href='/profile/qr'} className="flex items-center">
+                        <div onClick={() => setQRshareOpen(true)} className="flex items-center">
                             <span className="w-7 h-7 text-violet-950"><QrCodeIcon/></span>
                         </div>
+                        <QRShareDrawer QRshareOpen={QRshareOpen} onQRshareOpenChange={setQRshareOpen} link={link}/>
                         <div className="text-center text-violet-950 text-xl font-bold font-default">{following_profile?.full_name}</div>
                         <div className="text-center text-violet-950 text-xs font-normal font-default">{following_profile?.status}</div>
                         <div className="text-center text-violet-950 text-xs font-normal font-default">{following_profile?.website}</div>
-                        <div className="text-center text-violet-950 text-xs font-normal font-default">Joined Nostr {following_profile?.joined}</div>
+                        <div className="text-center text-violet-950 text-xs font-normal font-default">Joined Nostr {following_profile && following_profile.joined && moment(following_profile.joined).format('YYYY-MM-DD')}</div>
                         <div className="flex justify-between w-full px-5">
                             <div className="flex items-center">
                                 <div className="text-purpple text-xs font-bold font-default">
@@ -262,32 +286,54 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
                         <div className="w-screen px-4 flex justify-center items-center my-2">
                             {!isFollowing &&  
                             <>
-                                <div className="group flex flex-col items-center">
+                                <div className="flex flex-col items-center hover:cursor-pointer">
                                     <IconButton onClick={() => setFollowOpen(true)}>
                                         <SlUserFollow className="h-6 w-6 text-white"/>
                                     </IconButton>
-                                    <div className="text-white group-hover:text-sky text-xs font-normal font-default">Follow</div>
+                                    <div className="text-sky text-xs font-normal font-default">Follow</div>
                                 </div>
                                 <FollowDrawer followOpen={followOpen} onFollowOpenChange={onFollowOpenChange} onFollowConfirm={handleFollowClick}/>
                             </>}
                             {isFollowing && 
                             <div className="flex gap-x-4"> 
-                                <div onClick={() => {router.replace(`${CHAT_DM_ROUTE}/${following_address}/${follower_address}`)}} className="flex flex-col items-center">
+                                <div onClick={() => {router.replace(`${CHAT_DM_ROUTE}/${following_address}/${follower_address}`)}} 
+                                        className="flex flex-col items-center">
                                     <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                         <ChatBubbleLeftEllipsisIcon className="h-6 w-6 text-white"/>
                                     </div>
-                                    <div className="text-white text-xs font-normal font-default">Chat</div>
+                                    <div className="text-sky text-xs font-normal font-default">Chat</div>
                                 </div>
-                                <div onClick={handleUnfollowClick}  className="group flex flex-col items-center">
-                                    <div className="bg-sky group-hover:bg-sky rounded-full h-10 w-10 flex justify-center items-center">
+                                <div onClick={() => setUnfollowOpen(true)}  className="flex flex-col items-center hover:cursor-pointer">
+                                    <div className="bg-sky rounded-full h-10 w-10 flex justify-center items-center">
                                         <SlUserUnfollow className="h-6 w-6 text-white"/>
                                     </div>
-                                    <div className="text-white group-hover:text-sky text-xs font-normal font-default">Unfollow</div>
+                                    <div className="text-sky text-xs font-normal font-default">Unfollow</div>
                                 </div>
+                                <UnfollowDrawer unfollowOpen={unfollowOpen} onUnfollowOpenChange={onUnfollowOpenChange} onUnfollowConfirm={handleUnfollowClick}/>
                             </div>}
 
                         </div>
                     </div>
+                </div> */}
+                <div className="h-fit bg-white">
+                    <div className="grid grid-cols-3 px-2 pt-2">
+                        <div className="col-span-1">
+                            <div className="flex items-center">
+                                <ArrowLeftIcon onClick={() => router.replace(`${CONTACT_EXPLORE_ROUTE}/${follower_address}`)} className="w-6 h-6 text-sky"/>
+                            </div>
+                        </div>
+                        <div className="col-span-1">
+                            <div className="flex justify-center items-center">
+                                <div className="text-center text-sky text-lg font-bold font-default leading-snug w-full">
+                                    Contact Details
+                                </div>
+                            </div>
+                        </div>
+                        <div className="col-span-1">
+                        </div>
+                    </div>
+                    <ContactSummary following_address={following_address} following_profile={following_profile} 
+                        follower_address={follower_address} follower_profile={follower_profile} user={user}/>
                 </div>
                 <div className="h-auto bg-white w-screen px-4 pb-20">
                     <div className="text-purpple text-base font-bold font-default">About Me</div>

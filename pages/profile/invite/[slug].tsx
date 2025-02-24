@@ -76,14 +76,17 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
     const handleShareClick = async () => {
         // console.log('in handle share click')
          let keyExists = await checkShareKeyExistsKV(myAddress, existingProfile.pubkey)
+                      let originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}`
          if (keyExists && keyExists.length > 0) {
-             let key = keyExists[0]
-             console.log('key', key)
-             if (key) {
-                 let code = key.split(':')[2]
-                 let sharedLink = `${SHARE_HOST}/${code}`
-                 setLink(sharedLink)
-                 setShareOpen(true)
+            let key = keyExists[0]
+            console.log('key', key)
+            if (key) {
+                let shareID = key.split(':')[2]
+                let sharedLink = `${SHARE_HOST}/${shareID}`
+                let result = await createShareKV(myAddress, existingProfile.pubkey, shareID, originalLink)
+                console.log('result', result)
+                setLink(sharedLink)
+                setShareOpen(true)
              }
          } else {
              const nanoid = customAlphabet(
@@ -92,7 +95,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
              )
              let shareID = nanoid()
              let sharedLink = `${SHARE_HOST}/${shareID}`
-             let originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}/${myAddress}`
              let result = await createShareKV(myAddress, existingProfile.pubkey, shareID, originalLink)
              console.log('result', result)
              setLink(sharedLink)

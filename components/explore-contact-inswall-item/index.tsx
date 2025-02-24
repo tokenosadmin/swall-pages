@@ -146,7 +146,7 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
     return (
         // TODO: add click to show 
     <div className="border-b border-gray-100 pb-2">
-        <div onClick={() => {router.replace(`${CONTACT_SWALL_DETAILS_ROUTE}/${exploredProfile.multisig_address}/${myAddress}`)}} key={exploredProfile.pubkey} 
+        <div onClick={() => {router.replace(`${CONTACT_SWALL_DETAILS_ROUTE}/${exploredProfile.multisig_address}`)}} key={exploredProfile.pubkey} 
         className="flex justify-between p-2 gap-x-2 my-2w-full">
             <div className="w-12 h-12 rounded-full">
                 <img src={exploredProfile?.avatar} alt="profile" className="w-full h-full rounded-full" />

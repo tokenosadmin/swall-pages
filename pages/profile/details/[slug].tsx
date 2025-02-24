@@ -9,7 +9,8 @@ import { GetServerSideProps } from "next";
 import { checkShareKeyExistsKV, createShareKV, getProfileKV } from "client";
 import Image from 'next/image'
 import { LuTv } from "react-icons/lu";
-import { CHANNEL_CREATE_ROUTE, CHANNEL_OVERVIEW_ROUTE, CONTACT_MY_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, POST_CHANNEL_ROUTE, PROFILE_EDIT_ROUTE, PROFILE_INVITE_ROUTE } from "const";
+import { CHANNEL_CREATE_ROUTE, CHANNEL_OVERVIEW_ROUTE, CONTACT_MY_ROUTE, 
+    CONTACT_SWALL_DETAILS_ROUTE, PROFILE_EDIT_ROUTE } from "const";
 import Loading from "components/loading";
 import moment from "moment-timezone";
 import IconButton from "~/components/ui/icon-button";
@@ -20,6 +21,7 @@ import QRShareDrawer from "~/components/qr-share-drawer";
 import { API_HOST, SHARE_HOST } from "~/lib/api/move";
 import { customAlphabet } from 'nanoid'
 import ContactShareDrawer from "~/components/contact-share-drawer";
+import ContactSummary from "~/components/contact-summary";
 
 const tabs = [
     {id: 0, name: 'Posts'},
@@ -56,18 +58,15 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
 
     const handleShareClick = async () => {
         // console.log('in handle share click')
-        let originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}/${myAddress}`
-        let shareID = ''
+        let originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}`
         let keyExists = await checkShareKeyExistsKV(myAddress, existingProfile.event_id)
         if (keyExists && keyExists.length > 0) {
              let key = keyExists[0]
             // console.log('key', key)
              if (key) {
-                 let code = key.split(':')[2]
-                 let sharedLink = `${SHARE_HOST}/${code}`
+                 let shareID = key.split(':')[2]
+                 let sharedLink = `${SHARE_HOST}/${shareID}`
                  setLink(sharedLink)
-                 shareID = code
-                 originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}/${myAddress}`
                  let result = await createShareKV(myAddress, existingProfile.event_id, shareID, originalLink)
                  console.log('result', result)
                  //setShareOpen(true)
@@ -77,9 +76,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                  '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
                  6
             )
-            shareID = nanoid()
+            let shareID = nanoid()
             let sharedLink = `${SHARE_HOST}/${shareID}`
-            let originalLink = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}`
             let result = await createShareKV(myAddress, existingProfile.event_id, shareID, originalLink)
             console.log('result', result)
             setLink(sharedLink)
@@ -114,6 +112,8 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                         </div>
                     </div>
                 </div>
+                {/* <ContactSummary following_address={myAddress} following_profile={existingProfile} follower_address={myAddress} 
+                    follower_profile={existingProfile} user={user}/> */}
                 <div className="flex flex-col justify-center items-center gap-y-2">
                     <div className="w-20 h-20 rounded-full bg-gray-200 mt-4 overflow-hidden">
                         {existingProfile ? <Image src={existingProfile.avatar} width={500} height={500}  className="rounded-full" alt="profile"/> 

@@ -73,7 +73,7 @@ export default withZkLoginSessionRequired(
                         <MagnifyingGlassIcon className="w-6 h-6"/>
                     </div>
                 </div>
-                <div onClick={() => window.location.replace(`${CONTACT_SWALL_DETAILS_ROUTE}/${toAddress}/${fromAddress}`)} className="flex items-center justify-between bg-yellow px-2 py-1 hover:bg-yellow/80">
+                <div onClick={() => window.location.replace(`${CONTACT_SWALL_DETAILS_ROUTE}/${toAddress}`)} className="flex items-center justify-between bg-yellow px-2 py-1 hover:bg-yellow/80">
                     <div className="w-9 h-9 rounded-full border border-white bg-zinc-200">
                         <img src={toProfile?.avatar} alt="profile" className="w-full h-full rounded-full" />
                     </div>

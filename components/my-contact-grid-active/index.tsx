@@ -9,6 +9,7 @@ import { useEffect, useState } from "react"
 import { FaBookmark, FaRegBookmark } from "react-icons/fa";
 import { IoChatboxEllipsesOutline } from "react-icons/io5";
 import { truncate, truncateMiddle } from "utils/truncate"
+import UnfollowDrawer from "../unfollow-drawer";
 
 
 
@@ -18,9 +19,8 @@ export default function MyContactGridActive( { followingContact, myAddress, myPr
 
     const [followingProfile, setFollowingProfile] = useState<any>(null)
     const [loading, setLoading] = useState<boolean>(false)
-    const [following, setFollowing] = useState<boolean>(false)
     const [raven] = useAtom(ravenAtom)
-
+    const [unfollowOpen, setUnfollowOpen] = useState<boolean>(false)
     useEffect(() => {
         const getData = async () => { 
             //console.log('following contact', followingContact)
@@ -33,6 +33,10 @@ export default function MyContactGridActive( { followingContact, myAddress, myPr
         getData()
         setLoading(false)
     }, [])
+
+    const handleUnfollowOpenChange = (open: boolean) => {
+        setUnfollowOpen(open)
+    }
 
     const handleUnFollowClick = async () => {
         console.log('in handle unfollow click')
@@ -65,7 +69,7 @@ export default function MyContactGridActive( { followingContact, myAddress, myPr
             updated_at: new Date()  
         }
         let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
-        console.log(contactRes)
+        //console.log(contactRes)
         window.location.reload()
     }
 
@@ -76,7 +80,7 @@ export default function MyContactGridActive( { followingContact, myAddress, myPr
     return (
         <div className="border-b-2 border-gray-200 pb-2">
             <div onClick={() => {window.location.replace(`${CONTACT_SWALL_DETAILS_ROUTE}/${followingContact.following_multisig_address}`)}} key={followingContact.id} 
-            className="flex justify-between p-2 gap-x-2 my-2w-full">
+                className="flex justify-between p-2 gap-x-2 my-2w-full group hover:bg-zinc-100 hover:cursor-pointer">
                 <div className="w-12 h-12 rounded-full">
                     <img src={followingProfile?.avatar} alt="profile" className="w-full h-full rounded-full" />
                 </div>
@@ -97,12 +101,13 @@ export default function MyContactGridActive( { followingContact, myAddress, myPr
                     </div>
                     <div className="text-sm text-sky">chat</div>
                 </div>
-                <div onClick={handleUnFollowClick} className="border border-sky rounded-3xl px-2 py-1 flex gap-x-2 items-center">
+                <div onClick={() => setUnfollowOpen(true)} className="border border-sky rounded-3xl px-2 py-1 flex gap-x-2 items-center">
                     <div className="w-4 h-4 text-sky">
                         <FaBookmark />
                     </div>
                     <div className="text-sm text-sky">unfollow</div>
                 </div>
+                <UnfollowDrawer unfollowOpen={unfollowOpen} onUnfollowOpenChange={handleUnfollowOpenChange} onUnfollowConfirm={handleUnFollowClick} />
             </div>
         </div>
     )

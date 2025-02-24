@@ -7,7 +7,6 @@ import { GetServerSideProps } from "next"
 import { useEffect } from "react"
 import { useRouter } from "next/router"
 import { CONTACT_EXPLORE_ROUTE, CONTACT_MY_ROUTE } from "const"
-import MyContacts from "components/my-contacts"
 import { RiContactsLine, RiGroupLine } from "react-icons/ri";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
 import MyContactsRejected from "~/components/my-contacts-rejected"
@@ -88,7 +87,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile}
                 </div>
                 <TabGroup defaultIndex={activeIndex}>
                     <div className="w-full px-2">
-                        <TabList className='grid grid-cols-3 bg-gray-200 mt-4 w-full rounded-lg'>
+                        <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>
                             {tabs.map((tab) => (
                             <Tab as={Fragment} key={tab.id}>
                                 {({ selected }) =>                         

@@ -15,9 +15,6 @@ export default function QRShareDrawer({QRshareOpen, onQRshareOpenChange, link}
 
     const [linkCopy, setLinkCopy] = useState(false);
 
-    //let link = `${API_HOST}${CONTACT_SWALL_DETAILS_ROUTE}/${myAddress}`
-
-
     const handleCancelClick = () => {
         setLinkCopy(false);
         onQRshareOpenChange(false);

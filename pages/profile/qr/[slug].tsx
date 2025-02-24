@@ -74,9 +74,9 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
              let key = keyExists[0]
              console.log('key', key)
              if (key) {
-                 let code = key.split(':')[2]
-                 let sharedLink = `${SHARE_HOST}/${code}`
-                 let result = await createShareKV(myAddress, existingProfile.pubkey, code, originalLink)
+                 let shareID = key.split(':')[2]
+                 let sharedLink = `${SHARE_HOST}/${shareID}`
+                 let result = await createShareKV(myAddress, existingProfile.pubkey, shareID, originalLink)
                  console.log('result', result)
                  setLink(sharedLink)
                  setShareOpen(true)
