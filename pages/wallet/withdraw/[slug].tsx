@@ -53,8 +53,8 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
     //const [price, setPrice] = useState(0);
     const [withdrawLimitExceeded, setWithdrawLimitExceeded] = useState(false);
     const [insufficientBalance, setInsufficientBalance] = useState(false);
-    const [suiUSDMIST, setSuiUSDMIST] = useState(0)
     const [error, setError] = useState<string | null>(null);
+    const [walletAddress, setWalletAddress] = useState('');
     const [coinType, setCoinType] = useState<string>(`${SWALL_COINS_PACKAGE_ID}::sui_coin::SUI_COIN`)
     const [coinName, setCoinName] = useState<string>("")
     const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState<number>(0)
@@ -93,6 +93,11 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
     const handleRecipientAddressChange = (e: any) => {
         setError(null)
         setRecipientAddress(e.target.value)
+    }
+
+    const handleWalletAddressChange = (e: any) => {
+        setError(null)
+        setWalletAddress(e.target.value)
     }
 
     const handleAmountChange = (e: any) => {
@@ -323,7 +328,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                 You are withdrawing your SUI tokens through the SUI network. 
                 Any SUI tokens sent to a non-SUI compatible address will be lost.<a className="underline" href="https://suiscan.xyz/sui-network-faq">Learn more.</a> 
                 </div>
-                {/* <div className="text-violet-950 text-sm font-default leading-snug">
+                <div className="text-base-bold mt-4">
                     Wallet Address
                 </div>
                 <div className="mt-2 flex gap-x-4 items-center">
@@ -333,11 +338,18 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                     <div className="text-violet-950">
                         <FaCamera className="w-5 h-5"/>
                     </div>
-                </div> */}
+                </div>
+                {/* <div className="text-violet-950 mt-4">
+                    <div className="text-base font-bold font-default leading-snug">Recipient Address <span className="text-red-500">*</span></div>
+                </div>  
+                <input onChange={handleRecipientAddressChange} value={recipientAddress} type="text" className="text-violet-950 text-sm font-default mt-2
+                leading-snug p-2 w-full rounded-xl bg-gray-300"
+                    placeholder="Enter your wallet address"
+                /> */}
                 <div className="text-violet-950 text-sm font-bold leading-snug mt-2">
                     Important: Sending assets to a non-SUI wallet will result in a permanent loss of assets. Please double-check your wallet address before proceeding.
                 </div>
-                <div className="text-violet-950 text-base font-bold font-default leading-snug mt-4">
+                <div className="text-base-bold mt-4">
                     Enter the amount:
                 </div>
                 <div className="flex gap-x-4 items-center mt-2">
@@ -359,7 +371,7 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                         placeholder="Enter amount"
                     />
                 </div>
-                <div className="text-violet-950 text-sm font-default leading-snug mt-2">
+                <div className="text-sm-normal leading-snug mt-2">
                     ≈ {convertWith2Decimals(Number(amount) * tokenUSDPriceMist, decimals)} USD
                 </div>
                 <div className="border-b my-4 border-violet-950">
@@ -384,13 +396,13 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
                         I am the owner of this wallet address.
                     </label>
                 </div>
-                <div className="text-violet-950 mt-4">
+                {/* <div className="text-violet-950 mt-4">
                     <div className="text-base font-bold font-default leading-snug">Recipient Address <span className="text-red-500">*</span></div>
                 </div>  
                 <input onChange={handleRecipientAddressChange} value={recipientAddress} type="text" className="text-violet-950 text-sm font-default mt-2
                 leading-snug p-2 w-full rounded-xl bg-gray-300"
                     placeholder="Enter your wallet address"
-                />
+                /> */}
                 <div className="text-violet-950 text-sm mt-4">
                     <div className="text-base font-bold font-default leading-snug">Wallet Type <span className="text-red-500">*</span></div>
                     <div>(Example: MetaMask, Trust, Binance, or Ledger.)</div>

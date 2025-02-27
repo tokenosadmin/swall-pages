@@ -7,9 +7,8 @@ import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
 import { useEffect, useState } from "react";
 import { CAMPAIGN_CLAIM_MUTATEDB_API_ROUTE, CAMPAIGN_CLAIM_MUTATEKV_API_ROUTE, CAMPAIGN_TOPUP_GET_FIRST_BY_TIMESTAMP_API_ROUTE, CAMPAIGN_TOPUP_MUTATE_API_ROUTE, CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE, WALLET_HOME_ROUTE } from "const";
-import { GoogleReCaptchaProvider, GoogleReCaptchaCheckbox, useGoogleReCaptcha } from '@google-recaptcha/react';
+import { GoogleReCaptchaProvider, GoogleReCaptchaCheckbox } from '@google-recaptcha/react';
 import { convertWith2Decimals, convertWith4Decimals, getMultiplier } from "~/utils";
-import { sui } from "~/lib/api/shinami";
 import BottomNav from "~/components/nav/BottomNav";
 import { IoWalletOutline } from "react-icons/io5";
 import IconButton from "~/components/ui/icon-button";
@@ -65,12 +64,9 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
             if (!coinData) {
                 throw new Error('Coin data not found')
             }
-            //console.log('coinData', coinData)
             let tokenUSDPriceMist = coinData.usd_price_mist
-            //console.log('tokenUSDPriceMist', tokenUSDPriceMist)
             setTokenUSDPriceMist(tokenUSDPriceMist)
             let coinName = coinData.name
-            //console.log('coinName', coinName)
             setCoinName(coinName)
             let decimals = coinData.decimals
             //console.log('decimals', decimals)
@@ -81,12 +77,6 @@ export default withZkLoginSessionRequired( ({session, campaign, owner, referral,
             let usdMistRefereePerClaim = Math.round((tokenMistRefereePerClaim * tokenUSDPriceMist) / getMultiplier(decimals))
             //console.log('usdMistRefereePerClaim', usdMistRefereePerClaim)
             setUsdMistRefereePerClaim(usdMistRefereePerClaim)
-            let campaignData: any = await sui.getObject({
-                id: campaign.campaign_id,
-                options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true }
-            })
-           // console.log('campaign claimed token mist', campaignData.data?.content?.fields.claimed_budget_token_mist_value)
-           // console.log('campaign budget token mist', campaign.budget_token_mist_value)
         }
         getData()
     }, [campaign])

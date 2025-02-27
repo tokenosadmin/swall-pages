@@ -8,14 +8,14 @@ import { GetServerSideProps } from "next";
 import { useEffect } from "react";
 import { useState } from "react";
 import moment from "moment";
-import { CAMPAIGN_MARKETPLACE_ROUTE, CHANNEL_DETAILS_ROUTE, DEFAULT_AVATAR } from "const";
+import { CAMPAIGN_MARKETPLACE_ROUTE, CAMPAIGN_POST_ROUTE, CHANNEL_DETAILS_ROUTE, DEFAULT_AVATAR } from "const";
 import { GiReceiveMoney } from "react-icons/gi";
-import { getCampaignKV, getChannelByEventId, getPostByEventId, getProfileKV, incrementTotalAdImpressions, incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
+import { fetchPost, getCampaignKV, getChannelByEventId, getPostByEventId, getProfileKV, incrementTotalAdImpressions, incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
 import CampaignPostItem from "components/campaign-post-item";
 import IconButton from "~/components/ui/icon-button";
-import IconButtonDisabled from "~/components/ui/icon-button-disabled";
 import { sui } from "~/lib/api/shinami";
-
+import { convertWith2Decimals, getMultiplier } from "~/utils";
+import { IoHomeOutline } from "react-icons/io5";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -47,6 +47,12 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
     const [countdown, setCountdown] = useState(15);
     const [post, setPost] = useState(null);
     const [channel, setChannel] = useState<any>(null);
+    const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState(0)
+    const [coinName, setCoinName] = useState('')
+    const [decimals, setDecimals] = useState(0)
+    const [tokenMistRefereePerClaim, setTokenMistRefereePerClaim] = useState(0)
+    const [usdMistRefereePerClaim, setUsdMistRefereePerClaim] = useState(0)
+    const [usdMistReferralPerClaim, setUsdMistReferralPerClaim] = useState(0)
     const [campaignCountdown, setCampaignCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
     const [campaignEnded, setCampaignEnded] = useState(false);
     const [fullyClaimed, setFullyClaimed] = useState(false);
@@ -71,6 +77,36 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
             }
         }
         fetchPost()
+    }, [campaign])
+
+
+    useEffect(() => {
+        const getData = async () => {
+            let coinData = await fetchPost("/api/coin/getkv", {
+                typeName: campaign.payment_token_type
+            })
+            if (!coinData) {
+                throw new Error('Coin data not found')
+            }
+            let tokenUSDPriceMist = coinData.usd_price_mist
+            setTokenUSDPriceMist(tokenUSDPriceMist)
+            let coinName = coinData.name
+            setCoinName(coinName)
+            let decimals = coinData.decimals
+            //console.log('decimals', decimals)
+            setDecimals(decimals)
+            let tokenMistRefereePerClaim = Math.round((campaign.budget_token_mist_value) * (campaign.campaign_referee_reward_percentage / 100) / campaign.number_of_target_referees)
+            let tokenMistReferralPerClaim = Math.round((campaign.budget_token_mist_value) * (campaign.campaign_referral_reward_percentage / 100) / campaign.number_of_target_referees)
+            //console.log('tokenMistRefereePerClaim', tokenMistRefereePerClaim)
+            setTokenMistRefereePerClaim(tokenMistRefereePerClaim)
+            let usdMistRefereePerClaim = Math.round((tokenMistRefereePerClaim * tokenUSDPriceMist) / (getMultiplier(decimals)))
+           // console.log('usdMistRefereePerClaim', tokenMistRefereePerClaim, tokenUSDPriceMist, usdMistRefereePerClaim)
+            setUsdMistRefereePerClaim(usdMistRefereePerClaim)
+            let usdMistReferralPerClaim = Math.round((tokenMistReferralPerClaim * tokenUSDPriceMist) / (getMultiplier(decimals)))
+            //console.log('usdMistRefereePerClaim', usdMistRefereePerClaim)
+            setUsdMistReferralPerClaim(usdMistReferralPerClaim)
+        }
+        getData()
     }, [campaign])
 
    
@@ -162,18 +198,33 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
         window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel?.event_id}/${channel?.owner}/${myAddress}`)
     }
 
+    const handleHome = () => {
+        window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
+    }
+
 
     if (claim) {
         return (
-            <div className="h-screen w-full grid grid-rows-12 pb-16">
-                <div className="row-span-2 flex justify-between items-end bg-yellow py-2 px-4">
+            <div className="h-screen w-full grid grid-rows-12 pb-16 bg-yellow">
+                <div className="row-span-2 flex justify-between items-end py-2 px-4">
                     <div className="flex justify-center items-center">
                         <img src="/images/swall.png" width={119} height={76}/>
                     </div>
-                    <div className="flex items-center gap-x-2">
+                    {/* <div className="flex items-center gap-x-2">
                         <IoMdTime className="w-6 h-6"/>
                         <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
                             {campaignCountdown.days} days {campaignCountdown.hours} : {campaignCountdown.minutes} : {campaignCountdown.seconds}
+                        </div>
+                    </div> */}
+                    <div className="flex flex-col items-end">
+                        <IconButton onClick={handleHome}>
+                            <IoHomeOutline  className="w-5 h-5 text-white"/>
+                        </IconButton>
+                        <div className="flex items-center gap-x-2">
+                            <IoMdTime className="w-6 h-6"/>
+                            <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
+                                {campaignCountdown.days} days {campaignCountdown.hours} : {campaignCountdown.minutes} : {campaignCountdown.seconds}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -196,9 +247,12 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         </div>
                     </div>
                     <div className="grid grid-cols-3 items-center p-2 border-b-8 border-yellow">
-                        <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
-                            <div className="text-base-bold leading-tight">Almost There!</div>
-                            <div className="text-sm-normal leading-tight">Your cash reward will be ready once the countdown finishes. Hang tight!</div>
+                        <div className="w-36 h-12 p-1 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
+                            <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistRefereePerClaim && decimals && convertWith2Decimals(usdMistRefereePerClaim, decimals)}</div>
+                        </div>
+                        <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-1">
+                            {/* <div className="text-base-bold leading-tight">Almost There!</div> */}
+                            <div className="text-sm-normal leading-tight">Your reward unlocks when the countdown ends.</div>
                         </div>
                         {earn && <div onClick={handleEarn} className="flex flex-col items-center col-span-1">
                             <div className="flex flex-col justify-center items-center">
@@ -221,15 +275,20 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
 
     return (
-        <div key={campaign.event_id} className="flex flex-col w-full mt-4">
-            <div className="flex justify-between items-end bg-yellow py-2 px-4">
+        <div key={campaign.event_id} className="flex flex-col w-full mt-4 bg-yellow">
+            <div className="flex justify-between items-end py-2 px-4">
                 <div className="flex justify-center items-center">
                     <img src="/images/swall.png" width={119} height={76}/>
                 </div>
-                <div className="flex items-center gap-x-2">
-                    <IoMdTime className="w-6 h-6"/>
-                    <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
-                    {campaignCountdown.days} days {campaignCountdown.hours} : {campaignCountdown.minutes} : {campaignCountdown.seconds}
+                <div className="flex flex-col items-end">
+                    <IconButton onClick={handleHome}>
+                        <IoHomeOutline  className="w-5 h-5 text-white"/>
+                    </IconButton>
+                    <div className="flex items-center gap-x-2">
+                        <IoMdTime className="w-6 h-6"/>
+                        <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
+                        {campaignCountdown.days} days {campaignCountdown.hours} : {campaignCountdown.minutes} : {campaignCountdown.seconds}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -251,9 +310,17 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
                 <div className="grid grid-cols-4 pt-2 border-b-2 border-zinc-200">
-                    {!campaignEnded && !fullyClaimed && <div className="flex flex-col col-span-3">
+                    {/* {!campaignEnded && !fullyClaimed && <div className="flex flex-col col-span-3">
                         <div className="text-sm-bold leading-tight">Claim Your Reward</div>
                         <div className="text-xs-normal leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
+                    </div>} */}
+                    {!campaignEnded && !fullyClaimed && <div className="flex flex-col col-span-3">
+                        <div className="w-36 h-12 p-1 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
+                        <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistRefereePerClaim && decimals && convertWith2Decimals(usdMistRefereePerClaim, decimals)}</div>
+                    </div>
+                    <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-1">
+                        <div className="text-sm-normal leading-tight">Your cash reward is waiting, go ahead and grab it now!</div>
+                        </div>
                     </div>}
                     {(campaignEnded || fullyClaimed) && <div className="flex flex-col col-span-3">
                         <div className="text-sm-bold leading-tight">Join the Channel</div>
@@ -290,9 +357,17 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
                 <div className="grid grid-cols-4 pt-2 border-b-8 border-yellow">
-                    {!campaignEnded && !fullyClaimed && <div className="flex flex-col col-span-3">
+                    {/* {!campaignEnded && !fullyClaimed && <div className="flex flex-col col-span-3">
                         <div className="text-sm-bold leading-tight">Share & Multiply</div>
                         <div className="text-xs-normal leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
+                    </div>} */}
+                    {!campaignEnded && !fullyClaimed && <div className="flex flex-col col-span-3">
+                        <div className="w-36 h-12 p-1 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
+                        <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistReferralPerClaim && decimals && convertWith2Decimals(usdMistReferralPerClaim, decimals)}</div>
+                    </div>
+                    <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-1">
+                        <div className="text-sm-normal leading-tight">Share and earn every time someone claims through your link!</div>
+                        </div>
                     </div>}
                     {(campaignEnded || fullyClaimed) && <div className="flex flex-col col-span-3">
                         <div className="text-sm-bold leading-tight">Unlock More Rewards</div>
@@ -304,7 +379,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                             <IconButton onClick={handleShare}>
                                 <IoSearchOutline className="w-5 h-5 text-white"/>
                             </IconButton>
-                            <div className="text-zinc-500 text-sm font-semibold font-default leading-tight">Explore</div>
+                            <div className="text-sm-bold text-sky">Explore</div>
                         </div>}
                         {!campaignEnded && !fullyClaimed && <div onClick={handleShare}>
                             <IconButton onClick={handleShare}>

@@ -10,6 +10,7 @@ import LongPrimaryButton from "~/components/ui/long-primary-button";
 import { GetServerSideProps } from "next";
 import { getCampaignKV } from "~/client";
 import { sui } from "~/lib/api/shinami";
+import BottomNav from "~/components/nav/BottomNav";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     let coinType = ''
@@ -72,7 +73,7 @@ export default withZkLoginSessionRequired( ({session, campaign, coinType, myAddr
     }, [coinType])
     
     return (
-        <div className="w-screen h-auto">
+    <div className="w-screen h-auto">
         <div className="flex justify-between items-center p-2">
             <div onClick={() => window.location.replace(`${CAMPAIGN_CREATE_ROUTE}/${myAddress}`)} className="text-sky w-5 h-5 ">
                 <ArrowLeftIcon/>
@@ -82,15 +83,11 @@ export default withZkLoginSessionRequired( ({session, campaign, coinType, myAddr
         </div>
         <div className="text-base-bold px-2 mt-2">Transaction Completed</div>
         <div className="text-sm-normal px-2 mt-2">Your new campaign has been successfully processed. The transaction is complete, and the payment will be reflected in your wallet shortly.</div>
-        <div className="px-2">
+        <div className="px-2 pb-20">
             <CampaignFeeStructure budget={budget} refereeTarget={refereeTarget} campaignOwnerReward={campaignOwnerReward} 
             referrerReward={referrerReward} decimals={decimals} tokenUSDPriceMist={tokenUSDPriceMist} coinName={coinName}/>
         </div>        
-        <div className='flex justify-center gap-x-4 w-full my-5'>
-            <LongPrimaryButton onClick={onBack}>
-                <div className="text-white text-base font-bold font-default">My Campaigns</div>
-            </LongPrimaryButton>
-        </div>
+        <BottomNav index={3} user={null}/>
     </div>
     )
 })

@@ -369,7 +369,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                 </div>
                 <div className="text-violet-950 text-lg font-bold font-default leading-snug">Wallet</div>
                 <div className="text-violet-950 text-sm font-bold font-default leading-snug">
-                    <HiOutlineChartSquareBar className="w-8 h-8"/>
+                    {/* <HiOutlineChartSquareBar className="w-8 h-8"/> */}
                 </div>
             </div>
             <div className="flex flex-col">

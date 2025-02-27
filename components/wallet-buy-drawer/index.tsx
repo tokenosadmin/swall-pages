@@ -66,7 +66,7 @@ const WalletBuyDrawer = ({isOpen, onCancel, multisigAddress}
                     </button>
                 </div> */}
                 <div className="flex justify-center gap-x-5 mt-20">
-                    <ShortPrimaryButton onClick={() => window.open('https://global.transak.com/', '_blank')}>
+                    <ShortPrimaryButton onClick={() => window.open('https://global.transak.com/', '_blank', 'noopener,noreferrer')}>
                         <div className="text-violet-950 text-center">Buy</div>
                     </ShortPrimaryButton>
                     <ShortSecondaryButton onClick={onCancel}>

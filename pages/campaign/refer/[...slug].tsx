@@ -5,12 +5,16 @@ import { RiInformationFill } from "react-icons/ri";
 import { GetServerSideProps } from "next";
 import { customAlphabet } from 'nanoid'
 import { API_HOST, SHARE_HOST } from "lib/api/move";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCampaignReferMutation } from "lib/hooks/api";
 import { CAMPAIGN_POST_ROUTE, CAMPAIGN_REFERRAL_MUTATEDB_API_ROUTE, CAMPAIGN_REFERRAL_MUTATEKV_API_ROUTE } from "const";
 import * as Toast from '@radix-ui/react-toast';
 import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
 import LongPrimaryButton from "~/components/ui/long-primary-button";
+import { IoHomeOutline } from "react-icons/io5";
+import { IoMdTime } from "react-icons/io";
+import moment from "moment";
+import IconButton from "~/components/ui/icon-button";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -29,7 +33,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         }
     }
     let profile = await getProfileKV(myAddress)
-    return { props: { campaign: campaign, profile: profile, owner: campaign_post_owner, myAddress: myAddress } };
+    return { props: { campaign: campaign, profile: profile, 
+        owner: campaign_post_owner, referral: campaign_post_previous_referral, myAddress: myAddress } };
 }
 
 
@@ -42,6 +47,8 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
         const [createRefer, setCreateRefer] = useState(false)
         const [errorMessage, setErrorMessage] = useState<any>(null);
         const [linkCopy, setLinkCopy] = useState(false)
+        const [campaignCountdown, setCampaignCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
+        const [campaignEnded, setCampaignEnded] = useState(false);
         const {mutateAsync: createCampaignRefer, isPending: isCreating } = useCampaignReferMutation(setErrorMessage)
 
         const handleReferClick = async () => {
@@ -149,11 +156,68 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
               });
         };
 
+        useEffect(() => {
+            const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
+            const now = moment();
+            const calculateCountdown = () => {
+                const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
+                const now = moment();
+                setCampaignCountdown({
+                    days: futureDate.diff(now, 'days'),
+                    hours: futureDate.diff(now, 'hours') % 24,
+                    minutes: futureDate.diff(now, 'minutes') % 60,
+                    seconds: futureDate.diff(now, 'seconds') % 60
+                });
+            };
+    
+            // Initial calculation
+            calculateCountdown();
+            //console.log(campaign.campaign_end_date)
+            if (moment().isAfter(moment(campaign.campaign_end_date))) {
+                setCampaignEnded(true);
+            }
+    
+            // Update every second
+            const interval = setInterval(calculateCountdown, 1000);
+    
+            const diff = futureDate.diff(now);
+            if (diff <= 0) {
+                clearInterval(interval);
+                setCampaignCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+                return;
+            }
+    
+            // Cleanup interval on component unmount
+            return () => clearInterval(interval);
+        }, []);
+
+        const handleHome = () => {
+            window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${campaign.referral}/${myAddress}`)
+        }
+
     return (
-        <div className="bg-yellow h-full w-full">
-            <img src='/images/swall.png' className="px-2 py-4 w-1/3"/>
-            <div className="flex flex-col items-center justify-center w-full mt-10">
-                <div>
+        <div className="bg-yellow h-screen w-full grid grid-rows-10">
+            <div className="row-span-1 flex justify-between items-end py-2 px-4">
+                <div className="flex justify-center items-center">
+                    <img src="/images/swall.png" width={119} height={76}/>
+                </div>
+                <div className="flex flex-col items-end">
+                    <IconButton onClick={handleHome}>
+                        <IoHomeOutline  className="w-5 h-5 text-white"/>
+                    </IconButton>
+                    <div className="flex items-center gap-x-2">
+                        <IoMdTime className="w-6 h-6"/>
+                        <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
+                            {campaignCountdown.days} days {campaignCountdown.hours} : {campaignCountdown.minutes} : {campaignCountdown.seconds}
+                        </div>
+                    </div>
+                </div>
+            </div> 
+            <div className="row-span-6 w-full h-full">
+                <img src={campaign.ad_image} className="w-full h-full object-cover" />
+            </div>
+            <div className="row-span-2 flex flex-col items-center justify-center w-full mt-10">
+                {/* <div>
                     <div className="text-center text-violet-950 text-sm font-bold font-default">
                         Share this invite link with your friends and family to <br/> unlock more rewards.
                     </div>
@@ -165,12 +229,11 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
                             </div>
                         </div>
                         <div className="flex gap-x-2 items-center justify-center mt-2">
-                            {/* <img src={avatar} className="w-9 h-9 rounded-full my-2"/> */}
                             <RiInformationFill className="text-violet-950 w-9 h-9"/>
                             <div className="text-purpple text-xs font-normal font-default">Join my channel for exclusive content and <br/>a fun, engaging community!</div>
                         </div>
                     </div>
-                </div>
+                </div> */}
                 {link.length > 0 &&
                     <div className="mt-4 w-full">
                         <div className="flex justify-between">
@@ -221,6 +284,5 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
                     </LongPrimaryButton>
                 </div>}
             </div>
-        </div>
-    )
+        </div>)
 })
