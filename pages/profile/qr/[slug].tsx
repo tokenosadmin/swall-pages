@@ -33,29 +33,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, nostr, existing
     const [loading, setLoading] = useState(true)
     const [shareOpen, setShareOpen] = useState(false)
     const [link, setLink] = useState('')
-        
-    // const handleProfileUpdate = (data: Profile[]) => {
-    //     console.log('in profile handleProfileUpdate', data);
-        
-    //     const profile = data.find(x => x.creator === nostr.pub);
-    //     if (profile) {
-    //          setProfile(profile);
-    //          setAvatar(profile.avatar)
-    //     }
-    //      setLoading(false)
-    //  }
- 
-    //  useEffect(() => {
-    //      raven?.removeListener(RavenEvents.ProfileUpdate, handleProfileUpdate);
-    //      raven?.addListener(RavenEvents.ProfileUpdate, handleProfileUpdate);
-    //     //  if (!profile) {
-    //     //      setTimeout(() => setLoading(false), 2000)
-    //     //  }
-    //      return () => {
-    //          raven?.removeListener(RavenEvents.ProfileUpdate, handleProfileUpdate);
-    //          //setLoading(false)
-    //      }
-    //  }, [raven, profile]);
 
     useEffect(() => {
         if (existingProfile) {

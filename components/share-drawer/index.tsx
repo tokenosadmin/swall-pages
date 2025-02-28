@@ -33,7 +33,7 @@ export default function ShareDrawer({shareOpen, onShareOpenChange, link}
         console.log(link);
         let data = {
             title: 'Share Link',
-            text: 'Share Link',
+            text: 'Join communities and earn rewards!',
             url: link
         }
         try {

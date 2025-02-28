@@ -32,8 +32,8 @@ export default function ContactShareDrawer({shareOpen, onShareOpenChange, link}
     const handleShareClick = async (link: string) => {
         console.log(link);
         let data = {
-            title: 'Share Link',
-            text: 'Share Link',
+            title: 'Contact Share',
+            text: 'Follow my contact and earn rewards!',
             url: link
         }
         try {

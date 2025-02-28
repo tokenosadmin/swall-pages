@@ -23,8 +23,8 @@ export default function QRShareDrawer({QRshareOpen, onQRshareOpenChange, link}
     const handleShareClick = async (link: string) => {
         console.log(link);
         let data = {
-            title: 'Share Link',
-            text: 'Share Link',
+            title: 'QR Share',
+            text: 'Join communities and earn rewards!',
             url: link
         }
         try {

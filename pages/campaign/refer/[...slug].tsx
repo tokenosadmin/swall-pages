@@ -131,8 +131,8 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
         const handleShareClick = async (link: string) => {
             console.log(link);
             let data = {
-                title: 'Share Link',
-                text: 'Share Link',
+                title: 'Campaign Refer',
+                text: 'Join communities and earn rewards!',
                 url: link
             }
             try {
