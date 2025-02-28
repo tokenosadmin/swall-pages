@@ -247,7 +247,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         </div>
                     </div>
                     <div className="grid grid-cols-3 items-center p-2 border-b-8 border-yellow">
-                        <div className="w-36 h-12 p-1 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
+                        <div className="w-full h-12 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
                             <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistRefereePerClaim && decimals && convertWith2Decimals(usdMistRefereePerClaim, decimals)}</div>
                         </div>
                         <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-1">
@@ -275,8 +275,8 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
 
     return (
-        <div key={campaign.event_id} className="flex flex-col w-full h-screen mt-4 bg-yellow">
-            <div className="flex justify-between items-end py-2 px-4">
+        <div key={campaign.event_id} className="grid grid-rows-12 w-full h-screen mt-4 bg-yellow">
+            <div className="row-span-2 flex justify-between items-end py-2 px-4">
                 <div className="flex justify-center items-center">
                     <img src="/images/swall.png" width={119} height={76}/>
                 </div>
@@ -292,8 +292,10 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
             </div>
-            <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
-            <div className="fixed bottom-0 w-full bg-yellow">
+            <div className="row-span-8 w-full h-full">
+                <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
+            </div>
+            <div className="row-span-3 fixed bottom-0 w-full bg-yellow flex flex-col">
                 <div className="text-base-bold px-2 mb-2 border-b-2 border-violet-950 py-2">Join the Fun and Cash In!</div>
                 <div className="grid grid-cols-4 items-center py-2 border-b-2 border-zinc-200 px-2">
                     <div className="flex flex-col col-span-3">
@@ -315,7 +317,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="text-xs-normal leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
                     </div>} */}
                     {!campaignEnded && !fullyClaimed && <div className="grid grid-cols-3 col-span-3">
-                        <div className="w-36 h-12 p-1 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
+                        <div className="w-32 h-12 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
                         <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistRefereePerClaim && decimals && convertWith2Decimals(usdMistRefereePerClaim, decimals)}</div>
                     </div>
                     <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
@@ -362,7 +364,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="text-xs-normal leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
                     </div>} */}
                     {!campaignEnded && !fullyClaimed && <div className="grid grid-cols-3 col-span-3">
-                        <div className="w-36 h-12 p-1 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
+                        <div className="w-32 h-12 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
                         <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistReferralPerClaim && decimals && convertWith2Decimals(usdMistReferralPerClaim, decimals)}</div>
                     </div>
                     <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
