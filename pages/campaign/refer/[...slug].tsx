@@ -38,8 +38,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 }
 
 
-export default withZkLoginSessionRequired( ({session, campaign, profile, myAddress}:
-     {session: any, campaign: any, profile: any, owner: any, myAddress: any}) => {
+export default withZkLoginSessionRequired( ({session, campaign, profile, myAddress, referral}:
+     {session: any, campaign: any, profile: any, owner: any, myAddress: any, referral: any}) => {
 
         const {user, localSession} = session
         const [link, setLink] = useState('')
@@ -192,7 +192,7 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
         }, []);
 
         const handleHome = () => {
-            window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${campaign.referral}/${myAddress}`)
+            window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
         }
 
     return (

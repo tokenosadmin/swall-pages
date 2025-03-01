@@ -34,8 +34,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         referral: campaign_referral, myAddress: myAddress } };
 }
 
-export default withZkLoginSessionRequired( ({session, campaign, owner, referral, myAddress} 
-    : {session: any, isOpen: boolean, onClose: () => void, onConfirm: (text: string) => void, campaign: any, owner: any, referral: any, myAddress: any}) => {
+export default withZkLoginSessionRequired( ({session, campaign, referral, myAddress} 
+    : {session: any, campaign: any, referral: any, myAddress: any}) => {
     
     const {user, localSession} = session
     const [errorMessage, setErrorMessage] = useState<any>(null);
