@@ -47,6 +47,7 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
     const [decimals, setDecimals] = useState(0)
     const [tokenMistRefereePerClaim, setTokenMistRefereePerClaim] = useState(0)
     const [usdMistRefereePerClaim, setUsdMistRefereePerClaim] = useState(0)
+    const [claimed, setClaimed] = useState(false)
     const { mutateAsync: claimCampaign, isPending: isClaiming } = useCampaignClaimMutation(setErrorMessage)
     const [token, setToken] = useState('')
     const [error, setError] = useState<Error | null>(null);
@@ -100,6 +101,17 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
             },
         });
         if (verifyRes.ok) {
+            let claimData = await fetchPost("/api/claim/getkv", {
+                claimerAddress: myAddress,
+                campaign_event_id: campaign.event_id
+            })
+            if (claimData) {
+                setClaimLoading(false)
+                setClaimed(true)
+                return
+            }
+            
+            
             let input = 'Hello, world!'
             const response = await fetch('/api/claim/generate', {
                 method: 'POST',
@@ -261,6 +273,11 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
                             <IoWalletOutline className="text-white w-6 h-6" />
                         </IconButton>
                         <div className="text-sm-normal text-sky">Check Wallet</div>
+                    </div>
+                </div>}
+                {claimed && <div className="flex flex-col gap-y-4 justify-center items-center">
+                    <div className="text-base-bold">
+                        You’ve already claimed your reward.
                     </div>
                 </div>}
                 {claimLoading && <div className="flex justify-center items-center text-xl font-black font-default text-violet-950">

@@ -16,6 +16,7 @@ import IconButton from "~/components/ui/icon-button";
 import { sui } from "~/lib/api/shinami";
 import { convertWith2Decimals, getMultiplier } from "~/utils";
 import { IoHomeOutline } from "react-icons/io5";
+import IconButtonDisabled from "~/components/ui/icon-button-disabled";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -43,6 +44,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
      {campaign: any, profile: any, owner: any, referral: any, myAddress: any}) {
 
     const [claim, setClaim] = useState(false);
+    const [claimed, setClaimed] = useState(false);
     const [earn, setEarn] = useState(false);
     const [countdown, setCountdown] = useState(15);
     const [post, setPost] = useState(null);
@@ -105,6 +107,13 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
             let usdMistReferralPerClaim = Math.round((tokenMistReferralPerClaim * tokenUSDPriceMist) / (getMultiplier(decimals)))
             //console.log('usdMistRefereePerClaim', usdMistRefereePerClaim)
             setUsdMistReferralPerClaim(usdMistReferralPerClaim)
+            let claimData = await fetchPost("/api/claim/getkv", {
+                claimerAddress: myAddress,
+                campaign_event_id: campaign.event_id
+            })
+            if (claimData) {
+                setClaimed(true)
+            }
         }
         getData()
     }, [campaign])
@@ -121,10 +130,12 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                 }, 1000);
                 return () => clearTimeout(timer);
             } else {
+               // if (!claimed) {
                 setEarn(true);
+               // }
             }
         }
-    }, [countdown, claim]);
+    }, [countdown, claim, claimed]);
 
     useEffect(() => {
         const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
@@ -254,12 +265,20 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                             {/* <div className="text-base-bold leading-tight">Almost There!</div> */}
                             <div className="text-sm-normal leading-tight">Your reward unlocks when the countdown ends.</div>
                         </div>
-                        {earn && <div onClick={handleEarn} className="flex flex-col items-center col-span-1">
+                        {earn && !claimed && <div onClick={handleEarn} className="flex flex-col items-center col-span-1">
                             <div className="flex flex-col justify-center items-center">
                                 <IconButton onClick={handleEarn}>
                                     <GiReceiveMoney className="w-5 h-5 text-white"/>
                                 </IconButton>
                                 <div className="text-sky text-sm-bold leading-tight">Earn</div>
+                            </div>
+                        </div>}
+                        {earn && claimed && <div onClick={() => {}} className="flex flex-col items-center col-span-1">
+                            <div className="flex flex-col justify-center items-center">
+                                <IconButtonDisabled>
+                                    <GiReceiveMoney className="w-5 h-5 text-white"/>
+                                </IconButtonDisabled>
+                                <div className="text-sky/50 text-sm-bold leading-tight">Earn</div>
                             </div>
                         </div>}
                         {!earn && <div className="flex flex-col items-center col-span-1">
