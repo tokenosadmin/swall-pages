@@ -25,7 +25,7 @@ export default function CampaignPostItem ({post, profile, owner}: {post: any, pr
     }, [post])
 
     return (
-    <div key={post?.event_id} className="flex flex-col w-full bg-white pt-2">
+    <div key={post?.event_id} className="flex flex-col w-full pt-2">
         <div className="flex justify-between items-center px-2">
             <div className="flex gap-x-2 items-center">
                 <div className="">

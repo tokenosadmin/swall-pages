@@ -313,7 +313,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
             </div>
-            <div className="w-full h-[450px]">
+            <div className="w-full min-h-[450px] bg-white">
                 <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
             </div>
             <div className="w-full bg-yellow">
