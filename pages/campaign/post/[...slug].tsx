@@ -297,7 +297,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
     return (
         <div key={campaign.event_id} className="flex flex-col w-full h-screen bg-yellow">
-            <div className="row-span-1 flex justify-between items-end py-2 px-4">
+            <div className="flex justify-between items-end py-2 px-4">
                 <div className="flex justify-center items-center">
                     <img src="/images/swall.png" width={119} height={76}/>
                 </div>
@@ -313,10 +313,10 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
             </div>
-            <div className="row-span-10 w-full h-full">
+            <div className="w-full h-full">
                 <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
             </div>
-            <div className="fixed bottom-0 w-full bg-yellow flex flex-col">
+            <div className="w-full bg-yellow flex flex-col">
                 <div className="text-base-bold px-2 mb-2 border-b-4 border-violet-950 py-2">Join the Fun and Cash In!</div>
                 <div className="grid grid-cols-4 items-center py-2 border-b-2 border-zinc-200 px-2">
                     <div className="flex flex-col col-span-3">
