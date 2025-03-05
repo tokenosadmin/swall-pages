@@ -338,7 +338,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="text-xs-normal leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
                     </div>} */}
                     {!campaignEnded && !fullyClaimed && <div className="grid grid-cols-4 col-span-3">
-                        <div className="w-32 h-12 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-2">
+                        <div className="w-32 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-2">
                         <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistRefereePerClaim && decimals && convertWith2Decimals(usdMistRefereePerClaim, decimals)}</div>
                     </div>
                     <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
@@ -383,7 +383,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="text-xs-normal leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
                     </div>} */}
                     {!campaignEnded && !fullyClaimed && <div className="grid grid-cols-4 col-span-3">
-                        <div className="w-32 h-12 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-2">
+                        <div className="w-32 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-2">
                         <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistReferralPerClaim && decimals && convertWith2Decimals(usdMistReferralPerClaim, decimals)}</div>
                     </div>
                     <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
