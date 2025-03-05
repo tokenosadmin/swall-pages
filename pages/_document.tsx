@@ -4,7 +4,7 @@ export default function Document() {
   return (
     <Html lang="en">
         <Head>
-        <title>Swall</title>
+        {/* <title>Swall</title> */}
         <meta name="description" content="Swall" />
         
         {/* Open Graph / Facebook */}

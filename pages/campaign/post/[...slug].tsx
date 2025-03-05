@@ -10,13 +10,15 @@ import { useState } from "react";
 import moment from "moment";
 import { CAMPAIGN_MARKETPLACE_ROUTE, CAMPAIGN_POST_ROUTE, CHANNEL_DETAILS_ROUTE, DEFAULT_AVATAR } from "const";
 import { GiReceiveMoney } from "react-icons/gi";
-import { fetchPost, getCampaignKV, getChannelByEventId, getPostByEventId, getProfileKV, incrementTotalAdImpressions, incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
+import { fetchPost, getCampaignKV, getChannelByEventId, getPostByEventId, getProfileKV, incrementTotalAdImpressions, 
+    incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
 import CampaignPostItem from "components/campaign-post-item";
 import IconButton from "~/components/ui/icon-button";
 import { sui } from "~/lib/api/shinami";
 import { convertWith2Decimals, getMultiplier } from "~/utils";
 import { IoHomeOutline } from "react-icons/io5";
 import IconButtonDisabled from "~/components/ui/icon-button-disabled";
+import { MdOutlineGroupAdd } from "react-icons/md";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -294,8 +296,8 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
 
     return (
-        <div key={campaign.event_id} className="grid grid-rows-12 w-full h-screen mt-4 bg-yellow">
-            <div className="row-span-2 flex justify-between items-end py-2 px-4">
+        <div key={campaign.event_id} className="flex flex-col w-full h-screen bg-yellow">
+            <div className="row-span-1 flex justify-between items-end py-2 px-4">
                 <div className="flex justify-center items-center">
                     <img src="/images/swall.png" width={119} height={76}/>
                 </div>
@@ -311,11 +313,11 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
             </div>
-            <div className="row-span-8 w-full h-full">
+            <div className="row-span-10 w-full h-full">
                 <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
             </div>
-            <div className="row-span-3 fixed bottom-0 w-full bg-yellow flex flex-col">
-                <div className="text-base-bold px-2 mb-2 border-b-2 border-violet-950 py-2">Join the Fun and Cash In!</div>
+            <div className="fixed bottom-0 w-full bg-yellow flex flex-col">
+                <div className="text-base-bold px-2 mb-2 border-b-4 border-violet-950 py-2">Join the Fun and Cash In!</div>
                 <div className="grid grid-cols-4 items-center py-2 border-b-2 border-zinc-200 px-2">
                     <div className="flex flex-col col-span-3">
                         <div className="text-base-bold mb-2">Feel the Buzz</div>
@@ -330,7 +332,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="text-sky text-sm font-semibold font-default leading-tight">View</div>
                     </div>
                 </div>
-                <div className="grid grid-cols-4 pt-2 border-b-2 border-zinc-200 px-2">
+                <div className="grid grid-cols-4 items-center pt-2 border-b-2 border-zinc-200 px-2">
                     {/* {!campaignEnded && !fullyClaimed && <div className="flex flex-col col-span-3">
                         <div className="text-sm-bold leading-tight">Claim Your Reward</div>
                         <div className="text-xs-normal leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
@@ -339,30 +341,28 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="w-32 h-12 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
                         <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistRefereePerClaim && decimals && convertWith2Decimals(usdMistRefereePerClaim, decimals)}</div>
                     </div>
-                    <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
+                    <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-3">
                         <div className="text-sm-normal leading-tight">Your cash reward is waiting, go ahead and grab it now!</div>
                         </div>
                     </div>}
                     {(campaignEnded || fullyClaimed) && <div className="flex flex-col col-span-3">
                         <div className="text-sm-bold leading-tight">Join the Channel</div>
-                        <div className="text-xs-normal leading-tight w-72">Be part of the community! Share rewards, grow together, and boost your earnings effortlessly!!</div>
+                        <div className="text-xs-normal leading-tight">Be part of the community! Share rewards, grow together, and boost your earnings effortlessly!!</div>
                     </div>}
-                    <div onClick={handleClaim} className="flex flex-col items-center col-span-1">
-                        {campaignEnded &&
-                        <div onClick={handleJoin}>
+                    <div className="flex flex-col items-center col-span-1">
+                        {campaignEnded && <div onClick={handleJoin}>
                             <IconButton onClick={handleJoin}>
-                                <IoGiftOutline className="w-5 h-5 text-white"/>
+                                <MdOutlineGroupAdd className="w-5 h-5 text-white"/>
                             </IconButton>
-                            <div className="text-sm-bold text-sky leading-tight">
+                            <div className="text-sky text-sm font-semibold font-default text-center">
                                 Join
                             </div>
                         </div>}
-                        {fullyClaimed &&
-                        <div onClick={handleJoin} className="flex flex-col items-center">
+                        {fullyClaimed && <div onClick={handleJoin}>
                             <IconButton onClick={handleJoin}>
-                                <IoGiftOutline className="w-5 h-5 text-white"/>
+                                <MdOutlineGroupAdd className="w-5 h-5 text-white"/>
                             </IconButton>
-                            <div className="text-sm-bold text-sky leading-tight">
+                            <div className="text-sky text-sm font-semibold font-default text-center">
                                 Join
                             </div>
                         </div>}
@@ -371,7 +371,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                             <IconButton onClick={handleClaim}>
                                 <IoGiftOutline className="w-5 h-5 text-white"/>
                             </IconButton>
-                            <div className="text-sky text-sm font-semibold font-default leading-tight">
+                            <div className="text-sky text-sm font-semibold font-default text-center">
                                 Claim
                             </div>
                         </div>}
@@ -386,17 +386,16 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                         <div className="w-32 h-12 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
                         <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistReferralPerClaim && decimals && convertWith2Decimals(usdMistReferralPerClaim, decimals)}</div>
                     </div>
-                    <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
+                    <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-3">
                         <div className="text-sm-normal leading-tight">Share and earn every time someone claims through your link!</div>
                         </div>
                     </div>}
                     {(campaignEnded || fullyClaimed) && <div className="flex flex-col col-span-3">
                         <div className="text-sm-bold leading-tight">Unlock More Rewards</div>
-                        <div className="text-xs-normal leading-tight w-72">Explore campaigns to claim higher rewards and earn more every day!</div>
+                        <div className="text-xs-normal leading-tight">Explore campaigns to claim higher rewards and earn more every day!</div>
                     </div>}
                     <div className="flex flex-col items-center col-span-1">
-                        {campaignEnded &&
-                        <div onClick={handleExplore}>
+                        {campaignEnded && <div onClick={handleExplore}>
                             <IconButton onClick={handleShare}>
                                 <IoSearchOutline className="w-5 h-5 text-white"/>
                             </IconButton>

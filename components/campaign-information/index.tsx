@@ -84,7 +84,7 @@ export default function CampaignInformation({campaignName, onCampaignNameChange,
                     </LocalizationProvider>
                 </div>
             </div>
-            <div className="mt-2">
+            {/* <div className="mt-2">
                 <div className="text-violet-950 text-sm font-normal font-default">Geo Targeting</div>
                 <Autocomplete
                     id="country-select"
@@ -145,7 +145,7 @@ export default function CampaignInformation({campaignName, onCampaignNameChange,
                         />
                     )}
                 />
-            </div>
+            </div> */}
         </div>
     )
 }   

@@ -132,9 +132,9 @@ const CreateCampaignDrawer = ({budget, refereeTarget, campaignOwnerReward, refer
                     <CampaignFeeStructure budget={budget} refereeTarget={refereeTarget} campaignOwnerReward={campaignOwnerReward} 
                     referrerReward={referrerReward} decimals={decimals} tokenUSDPriceMist={tokenUSDPriceMist} coinName={coinName}/>
                 </div>
-                <div className="text-white text-lg font-bold mt-4">
+                {/* <div className="text-white text-lg font-bold mt-4">
                     Time remaining: {countdown} seconds
-                </div>
+                </div> */}
                 {inbalance && <div className="text-red-600 text-xs font-bold font-default mt-2">Your wallet doesn't have enough funds to proceed. Please top up your tokens before making a purchase.</div>}
                 <div className="flex flex-col gap-y-2 mt-4 px-2">
                     <div className="text-violet-950 text-xs-normal">Note:</div>
