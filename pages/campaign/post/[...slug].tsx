@@ -316,8 +316,8 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
             <div className="w-full min-h-[450px] bg-white">
                 <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
             </div>
-            <div className="w-full bg-yellow">
-                <div className="text-base-bold px-2 mb-2 border-b-4 border-violet-950 py-2">Join the Fun and Cash In!</div>
+            <div className="w-full bg-yellow max-h-fit">
+                <div className="text-base-bold px-2 mb-2 border-b-4 border-violet-950 py-3">Join the Fun and Cash In!</div>
                 <div className="grid grid-cols-4 items-center py-2 border-b-2 border-zinc-200 px-2">
                     <div className="flex flex-col col-span-3">
                         <div className="text-base-bold mb-2">Feel the Buzz</div>
