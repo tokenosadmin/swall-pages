@@ -188,7 +188,7 @@ export default function ExploreCampaignsListItem({campaign, myAddress, user}: {c
                         <div className="text-sm text-violet-950">
                             Channel: 
                         </div>
-                        <a href={`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${channel?.owner}`} className="text-sm text-sky underline">
+                        <a href={`${POST_CHANNEL_ROUTE}/${channel?.event_id}/${channel?.owner}/${myAddress}`} className="text-sm text-sky underline">
                             {channel?.channel_name}
                         </a>
                     </div>

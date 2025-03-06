@@ -99,7 +99,6 @@ const CreateCampaignDrawer = ({budget, refereeTarget, campaignOwnerReward, refer
     // }
 
     return (
-
         <Drawer.Root dismissible={false} open={isOpen}>
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />

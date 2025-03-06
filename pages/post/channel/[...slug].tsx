@@ -7,7 +7,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import ImageUploading from 'react-images-uploading'
 import { PlusIcon, XCircleIcon, ArrowUpIcon } from "@heroicons/react/24/outline";
 import { LuPlus, LuTv } from "react-icons/lu"
-import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHAT_CHANNEL_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, POST_CHANNEL_ROUTE, POST_MUTATE_API_ROUTE } from "const";
+import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHAT_CHANNEL_ROUTE, POST_MUTATE_API_ROUTE } from "const";
 import { useEffect, useRef, useState } from "react";
 import { CHANNEL_CREATE_ROUTE } from "const";
 import { GetServerSideProps } from "next";

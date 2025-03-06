@@ -1,6 +1,5 @@
 import { ArrowLeftIcon, MagnifyingGlassIcon, EllipsisVerticalIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
-import { FaBookmark, FaFlag, FaGift } from "react-icons/fa";
 import * as Popover from '@radix-ui/react-popover';
 import { useRouter } from "next/router";
 import ReplyMessagesList from "components/reply-message-list";

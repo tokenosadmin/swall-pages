@@ -261,7 +261,7 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
                         </div>)}
                 </GoogleReCaptchaProvider>}
                 {claimSuccess && <div className="flex flex-col gap-y-4 justify-center items-center">
-                    <div className="text-base-bold">
+                    <div className="text-base-bold px-6">
                         You’re all set! Your reward has been added to your wallet.
                     </div>
                     <div className="flex flex-col justify-center items-center">
