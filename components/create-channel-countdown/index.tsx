@@ -136,7 +136,7 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Payment</Drawer.Title>
                 <Drawer.Content className="bg-purpple rounded-t-[10px] h-[80%] fixed bottom-0 left-0 right-0 px-5 aria-describedby={undefined}">
-                        <div className="text-white text-xl font-bold font-default py-2">Confirm</div>
+                        <div className="text-white text-xl font-bold font-default py-2">Payment Confirmation</div>
                         <div className="text-white text-base font-normal font-default">
                             Before proceeding, review the information to ensure everything is correct.
                         </div>
@@ -156,10 +156,10 @@ const CreateChannelCountdownDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, 
                         <ChannelFeeStructure channelName={channelName} decimals={decimals} tokenUSDPriceMist={tokenUSDPriceMist}
                         channelFeeUSD={channelFeeUSD} coinName={coinName}/>
                         <div className="text-white text-lg font-bold mt-4">
-                            Time remaining: {countdown} seconds
+                            Price auto-refresh {countdown} seconds
                         </div>
                         {inbalance && <div>
-                            <div className="text-red-600">Insufficient balance</div>
+                            <div className="text-yellow-600">Insufficient balance</div>
                             </div>}
                         <div className="flex justify-center items-center gap-x-4 mt-4">
                             {inbalance ? 

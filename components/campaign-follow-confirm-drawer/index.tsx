@@ -51,8 +51,9 @@ const CampaignFollowConfirmDrawer = ({campaign, followStatus, followConfirm, onF
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
-                <Drawer.Title className="text-white text-xl font-bold font-default p-5">{followStatus ? ('UnFollow Campaign') : ('Follow Campaign')}</Drawer.Title>
-                <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to {followStatus ? ('unfollow') : ('follow')} this campaign?</div>
+                <Drawer.Title className="text-white text-xl font-bold font-default p-5">{followStatus ? ('Unfollow Campaign') : ('Follow Campaign')}</Drawer.Title>
+                {/*<div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to {followStatus ? ('unfollow') : ('follow')} this campaign?</div>*/}
+                <div className="text-white text-sm font-normal font-default px-5 mt-2">{followStatus ? ('You will no longer receive notifications or updates about this campaign. You can follow again anytime.') : ('Keep track of this campaign’s latest updates, rewards, and milestones.')}</div>
                 <div className="flex justify-around mt-20">
                     {followStatus ? (
                         <ShortPrimaryButton onClick={hanleUnFollow}>

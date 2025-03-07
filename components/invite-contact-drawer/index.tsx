@@ -19,7 +19,7 @@ interface CountdownDrawerProps {
 
 const InviteContactDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, onClose, onConfirm, myProfile, inviteSent}) => {
 
-    const [text, setText] = useState<string>(`${myProfile.full_name} invites you to connect on Swall, a platform for meme-driven influencer marketing. Swall leverages Web3 rewards to empower communities to drive growth, boosting content distribution, and enabling users to earn tradeable digital assets through affiliate conversions. 
+    const [text, setText] = useState<string>(`${myProfile.full_name} invites you to join Swall and unlock community value with collective earnings. Drive engagement, fuel unlimited growth, and start earning tradeable digital assets today! 
 Join Swall Now: https://swall.xyz`)
 
 

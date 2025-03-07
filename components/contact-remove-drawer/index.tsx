@@ -10,9 +10,9 @@ const ContactRemoveDrawer = ({removeOpen, onRemoveOpenChange, onRemoveConfirm}:
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
-                <Drawer.Title className="text-white text-xl font-bold font-default p-5">Remove this contact</Drawer.Title>
-                <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to remove this contact?</div>
-                {/* <div className="text-white text-sm font-normal font-default px-5 mt-2">By exiting this channel, you will no longer receive updates on this channel.</div> */}
+                <Drawer.Title className="text-white text-xl font-bold font-default p-5">Unfollow Contact</Drawer.Title>
+                {/* <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to remove this contact?</div>*/}
+                <div className="text-white text-sm font-normal font-default px-5 mt-2">You will stop receiving updates from this contact. This action can be reversed anytime.</div>
                 <div className="flex justify-center gap-x-4 mt-20">
                     <ShortPrimaryButton onClick={onRemoveConfirm}>
                         <div className="text-white text-center">Confirm</div>

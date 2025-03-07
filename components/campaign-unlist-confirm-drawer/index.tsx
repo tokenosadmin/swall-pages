@@ -27,9 +27,9 @@ const CampaignUnListDrawer = ({campaign, campaigngListed, onCampaignListedChange
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
-                <Drawer.Title className="text-white text-xl font-bold font-default p-5">UnList Campaign in Marketplace  </Drawer.Title>
-                <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to unlist this campaign in the marketplace?</div>
-                <div className="text-white text-sm font-normal font-default px-5 mt-2">Unlisting this campaign will make it unavailable for other users to purchase. You can always list it again later if needed.</div>
+                <Drawer.Title className="text-white text-xl font-bold font-default p-5">Unlist Campaign from Marketplace</Drawer.Title>
+                {/*<div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to unlist this campaign in the marketplace?</div>*/}
+                <div className="text-white text-sm font-normal font-default px-5 mt-2">Remove your campaign from the marketplace, making it no longer visible to the public. This will stop further claims and referrals for this campaign.</div>
                 <div className="flex justify-center gap-x-2 mt-20">
                     <ShortPrimaryButton onClick={hanleUnList}>
                         <div className="text-white text-center">Confirm</div>
