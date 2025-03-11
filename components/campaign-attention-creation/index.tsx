@@ -1,4 +1,3 @@
-import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
 import ImageUploading from 'react-images-uploading'
 import { Fragment, useRef, useState } from "react"
 import { ArrowUpTrayIcon } from "@heroicons/react/24/outline";
@@ -13,44 +12,8 @@ import {
 import React from "react";
 import { IoCloudUploadOutline } from "react-icons/io5";
 import CampaignAttentionBannerPreview from "../campaign-attention-banner-preview";
+import { truncateMiddle } from '~/utils/truncate';
 
-const tabs = [
-    {id: 0, name: 'YES'},
-    {id: 1, name: 'NO'},
-]
-
-const ImageUploadingButton = ({ value, onChange, types, maxSize, image,  ...props } 
-    : {value: any, onChange: any, types: any, maxSize: any, image: any }) => {
-    return (
-      <ImageUploading value={value} onChange={onChange}>
-        {({ onImageUpload, onImageUpdate, isDragging, dragProps, }) => (
-        <div className="flex flex-col w-full">
-            <button
-                style={isDragging ? { color: 'red' } : undefined}
-                className='className="w-screen bg-zinc-500/30 h-40'
-                onClick={onImageUpload}
-                {...dragProps}
-            >   
-                {/* {JSON.stringify(image)} */}
-                {image.length > 0 ? (
-                    <div className="flex justify-center w-full">
-                        <img className="h-40" src={image[0].dataURL} alt="blab" />
-                    </div>
-                ): (
-                    <div className="flex items-center gap-x-2 justify-center">
-                        <div className="h-6 w-6 text-violet-950"><ArrowUpTrayIcon/></div>
-                        <div className="text-base font-normal font-default leading-none text-violet-950">Upload Banner</div>
-                    </div>
-                )}
-                
-            </button>
-            <div className="text-violet-950 text-sm font-normal font-default leading-tight mt-4">Upload Ad Banner(Max. 780 x 1100px) <span className="text-red-600">*</span></div>
-            <div className="text-zinc-500 text-sm font-normal font-default leading-tight">Supported formats: SVG, PNG, or JPG (Max. 2 MB)</div>
-        </div>
-        )}
-      </ImageUploading>
-    );
-};
 
 export default function CampaignAttentionCreation({ CTAHeader, onCTAHeaderChange,
     CTADescription, onCTADescriptionChange, CTAButton, onCTAButtonChange, 
@@ -60,7 +23,7 @@ export default function CampaignAttentionCreation({ CTAHeader, onCTAHeaderChange
         CTAButton: string, onCTAButtonChange: (button: string) => void,
         destinationURL: string, onDestinationURLChange: (url: string) => void,
         banner: string, onBannerChange: (url: string) => void }) {
-    const [image, setImage] = useState<any>([]);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const imageRef = useRef<HTMLImageElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [previewUrl, setPreviewUrl] = useState<string>('');
@@ -103,6 +66,9 @@ export default function CampaignAttentionCreation({ CTAHeader, onCTAHeaderChange
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file) return;
+        if (file) {
+            setSelectedFile(file);
+        }
     
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -150,7 +116,8 @@ export default function CampaignAttentionCreation({ CTAHeader, onCTAHeaderChange
                         className="bg-zinc-500/30 rounded-xl w-full p-2 flex gap-x-2 justify-center items-center 
                         mt-2 hover:cursor-pointer">
                         <div className="text-violet-950"><IoCloudUploadOutline className="w-5 h-5" /></div>
-                        <div className="text-violet-950 text-center text-sm">Update Banner</div>
+                        {/* <div className="text-violet-950 text-center text-sm">Update Banner</div> */}
+                        {selectedFile && <strong>{truncateMiddle(selectedFile.name, 20, '...')}</strong>}
                     </div>
                     ) : (
                     <div onClick={() => fileInputRef.current?.click()} 

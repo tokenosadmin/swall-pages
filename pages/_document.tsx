@@ -9,10 +9,10 @@ export default function Document() {
         
         {/* Open Graph / Facebook */}
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mywebsite.com/" />
-        <meta property="og:title" content="My Website" />
-        <meta property="og:description" content="Welcome to my awesome website" />
-        <meta property="og:image" content="https://mywebsite.com/images/og-image.jpg" />
+        <meta property="og:url" content="https://swall.xyz/" />
+        <meta property="og:title" content="Swall" />
+        <meta property="og:description" content="Swall" />
+        <meta property="og:image" content="https://swall.xyz/images/og-image.jpg" />
         
         {/* Twitter */}
         <meta property="twitter:card" content="summary_large_image" />

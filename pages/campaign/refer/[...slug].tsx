@@ -214,7 +214,7 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
                 </div>
             </div> 
             <div className="row-span-6 w-full h-full">
-                <img src={campaign.ad_image} className="w-full h-full object-cover" />
+                <img src={campaign.ad_image} className="w-full h-full" />
             </div>
             <div className="row-span-2 flex flex-col items-center justify-center w-full mt-10">
                 {/* <div>

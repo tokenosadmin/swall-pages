@@ -240,7 +240,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
                 <div className="row-span-8 w-full h-full">
-                    <img src={campaign.ad_image} className="w-full h-full object-cover" />
+                    <img src={campaign.ad_image} className="w-full h-full" />
                 </div>
                 <div className="h-1/3 border-t-4 border-yellow w-full row-span-3">
                     <CampaignClaimActions campaign={campaign} referral={referral} myAddress={myAddress} 
@@ -322,97 +322,6 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                 {fullyClaimed && <CampaignPostActionsClaimed campaign={campaign} channel={channel} myAddress={myAddress} onClaimChange={handleClaimChange}/>}
                 {!campaignEnded && !fullyClaimed && <CampaignPostActions campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange}
                     usdMistReferralPerClaim={usdMistReferralPerClaim} decimals={decimals} referral={referral} usdMistRefereePerClaim={usdMistRefereePerClaim}/>}
-                {/* <div className="text-base-bold px-2 mb-2 border-b-4 border-violet-950 py-3">Join the Fun and Cash In!</div> */}
-                {/* <div className="grid grid-cols-4 items-center border-b-2 border-zinc-200 px-2">
-                    <div className="flex flex-col col-span-3">
-                        <div className="text-base-bold">Feel the Buzz</div>
-                        <div className="text-sm-normal leading-tight">
-                            <div className="text-xs-normal leading-tight w-72">Discover what others are saying and join the conversation!</div>
-                        </div>
-                    </div>
-                    <div onClick={handleView} className="flex flex-col items-center col-span-1">
-                        <IconButton onClick={handleView}>
-                            <IoChatboxOutline className="w-5 h-5 text-white"/>
-                        </IconButton>
-                        <div className="text-sky text-sm font-semibold font-default leading-tight">View</div>
-                    </div>
-                </div> */}
-                {/* <div className="grid grid-cols-4 items-center pt-2 border-b-2 border-zinc-200 px-2">
-                    {!campaignEnded && !fullyClaimed && <div className="grid grid-cols-4 col-span-3">
-                        <div className="w-32 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-2">
-                        <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistRefereePerClaim && decimals && convertWith2Decimals(usdMistRefereePerClaim, decimals)}</div>
-                    </div>
-                    <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
-                        <div className="text-sm-normal leading-tight">Your cash reward is waiting, go ahead and grab it now!</div>
-                        </div>
-                    </div>}
-                    {(campaignEnded || fullyClaimed) && <div className="flex flex-col col-span-3">
-                        <div className="text-sm-bold leading-tight">Join the Channel</div>
-                        <div className="text-xs-normal leading-tight">Be part of the community! Share rewards, grow together, and boost your earnings effortlessly!!</div>
-                    </div>}
-                    <div className="flex flex-col items-center col-span-1">
-                        {campaignEnded && <div onClick={handleJoin}>
-                            <IconButton onClick={handleJoin}>
-                                <MdOutlineGroupAdd className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sky text-sm font-semibold font-default text-center">
-                                Join
-                            </div>
-                        </div>}
-                        {fullyClaimed && <div onClick={handleJoin}>
-                            <IconButton onClick={handleJoin}>
-                                <MdOutlineGroupAdd className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sky text-sm font-semibold font-default text-center">
-                                Join
-                            </div>
-                        </div>}
-                        {!campaignEnded && !fullyClaimed &&
-                        <div onClick={handleClaim}>
-                            <IconButton onClick={handleClaim}>
-                                <IoGiftOutline className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sky text-sm font-semibold font-default text-center">
-                                Claim
-                            </div>
-                        </div>}
-                    </div>
-                </div> */}
-                {/* <div className="grid grid-cols-4 pt-2 border-b-8 border-yellow px-2">
-                    {!campaignEnded && !fullyClaimed && <div className="grid grid-cols-4 col-span-3">
-                        <div className="w-32 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-2">
-                        <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistReferralPerClaim && decimals && convertWith2Decimals(usdMistReferralPerClaim, decimals)}</div>
-                    </div>
-                    <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
-                        <div className="text-sm-normal leading-tight">Share and earn every time someone claims through your link!</div>
-                        </div>
-                    </div>}
-                    {(campaignEnded || fullyClaimed) && <div className="flex flex-col col-span-3">
-                        <div className="text-sm-bold leading-tight">Unlock More Rewards</div>
-                        <div className="text-xs-normal leading-tight">Explore campaigns to claim higher rewards and earn more every day!</div>
-                    </div>}
-                    <div className="flex flex-col items-center col-span-1">
-                        {campaignEnded && <div onClick={handleExplore}>
-                            <IconButton onClick={handleShare}>
-                                <IoSearchOutline className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sm-bold text-sky">Explore</div>
-                        </div>}
-                        {!campaignEnded && !fullyClaimed && <div onClick={handleShare}>
-                            <IconButton onClick={handleShare}>
-                                <IoShareSocialOutline className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sky text-sm font-semibold font-default leading-tight">Share</div>
-                        </div>}
-                        {fullyClaimed &&
-                        <div onClick={handleExplore}>
-                            <IconButton onClick={handleExplore}>
-                                <IoSearchOutline className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sm-bold text-sky leading-tight">Explore</div>
-                        </div>}
-                    </div>
-                </div> */}
             </div>
         </div>
     )

@@ -50,7 +50,7 @@ const CampaignAdBannerPreview = ({
             // Create a canvas with the preview dimensions
             const canvas = document.createElement('canvas');
             canvas.width = 390;  // Preview width
-            canvas.height = 195; // Preview height
+            canvas.height = 550; // Preview height
 
             const ctx = canvas.getContext('2d');
             if (!ctx) {
