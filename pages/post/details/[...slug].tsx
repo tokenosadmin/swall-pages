@@ -117,11 +117,11 @@ export default withZkLoginSessionRequired(
                     </div>
                     {image ? (
                         <div className="flex justify-center mt-2">
-                            <img src={image} className="w-52 h-64" />
+                            <img src={image} className="max-w-52 max-h-64" />
                         </div>
                     ) : (
                         <div className="flex justify-center mt-2">
-                            <img src={DEFAULT_AVATAR} className="w-52 h-64" />
+                            <img src={DEFAULT_AVATAR} className="max-w-52 max-h-64" />
                         </div>
                     )}
                     <div className="flex gap-x-2 my-4">
