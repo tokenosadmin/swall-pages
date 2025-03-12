@@ -74,7 +74,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     
     let defaultIndex = 0
     if (context.query.activeIndex) {
-        defaultIndex = context.query.activeIndex as number
+        defaultIndex = parseInt(context.query.activeIndex as string)
     }
 
     return { props: { myProfile: myProfile, defaultIndex: defaultIndex, 

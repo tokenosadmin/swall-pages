@@ -164,44 +164,39 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                 <>
                                     {!myChannel && <div className="flex flex-col h-auto overflow-scroll pb-20">
                                         {myItems && myItems.length > 0 ? 
-                                            <div className='pb-8 relative px-2 w-screen h-[280px] bg-yellow'>
-                                                {myItems && myItems.length > 1 && <div
-                                                className="flex justify-between items-center py-1">
-                                                    <div>
-                                                        <div className="text-base font-bold font-default text-violet-950">Recent</div>
+                                            <>
+                                                <div className='pb-8 relative px-2 w-screen h-[340px] bg-yellow'>
+                                                    {myItems && myItems.length > 1 && <div
+                                                    className="flex justify-between items-center py-1">
+                                                        <div>
+                                                            <div className="text-base font-bold font-default text-violet-950">Recent</div>
+                                                        </div>
+                                                        <div className="flex items-center gap-x-1">
+                                                            <div onClick={() => setMyChannel(true)} className="text-sky hover:text-sky/80 text-base font-default cursor-pointer">View All</div>
+                                                            <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
+                                                        </div>
+                                                    </div>}
+                                                    <div className="py-4">
+                                                        <Carousel className="">
+                                                            <CarouselContent className="">
+                                                                {myItems && myItems.length > 0 && myItems.map((i: any, index) => (
+                                                                <CarouselItem key={index} className="basis-2/3 h-56">
+                                                                    <div className="p-1">
+                                                                    <Card className="rounded-2xl">
+                                                                        <CardContent className="flex aspect-square items-center justify-center">
+                                                                        {/* <span className="text-4xl font-semibold">{index + 1}</span> */}
+                                                                            <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
+                                                                        </CardContent>
+                                                                    </Card>
+                                                                    </div>
+                                                                </CarouselItem>
+                                                                ))}
+                                                            </CarouselContent>
+                                                            <CarouselDots className="mt-4" />
+                                                        </Carousel>
                                                     </div>
-                                                    <div className="flex items-center gap-x-1">
-                                                        <div onClick={() => setMyChannel(true)} className="text-sky hover:text-sky/80 text-base font-default cursor-pointer">View All</div>
-                                                        <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
-                                                    </div>
-                                                </div>}
-                                                <div className="py-4">
-                                                    {/* <Carousel responsive={responsive} renderDotsOutside={true}
-                                                        showDots={true} swipeable
-                                                        itemClass="">
-                                                        {myItems && myItems.length > 0 && myItems.map((i: any) => (
-                                                            <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
-                                                        ))}
-                                                    </Carousel>  */}
-                                                    <Carousel className="">
-                                                        <CarouselContent className="">
-                                                            {myItems && myItems.length > 0 && myItems.map((i: any, index) => (
-                                                            <CarouselItem key={index} className="basis-2/3 h-56">
-                                                                <div className="p-1">
-                                                                <Card className="rounded-2xl">
-                                                                    <CardContent className="flex aspect-square items-center justify-center">
-                                                                    {/* <span className="text-4xl font-semibold">{index + 1}</span> */}
-                                                                        <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
-                                                                    </CardContent>
-                                                                </Card>
-                                                                </div>
-                                                            </CarouselItem>
-                                                            ))}
-                                                        </CarouselContent>
-                                                        <CarouselDots className="mt-4" />
-                                                    </Carousel>
                                                 </div>
-                                            </div>
+                                            </>
                                             : 
                                             <div className='py-8 relative px-2 w-screen mt-2 bg-yellow'>
                                                 <div className="flex flex-col justify-center items-center h-full">
@@ -274,61 +269,55 @@ export default withZkLoginSessionRequired( ({ session, myAddress } : {session: a
                                 {tab.id == 1 && (
                                     <div className="flex flex-col h-auto px-2 overflow-auto pb-20">
                                         {exploreItems && exploreItems.length > 0 ? 
-                                            <div className='pb-8 relative px-2 w-screen h-[340px] bg-yellow'>
-                                                <div
-                                                className="flex justify-between items-center py-1">
-                                                    <div>
-                                                        <div className="text-base font-bold font-default text-violet-950">Recent</div>
+                                            <>
+                                                <div className='pb-8 relative px-2 w-screen h-[340px] bg-yellow'>
+                                                    <div
+                                                    className="flex justify-between items-center py-1">
+                                                        <div>
+                                                            <div className="text-base font-bold font-default text-violet-950">Recent</div>
+                                                        </div>
                                                     </div>
-                                                    {/* <div className="flex items-center gap-x-1">
-                                                        <div onClick={() => setMyChannel(true)} className="text-sky hover:text-sky/80 text-base font-default cursor-pointer">View All</div>
-                                                        <div className="text-sky hover:text-sky/50 w-4 h-4"><ChevronRightIcon/></div>
-                                                    </div> */}
+                                                    <div className="py-4">
+                                                        <Carousel className="">
+                                                            <CarouselContent className="">
+                                                                {exploreItems && exploreItems.length > 0 && exploreItems.map((i: any, index) => (
+                                                                <CarouselItem key={index} className="basis-2/3 h-56">
+                                                                    <div className="p-1">
+                                                                    <Card className="rounded-2xl">
+                                                                        <CardContent className="flex aspect-square items-center justify-center">
+                                                                        {/* <span className="text-4xl font-semibold">{index + 1}</span> */}
+                                                                            <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
+                                                                        </CardContent>
+                                                                    </Card>
+                                                                    </div>
+                                                                </CarouselItem>
+                                                                ))}
+                                                            </CarouselContent>
+                                                            <CarouselDots className="mt-4" />
+                                                        </Carousel>
+                                                    </div>
                                                 </div>
-                                                <div className="py-4">
-                                                    {/* <Carousel responsive={responsive} renderDotsOutside={true}
-                                                        showDots={true} swipeable
-                                                        itemClass="">
-                                                        {exploreItems && exploreItems.length > 0 && exploreItems.map((i: any) => (
-                                                            <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
-                                                        ))}
-                                                    </Carousel> */}
-                                                    <Carousel className="">
-                                                        <CarouselContent className="">
-                                                            {exploreItems && exploreItems.length > 0 && exploreItems.map((i: any, index) => (
-                                                            <CarouselItem key={index} className="basis-2/3 h-56">
-                                                                <div className="p-1">
-                                                                <Card className="rounded-2xl">
-                                                                    <CardContent className="flex aspect-square items-center justify-center">
-                                                                    {/* <span className="text-4xl font-semibold">{index + 1}</span> */}
-                                                                        <ChannelCarouselGrid key={i.id} myAddress={myAddress} channel={i}/>
-                                                                    </CardContent>
-                                                                </Card>
-                                                                </div>
-                                                            </CarouselItem>
-                                                            ))}
-                                                        </CarouselContent>
-                                                        <CarouselDots className="mt-4" />
-                                                    </Carousel>
-                                                </div>
-                                            </div>
+                                                <div className='text-purpple text-sm font-bold font-default p-2'>All Channels</div>
+                                            </>
                                             : 
-                                            <div className='pb-8 relative px-2 w-screen mt-2 bg-yellow'>
-                                                <div className="flex flex-col justify-center items-center h-full py-10">
-                                                    <div className='text-center text-violet-950 text-base font-bold font-default'>No channels yet...</div>
-                                                    <div className='text-violet-950 text-base font-normal font-default px-8 text-center'>Create a channel to share memes and chat with the community.</div>
-                                                    <div className='flex justify-center px-4 mt-4'>
-                                                        <button onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className='flex flex-col justify-center items-center'>
-                                                            <div className="bg-sky rounded-full w-10 h-10 flex justify-center items-center">
-                                                                <LuTv className="w-6 h-6 text-white"/>
-                                                            </div>
-                                                            <div className='text-sky font-normal font-default text-sm'>Add a Channel</div>
-                                                        </button>
+                                            <>
+                                                <div className='pb-8 relative px-2 w-screen mt-2 bg-yellow'>
+                                                    <div className="flex flex-col justify-center items-center h-full py-10">
+                                                        <div className='text-center text-violet-950 text-base font-bold font-default'>No channels yet...</div>
+                                                        <div className='text-violet-950 text-base font-normal font-default px-8 text-center'>Create a channel to share memes and chat with the community.</div>
+                                                        <div className='flex justify-center px-4 mt-4'>
+                                                            <button onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className='flex flex-col justify-center items-center'>
+                                                                <div className="bg-sky rounded-full w-10 h-10 flex justify-center items-center">
+                                                                    <LuTv className="w-6 h-6 text-white"/>
+                                                                </div>
+                                                                <div className='text-sky font-normal font-default text-sm'>Add a Channel</div>
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                                <div className='text-purpple text-sm font-bold font-default p-2'>All Channels</div>
+                                            </>
                                         }
-                                        <div className='text-purpple text-sm font-bold font-default p-2'>All Channels</div>
                                         <div className='pb-20'>
                                             <ExploreChannelsList myAddress={myAddress}/>
                                         </div>

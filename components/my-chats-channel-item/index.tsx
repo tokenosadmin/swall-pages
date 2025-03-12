@@ -1,10 +1,8 @@
 import axios from "axios"
-import router from "next/router"
 import { useEffect, useState } from "react"
 import { truncate } from "utils/truncate"
 import { LuChevronRight } from "react-icons/lu";
-import { getProfileKV } from "client"
-import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, CHAT_CHANNEL_ROUTE } from "const";
+import { CHANNEL_GET_BY_EVENT_ID_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
 import moment from "moment";
 
 
@@ -58,7 +56,7 @@ export default function MyChatsChannelItem( {chat}: {chat: any} ) {
 
 
     return (
-        <div onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${chat.channel_event_id}/${channel?.owner}/${chat.multisig_address}`)} 
+        <div onClick={() => window.location.replace(`${POST_CHANNEL_ROUTE}/${chat.channel_event_id}/${channel?.owner}/${chat.multisig_address}?activeIndex=1`)} 
         className="flex justify-between items-center border-b border-zinc-200 py-2 group hover:bg-zinc-50">
             <div className="flex items-center w-full gap-x-2">
                 { channel?.banner ? (

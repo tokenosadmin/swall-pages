@@ -116,34 +116,6 @@ const CampaignAdBannerPreview = ({
             console.error('Error uploading image:', error);
             return '';
         }
-        // try {
-        //   // Convert canvas to blob
-        //   const blob = await new Promise<Blob>((resolve) => {
-        //     canvas.toBlob((blob) => {
-        //       resolve(blob!);
-        //     }, 'image/png'); // You can specify format here
-        //   });
-    
-        //   // Create File object from blob
-        //   const file = new File([blob], 'resized-image.png', { 
-        //     type: 'image/png',
-        //     lastModified: new Date().getTime()
-        //   });
-    
-        //   // Upload using fetch
-        //   const uploaded = await fetch('/api/upload', {
-        //     method: 'POST',
-        //     headers: { 'content-type': file.type, 'path': 'channel' },
-        //     body: file,
-        //   });
-    
-        //   const result = await uploaded.json();
-        //   console.log('Upload result:', result);
-        //   return result.url;
-        // } catch (error) {
-        //   console.error('Error uploading resized image:', error);
-        //   return '';
-        // }
     }
 
     return (
@@ -156,7 +128,7 @@ const CampaignAdBannerPreview = ({
                         <DrawerHeader>
                             <DrawerTitle className="text-left text-violet-950 font-default">Banner Preview</DrawerTitle>
                             <DrawerDescription className="text-left text-violet-950 text-sm font-default">
-                            This preview shows how your banner will appear on mobile devices.
+                                View a live preview of your banner before going live. Ensure your design, text, and layout look just the way you want them to.
                             </DrawerDescription>
                         </DrawerHeader>
                         <ScrollArea className="[390px] h-[500px] rounded-md border">
@@ -199,7 +171,7 @@ const CampaignAdBannerPreview = ({
                                         onOpenChange(false)
                                     });
                                 }}>
-                                    <div className="text-white text-center">Save</div>
+                                    <div className="text-white text-center">Confirm</div>
                                 </ShortPrimaryButton>
                                 <DrawerClose>
                                     <ShortSecondaryButton onClick={() => onOpenChange(false)}>

@@ -1,13 +1,12 @@
-import axios from "axios";
-import { SELL_PROTOCOL_FEE, SUI_MIST, WALLET_HOME_ROUTE } from "const";
-import { CHANNEL_ORACLE_OBJECT_ID, SWALL_COINS_PACKAGE_ID } from "lib/api/move";
+
+import { WALLET_HOME_ROUTE } from "const";
 import { sui } from "lib/api/shinami";
 import React, { useEffect, useState } from "react";
 import { Drawer } from "vaul";
 import ShortPrimaryButton from "../ui/short-primary-button";
 import ShortSecondaryButton from "../ui/short-secondary-button";
 import { fetchPost } from "~/client";
-import { convertWith2Decimals, convertWith4Decimals, getMultiplier } from "~/utils";
+import { convertWith4Decimals, getMultiplier } from "~/utils";
 import {
     Select,
     SelectContent,
@@ -110,23 +109,10 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Payment</Drawer.Title>
                 <Drawer.Content className="bg-purpple rounded-t-[10px] h-[70%] fixed bottom-0 left-0 right-0 px-5">
-                    <div className="text-white text-xl-bold py-2">Payment confirm</div>
+                    <div className="text-white text-lg text-bold py-2">Payment Confirmation</div>
                     <div className="text-white text-base-normal">
                         Before proceeding, review the information to ensure everything is correct.
                     </div>
-                    {/* <div className="mt-2">
-                        <Select value={coinValue} defaultValue="sui_coin" onValueChange={(value) => {
-                            handleCoinSelect(value)
-                        }}>
-                            <SelectTrigger className="w-[150px] bg-white text-violet-950">
-                                <SelectValue placeholder="SUI TEST"/>
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="sui_coin">SUI TEST</SelectItem>
-                                <SelectItem value="stable_coin">USD COIN</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div> */}
                     <div className="shadow-lg rounded-xl bg-white mt-2 px-4">
                         <div className="flex justify-between py-2 border-b border-zinc-500">
                             <div className="text-zinc-500 text-sm font-normal font-default">Channel Name</div>
@@ -158,7 +144,7 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                         <div className="text-violet-950 text-xs font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
                     </div>
                     {inbalance && <div>
-                        <div className="text-red-600">Insufficient balance</div>
+                        <div className="text-yellow">Insufficient balance</div>
                         </div>}
                     <div className="flex justify-center items-center gap-x-4 mt-4">
                         {inbalance ? 
