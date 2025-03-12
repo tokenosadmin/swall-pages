@@ -363,7 +363,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
     return (
     <div className="w-screen h-screen">
         <div className="bg-yellow h-auto">
-            <div className="flex justify-between py-1 px-2">
+            <div className="flex justify-between py-2 px-2">
                 <div onClick={() => router.push('/settings')} className="text-violet-950 text-base font-bold font-default leading-snug">
                     <FaArrowLeft className="w-5 h-5"/>
                 </div>

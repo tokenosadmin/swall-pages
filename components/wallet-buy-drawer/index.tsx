@@ -23,6 +23,11 @@ const WalletBuyDrawer = ({isOpen, onCancel, multisigAddress}
             // alert("Failed to copy text. Please try again.");
           });
     };
+
+    const openExternalBrowser = (url: string) => {
+        const intentUrl = `intent:${url}#Intent;action=android.intent.action.VIEW;end`;
+        window.location.href = intentUrl;
+    }
     
     return (
         <Drawer.Root open={isOpen} dismissible={false}>
@@ -66,7 +71,8 @@ const WalletBuyDrawer = ({isOpen, onCancel, multisigAddress}
                     </button>
                 </div> */}
                 <div className="flex justify-center gap-x-5 mt-20">
-                    <ShortPrimaryButton onClick={() => window.open('https://global.transak.com/', '_system', 'noopener,noreferrer')}>
+                    {/* <ShortPrimaryButton onClick={() => window.open('https://global.transak.com/', '_system', 'noopener,noreferrer')}> */}
+                    <ShortPrimaryButton onClick={() => openExternalBrowser('https://global.transak.com/')}>
                         <div className="text-violet-950 text-center">Buy</div>
                     </ShortPrimaryButton>
                     <ShortSecondaryButton onClick={onCancel}>
