@@ -511,12 +511,12 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                             </div>)
                         }
                         {activeIndex == 1 && (
-                            <div className="px-2">
+                            <div className="px-2 mt-4">
                                 <WalletChannelList multisigAddress={myProfile.multisig_address}/>
                             </div>
                         )}
                         {activeIndex == 2 && (
-                            <div className="px-2 mt-2">
+                            <div className="px-2 mt-4">
                                 { licenseToBeSold && (
                                     <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?activeIndex=2`)} className="flex items-center border border-sky rounded-lg px-2 py-1 w-fit gap-x-2">
                                         <div className="text-sm text-sky font-bold font-default ">

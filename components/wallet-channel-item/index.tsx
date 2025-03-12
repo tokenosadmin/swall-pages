@@ -38,7 +38,7 @@ export default function WalletChannelItem({multisigAddress, channel}
                 : <div className="w-full h-full bg-yellow"></div>}
             </div>
 
-            <div className="text-base font-semibold font-default text-purpple">{channel && channel.channel_name && truncate(channel.channel_name, 18)}</div>
+            <div className="text-base font-semibold font-default text-purpple mt-2">{channel && channel.channel_name && truncate(channel.channel_name, 18)}</div>
             <div className="text-sm font-normal font-default text-purpple">{memberTotal} members</div>
             <div className="text-sm font-normal font-default text-purppl">{licenseTotal} licenses</div>
         </div>

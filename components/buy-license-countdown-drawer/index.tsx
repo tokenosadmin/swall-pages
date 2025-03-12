@@ -108,8 +108,8 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
             <Drawer.Portal>
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Payment</Drawer.Title>
-                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[70%] fixed bottom-0 left-0 right-0 px-5">
-                    <div className="text-white text-lg text-bold py-2">Payment Confirmation</div>
+                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[80%] fixed bottom-0 left-0 right-0 px-5">
+                    <div className="text-white text-lg font-bold py-2">Payment Confirmation</div>
                     <div className="text-white text-base-normal">
                         Before proceeding, review the information to ensure everything is correct.
                     </div>
@@ -139,9 +139,9 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                         </div>
                     </div>
                     <div className="flex flex-col gap-y-2 mt-4">
-                        <div className="text-violet-950 text-xs font-normal font-default">Note:</div>
-                        <div className="text-violet-950 text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
-                        <div className="text-violet-950 text-xs font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
+                        <div className="text-white text-xs font-normal font-default">Note:</div>
+                        <div className="text-white text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
+                        <div className="text-white text-xs font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
                     </div>
                     {inbalance && <div>
                         <div className="text-yellow">Insufficient balance</div>
