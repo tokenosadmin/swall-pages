@@ -413,12 +413,12 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                         }} 
                         multisigAddress={myProfile.multisig_address}
                     />
-                    <div className="flex flex-col items-center">
+                    {/* <div className="flex flex-col items-center">
                         <IconButton onClick={() => window.location.replace(`${WALLET_WITHDRAW_ROUTE}/${myProfile.multisig_address}`)}>
                             <IoMdRemove className="w-6 h-6 text-white"/>
                         </IconButton>
                         <div className='text-sky text-sm font-normal font-default'>Withdraw</div>
-                    </div>
+                    </div> */}
                     <div onClick={() => setBuyOpen(true)} className="flex flex-col items-center">
                         <IconButton onClick={() => setBuyOpen(true)}>
                             <FiShoppingCart className="w-6 h-6 text-white"/>

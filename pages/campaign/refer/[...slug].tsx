@@ -15,6 +15,7 @@ import { IoHomeOutline } from "react-icons/io5";
 import { IoMdTime } from "react-icons/io";
 import moment from "moment";
 import IconButton from "~/components/ui/icon-button";
+import CampaignPostHeader from "~/components/campaign-post-header";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -196,8 +197,8 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
         }
 
     return (
-        <div className="bg-yellow h-screen w-full grid grid-rows-10">
-            <div className="row-span-1 flex justify-between items-end py-2 px-4">
+        <div className="bg-yellow h-screen w-full grid grid-rows-12">
+            {/* <div className="row-span-1 flex justify-between items-end py-2 px-4">
                 <div className="flex justify-center items-center">
                     <img src="/images/swall.png" width={119} height={76}/>
                 </div>
@@ -212,11 +213,14 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
                         </div>
                     </div>
                 </div>
-            </div> 
-            <div className="row-span-6 w-full h-full">
+            </div>  */}
+            <div className="row-span-2">
+                <CampaignPostHeader campaign={campaign} campaignCountdown={campaignCountdown} referral={referral} myAddress={myAddress}/>
+            </div>
+            <div className="row-span-8 w-full h-full">
                 <img src={campaign.ad_image} className="w-full h-full" />
             </div>
-            <div className="row-span-2 flex flex-col items-center justify-center w-full mt-10">
+            <div className="row-span-2 flex flex-col items-center justify-center w-full">
                 {/* <div>
                     <div className="text-center text-violet-950 text-sm font-bold font-default">
                         Share this invite link with your friends and family to <br/> unlock more rewards.
