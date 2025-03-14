@@ -14,6 +14,7 @@ import { IoWalletOutline } from "react-icons/io5";
 import IconButton from "~/components/ui/icon-button";
 import CampaignPostHeader from "~/components/campaign-post-header";
 import moment from "moment";
+import ReCAPTCHA from 'react-google-recaptcha'
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -287,6 +288,25 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
                 </div>
             </div>
             <div className="row-span-2 flex flex-col justify-center items-center">
+                {/* {!claimLoading && !claimSuccess && <GoogleReCaptchaProvider
+                        type="v2-checkbox"
+                        siteKey="6Ld0i9EqAAAAAGsF6Fge0tbNOlMvaNJskyhnvePt"
+                        onError={handleError}
+                    > */}
+                        {/* secret key: 6Ld0i9EqAAAAAArFOXfpA0LuoMVDZ5K7o6aWJQFZ */}
+                        {/* <GoogleReCaptchaCheckbox
+                            onChange={handleRecaptchaChange}
+                            onError={handleError}
+                        />
+                        {error && (
+                            <div className="text-red-500 text-sm">
+                                {error.message}
+                            </div>)}
+                    </GoogleReCaptchaProvider>} */}
+                    {!claimLoading && !claimSuccess && <ReCAPTCHA
+                        sitekey="6Ld0i9EqAAAAAGsF6Fge0tbNOlMvaNJskyhnvePt"
+                        onChange={handleRecaptchaChange}
+                    />}
                 {claimSuccess && <div className="flex flex-col gap-y-4 justify-center items-center">
                     <div className="text-base-bold px-6">
                         You’re all set! Your reward has been added to your wallet.
