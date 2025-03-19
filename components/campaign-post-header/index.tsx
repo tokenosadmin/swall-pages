@@ -21,9 +21,6 @@ export default function CampaignPostHeader( {campaign, campaignCountdown, referr
                     <img src="/images/swall.png" width={70} height={38}/>
                 </div>
                 <div className="flex flex-col items-end">
-                    {/* <IconButton onClick={handleHome}>
-                        <IoHomeOutline  className="w-5 h-5 text-white"/>
-                    </IconButton> */}
                     <div className="flex items-center gap-x-2">
                         <IoMdTime className="w-6 h-6"/>
                         <div className="text-violet-950 text-sm font-semibold font-default leading-tight">

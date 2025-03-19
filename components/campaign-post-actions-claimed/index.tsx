@@ -1,9 +1,9 @@
 import { IoSearchOutline } from "react-icons/io5";
 import { IoChatboxOutline, IoGiftOutline } from "react-icons/io5";
-import { IconButton } from "@mui/material";
 import { incrementTotalAdImpressions, incrementTotalClicks } from "~/client";
 import { CAMPAIGN_MARKETPLACE_ROUTE, CHANNEL_DETAILS_ROUTE } from "~/const";
 import { MdOutlineGroupAdd } from "react-icons/md";
+import IconButton from "../ui/icon-button";
 
 
 export default function CampaignPostActionsClaimed({campaign, channel, myAddress, onClaimChange}: 
@@ -47,7 +47,7 @@ export default function CampaignPostActionsClaimed({campaign, channel, myAddress
                     <div className="text-sm-bold leading-tight">Join the Channel</div>
                     <div className="text-xs-normal leading-tight">Be part of the community! Share rewards, grow together, and boost your earnings effortlessly!!</div>
                 </div>
-                <div onClick={handleJoin}>
+                <div onClick={handleJoin} className="flex flex-col items-center col-span-1">
                     <IconButton onClick={handleJoin}>
                         <MdOutlineGroupAdd className="w-5 h-5 text-white"/>
                     </IconButton>
@@ -61,13 +61,11 @@ export default function CampaignPostActionsClaimed({campaign, channel, myAddress
                     <div className="text-sm-bold leading-tight">Join the Channel</div>
                     <div className="text-xs-normal leading-tight">Be part of the community! Share rewards, grow together, and boost your earnings effortlessly!!</div>
                 </div>
-                <div className="flex flex-col items-center col-span-1">
-                    <div onClick={handleExplore}>
-                        <IconButton onClick={handleExplore}>
-                            <IoSearchOutline className="w-5 h-5 text-white"/>
-                        </IconButton>
-                        <div className="text-sm-bold text-sky">Explore</div>
-                    </div>
+                <div onClick={handleExplore} className="flex flex-col items-center col-span-1">
+                    <IconButton onClick={handleExplore}>
+                        <IoSearchOutline className="w-5 h-5 text-white"/>
+                    </IconButton>
+                    <div className="text-sm-bold text-sky">Explore</div>
                 </div>
             </div>
         </>

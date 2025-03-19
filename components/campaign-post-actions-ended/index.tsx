@@ -1,9 +1,10 @@
 import { IoSearchOutline } from "react-icons/io5";
 import { IoChatboxOutline, IoGiftOutline } from "react-icons/io5";
-import { IconButton } from "@mui/material";
+
 import { incrementTotalAdImpressions, incrementTotalClicks } from "~/client";
 import { CAMPAIGN_MARKETPLACE_ROUTE, CHANNEL_DETAILS_ROUTE } from "~/const";
 import { MdOutlineGroupAdd } from "react-icons/md";
+import IconButton from "../ui/icon-button";
 
 
 export default function CampaignPostActionsEnded({campaign, myAddress, onClaimChange, channel}: 
@@ -47,7 +48,7 @@ export default function CampaignPostActionsEnded({campaign, myAddress, onClaimCh
                     <div className="text-sm-bold leading-tight">Join the Channel</div>
                     <div className="text-xs-normal leading-tight">Be part of the community! Share rewards, grow together, and boost your earnings effortlessly!!</div>
                 </div>
-                <div onClick={handleJoin}>
+                <div onClick={handleJoin} className="flex flex-col items-center col-span-1">
                     <IconButton onClick={handleJoin}>
                         <MdOutlineGroupAdd className="w-5 h-5 text-white"/>
                     </IconButton>

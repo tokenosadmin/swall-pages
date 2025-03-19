@@ -12,9 +12,22 @@ import { convertWith2Decimals } from "~/utils";
 export default function CampaignClaimActions({campaign, referral, myAddress, usdMistRefereePerClaim, decimals, claimed}:
      {campaign: any, referral: any, myAddress: any, usdMistRefereePerClaim: any, decimals: any, claimed: boolean }) {
 
-    const [countdown, setCountdown] = useState(0);
+    const [countdown, setCountdown] = useState(15);
     const [earn, setEarn] = useState(false);
     //const [claimed, setClaimed] = useState(false);
+
+    useEffect(() => {
+        //console.log('countdown ' + countdown)
+            if (countdown > 0) {
+                const timer = setTimeout(() => {
+                    //console.log('countdown ' + countdown)
+                    setCountdown(countdown - 1);
+                }, 1000);
+                return () => clearTimeout(timer);
+            } else {
+                setEarn(true);
+            }
+    }, [countdown, claimed]);
     
     const handleCTA = async () => {
         await incrementTotalClicks(campaign.owner, campaign.event_id)
@@ -60,7 +73,7 @@ export default function CampaignClaimActions({campaign, referral, myAddress, usd
                     </div>
                 </div>
             </div>
-            <div className="grid grid-cols-4 items-center p-2 border-b-8 border-yellow">
+            <div className="grid grid-cols-4 items-center p-2">
                 {/* <div className="w-full h-12 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
                     <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistRefereePerClaim && decimals && convertWith2Decimals(usdMistRefereePerClaim, decimals)}</div>
                 </div>

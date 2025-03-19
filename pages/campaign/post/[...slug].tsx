@@ -1,30 +1,17 @@
-import { IoChatboxOutline } from "react-icons/io5";
-import { IoGiftOutline } from "react-icons/io5";
-import { IoMdTime } from "react-icons/io";
-import { IoShareSocialOutline } from "react-icons/io5";
-import { IoSearchOutline } from "react-icons/io5";
-import { FaArrowUpRightFromSquare } from "react-icons/fa6";
 import { GetServerSideProps } from "next";
 import { useEffect } from "react";
 import { useState } from "react";
 import moment from "moment";
-import { CAMPAIGN_MARKETPLACE_ROUTE, CAMPAIGN_POST_ROUTE, CHANNEL_DETAILS_ROUTE, DEFAULT_AVATAR } from "const";
-import { GiReceiveMoney } from "react-icons/gi";
 import { fetchPost, getCampaignKV, getChannelByEventId, getPostByEventId, getProfileKV, incrementTotalAdImpressions, 
     incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
 import CampaignPostItem from "components/campaign-post-item";
-import IconButton from "~/components/ui/icon-button";
 import { sui } from "~/lib/api/shinami";
-import { convertWith2Decimals, getMultiplier } from "~/utils";
-import { IoHomeOutline } from "react-icons/io5";
-import IconButtonDisabled from "~/components/ui/icon-button-disabled";
-import { MdOutlineGroupAdd } from "react-icons/md";
 import CampaignPostActions from "~/components/campaign-post-actions";
 import CampaignPostActionsEnded from "~/components/campaign-post-actions-ended";
 import CampaignPostActionsClaimed from "~/components/campaign-post-actions-claimed";
 import CampaignClaimActions from "~/components/campaign-claim-actions";
-import ShortPrimaryButton from "~/components/ui/short-primary-button";
 import CampaignPostHeader from "~/components/campaign-post-header";
+import { getMultiplier } from "~/utils";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -53,8 +40,8 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
     const [claim, setClaim] = useState(false);
     const [claimed, setClaimed] = useState(false);
-    const [earn, setEarn] = useState(false);
-    const [countdown, setCountdown] = useState(15);
+    //const [earn, setEarn] = useState(false);
+    //const [countdown, setCountdown] = useState(15);
     const [post, setPost] = useState(null);
     const [channel, setChannel] = useState<any>(null);
     const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState(0)
@@ -128,22 +115,22 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
    
 
-    useEffect(() => {
-        //console.log('countdown ' + countdown)
-        if (claim) {
-            if (countdown > 0) {
-                const timer = setTimeout(() => {
-                    //console.log('countdown ' + countdown)
-                    setCountdown(countdown - 1);
-                }, 1000);
-                return () => clearTimeout(timer);
-            } else {
-               // if (!claimed) {
-                setEarn(true);
-               // }
-            }
-        }
-    }, [countdown, claim, claimed]);
+    // useEffect(() => {
+    //     //console.log('countdown ' + countdown)
+    //     if (claim) {
+    //         if (countdown > 0) {
+    //             const timer = setTimeout(() => {
+    //                 //console.log('countdown ' + countdown)
+    //                 setCountdown(countdown - 1);
+    //             }, 1000);
+    //             return () => clearTimeout(timer);
+    //         } else {
+    //            // if (!claimed) {
+    //             setEarn(true);
+    //            // }
+    //         }
+    //     }
+    // }, [countdown, claim, claimed]);
 
     useEffect(() => {
         const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
@@ -227,7 +214,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
     if (claim) {
         return (
-            <div className="h-screen w-full grid grid-rows-12 pb-16 bg-yellow">
+            <div className="h-screen w-full flex flex-col bg-yellow">
                 {/* <div className="row-span-2 flex justify-between items-end py-2 px-4">
                     <div className="flex justify-center items-center">
                         <img src="/images/swall.png" width={119} height={76}/>
@@ -245,10 +232,10 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div> */}
                 <CampaignPostHeader campaign={campaign} campaignCountdown={campaignCountdown} referral={referral} myAddress={myAddress}/>
-                <div className="row-span-8 w-full h-full">
+                <div className="w-full h-full">
                     <img src={campaign.ad_image} className="w-full h-full" />
                 </div>
-                <div className="h-1/3 border-t-4 border-yellow w-full row-span-3">
+                <div className="w-full">
                     <CampaignClaimActions campaign={campaign} referral={referral} myAddress={myAddress} 
                     usdMistRefereePerClaim={usdMistRefereePerClaim} decimals={decimals} claimed={claimed}/>
                     {/* <div className="grid grid-cols-3 items-center p-2 border-b-2 border-zinc-200">
