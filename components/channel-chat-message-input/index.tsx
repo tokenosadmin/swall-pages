@@ -1,7 +1,5 @@
 import { useRef, useState } from "react";
-import * as Dialog from '@radix-ui/react-dialog';
-import ImageUploading from 'react-images-uploading'
-import { FaArrowUp, FaCamera, FaImage } from "react-icons/fa6";
+import { FaImage } from "react-icons/fa6";
 import { IoIosCloseCircle } from "react-icons/io";
 import { IoMdSend } from "react-icons/io";
 import { ravenAtom } from "atoms";
@@ -31,6 +29,7 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
     const [previewUrl, setPreviewUrl] = useState<string>('')
     const fileInputRef = useRef<HTMLInputElement>(null);
     const imageRef = useRef<HTMLImageElement>(null);
+    const [sending, setSending] = useState(false)
     const [raven] = useAtom(ravenAtom)
 
 
@@ -70,6 +69,7 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
     };
 
     const sendMessage = async () => {
+        setSending(true)
         setMessage('')
         let targetChannel = {
             id: channel.event_id,
@@ -98,11 +98,13 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
         }
         let chatMessageKVRes = await fetchPost(`${CHAT_CHANNEL_KV_MUTATE_API_ROUTE}`, chatMessageKV)
         console.log('chatMessageKV res ' + JSON.stringify(chatMessageKVRes))
+        setSending(false)
         //scrollToBottom()
         //console.log('post ' + JSON.stringify(postr))
     }
 
     const onSubmit = async () => {
+        setSending(true)
         try {
             let originalImageUploaded = await fetch('/api/upload', {
                 method: 'POST',
@@ -154,6 +156,7 @@ export default function ChannelChatMessageInput ({channel, user, myProfile}
             //alert(err)
         } finally {
             setIsOpen(false)
+            setSending(false)
         }
     }
 
