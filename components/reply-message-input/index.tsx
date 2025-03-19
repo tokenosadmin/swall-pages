@@ -20,6 +20,7 @@ import {
 import moment from "moment";
 import { fetchPost } from "client";
 import { DM_MUTATE_API_ROUTE, REPLY_MUTATE_API_ROUTE, REPLY_MUTATE_KV_API_ROUTE, REPLY_STATUS } from "const";
+import Loading from "../loading";
 
 
 const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
@@ -54,6 +55,7 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
     const fileInputRef = useRef<HTMLInputElement>(null);
     const imageRef = useRef<HTMLImageElement>(null);
     const [caption, setCaption] = useState('')
+    const [sending, setSending] = useState(false)
     const [raven] = useAtom(ravenAtom)
 
 
@@ -94,7 +96,7 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
     };
 
     const sendReply = async () => {
-        
+        setSending(true)
         let content = JSON.stringify({message})
         //console.log('channel id ' + JSON.stringify(channel))
         // create event
@@ -132,6 +134,7 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
         setPreviewUrl('')
         setThumbnailImage(null)
         setOriginalImage(null)
+        setSending(false)
         //scrollToBottom()
     }
 
@@ -140,6 +143,7 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
         // setCaption('')
         // upload image
        // const file = image[0].file;
+       setSending(true)
         try {
             let originalImageUploaded = await fetch('/api/upload', {
                 method: 'POST',
@@ -191,9 +195,16 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
             setPreviewUrl('')
             setThumbnailImage(null)
             setOriginalImage(null)
+            setSending(false)
         }
        
         //setDialogOpen(false)
+    }
+
+    if (sending) {
+        return (
+            <Loading text="Sending..."/>
+        )
     }
 
     return (
@@ -262,7 +273,7 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
                         <div className="flex-none bg-white">
                             <DrawerFooter>
                                 <div className="flex w-full items-center fixed bottom-5 left-0 px-2">
-                                    <input value={message} onChange={(e) => setCaption(e.target.value)} className="w-full px-4" placeholder="Add a caption">
+                                    <input value={caption} onChange={(e) => setCaption(e.target.value)} className="w-full px-4" placeholder="Add a caption">
                                     </input>
                                     <div onClick={onSubmit} className="mx-2 rounded-full p-1 flex justify-center items-center">
                                         <IoMdSend className="text-sky w-8 h-8"/>

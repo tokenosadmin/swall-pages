@@ -7,8 +7,8 @@ import { MdOutlineGroupAdd } from "react-icons/md";
 import IconButton from "../ui/icon-button";
 
 
-export default function CampaignPostActionsEnded({campaign, myAddress, onClaimChange, channel}: 
-    {campaign: any, myAddress: any, onClaimChange: (value: boolean) => void, channel: any}) {
+export default function CampaignPostActionsEnded({campaign, myAddress, onClaimChange, channel, referral}: 
+    {campaign: any, myAddress: any, onClaimChange: (value: boolean) => void, channel: any, referral: any}) {
     
     
     const handleView = async () => {

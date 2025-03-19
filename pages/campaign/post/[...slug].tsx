@@ -300,8 +300,8 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
             <div className="w-full bg-yellow max-h-fit">
                 {/* <CampaignPostActions campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange}
                     usdMistReferralPerClaim={usdMistReferralPerClaim} decimals={decimals} referral={referral} usdMistRefereePerClaim={usdMistRefereePerClaim}/> */}
-                {campaignEnded && <CampaignPostActionsEnded campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange} channel={channel}/>}
-                {fullyClaimed && <CampaignPostActionsClaimed campaign={campaign} channel={channel} myAddress={myAddress} onClaimChange={handleClaimChange}/>}
+                {campaignEnded && <CampaignPostActionsEnded campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange} channel={channel} referral={referral} />}
+                {fullyClaimed && <CampaignPostActionsClaimed campaign={campaign} channel={channel} myAddress={myAddress} onClaimChange={handleClaimChange} referral={referral}/>}
                 {!campaignEnded && !fullyClaimed && <CampaignPostActions campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange}
                     usdMistReferralPerClaim={usdMistReferralPerClaim} decimals={decimals} referral={referral} usdMistRefereePerClaim={usdMistRefereePerClaim}/>}
             </div>
