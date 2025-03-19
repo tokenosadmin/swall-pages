@@ -11,7 +11,7 @@ export default function CampaignPostActions({campaign, myAddress, onClaimChange,
     
     const handleView = async () => {
         await incrementTotalClicks(campaign.owner, campaign.event_id)
-        window.location.replace(`/chat/campaign/${campaign.event_id}/${campaign.owner}/${myAddress}`)
+        window.location.replace(`/chat/campaign/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
     }
 
     const handleClaim = async () => {

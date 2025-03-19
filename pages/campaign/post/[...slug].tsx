@@ -194,23 +194,6 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
         window.open(campaign.destination_url, '_blank')
     }
 
-    // const handleView = async () => {
-    //     await incrementTotalClicks(campaign.owner, campaign.event_id)
-    //     window.location.replace(`/chat/campaign/${campaign.event_id}/${campaign.owner}/${myAddress}`)
-    // }
-
-    // const handleJoin = async () => {
-    //     await incrementTotalClicks(campaign.owner, campaign.event_id)
-    //     window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel?.event_id}/${channel?.owner}/${myAddress}`)
-    // }
-
-    // const handleHome = () => {
-    //     window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
-    // }
-
-    // const handleMyCampaigns = () => {
-    //     window.location.replace(`${CAMPAIGN_MARKETPLACE_ROUTE}/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
-    // }
 
     if (claim) {
         return (

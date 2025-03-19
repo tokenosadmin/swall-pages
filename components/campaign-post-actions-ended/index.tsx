@@ -13,7 +13,7 @@ export default function CampaignPostActionsEnded({campaign, myAddress, onClaimCh
     
     const handleView = async () => {
         await incrementTotalClicks(campaign.owner, campaign.event_id)
-        window.location.replace(`/chat/campaign/${campaign.event_id}/${campaign.owner}/${myAddress}`)
+        window.location.replace(`/chat/campaign/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
     }
 
     const handleExplore = async () => {
