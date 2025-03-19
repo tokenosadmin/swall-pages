@@ -112,8 +112,6 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingProfile
                         </div>
                     </div>
                 </div>
-                {/* <ContactSummary following_address={myAddress} following_profile={existingProfile} follower_address={myAddress} 
-                    follower_profile={existingProfile} user={user}/> */}
                 <div className="flex flex-col justify-center items-center gap-y-2">
                     <div className="w-20 h-20 rounded-full bg-gray-200 mt-4 overflow-hidden">
                         {existingProfile ? <Image src={existingProfile.avatar} width={500} height={500}  className="rounded-full" alt="profile"/> 

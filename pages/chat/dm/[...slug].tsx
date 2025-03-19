@@ -84,8 +84,7 @@ export default withZkLoginSessionRequired(
                 </div>
                 {/* {JSON.stringify(toProfile)} */}
                 <ChatMessagesList toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} fromProfile={fromProfile}/>
-
-                <div className="w-screen fixed bottom-2 px-2 bg-white">
+                <div className="w-screen fixed bottom-0 p-2 bg-white">
                     <MessageInput toAddress={toAddress} fromAddress={fromAddress} toProfile={toProfile} 
                     fromProfile={fromProfile} currentAddress={user.wallet}/>
                 </div>

@@ -487,10 +487,10 @@ export const getMemberByAddressIdentifier = async (multisig_address: string, cha
     return data
 }
 
-export const getContactByAddressIdentifier = async (follower_multisig_address: string, following_multisig_address: string) => {
+export const getContactByAddressIdentifier = async (follower_multisig_address: string, following_multisig_address: string, status: string) => {
     const result = await fetch(`${API_HOST}${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
         method: "POST",   
-        body: JSON.stringify({follower_multisig_address: follower_multisig_address, following_multisig_address: following_multisig_address}),
+        body: JSON.stringify({follower_multisig_address: follower_multisig_address, following_multisig_address: following_multisig_address, status: status}),
         headers: {
           "Content-Type": "application/json",
         },

@@ -14,21 +14,23 @@ export default async function handler(
         if (req.method === 'POST') {
             const {
                 follower_multisig_address,
-                following_multisig_address
+                following_multisig_address,
+                status,
             } = req.body;
             console.log('follower_multisig_address', follower_multisig_address)
             console.log('following_multisig_address', following_multisig_address)
+            console.log('status', status)
             try {
               	const contact = await prisma.contacts.findUnique({
 					where: {
 						identifier: {
 							follower_multisig_address: follower_multisig_address,
 							following_multisig_address: following_multisig_address,
-							status: FOLLOW_STATUS.ACTIVE
+							status: status
 						}
 					},
 				});
-                console.log('contact', contact)
+                //console.log('contact', contact)
 				res.status(200).json(contact);
             } catch (error) {
 				console.error("Failed to get contact by address pair", error);

@@ -17,9 +17,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Image from "next/image";
 import FollowDrawer from "../follow-drawer";
-import { fetchPost, getProfileKV } from "~/client";
+import { fetchPost, getContactByAddressIdentifier, getProfileKV } from "~/client";
 import { ravenAtom } from "~/atoms";
 import { useAtom } from "jotai";
+import ContactWithdrawDrawer from "../contact-withdraw-drawer";
 
 
 export default function ContactSummary({following_address, following_profile, follower_address, follower_profile, user}
@@ -28,11 +29,13 @@ export default function ContactSummary({following_address, following_profile, fo
     const [followOpen, setFollowOpen] = useState(false)
     const [unfollowOpen, setUnfollowOpen] = useState(false)
     const [QRshareOpen, setQRshareOpen] = useState(false)
+    const [withdrawOpen, setWithdrawOpen] = useState(false)
     const [pubCopy, setPubCopy] = useState(false)
     const [link, setLink] = useState<string>('')
     const [raven] = useAtom(ravenAtom)
     const router = useRouter()
     const [isFollowing, setIsFollowing] = useState(false)
+    const [isPending, setIsPending] = useState(false)
 
     // useEffect(() => {
     //     const getData = async () => {   
@@ -50,14 +53,25 @@ export default function ContactSummary({following_address, following_profile, fo
             // console.log('multisig', multisig)
             // let profileRes = await getProfileKV(multisig)
             // setFollowerProfile(profileRes)
-            let following = await fetchPost(`${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
-                follower_multisig_address: follower_address,
-                following_multisig_address: following_address
-            })
+            // let following = await fetchPost(`${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
+            //     follower_multisig_address: follower_address,
+            //     following_multisig_address: following_address
+            // })
+            
+            // console.log('following', following)
+            // if (following) {
+            //     setIsFollowing(true)
+            // }
             setLink(`${SHARE_HOST}/${following_address}`)
-            console.log('following', following)
-            if (following) {
+            let contact = await getContactByAddressIdentifier(follower_address, following_address, FOLLOW_STATUS.ACTIVE)
+            //console.log('contact', contact)
+            if (contact) {
                 setIsFollowing(true)
+            }
+
+            let pendingContact = await getContactByAddressIdentifier(follower_address, following_address, FOLLOW_STATUS.PENDING)
+            if (pendingContact) {
+                setIsPending(true)
             }
         }
         getData()
@@ -71,6 +85,9 @@ export default function ContactSummary({following_address, following_profile, fo
         setUnfollowOpen(false)
     }
 
+    const onWithdrawOpenChange = () => {
+        setWithdrawOpen(false)
+    }
 
     const handlePubCopyClick = () => {
         navigator.clipboard.writeText(following_profile.pubkey) // Write text to clipboard
@@ -112,6 +129,7 @@ export default function ContactSummary({following_address, following_profile, fo
             follower_current_address: user.wallet,
             event_id: event?.id,
             status: FOLLOW_STATUS.PENDING,
+            identifier_status: FOLLOW_STATUS.INACTIVE,
             created_at: new Date(),
             updated_at: new Date()  
         }
@@ -150,9 +168,46 @@ export default function ContactSummary({following_address, following_profile, fo
             follower_current_address: user.wallet,
             event_id: newEvent?.id,
             status: FOLLOW_STATUS.INACTIVE,
+            identifier_status: FOLLOW_STATUS.ACTIVE,
             updated_at: new Date()
         }
-        await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
+        await fetchPost(`${CONTACT_FOLLOW_API_ROUTE}`, contact)
+        setIsFollowing(false)
+    }
+
+
+    const handleWithdrawClick = async () => {
+
+        let tags = []
+        let following_list = await fetchPost(`${CONTACT_GET_FOLLOWING_LIST_API_ROUTE}`, {
+            multisigAddress: follower_address
+        })
+
+        // Filter out current user and create new tags
+        for (let i = 0; i < following_list.length; i++) {
+            let following_pubkey = following_list[i]
+            if (following_pubkey !== following_profile.pubkey) {
+                let tag = ['p', following_pubkey.following_pubkey , 'wss://balancer.swall.xyz', following_profile.full_name]
+                tags.push(tag)
+            }
+        }
+
+        // Create new follow event without current user
+        let newEvent = await raven?.follow(tags)
+
+        // Update contact status to inactive
+        let contact = {
+            following_multisig_address: following_address,
+            following_pubkey: following_profile.pubkey, 
+            follower_pubkey: follower_profile?.pubkey,
+            follower_multisig_address: follower_address,
+            follower_current_address: user.wallet,
+            event_id: newEvent?.id,
+            status: FOLLOW_STATUS.INACTIVE,
+            identifier_status: FOLLOW_STATUS.PENDING,
+            updated_at: new Date()
+        }
+        await fetchPost(`${CONTACT_FOLLOW_API_ROUTE}`, contact)
         setIsFollowing(false)
     }
 
@@ -221,7 +276,7 @@ export default function ContactSummary({following_address, following_profile, fo
                         </div>
                     </div>
                     <div className="w-screen px-4 flex justify-center items-center my-2">
-                        {!isFollowing &&  
+                        {!isFollowing && !isPending &&
                         <>
                             <div className="flex flex-col items-center hover:cursor-pointer">
                                 <IconButton onClick={() => setFollowOpen(true)}>
@@ -230,6 +285,16 @@ export default function ContactSummary({following_address, following_profile, fo
                                 <div className="text-sky text-xs font-normal font-default">Follow</div>
                             </div>
                             <FollowDrawer followOpen={followOpen} onFollowOpenChange={onFollowOpenChange} onFollowConfirm={handleFollowClick}/>
+                        </>}
+                        {!isFollowing && isPending &&
+                        <>
+                            <div className="flex flex-col items-center hover:cursor-pointer">
+                                <IconButton onClick={() => setFollowOpen(true)}>
+                                    <SlUserFollow className="h-6 w-6 text-sky"/>
+                                </IconButton>
+                                <div className="text-sky text-xs font-normal font-default">Withdraw</div>
+                            </div>
+                            <ContactWithdrawDrawer withdrawOpen={withdrawOpen} onWithdrawOpenChange={onWithdrawOpenChange} onWithdrawConfirm={handleWithdrawClick}/>
                         </>}
                         {isFollowing && 
                         <div className="flex gap-x-4"> 

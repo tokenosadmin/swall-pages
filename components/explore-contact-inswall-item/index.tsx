@@ -1,6 +1,6 @@
 import axios from "axios"
 import { useRouter } from "next/router"
-import { CHANNEL_SUFFIX, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, CONTACT_UNFOLLOW_API_ROUTE, FOLLOW_STATUS, LICENSE_SUFFIX, MEMBER_SUFFIX, PROFILE_GET_BY_EVENT_ID_API_ROUTE, PROFILE_GET_BY_MULTISIG_ADDRESS_API_ROUTE, TOTAL_KV_API_ROUTE } from "const"
+import { CHANNEL_SUFFIX, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, CONTACT_GET_FOLLOWING_LIST_API_ROUTE, CONTACT_IN_SWALL_DETAILS_ROUTE, CONTACT_SWALL_DETAILS_ROUTE, CONTACT_UNFOLLOW_API_ROUTE, FOLLOW_STATUS, LICENSE_SUFFIX, MEMBER_SUFFIX, PROFILE_GET_BY_EVENT_ID_API_ROUTE, PROFILE_GET_BY_MULTISIG_ADDRESS_API_ROUTE, TOTAL_KV_API_ROUTE } from "const"
 import { use, useEffect, useState } from "react"
 import { truncate, truncateMiddle } from "utils/truncate"
 import { FaBookmark } from "react-icons/fa"
@@ -8,10 +8,9 @@ import { fetchPost, getContactByAddressIdentifier, getProfileKV } from "client"
 import { FaRegBookmark } from "react-icons/fa"
 import { useAtom } from "jotai"
 import { ravenAtom } from "atoms"
-import { getNostrKV } from "client/nostr"
-import ContactChannelsListItem from "components/contact-channels-item"
 import ContactFollowDrawer from "components/contact-follow-drawer"
 import ContactUnFollowDrawer from "components/contact-unfollow-drawer"
+import ContactWithdrawDrawer from "../contact-withdraw-drawer"
 
 
 export default function ExploreContactInswallItem ({exploredProfile, myAddress, myProfile, user}
@@ -23,7 +22,9 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
     const [followOpen, setFollowOpen] = useState(false)
     const [unfollowOpen, setUnfollowOpen] = useState(false)
     const [raven] = useAtom(ravenAtom)
-
+    const [pending, setPending] = useState<boolean>(false)
+    const [withdrawOpen, setWithdrawOpen] = useState<boolean>(false)
+    
     // TODO: add unfollow
     const handleUnFollowClick = async () => {
         console.log('in handle unfollow click')
@@ -52,10 +53,11 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
             follower_multisig_address: myAddress,
             follower_current_address: user.wallet,
             event_id: event?.id,
-            status: 'INACTIVE',
+            status: FOLLOW_STATUS.INACTIVE,
+            identifier_status: FOLLOW_STATUS.ACTIVE,
             updated_at: new Date()  
         }
-        let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
+        let contactRes = await fetchPost(`${CONTACT_FOLLOW_API_ROUTE}`, contact)
         //console.log(contactRes)
         setFollowing(false)
     }
@@ -90,45 +92,61 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
             follower_current_address: user.wallet,
             event_id: event?.id,
             status: FOLLOW_STATUS.PENDING,
+            identifier_status: FOLLOW_STATUS.INACTIVE,
             created_at: new Date(),
             updated_at: new Date()  
         }
         let contactRes = await fetchPost(`${CONTACT_FOLLOW_API_ROUTE}`, contact)
-        setFollowing(true)
+        setPending(true)
         setFollowOpen(false)
+    }
+
+    const handleWithdrawClick = async () => {
+
+        let tags = []
+        let following_list = await fetchPost(`${CONTACT_GET_FOLLOWING_LIST_API_ROUTE}`, {
+            multisigAddress: exploredProfile.multisig_address
+        })
+
+        // Filter out current user and create new tags
+        for (let i = 0; i < following_list.length; i++) {
+            let following_pubkey = following_list[i]
+            if (following_pubkey !== exploredProfile.pubkey) {
+                let tag = ['p', following_pubkey.following_pubkey , 'wss://balancer.swall.xyz', exploredProfile.full_name]
+                tags.push(tag)
+            }
+        }
+
+        // Create new follow event without current user
+        let newEvent = await raven?.follow(tags)
+
+        // Update contact status to inactive
+        let contact = {
+            following_multisig_address: exploredProfile.multisig_address,
+            following_pubkey: exploredProfile.pubkey, 
+            follower_pubkey: myProfile?.pubkey,
+            follower_multisig_address: myAddress,
+            follower_current_address: user.wallet,
+            event_id: newEvent?.id,
+            status: FOLLOW_STATUS.INACTIVE,
+            identifier_status: FOLLOW_STATUS.PENDING,
+            updated_at: new Date()
+        }
+        await fetchPost(`${CONTACT_FOLLOW_API_ROUTE}`, contact)
+        setFollowing(false)
     }
 
 
     useEffect(() => {
         const getData = async () => { 
-            //console.log('explore profile', exploredProfile)
-            // let profileRes = await getProfileKV(exploredProfile.multisig_address, exploredProfile.pubkey)
-            // //console.log(profileRes)
-            // if (profileRes) {
-            //     setProfile(profileRes)
-            // }
-            // let followingRes = await fetchPost(`${CONTACT_GET_BY_ADDRESS_IDENTIFIER_API_ROUTE}`, {
-            //     follower_multisig_address: multisigAddress,
-            //     following_multisig_address: exploredProfile.multisig_address
-            // })
-            // //console.log(followingRes)
-            // if (followingRes) {
-            //     setFollowing(followingRes)
-            // }
-            //console.log('explore profile', exploredProfile)
-            //let nostr = await getNostrKV(myAddress)
-            //console.log('nostr', nostr)
-            // if (nostr) {
-            //     setNostr(nostr)
-            // }
-            // let myProfile = await getProfileKV(myAddress, nostr.pub)
-            // if (myProfile) {
-            //     setFollowerProfile(myProfile)
-            // }
-            let contact = await getContactByAddressIdentifier(myAddress, exploredProfile.multisig_address)
+            let contact = await getContactByAddressIdentifier(myAddress, exploredProfile.multisig_address, FOLLOW_STATUS.ACTIVE)
             //console.log('contact', contact)
             if (contact) {
                 setFollowing(true)
+            }
+            let pendingContact = await getContactByAddressIdentifier(myAddress, exploredProfile.multisig_address, FOLLOW_STATUS.PENDING)
+            if (pendingContact) {
+                setPending(true)
             }
         }
         getData()
@@ -141,6 +159,10 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
 
     const onUnfollowOpenChange = (status: boolean) => {
         setUnfollowOpen(status)
+    }
+
+    const onWithdrawOpenChange = (status: boolean) => {
+        setWithdrawOpen(status)
     }
 
     return (
@@ -168,7 +190,7 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
                 </div>
                 <div className="text-sm text-sky">chat</div>
             </div> */}
-            {!following &&
+            {!following && !pending &&
             <>
                 <div onClick={() => setFollowOpen(true)} className="border border-sky rounded-3xl px-2 py-1 flex gap-x-2 items-center">
                     <div className="w-4 h-4 text-sky">
@@ -177,6 +199,16 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
                     <div className="text-sm text-sky">follow</div>
                 </div>
                 <ContactFollowDrawer followOpen={followOpen} onFollowOpenChange={onFollowOpenChange} onFollowConfirm={handleFollowClick}/>
+            </>}
+            {!following && pending &&
+            <>
+                <div onClick={() => setFollowOpen(true)} className="border border-sky rounded-3xl px-2 py-1 flex gap-x-2 items-center">
+                    <div className="w-4 h-4 text-sky">
+                        <FaRegBookmark />
+                    </div>
+                    <div className="text-sm text-sky">withdraw</div>
+                </div>
+                <ContactWithdrawDrawer withdrawOpen={withdrawOpen} onWithdrawOpenChange={onWithdrawOpenChange} onWithdrawConfirm={handleWithdrawClick}/>
             </>}
             {following && 
             <>
@@ -187,8 +219,7 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
                     <div className="text-sm text-sky">unfollow</div>
                 </div>
                 <ContactUnFollowDrawer unfollowOpen={unfollowOpen} onUnfollowChange={onUnfollowOpenChange} onUnfollowConfirm={handleUnFollowClick}/>
-            </>
-            }
+            </>}
         </div>
     </div>
     )
