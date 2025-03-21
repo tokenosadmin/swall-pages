@@ -1,10 +1,8 @@
 import { TextField } from "@mui/material";
 import Autocomplete from '@mui/material/Autocomplete';
 import { Box } from "@mui/material";
-import { CHANNEL_CREATE_ROUTE, COUNTRIES, POST_CHANNEL_ROUTE } from "const";
-import { useEffect, useState } from "react";
-import axios from "axios";
-import { truncate } from "utils/truncate";
+import { CHANNEL_CREATE_ROUTE, POST_CHANNEL_ROUTE } from "const";
+import { useState } from "react";
 
 export interface ChannelType {
     code: string;

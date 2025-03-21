@@ -1,6 +1,6 @@
 
 import axios from "axios";
-import { CHANNEL_DETAILS_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, MEMBER_CHANNEL_TOTAL_KV_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
+import { CHANNEL_DETAILS_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_KV_API_ROUTE, MEMBER_CHANNEL_TOTAL_KV_API_ROUTE } from "const";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { FaBookmark, FaRegBookmark } from "react-icons/fa";

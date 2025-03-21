@@ -1,6 +1,5 @@
 import { ArrowLeftIcon, MagnifyingGlassIcon, EllipsisVerticalIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline"
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
-import { FaBookmark, FaFlag, FaGift } from "react-icons/fa";
 import * as Popover from '@radix-ui/react-popover';
 import { useRouter } from "next/router";
 import ReplyMessagesList from "components/reply-message-list";
@@ -118,11 +117,11 @@ export default withZkLoginSessionRequired(
                     </div>
                     {image ? (
                         <div className="flex justify-center mt-2">
-                            <img src={image} className="w-52 h-64" />
+                            <img src={image} className="max-w-52 max-h-64" />
                         </div>
                     ) : (
                         <div className="flex justify-center mt-2">
-                            <img src={DEFAULT_AVATAR} className="w-52 h-64" />
+                            <img src={DEFAULT_AVATAR} className="max-w-52 max-h-64" />
                         </div>
                     )}
                     <div className="flex gap-x-2 my-4">

@@ -1,17 +1,15 @@
 import { ArrowLeftIcon, EllipsisVerticalIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import * as Popover from '@radix-ui/react-popover';
-import { useRouter } from "next/router";
 import { IoChatboxEllipsesOutline } from "react-icons/io5";
-import * as Dialog from '@radix-ui/react-dialog';
 import ImageUploading from 'react-images-uploading'
-import { PlusIcon, XCircleIcon, ArrowUpIcon } from "@heroicons/react/24/outline";
-import { LuPlus, LuTv } from "react-icons/lu"
-import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, CHAT_CHANNEL_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, LICENSE_CAHNNEL_TOTAL_API_ROUTE, MEMBER_CHANNEL_TOTAL_API_ROUTE, POST_CHANNEL_ROUTE, POST_MUTATE_API_ROUTE } from "const";
-import { useEffect, useRef, useState } from "react";
+import { LuPlus } from "react-icons/lu"
+import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react"
+import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHANNEL_OVERVIEW_ROUTE, POST_MUTATE_API_ROUTE } from "const";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { CHANNEL_CREATE_ROUTE } from "const";
 import { GetServerSideProps } from "next";
-import { getProfileKV, checkRole, getLicenseTotalKV, getMemberTotalKV, fetchPost, checkLicenseHolderRole, checkCreatorRole, checkMemberRole } from "client";
+import { getProfileKV, getLicenseTotalKV, getMemberTotalKV, checkLicenseHolderRole, checkCreatorRole, checkMemberRole } from "client";
 import { getChannelKV } from "client";
 import { useAtom } from "jotai";
 import { ravenAtom } from "atoms";
@@ -23,27 +21,33 @@ import Loading from "components/loading";
 import imageCompression from 'browser-image-compression'
 import PostThumbnail from "~/components/post-thumbnail";
 import LongPrimaryButton from "~/components/ui/long-primary-button";
+import ChannelChatMessageInput from "~/components/channel-chat-message-input";
+import ChannelChatMessagesList from "~/components/channel-chat-message-list";
 
-const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
-    return (
-      <ImageUploading value={value} onChange={onChange}>
-        {({ onImageUpload, onImageUpdate }) => (
-            <div className="w-screen px-6 bg-white py-4"
-            onClick={value ? onImageUpload : () => onImageUpdate(0)}
-            {...props}
-            >
-                <div className=" bg-sky w-full px-5 flex justify-center items-center gap-x-2 py-4 rounded-xl">
-                    {/* <PlusIcon className="h-6 w-6 text-xl font-extrabold text-white"/> */}
-                    <div className="text-xl font-extrabold font-default leading-none text-white">Create Post</div>
-                </div>
-            </div>
-        )}
-      </ImageUploading>
-    );
-};
+// const ImageUploadingButton = ({ value, onChange, ...props }: {value: any, onChange: any}) => {
+//     return (
+//       <ImageUploading value={value} onChange={onChange}>
+//         {({ onImageUpload, onImageUpdate }) => (
+//             <div className="w-screen px-6 bg-white py-4"
+//             onClick={value ? onImageUpload : () => onImageUpdate(0)}
+//             {...props}
+//             >
+//                 <div className=" bg-sky w-full px-5 flex justify-center items-center gap-x-2 py-4 rounded-xl">
+//                     {/* <PlusIcon className="h-6 w-6 text-xl font-extrabold text-white"/> */}
+//                     <div className="text-xl font-extrabold font-default leading-none text-white">Create Post</div>
+//                 </div>
+//             </div>
+//         )}
+//       </ImageUploading>
+//     );
+// };
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
+    let defaultIndex = 0
+    if (context.query.activeIndex) {
+        defaultIndex = parseInt(context.query.activeIndex as string)
+    }
     let channel_id = slug[0]
     let owner = slug[1]
     let myAddress = slug[2]
@@ -90,19 +94,24 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     let memberTotal = await getMemberTotalKV(channel_id)
     let licenseTotal = await getLicenseTotalKV(channel_id)
 
-    return { props: { channel: channel, 
+    return { props: { channel: channel, defaultIndex: defaultIndex,
         profile: profile, license: license, memberTotal: memberTotal, licenseTotal: licenseTotal, 
         isCreator: isCreator, isMember: isMember, isLicenseHolder: isLicenseHolder, myProfile: myProfile } };
 }
+
+const tabs = [
+    {id: 0, name: 'Channel Posts'},
+    {id: 1, name: 'Channel Chats'},
+]
     
 
 export default withZkLoginSessionRequired(
-    ({session, channel, profile, memberTotal, licenseTotal, isCreator, isMember, isLicenseHolder, myProfile} 
-    : {session: any, channel: any, profile: any, memberTotal: number, licenseTotal: number, 
+    ({session, channel, defaultIndex, profile, memberTotal, licenseTotal, isCreator, isMember, isLicenseHolder, myProfile} 
+    : {session: any, channel: any, defaultIndex: number, profile: any, memberTotal: number, licenseTotal: number, 
         isCreator: boolean, isMember: boolean, isLicenseHolder: boolean, myProfile: any}) => {
         const { user } = session      
         const [dialogOpen, setDialogOpen] = useState<boolean>(false);
-        const [image, setImage] = useState<any>([]);
+        //const [image, setImage] = useState<any>([]);
         const [message, setMessage] = useState<string>('');
         const [loading, setLoading] = useState(true)
         const [creatingPost, setCreatingPost] = useState(false)
@@ -110,6 +119,7 @@ export default withZkLoginSessionRequired(
         const [thumbnailImage, setThumbnailImage] = useState<any>(null)
         const [previewUrl, setPreviewUrl] = useState<string>('')
         const fileInputRef = useRef<HTMLInputElement>(null);
+        const [activeIndex, setActiveIndex] = useState(defaultIndex);
         const [raven] = useAtom(ravenAtom)
 
         const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -225,7 +235,7 @@ export default withZkLoginSessionRequired(
                         <div className="text-sky text-lg font-bold font-default leading-snug">{channel?.channel_name && truncate(channel?.channel_name, 40)}</div>
                     </div>
                     <div className="flex justify-end gap-x-2 col-span-1">
-                        <IoChatboxEllipsesOutline onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="w-6 h-6 text-sky hover:text-sky/80"/>
+                        {/* <IoChatboxEllipsesOutline onClick={() => window.location.replace(`${CHAT_CHANNEL_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="w-6 h-6 text-sky hover:text-sky/80"/> */}
                         <LuPlus onClick={() => window.location.replace(`${CHANNEL_CREATE_ROUTE}`)} className="w-6 h-6 text-sky hover:text-sky/60"/>
                         <Popover.Root>
                             <Popover.Trigger asChild>
@@ -233,10 +243,10 @@ export default withZkLoginSessionRequired(
                             </Popover.Trigger>
                             <Popover.Portal>
                                 <Popover.Content className="bg-sky rounded-md focus:outline-none" side='left' align='start' alignOffset={30}>
-                                    <div className="border-b border-white flex items-center px-2 py-1">
+                                    {/* <div className="border-b border-white flex items-center px-2 py-1">
                                         <MagnifyingGlassIcon className="w-5 h-5 text-white"/>
                                         <div className="text-white font-default font-semibold text-base px-2 py-1">Search</div>
-                                    </div>
+                                    </div> */}
                                     <div onClick={() => window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel.event_id}/${channel.owner}/${myProfile.multisig_address}`)} className="border-b border-white">
                                         <div className="text-white font-default font-semibold text-base px-2 py-1">About Channel</div>
                                     </div>
@@ -246,42 +256,96 @@ export default withZkLoginSessionRequired(
                         </Popover.Root>  
                     </div>
                 </div>
-                <div className="flex justify-around items-center mt-2 bg-yellow p-2">
-                    <div className="flex items-center gap-x-2">
-                        <div>
-                            <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>
-                        </div>
-                        <div className="text-violet-950 text-sm font-normal font-default leading-tight">{memberTotal} members</div>
+                <TabGroup defaultIndex={activeIndex}>
+                    <div className="w-full px-2">
+                        <TabList className='grid grid-cols-2 bg-gray-200 mt-4 w-full rounded-lg'>
+                            {tabs.map((tab) => (
+                            <Tab as={Fragment} key={tab.id}>
+                                {({ selected }) =>                         
+                                    <button className={ selected ? 'bg-sky text-white text-sm font-bold focus:outline-none px-4 py-1 rounded-lg' 
+                                        : ' text-zinc-500 text-sm font-bold focus:outline-none px-4 py-1 leading-relaxed' }
+                                        onClick={() => {
+                                            // if (tab.id == 0) {  
+                                            //     setMyChannel(false)
+                                            // }
+                                            setActiveIndex(tab.id)
+                                        }}
+                                    >
+                                    {tab.name}
+                                    </button>
+                                }
+                            </Tab>
+                            ))}
+                        </TabList>
                     </div>
-                    <div className="flex items-center gap-x-2">
-                        <div>
-                            <TbLicense className="w-5 h-5"/>
-                        </div>
-                        <div className="text-violet-950 text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
-                    </div>
-                    {/* <div className="bg-sky w-6 h-6 rounded-full flex justify-center items-center">
-                        <FaBookmark  className="w-4 h-4 text-white"/>
-                    </div> */}
-                </div>
-                <ChannelPostsList owner={channel.owner} multisigAddress={myProfile.multisig_address} channel={channel} profile={profile}/>
-                {isCreator  &&  
-                <div className="w-full fixed bottom-0 px-2 py-4 bg-white flex justify-center">
-                        <input id="channel-banner"
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/png, image/svg+xml, image/jpeg, image/jpg"
-                        onChange={handleFileChange}
-                        className="hidden"/>
-                        <LongPrimaryButton onClick={() => fileInputRef.current?.click()}>
-                            <div className="text-center text-white">Create</div>
-                        </LongPrimaryButton>
-                        <PostThumbnail isOpen={dialogOpen} 
-                        onOpenChange={onOpenChange} 
-                        imagePreviewUrl={previewUrl} 
-                        onSubmit={onSubmit}
-                        message={message}
-                        onMessageChange={onMessageChange}/>
-                </div>}
+                    <TabPanels className='pt-2'>
+                        {tabs.map((tab) => (
+                            <TabPanel key={tab.id}>
+                                {tab.id == 0 && (
+                                    <div className="flex flex-col h-auto px-2 overflow-auto">
+                                        <div className="flex justify-between items-center mt-2 bg-yellow p-2">
+                                            <div className="flex items-center gap-x-2">
+                                                <div>
+                                                    <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>
+                                                </div>
+                                                <div className="text-violet-950 text-sm font-normal font-default leading-tight">{memberTotal} members</div>
+                                            </div>
+                                            <div className="flex items-center gap-x-2">
+                                                <div>
+                                                    <TbLicense className="w-5 h-5"/>
+                                                </div>
+                                                <div className="text-violet-950 text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
+                                            </div>
+                                        </div>
+                                        <ChannelPostsList owner={channel.owner} multisigAddress={myProfile.multisig_address} channel={channel} profile={profile}/>
+                                        {isCreator  &&  
+                                        <div className="w-full fixed bottom-0 px-2 py-4 bg-white flex justify-center">
+                                                <input id="channel-banner"
+                                                ref={fileInputRef}
+                                                type="file"
+                                                accept="image/png, image/svg+xml, image/jpeg, image/jpg"
+                                                onChange={handleFileChange}
+                                                className="hidden"/>
+                                                <LongPrimaryButton onClick={() => fileInputRef.current?.click()}>
+                                                    <div className="text-center text-white">Create</div>
+                                                </LongPrimaryButton>
+                                                <PostThumbnail isOpen={dialogOpen} 
+                                                onOpenChange={onOpenChange} 
+                                                imagePreviewUrl={previewUrl} 
+                                                onSubmit={onSubmit}
+                                                message={message}
+                                                onMessageChange={onMessageChange}/>
+                                        </div>}
+                                    </div>)}
+                                {tab.id == 1 && (
+                                    <div className="flex flex-col h-auto px-2 overflow-auto">
+                                        <div className="flex justify-between items-center mt-2 p-2 bg-yellow">
+                                            <div className="flex items-center gap-x-2">
+                                                <div>
+                                                    <HiMiniUserGroup className="w-4 h-4 text-violet-950"/>
+                                                </div>
+                                                <div className="text-violet-950 text-sm font-normal font-default leading-tight">{memberTotal} members</div>
+                                            </div>
+                                            <div className="flex items-center gap-x-2">
+                                                <div>
+                                                    <TbLicense className="w-5 h-5"/>
+                                                </div>
+                                                <div className="text-violet-950 text-sm font-normal font-default leading-tight">{licenseTotal} licenses</div>
+                                            </div>
+                                        </div>
+                                        <ChannelChatMessagesList myProfile={myProfile} channel={channel}/>
+                                        {!isCreator && isMember && isLicenseHolder && 
+                                            <div className="w-screen fixed bottom-0 p-2 bg-white">
+                                                <ChannelChatMessageInput channel={channel} user={user} myProfile={myProfile}/>
+                                            </div>}
+                                        {isCreator && <div className="w-screen fixed bottom-0 p-2 bg-white">
+                                            <ChannelChatMessageInput channel={channel} user={user} myProfile={myProfile}/>
+                                        </div>}
+                                    </div>)}
+                            </TabPanel>
+                        ))}
+                    </TabPanels>
+                </TabGroup>
 
                 {/* {isCreator && <div className="w-full fixed bottom-0 px-2 bg-white flex justify-center">
                     <div className="flex w-full items-center justify-center">

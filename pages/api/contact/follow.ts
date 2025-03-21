@@ -23,6 +23,7 @@ export default async function handler(
                 follower_current_address,
                 event_id,
                 status,
+                identifier_status,
                 created_at,
                 updated_at
             } = req.body;
@@ -34,7 +35,7 @@ export default async function handler(
                   identifier: {
                     following_multisig_address: following_multisig_address,
                     follower_multisig_address: follower_multisig_address,
-                    status: FOLLOW_STATUS.INACTIVE
+                    status: identifier_status
                   },
                   // Use your @@unique fields here as a composite identifier
 
@@ -47,7 +48,7 @@ export default async function handler(
                   follower_multisig_address,
                   follower_current_address,
                   event_id,
-                  status: FOLLOW_STATUS.ACTIVE,
+                  status: status,
                   updated_at
                 },
                 create: {
@@ -58,7 +59,7 @@ export default async function handler(
                   follower_multisig_address,
                   follower_current_address,
                   event_id,
-                  status: FOLLOW_STATUS.ACTIVE,
+                  status: status,
                   updated_at,
                   created_at
                 },

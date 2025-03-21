@@ -74,7 +74,7 @@ export const getServerSideProps: GetServerSideProps = async (context: any) => {
     
     let defaultIndex = 0
     if (context.query.activeIndex) {
-        defaultIndex = context.query.activeIndex as number
+        defaultIndex = parseInt(context.query.activeIndex as string)
     }
 
     return { props: { myProfile: myProfile, defaultIndex: defaultIndex, 
@@ -363,7 +363,7 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
     return (
     <div className="w-screen h-screen">
         <div className="bg-yellow h-auto">
-            <div className="flex justify-between py-1 px-2">
+            <div className="flex justify-between py-2 px-2">
                 <div onClick={() => router.push('/settings')} className="text-violet-950 text-base font-bold font-default leading-snug">
                     <FaArrowLeft className="w-5 h-5"/>
                 </div>
@@ -413,12 +413,12 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                         }} 
                         multisigAddress={myProfile.multisig_address}
                     />
-                    <div className="flex flex-col items-center">
+                    {/* <div className="flex flex-col items-center">
                         <IconButton onClick={() => window.location.replace(`${WALLET_WITHDRAW_ROUTE}/${myProfile.multisig_address}`)}>
                             <IoMdRemove className="w-6 h-6 text-white"/>
                         </IconButton>
                         <div className='text-sky text-sm font-normal font-default'>Withdraw</div>
-                    </div>
+                    </div> */}
                     <div onClick={() => setBuyOpen(true)} className="flex flex-col items-center">
                         <IconButton onClick={() => setBuyOpen(true)}>
                             <FiShoppingCart className="w-6 h-6 text-white"/>
@@ -511,12 +511,12 @@ export default withZkLoginSessionRequired( ({session, myProfile, defaultIndex, l
                             </div>)
                         }
                         {activeIndex == 1 && (
-                            <div className="px-2">
+                            <div className="px-2 mt-4">
                                 <WalletChannelList multisigAddress={myProfile.multisig_address}/>
                             </div>
                         )}
                         {activeIndex == 2 && (
-                            <div className="px-2 mt-2">
+                            <div className="px-2 mt-4">
                                 { licenseToBeSold && (
                                     <div onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}/${myProfile.multisig_address}?activeIndex=2`)} className="flex items-center border border-sky rounded-lg px-2 py-1 w-fit gap-x-2">
                                         <div className="text-sm text-sky font-bold font-default ">

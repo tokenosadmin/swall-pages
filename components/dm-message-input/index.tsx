@@ -20,6 +20,7 @@ import {
     DrawerTrigger,
 } from "~/components/ui/drawer"
 import moment from "moment";
+import Loading from "../loading";
 
 
 export default function DMMessageInput ({toAddress, fromAddress, toProfile,  fromProfile, currentAddress}
@@ -33,6 +34,7 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile,  fro
     const [previewUrl, setPreviewUrl] = useState<string>('')
     const fileInputRef = useRef<HTMLInputElement>(null);
     const imageRef = useRef<HTMLImageElement>(null);
+    const [sending, setSending] = useState(false)
     const [raven] = useAtom(ravenAtom)
 
 
@@ -46,6 +48,7 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile,  fro
     }
 
     const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        setSending(true)
         const file = event.target.files?.[0];
         if (!file) return;
 
@@ -68,10 +71,12 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile,  fro
             reader.readAsDataURL(file);
         } catch (error) {
             console.error('Error uploading images:', error);
-          }
+        }
+        setSending(false)
     };
 
     const sendMessage = async () => {
+        setSending(true)
         setMessage('')
        // console.log('message ' + toProfile.pubkey)
         //console.log('channel id ' + JSON.stringify(channel))
@@ -92,8 +97,6 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile,  fro
             updated_at: new Date(),
             status: CHAT_STATUS.ACTIVE
         }
-        // let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
-        // console.log('dm res ' + JSON.stringify(dmRes))
         let dmKV = {
             myAddress: fromAddress,
             toAddress: toAddress,
@@ -101,24 +104,81 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile,  fro
         }
         let dmKVRes = await fetchPost(`${DM_KV_MUTATE_API_ROUTE}`, dmKV)
         console.log('dmKV res ' + JSON.stringify(dmKVRes))
+        setSending(false)
        // console.log('post ' + JSON.stringify(postr))
     }
 
+    // const onSubmit = async () => {
+    //     setCaption('')
+    //     const file = image[0].file;
+    //     try {
+    //         let uploaded = await fetch('/api/upload', {
+    //             method: 'POST',
+    //             headers: { 'content-type': file?.type || 'application/octet-stream' },
+    //             body: file,
+    //         })
+    //         let result = await uploaded.json()
+    //         let attach = result.url
+    //         let content = JSON.stringify({attach, caption})
+    //         //console.log('channel id ' + JSON.stringify(channel))
+    //         // create event
+    //         let event = await raven!.sendDirectMessage(toProfile.pubkey, content)
+    //         let dm = {
+    //             id: '',
+    //             from_pubkey: fromProfile.pubkey,
+    //             to_pubkey: toProfile.pubkey,
+    //             from_current_address: currentAddress,
+    //             from_multisig_address: fromAddress,
+    //             to_multisig_address: toAddress,
+    //             content: content,
+    //             event_id : event.id,
+    //             created_at : new Date(),
+    //             updated_at: new Date()
+    //         }
+    //        // let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
+    //        // console.log('dm res ' + JSON.stringify(dmRes))
+    //         let dmKV = {
+    //             myAddress: fromAddress,
+    //             toAddress: toAddress,
+    //             dm: dm
+    //         }
+    //         let dmKVRes = await fetchPost(`${DM_KV_MUTATE_API_ROUTE}`, dmKV)
+    //     console.log('dmKV res ' + JSON.stringify(dmKVRes))
+
+           
+    //     } catch (err) {
+    //         console.error(err)
+    //         //alert(err)
+    //     } finally {
+    //         setIsOpen(false)
+    //         setCaption('')
+    //     }
+    // }
+
     const onSubmit = async () => {
-        setCaption('')
-        const file = image[0].file;
+        setSending(true)
         try {
-            let uploaded = await fetch('/api/upload', {
+            let originalImageUploaded = await fetch('/api/upload', {
                 method: 'POST',
-                headers: { 'content-type': file?.type || 'application/octet-stream' },
-                body: file,
+                headers: { 'content-type': originalImage?.type || 'application/octet-stream', path: 'post' },
+                body: originalImage,
             })
-            let result = await uploaded.json()
-            let attach = result.url
-            let content = JSON.stringify({attach, caption})
+            let originalImageUploadedResult = await originalImageUploaded.json()
+            let originalImageUploadedUrl = originalImageUploadedResult.url
+            let thumbnailImageUploaded = await fetch('/api/upload', {
+                method: 'POST',
+                headers: { 'content-type': thumbnailImage?.type || 'application/octet-stream', path: 'post' },
+                body: thumbnailImage,
+            })
+            let thumbnailImageUploadedResult = await thumbnailImageUploaded.json()
+            let thumbnailImageUploadedUrl = thumbnailImageUploadedResult.url
+            let data = JSON.stringify({attach: thumbnailImageUploadedUrl, attach_original: originalImageUploadedUrl, caption: caption})
+
+            
             //console.log('channel id ' + JSON.stringify(channel))
             // create event
-            let event = await raven!.sendDirectMessage(toProfile.pubkey, content)
+            let event = await raven!.sendDirectMessage(toProfile.pubkey, data)
+            console.log('event id is ' + event.id)
             let dm = {
                 id: '',
                 from_pubkey: fromProfile.pubkey,
@@ -126,29 +186,34 @@ export default function DMMessageInput ({toAddress, fromAddress, toProfile,  fro
                 from_current_address: currentAddress,
                 from_multisig_address: fromAddress,
                 to_multisig_address: toAddress,
-                content: content,
+                content: data,
                 event_id : event.id,
                 created_at : new Date(),
                 updated_at: new Date()
             }
-           // let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
-           // console.log('dm res ' + JSON.stringify(dmRes))
+            let dmRes = await fetchPost(`${DM_MUTATE_API_ROUTE}`, dm)
+            console.log('dm res ' + JSON.stringify(dmRes))
             let dmKV = {
                 myAddress: fromAddress,
                 toAddress: toAddress,
                 dm: dm
             }
             let dmKVRes = await fetchPost(`${DM_KV_MUTATE_API_ROUTE}`, dmKV)
-        console.log('dmKV res ' + JSON.stringify(dmKVRes))
-
-           
+            console.log('dmKV res ' + JSON.stringify(dmKVRes))
+            setCaption('')
+            //console.log('chatMessage res ' + JSON.stringify(chatMessageRes))
+            
         } catch (err) {
             console.error(err)
             //alert(err)
         } finally {
             setIsOpen(false)
-            setCaption('')
+            setSending(false)
         }
+    }
+
+    if (sending) {
+        return <Loading text="Sending..."/>
     }
 
     return (

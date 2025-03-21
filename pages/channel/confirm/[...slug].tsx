@@ -101,13 +101,13 @@ export default withZkLoginSessionRequired( ({ owner, channel, coinType }
             <div className="h-40 bg-zinc-500">
                 <img src={channel.banner} alt="channel" className="w-full h-full object-cover" />
             </div>
-            <div className="bg-yellow">
+            <div className="bg-yellow mt-2">
                 <div className="text-violet-950 text-lg font-bold font-default leading-snug px-2">{channel.channel_name}</div>
                 <div className="flex flex-col items-center justify-center py-2">
                     <IconButton onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)}>
                         <IoWalletOutline className="text-white w-6 h-6" />
                     </IconButton>
-                    <div className="text-sky text-sm font-bold font-default leading-snug">Check Wallet</div>
+                    <div className="text-sky text-sm font-bold font-default mt-2">Check Wallet</div>
                 </div>
             </div>
             <div className="text-violet-950 text-sm font-bold font-default px-2 mt-2">

@@ -25,8 +25,8 @@ export default function CampaignPostItem ({post, profile, owner}: {post: any, pr
     }, [post])
 
     return (
-    <div key={post?.event_id} className="flex flex-col w-full bg-white">
-        <div className="flex justify-between items-center">
+    <div key={post?.event_id} className="flex flex-col w-full pt-2">
+        <div className="flex justify-between items-center px-2">
             <div className="flex gap-x-2 items-center">
                 <div className="">
                     <img src={profile.avatar} className="w-6 h-6 rounded-full"/>
@@ -36,7 +36,7 @@ export default function CampaignPostItem ({post, profile, owner}: {post: any, pr
             </div>
             {/* <EllipsisHorizontalIcon className="w-6 h-6"/> */}
         </div>
-        <div className="mt-2">
+        <div className="mt-2 px-2">
             <div className="text-zinc-500 text-base font-normal font-default leading-tight w-full break-words">{caption}</div>
             <div className="flex justify-center mt-2">
                 {/* <div className=" bg-yellow"></div> */}

@@ -12,12 +12,9 @@ const ContactFollowDrawer = ({followOpen, onFollowOpenChange, onFollowConfirm}:
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
                 <Drawer.Title className="text-white text-xl font-bold font-default p-5">Follow Contact</Drawer.Title>
-                {/*<div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to follow this contact?</div>*/}
-                <div className="text-white text-sm font-normal font-default px-5 mt-2">Connect with this contact to stay updated and engage with their activity.</div>
+                {/* <div className="text-white text-base font-semibold font-default px-5 mt-2">Are you sure you want to follow this contact?</div> */}
+                <div className="text-white text-sm font-normal font-default px-5 mt-2">Connect with this contact to stay updated and engage with their activities.</div>
                 <div className="flex justify-center gap-x-4 mt-20">
-                    {/* <button onClick={onFollowConfirm} className="bg-sky py-3 rounded-xl">
-                        <span className="font-bold text-white px-10">Confirm</span>
-                    </button> */}
                     <ShortPrimaryButton onClick={onFollowConfirm}>
                         <div className="text-white text-center">Confirm</div>
                     </ShortPrimaryButton>

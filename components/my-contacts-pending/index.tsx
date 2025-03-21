@@ -38,7 +38,7 @@ const MyContactsPending = ( { myAddress, myProfile, user }: { myAddress: string,
   useEffect(() => {
     const getData = async () => {
       axios
-          .post(`${CONTACT_MYCONTACTS_API_ROUTE}`, { multisigAddress: myAddress,  currentPage: 1, pageSize: 20, status: 'PENDING' })
+          .post(`${CONTACT_MYCONTACTS_API_ROUTE}`, { multisigAddress: myAddress,  currentPage: 1, pageSize: 20, status: FOLLOW_STATUS.PENDING })
           .then((res) => {
             //console.log('in my contacts ' + JSON.stringify(res.data))
             if (res.data.length === 0) {

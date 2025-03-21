@@ -1,7 +1,7 @@
 import { ravenAtom } from "atoms";
 import { fetchPost, getProfileKV } from "client";
 import Loading from "components/loading";
-import { CHAT_DM_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, 
+import { CHAT_DM_ROUTE, CONTACT_FOLLOW_API_ROUTE, CONTACT_GET_FOLLOWERS_LIST_API_ROUTE, 
     CONTACT_SWALL_DETAILS_ROUTE, CONTACT_UNFOLLOW_API_ROUTE, 
     FOLLOW_STATUS } from "const"
 import { useAtom } from "jotai";
@@ -66,9 +66,10 @@ export default function MyContactGridActive( { followingContact, myAddress, myPr
             follower_current_address: user.wallet,
             event_id: event?.id,
             status: FOLLOW_STATUS.INACTIVE,
+            identifier_status: FOLLOW_STATUS.ACTIVE,
             updated_at: new Date()  
         }
-        let contactRes = await fetchPost(`${CONTACT_UNFOLLOW_API_ROUTE}`, contact)
+        let contactRes = await fetchPost(`${CONTACT_FOLLOW_API_ROUTE}`, contact)
         //console.log(contactRes)
         window.location.reload()
     }

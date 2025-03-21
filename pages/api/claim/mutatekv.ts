@@ -13,5 +13,5 @@ export default async function handler(
   console.log('request.body in claim mutatekv', request.body)
   const data = await kvclient.set(`${request.body.myAddress}:${request.body.campaign_event_id}:${CLAIM_SUFFIX}`, request.body.referee_address);
  
-  return response.status(200).json({ data });
+  return response.status(200).json(data);
 }

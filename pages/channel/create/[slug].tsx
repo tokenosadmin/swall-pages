@@ -504,7 +504,11 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                 </div>
             </div> 
             {banner && <div>
+<<<<<<< HEAD
                 <div onClick={() => setResizeOpen(true)} className="text-sky text-center mt-2 hover:cursor-pointer">Tip: Optimize Your Image</div>
+=======
+                <div onClick={() => setResizeOpen(true)} className="text-sky text-center mt-2 hover:cursor-pointer"> Tip: Optimize Your Image </div>
+>>>>>>> develop
                 <ImageResizeDrawer resizeOpen={resizeOpen} onOpenChange={() => setResizeOpen(false)}/>
             </div>}
             <div className="px-2 mt-2">
@@ -571,7 +575,11 @@ export default withZkLoginSessionRequired( ({session, myAddress, myProfile }
                                                 <SelectItem value="DISCORD">Discord</SelectItem>
                                                 <SelectItem value="X">X</SelectItem>
                                                 <SelectItem value="TELEGRAM">Telegram</SelectItem>
+<<<<<<< HEAD
                                                 <SelectItem value="YouTube">YouTube</SelectItem>
+=======
+                                                {/* <SelectItem value="TWITTER">Twitter</SelectItem> */}
+>>>>>>> develop
                                                 <SelectItem value="TIKTOK">TikTok</SelectItem>
                                                 <SelectItem value="INSTAGRAM">Instagram</SelectItem>
                                                 <SelectItem value="REDDIT">Reddit</SelectItem>

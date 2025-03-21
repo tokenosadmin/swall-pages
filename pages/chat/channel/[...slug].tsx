@@ -13,7 +13,7 @@ import { HiMiniUserGroup } from "react-icons/hi2";
 import { TbLicense } from "react-icons/tb";
 import { FaBookmark } from "react-icons/fa";
 import { FaRegBookmark } from "react-icons/fa";
-import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, CHECK_MEMBER_ROLE_API_ROUTE, CHECK_LICENSE_ROLE_API_ROUTE, CHECK_CREATOR_ROLE_API_ROUTE, POST_CHANNEL_ROUTE } from "const";
+import { CHANNEL_CREATOR_BIO_ROUTE, CHANNEL_DETAILS_ROUTE, POST_CHANNEL_ROUTE } from "const";
 import { truncate } from "utils/truncate";
 import Loading from "components/loading";
 

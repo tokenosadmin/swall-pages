@@ -111,6 +111,9 @@ export default withZkLoginSessionRequired( ({session, multisigAddress} : {sessio
     }
 
     const handleNext = async () => {
+        setError(null)
+        setWithdrawLimitExceeded(false)
+        setInsufficientBalance(false)
         if (recipientAddress === '') {
             setError('Please enter a recipient address')
             return

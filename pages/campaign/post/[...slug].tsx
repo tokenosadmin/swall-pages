@@ -1,21 +1,17 @@
-import { IoChatboxOutline } from "react-icons/io5";
-import { IoGiftOutline } from "react-icons/io5";
-import { IoMdTime } from "react-icons/io";
-import { IoShareSocialOutline } from "react-icons/io5";
-import { IoSearchOutline } from "react-icons/io5";
-import { FaArrowUpRightFromSquare } from "react-icons/fa6";
 import { GetServerSideProps } from "next";
 import { useEffect } from "react";
 import { useState } from "react";
 import moment from "moment";
-import { CAMPAIGN_MARKETPLACE_ROUTE, CAMPAIGN_POST_ROUTE, CHANNEL_DETAILS_ROUTE, DEFAULT_AVATAR } from "const";
-import { GiReceiveMoney } from "react-icons/gi";
-import { fetchPost, getCampaignKV, getChannelByEventId, getPostByEventId, getProfileKV, incrementTotalAdImpressions, incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
+import { fetchPost, getCampaignKV, getChannelByEventId, getPostByEventId, getProfileKV, incrementTotalAdImpressions, 
+    incrementTotalClicks, incrementTotalImpressions, incrementTotalShares } from "client";
 import CampaignPostItem from "components/campaign-post-item";
-import IconButton from "~/components/ui/icon-button";
 import { sui } from "~/lib/api/shinami";
-import { convertWith2Decimals, getMultiplier } from "~/utils";
-import { IoHomeOutline } from "react-icons/io5";
+import CampaignPostActions from "~/components/campaign-post-actions";
+import CampaignPostActionsEnded from "~/components/campaign-post-actions-ended";
+import CampaignPostActionsClaimed from "~/components/campaign-post-actions-claimed";
+import CampaignClaimActions from "~/components/campaign-claim-actions";
+import CampaignPostHeader from "~/components/campaign-post-header";
+import { getMultiplier } from "~/utils";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -43,8 +39,9 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
      {campaign: any, profile: any, owner: any, referral: any, myAddress: any}) {
 
     const [claim, setClaim] = useState(false);
-    const [earn, setEarn] = useState(false);
-    const [countdown, setCountdown] = useState(15);
+    const [claimed, setClaimed] = useState(false);
+    //const [earn, setEarn] = useState(false);
+    //const [countdown, setCountdown] = useState(15);
     const [post, setPost] = useState(null);
     const [channel, setChannel] = useState<any>(null);
     const [tokenUSDPriceMist, setTokenUSDPriceMist] = useState(0)
@@ -105,26 +102,35 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
             let usdMistReferralPerClaim = Math.round((tokenMistReferralPerClaim * tokenUSDPriceMist) / (getMultiplier(decimals)))
             //console.log('usdMistRefereePerClaim', usdMistRefereePerClaim)
             setUsdMistReferralPerClaim(usdMistReferralPerClaim)
+            let claimData = await fetchPost("/api/claim/getkv", {
+                claimerAddress: myAddress,
+                campaign_event_id: campaign.event_id
+            })
+            if (claimData) {
+                setClaimed(true)
+            }
         }
         getData()
     }, [campaign])
 
    
 
-    useEffect(() => {
-        //console.log('countdown ' + countdown)
-        if (claim) {
-            if (countdown > 0) {
-                const timer = setTimeout(() => {
-                    //console.log('countdown ' + countdown)
-                    setCountdown(countdown - 1);
-                }, 1000);
-                return () => clearTimeout(timer);
-            } else {
-                setEarn(true);
-            }
-        }
-    }, [countdown, claim]);
+    // useEffect(() => {
+    //     //console.log('countdown ' + countdown)
+    //     if (claim) {
+    //         if (countdown > 0) {
+    //             const timer = setTimeout(() => {
+    //                 //console.log('countdown ' + countdown)
+    //                 setCountdown(countdown - 1);
+    //             }, 1000);
+    //             return () => clearTimeout(timer);
+    //         } else {
+    //            // if (!claimed) {
+    //             setEarn(true);
+    //            // }
+    //         }
+    //     }
+    // }, [countdown, claim, claimed]);
 
     useEffect(() => {
         const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
@@ -161,7 +167,7 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
         return () => clearInterval(interval);
     }, []);
 
-    const handleClaim = async () => {
+    const handleClaimChange = async () => {
         await incrementTotalClicks(campaign.owner, campaign.event_id)
         await incrementTotalAdImpressions(campaign.owner, campaign.event_id)
         setClaim(true)
@@ -172,50 +178,30 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
         window.location.replace(`/campaign/claim/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
     }
 
-    const handleShare = async () => {
-        await incrementTotalClicks(campaign.owner, campaign.event_id)
-        await incrementTotalShares(campaign.owner, campaign.event_id)
-        window.location.replace(`/campaign/refer/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
-    }
+    // const handleShare = async () => {
+    //     await incrementTotalClicks(campaign.owner, campaign.event_id)
+    //     await incrementTotalShares(campaign.owner, campaign.event_id)
+    //     window.location.replace(`/campaign/refer/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
+    // }
 
-    const handleExplore = async () => {
-        await incrementTotalClicks(campaign.owner, campaign.event_id)
-        window.location.replace(`/${CAMPAIGN_MARKETPLACE_ROUTE}/${myAddress}`)
-    }
+    // const handleExplore = async () => {
+    //     await incrementTotalClicks(campaign.owner, campaign.event_id)
+    //     window.location.replace(`/${CAMPAIGN_MARKETPLACE_ROUTE}/${myAddress}`)
+    // }
 
     const handleCTA = async () => {
         await incrementTotalClicks(campaign.owner, campaign.event_id)
         window.open(campaign.destination_url, '_blank')
     }
 
-    const handleView = async () => {
-        await incrementTotalClicks(campaign.owner, campaign.event_id)
-        window.location.replace(`/chat/campaign/${campaign.event_id}/${campaign.owner}/${myAddress}`)
-    }
-
-    const handleJoin = async () => {
-        await incrementTotalClicks(campaign.owner, campaign.event_id)
-        window.location.replace(`${CHANNEL_DETAILS_ROUTE}/${channel?.event_id}/${channel?.owner}/${myAddress}`)
-    }
-
-    const handleHome = () => {
-        window.location.replace(`${CAMPAIGN_POST_ROUTE}/${campaign.event_id}/${campaign.owner}/${referral}/${myAddress}`)
-    }
-
 
     if (claim) {
         return (
-            <div className="h-screen w-full grid grid-rows-12 pb-16 bg-yellow">
-                <div className="row-span-2 flex justify-between items-end py-2 px-4">
+            <div className="h-screen w-full flex flex-col bg-yellow">
+                {/* <div className="row-span-2 flex justify-between items-end py-2 px-4">
                     <div className="flex justify-center items-center">
                         <img src="/images/swall.png" width={119} height={76}/>
                     </div>
-                    {/* <div className="flex items-center gap-x-2">
-                        <IoMdTime className="w-6 h-6"/>
-                        <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
-                            {campaignCountdown.days} days {campaignCountdown.hours} : {campaignCountdown.minutes} : {campaignCountdown.seconds}
-                        </div>
-                    </div> */}
                     <div className="flex flex-col items-end">
                         <IconButton onClick={handleHome}>
                             <IoHomeOutline  className="w-5 h-5 text-white"/>
@@ -227,12 +213,15 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                             </div>
                         </div>
                     </div>
+                </div> */}
+                <CampaignPostHeader campaign={campaign} campaignCountdown={campaignCountdown} referral={referral} myAddress={myAddress}/>
+                <div className="w-full h-full">
+                    <img src={campaign.ad_image} className="w-full h-full" />
                 </div>
-                <div className="row-span-8 w-full h-full">
-                    <img src={campaign.ad_image} className="w-full h-full object-cover" />
-                </div>
-                <div className="h-1/3 border-t-4 border-yellow w-full row-span-3">
-                    <div className="grid grid-cols-3 items-center p-2 border-b-2 border-zinc-200">
+                <div className="w-full">
+                    <CampaignClaimActions campaign={campaign} referral={referral} myAddress={myAddress} 
+                    usdMistRefereePerClaim={usdMistRefereePerClaim} decimals={decimals} claimed={claimed}/>
+                    {/* <div className="grid grid-cols-3 items-center p-2 border-b-2 border-zinc-200">
                         <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
                             <div className="text-base-bold leading-tight">{campaign.cta_header}</div>
                             <div className="text-sm-normal leading-tight">{campaign.cta_description}</div>
@@ -251,10 +240,9 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                             <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistRefereePerClaim && decimals && convertWith2Decimals(usdMistRefereePerClaim, decimals)}</div>
                         </div>
                         <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-1">
-                            {/* <div className="text-base-bold leading-tight">Almost There!</div> */}
                             <div className="text-sm-normal leading-tight">Your reward unlocks when the countdown ends.</div>
                         </div>
-                        {earn && <div onClick={handleEarn} className="flex flex-col items-center col-span-1">
+                        {earn && !claimed && <div onClick={handleEarn} className="flex flex-col items-center col-span-1">
                             <div className="flex flex-col justify-center items-center">
                                 <IconButton onClick={handleEarn}>
                                     <GiReceiveMoney className="w-5 h-5 text-white"/>
@@ -262,12 +250,20 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                                 <div className="text-sky text-sm-bold leading-tight">Earn</div>
                             </div>
                         </div>}
+                        {earn && claimed && <div onClick={() => {}} className="flex flex-col items-center col-span-1">
+                            <div className="flex flex-col justify-center items-center">
+                                <IconButtonDisabled>
+                                    <GiReceiveMoney className="w-5 h-5 text-white"/>
+                                </IconButtonDisabled>
+                                <div className="text-sky/50 text-sm-bold leading-tight">Earn</div>
+                            </div>
+                        </div>}
                         {!earn && <div className="flex flex-col items-center col-span-1">
                             <IconButton onClick={() => {}}>
                                 <div className="text-white text-sm font-semibold font-default">{countdown}</div>
                             </IconButton>
                         </div>}
-                    </div>
+                    </div> */}
                 </div>
             </div>
         )
@@ -275,15 +271,12 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
 
     return (
-        <div key={campaign.event_id} className="grid grid-rows-12 w-full h-screen mt-4 bg-yellow">
-            <div className="row-span-2 flex justify-between items-end py-2 px-4">
+        <div key={campaign.event_id} className="flex flex-col w-full h-screen bg-yellow">
+            {/* <div className="flex justify-between items-end py-2 px-4">
                 <div className="flex justify-center items-center">
-                    <img src="/images/swall.png" width={119} height={76}/>
+                    <img src="/images/swall.png" width={70} height={38}/>
                 </div>
                 <div className="flex flex-col items-end">
-                    <IconButton onClick={handleHome}>
-                        <IoHomeOutline  className="w-5 h-5 text-white"/>
-                    </IconButton>
                     <div className="flex items-center gap-x-2">
                         <IoMdTime className="w-6 h-6"/>
                         <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
@@ -292,112 +285,25 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
                     </div>
                 </div>
             </div>
-            <div className="row-span-8 w-full h-full">
+            <div className="flex gap-x-4 justify-center py-3">
+                <div className="bg-sky w-36 h-6 rounded-lg" onClick={handleHome}>
+                    <div className="text-white text-sm font-semibold font-default text-center">Home</div>
+                </div>
+                <div className="bg-sky w-36 h-6 rounded-lg" onClick={handleMyCampaigns}>
+                    <div className="text-white text-sm font-semibold font-default text-center">My Campaigns</div>
+                </div>  
+            </div> */}
+            <CampaignPostHeader campaign={campaign} campaignCountdown={campaignCountdown} referral={referral} myAddress={myAddress}/>
+            <div className="w-full pb-10 bg-white">
                 <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
             </div>
-            <div className="row-span-3 fixed bottom-0 w-full bg-yellow flex flex-col">
-                <div className="text-base-bold px-2 mb-2 border-b-2 border-violet-950 py-2">Join the Fun and Cash In!</div>
-                <div className="grid grid-cols-4 items-center py-2 border-b-2 border-zinc-200 px-2">
-                    <div className="flex flex-col col-span-3">
-                        <div className="text-base-bold mb-2">Feel the Buzz</div>
-                        <div className="text-sm-normal leading-tight">
-                            <div className="text-xs-normal leading-tight w-72">Discover what others are saying and join the conversation!</div>
-                        </div>
-                    </div>
-                    <div onClick={handleView} className="flex flex-col items-center col-span-1">
-                        <IconButton onClick={handleView}>
-                            <IoChatboxOutline className="w-5 h-5 text-white"/>
-                        </IconButton>
-                        <div className="text-sky text-sm font-semibold font-default leading-tight">View</div>
-                    </div>
-                </div>
-                <div className="grid grid-cols-4 pt-2 border-b-2 border-zinc-200 px-2">
-                    {/* {!campaignEnded && !fullyClaimed && <div className="flex flex-col col-span-3">
-                        <div className="text-sm-bold leading-tight">Claim Your Reward</div>
-                        <div className="text-xs-normal leading-tight w-72">Thanks for stopping by! Your cash reward is waiting, go ahead and grab it now!</div>
-                    </div>} */}
-                    {!campaignEnded && !fullyClaimed && <div className="grid grid-cols-3 col-span-3">
-                        <div className="w-32 h-12 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
-                        <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistRefereePerClaim && decimals && convertWith2Decimals(usdMistRefereePerClaim, decimals)}</div>
-                    </div>
-                    <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
-                        <div className="text-sm-normal leading-tight">Your cash reward is waiting, go ahead and grab it now!</div>
-                        </div>
-                    </div>}
-                    {(campaignEnded || fullyClaimed) && <div className="flex flex-col col-span-3">
-                        <div className="text-sm-bold leading-tight">Join the Channel</div>
-                        <div className="text-xs-normal leading-tight w-72">Be part of the community! Share rewards, grow together, and boost your earnings effortlessly!!</div>
-                    </div>}
-                    <div onClick={handleClaim} className="flex flex-col items-center col-span-1">
-                        {campaignEnded &&
-                        <div onClick={handleJoin}>
-                            <IconButton onClick={handleJoin}>
-                                <IoGiftOutline className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sm-bold text-sky leading-tight">
-                                Join
-                            </div>
-                        </div>}
-                        {fullyClaimed &&
-                        <div onClick={handleJoin} className="flex flex-col items-center">
-                            <IconButton onClick={handleJoin}>
-                                <IoGiftOutline className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sm-bold text-sky leading-tight">
-                                Join
-                            </div>
-                        </div>}
-                        {!campaignEnded && !fullyClaimed &&
-                        <div onClick={handleClaim}>
-                            <IconButton onClick={handleClaim}>
-                                <IoGiftOutline className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sky text-sm font-semibold font-default leading-tight">
-                                Claim
-                            </div>
-                        </div>}
-                    </div>
-                </div>
-                <div className="grid grid-cols-4 pt-2 border-b-8 border-yellow px-2">
-                    {/* {!campaignEnded && !fullyClaimed && <div className="flex flex-col col-span-3">
-                        <div className="text-sm-bold leading-tight">Share & Multiply</div>
-                        <div className="text-xs-normal leading-tight w-72">Share your unique link with friends and watch the earnings grow as they claim their rewards!</div>
-                    </div>} */}
-                    {!campaignEnded && !fullyClaimed && <div className="grid grid-cols-3 col-span-3">
-                        <div className="w-32 h-12 py-1 px-4 bg-violet-950 rounded-lg flex-col justify-center items-center gap-2.5 inline-flex overflow-hidden col-span-1">
-                        <div className="text-center text-yellow text-xl font-bold font-default">Cash<br/>USD {usdMistReferralPerClaim && decimals && convertWith2Decimals(usdMistReferralPerClaim, decimals)}</div>
-                    </div>
-                    <div className="text-base-normal flex flex-col gap-y-2 leading-tight col-span-2">
-                        <div className="text-sm-normal leading-tight">Share and earn every time someone claims through your link!</div>
-                        </div>
-                    </div>}
-                    {(campaignEnded || fullyClaimed) && <div className="flex flex-col col-span-3">
-                        <div className="text-sm-bold leading-tight">Unlock More Rewards</div>
-                        <div className="text-xs-normal leading-tight w-72">Explore campaigns to claim higher rewards and earn more every day!</div>
-                    </div>}
-                    <div className="flex flex-col items-center col-span-1">
-                        {campaignEnded &&
-                        <div onClick={handleExplore}>
-                            <IconButton onClick={handleShare}>
-                                <IoSearchOutline className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sm-bold text-sky">Explore</div>
-                        </div>}
-                        {!campaignEnded && !fullyClaimed && <div onClick={handleShare}>
-                            <IconButton onClick={handleShare}>
-                                <IoShareSocialOutline className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sky text-sm font-semibold font-default leading-tight">Share</div>
-                        </div>}
-                        {fullyClaimed &&
-                        <div onClick={handleExplore}>
-                            <IconButton onClick={handleExplore}>
-                                <IoSearchOutline className="w-5 h-5 text-white"/>
-                            </IconButton>
-                            <div className="text-sm-bold text-sky leading-tight">Explore</div>
-                        </div>}
-                    </div>
-                </div>
+            <div className="w-full bg-yellow max-h-fit">
+                {/* <CampaignPostActions campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange}
+                    usdMistReferralPerClaim={usdMistReferralPerClaim} decimals={decimals} referral={referral} usdMistRefereePerClaim={usdMistRefereePerClaim}/> */}
+                {campaignEnded && <CampaignPostActionsEnded campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange} channel={channel} referral={referral} />}
+                {fullyClaimed && <CampaignPostActionsClaimed campaign={campaign} channel={channel} myAddress={myAddress} onClaimChange={handleClaimChange} referral={referral}/>}
+                {!campaignEnded && !fullyClaimed && <CampaignPostActions campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange}
+                    usdMistReferralPerClaim={usdMistReferralPerClaim} decimals={decimals} referral={referral} usdMistRefereePerClaim={usdMistRefereePerClaim}/>}
             </div>
         </div>
     )

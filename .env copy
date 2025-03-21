@@ -1,0 +1,109 @@
+# OAuth application configs. Configure the ones you want to support. They'll serve as both the auth
+# mechanism for this app and transaction signing mechanism (zkLogin). Note that if you have multiple
+# providers configured, the same person will be considered a different user for each provider they
+# log in with (with different zkLogin wallets), even if they may share the same email.
+#
+# Refer to this link for instructions on setting up these OAuth applications:
+# https://docs.sui.io/guides/developer/cryptography/zklogin-integration/developer-account
+#
+NEXT_PUBLIC_GOOGLE_CLIENT_ID='968620198295-lmpl8kbf9g5el6a5mm58t4c8kiqea2sl.apps.googleusercontent.com'
+# NEXT_PUBLIC_FACEBOOK_CLIENT_ID='320303134163988'
+NEXT_PUBLIC_FACEBOOK_CLIENT_ID='1074365510702890'
+# NEXT_PUBLIC_TWITCH_CLIENT_ID='pk5goy0s82k5k05a6r7xt02vrb7p2k'
+NEXT_PUBLIC_TWITCH_CLIENT_ID='2ju0hmbi1vjf1bm2yntsfhb3dxybq2'
+NEXT_PUBLIC_APPLE_CLIENT_ID='swall'
+
+# Example command to generate random secrets:
+#   openssl rand -hex 32
+#
+IRON_SESSION_SECRET='780400e388259925b91c54f2b2e5b35d5176204cbb0396d6439fedf4d4441fe5'
+
+# Obtain your Shinami access keys from https://app.shinami.com.
+# The example code uses Shinami node, gas station, and wallet services by default to provide the
+# most seamless experience. However, you can also choose to use other providers by making some small
+# adjustments.
+#
+SHINAMI_SUPER_ACCESS_KEY='sui_testnet_02b12988d0b61e19fcf216b27ec80a03'
+NEXT_PUBLIC_SHINAMI_SUPER_ACCESS_KEY='sui_testnet_02b12988d0b61e19fcf216b27ec80a03'
+NEXT_PUBLIC_SHINAMI_NODE_ACCESS_KEY='sui_testnet_02b12988d0b61e19fcf216b27ec80a03'
+
+# 'devnet', 'testnet', or 'mainnet'
+NEXT_PUBLIC_SUI_NETWORK='testnet'
+
+# This example package is deployed on testnet.
+# Source code: https://github.com/shinamicorp/shinami-typescript-sdk/tree/main/examples/sui-move
+NEXT_PUBLIC_EXAMPLE_MOVE_PACKAGE_ID=0xd8f042479dcb0028d868051bd53f0d3a41c600db7b14241674db1c2e60124975
+EXAMPLE_MOVE_PACKAGE_ID=0xd8f042479dcb0028d868051bd53f0d3a41c600db7b14241674db1c2e60124975
+
+NEXT_PUBLIC_SWALL_CHANNEL_PACKAGE_ID=0x14a3aa7fb953ddf584f02a1dde59dc985897be7e95885bdffc7bd7fbd73aee08
+SWALL_CHANNEL_PACKAGE_ID=0x14a3aa7fb953ddf584f02a1dde59dc985897be7e95885bdffc7bd7fbd73aee08
+
+NEXT_PUBLIC_INTERVAL_OBJECT_ID=0x97c347226f73162907de74348267925f69e1bb3764cc890d6ae5b4bfcee6a545
+INTERVAL_OBJECT_ID=0x97c347226f73162907de74348267925f69e1bb3764cc890d6ae5b4bfcee6a545
+
+NEXT_PUBLIC_CHANNEL_ORACLE_OBJECT_ID=0xfb6981ca9ec005d904a3855f93861b95fa4045773c43a3a55bba4862036e3dbf
+CHANNEL_ORACLE_OBJECT_ID=0xfb6981ca9ec005d904a3855f93861b95fa4045773c43a3a55bba4862036e3dbf
+
+NEXT_PUBLIC_CHANNEL_ORACLE_CAP_OBJECT_ID=0x01e9b63d5b9b4dcaa47fb15108462f56a3a7216aede887df678cec53d994efa8
+CHANNEL_ORACLE_CAP_OBJECT_ID=0x01e9b63d5b9b4dcaa47fb15108462f56a3a7216aede887df678cec53d994efa8
+
+CHANNEL_PROTOCOL_FEE_OBJECT_ID=0x146c6ab4aba03bf9ab04afcafa94a1825ebc6453c92721fcc5da2d15dbf3dad4
+NEXT_PUBLIC_CHANNEL_PROTOCOL_FEE_OBJECT_ID=0x146c6ab4aba03bf9ab04afcafa94a1825ebc6453c92721fcc5da2d15dbf3dad4
+
+# digist=CJGUy53PqsayVF62amY5wqCd69fz8YGeywLBQy3Kt2WQ
+NEXT_PUBLIC_SWALL_CAMPAGIN_PACKAGE_ID=0x7fabb48f65b7d3b3567ffa22540117a28ffa2789f13089dc1bfac31d71dba337
+SWALL_CAMPAGIN_PACKAGE_ID=0x7fabb48f65b7d3b3567ffa22540117a28ffa2789f13089dc1bfac31d71dba337
+
+CAMPAIGN_FEE_OBJECT_ID=0xc041035e9a401874ee80517f915f7db8032c969b06f750fdeb4a77b92d34d9d5
+NEXT_PUBLIC_CAMPAIGN_FEE_OBJECT_ID=0xc041035e9a401874ee80517f915f7db8032c969b06f750fdeb4a77b92d34d9d5
+
+NEXT_PUBLIC_CAMPAIGN_ORACLE_OBJECT_ID=0x05ad712fe61286460ad90188067d18e77938b4b73eace79e89151fb8dfa36791
+CAMPAIGN_ORACLE_OBJECT_ID=0x05ad712fe61286460ad90188067d18e77938b4b73eace79e89151fb8dfa36791
+
+NEXT_PUBLIC_CAMPAIGN_ORACLE_CAP_OBJECT_ID=0x4729bffd1dad3ca955fef0664632a0b8d07afbda82df56db7e04909a9f3cc02e
+CAMPAIGN_ORACLE_CAP_OBJECT_ID=0x4729bffd1dad3ca955fef0664632a0b8d07afbda82df56db7e04909a9f3cc02e
+
+NEXT_PUBLIC_SWALL_COINS_PACKAGE_ID=0x7648bb3259befb5f9ce788c44a3699b0a0086a4657d12a752b399accf382b8e6
+SWALL_COINS_PACKAGE_ID=0x7648bb3259befb5f9ce788c44a3699b0a0086a4657d12a752b399accf382b8e6
+
+# transaction digest: 7Skvh2UPEpydhvtKNjuJxLoLrwpQLSP9vigUZFYDa3tb
+
+# DATABASE_URL="postgresql://postgres:postgres@localhost:5432/test"
+
+DATABASE_URL="postgres://default:8I3ewpWXYyzO@ep-damp-credit-a17blytv.ap-southeast-1.aws.neon.tech:5432/verceldb?sslmode=require"
+
+#DATABASE_URL="postgresql://postgres.tfnreqxriwmdlvvekbjf:dajiaDAJIA1@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
+#DIRECT_URL="postgresql://postgres.tfnreqxriwmdlvvekbjf:dajiaDAJIA1@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres"
+
+# DATABASE_URL ="postgres://default:Ob7y2BzYIWoS@ep-super-water-a1jhnknr.ap-southeast-1.aws.neon.tech:5432/verceldb?sslmode=require"
+
+
+# API_HOST="https://5a8c-119-74-27-97.ngrok-free.app"
+# NEXT_PUBLIC_API_HOST="https://5a8c-119-74-27-97.ngrok-free.app"
+
+
+KV_URL="redis://default:AZAlAAIjcDE5YjUyMzM3ZGE1ZTY0MzNiYWM3YzEzMDdlMDUyN2Q4YXAxMA@good-eel-36901.upstash.io:6379"
+KV_REST_API_URL="https://good-eel-36901.upstash.io"
+KV_REST_API_TOKEN="AZAlAAIjcDE5YjUyMzM3ZGE1ZTY0MzNiYWM3YzEzMDdlMDUyN2Q4YXAxMA"
+KV_REST_API_READ_ONLY_TOKEN="ApAlAAIgcDGF7ztyFPrfBBXJ_NQXehrWzGw0jRqX5O66TFVvEsLFYg"
+
+
+NEXT_PUBLIC_KV_REST_API_URL="https://good-eel-36901.upstash.io"
+NEXT_PUBLIC_KV_REST_API_TOKEN="AZAlAAIjcDE5YjUyMzM3ZGE1ZTY0MzNiYWM3YzEzMDdlMDUyN2Q4YXAxMA"
+
+NEXT_PUBLIC_EXAMPLE_MOVE_PACKAGE_ID=0xd8f042479dcb0028d868051bd53f0d3a41c600db7b14241674db1c2e60124975
+EXAMPLE_MOVE_PACKAGE_ID=0xd8f042479dcb0028d868051bd53f0d3a41c600db7b14241674db1c2e60124975
+
+API_HOST="http://localhost:3000"
+NEXT_PUBLIC_API_HOST="http://localhost:3000"
+
+SHARE_HOST="https://go.swall.xyz"
+NEXT_PUBLIC_SHARE_HOST="https://go.swall.xyz"
+
+RPID="localhost"
+NEXT_PUBLIC_RPID="localhost"
+
+NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN="vercel_blob_rw_GNjX74JyLVCo0rkU_JWYZ3X77U8Oztr1MCwEaOb3Kt3kWqT"
+
+BLOB_READ_WRITE_TOKEN="vercel_blob_rw_GNjX74JyLVCo0rkU_JWYZ3X77U8Oztr1MCwEaOb3Kt3kWqT"
+

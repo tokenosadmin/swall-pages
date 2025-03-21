@@ -12,6 +12,9 @@ import { convertWith2Decimals, convertWith4Decimals, getMultiplier } from "~/uti
 import BottomNav from "~/components/nav/BottomNav";
 import { IoWalletOutline } from "react-icons/io5";
 import IconButton from "~/components/ui/icon-button";
+import CampaignPostHeader from "~/components/campaign-post-header";
+import moment from "moment";
+import ReCAPTCHA from 'react-google-recaptcha'
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -47,8 +50,11 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
     const [decimals, setDecimals] = useState(0)
     const [tokenMistRefereePerClaim, setTokenMistRefereePerClaim] = useState(0)
     const [usdMistRefereePerClaim, setUsdMistRefereePerClaim] = useState(0)
+    const [claimed, setClaimed] = useState(false)
     const { mutateAsync: claimCampaign, isPending: isClaiming } = useCampaignClaimMutation(setErrorMessage)
     const [token, setToken] = useState('')
+    const [campaignCountdown, setCampaignCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
+    const [campaignEnded, setCampaignEnded] = useState(false);
     const [error, setError] = useState<Error | null>(null);
 
     const handleError = async () => {
@@ -100,6 +106,17 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
             },
         });
         if (verifyRes.ok) {
+            let claimData = await fetchPost("/api/claim/getkv", {
+                claimerAddress: myAddress,
+                campaign_event_id: campaign.event_id
+            })
+            if (claimData) {
+                setClaimLoading(false)
+                setClaimed(true)
+                return
+            }
+            
+            
             let input = 'Hello, world!'
             const response = await fetch('/api/claim/generate', {
                 method: 'POST',
@@ -217,14 +234,52 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
         handleClaim()
         setClaimLoading(true)
     }
+
+    useEffect(() => {
+        const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
+        const now = moment();
+        const calculateCountdown = () => {
+            const futureDate = moment(moment(campaign.campaign_end_date).format('YYYY-MM-DD 00:00:00'));
+            const now = moment();
+            setCampaignCountdown({
+                days: futureDate.diff(now, 'days'),
+                hours: futureDate.diff(now, 'hours') % 24,
+                minutes: futureDate.diff(now, 'minutes') % 60,
+                seconds: futureDate.diff(now, 'seconds') % 60
+            });
+        };
+
+        // Initial calculation
+        calculateCountdown();
+        //console.log(campaign.campaign_end_date)
+        if (moment().isAfter(moment(campaign.campaign_end_date))) {
+            setCampaignEnded(true);
+        }
+
+        // Update every second
+        const interval = setInterval(calculateCountdown, 1000);
+
+        const diff = futureDate.diff(now);
+        if (diff <= 0) {
+            clearInterval(interval);
+            setCampaignCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+            return;
+        }
+
+        // Cleanup interval on component unmount
+        return () => clearInterval(interval);
+    }, []);
     
     return (
     <div className="w-screen bg-yellow">
-        <div className="grid grid-rows-4 pb-20 h-screen">
-            <div className="flex items-center row-span-1 px-4">
+        <div className="grid grid-rows-10 pb-20 h-screen">
+            {/* <div className="flex items-center row-span-1 px-4">
                 <img src="/images/swall.png" width={119} height={76}/>
+            </div> */}
+            <div className="row-span-2">
+                <CampaignPostHeader campaign={campaign} campaignCountdown={campaignCountdown} referral={referral} myAddress={myAddress}/>
             </div>
-            <div className="row-span-2 flex flex-col gap-y-6 justify-center items-center">
+            <div className="row-span-6 flex flex-col gap-y-6 justify-center items-center">
                 <div className="flex justify-center items-center text-6xl font-black font-default text-violet-950">
                     USD {usdMistRefereePerClaim && convertWith2Decimals(usdMistRefereePerClaim, decimals)}
                 </div>
@@ -232,24 +287,28 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
                     Approxiamte {coinName} {tokenMistRefereePerClaim && convertWith4Decimals(tokenMistRefereePerClaim, decimals)}
                 </div>
             </div>
-            <div className="row-span-1 flex flex-col justify-center items-center">
-                {!claimLoading && !claimSuccess && <GoogleReCaptchaProvider
-                    type="v2-checkbox"
-                    siteKey="6Ld0i9EqAAAAAGsF6Fge0tbNOlMvaNJskyhnvePt"
-                    onError={handleError}
-                >
-                    {/* secret key: 6Ld0i9EqAAAAAArFOXfpA0LuoMVDZ5K7o6aWJQFZ */}
-                    <GoogleReCaptchaCheckbox
-                        onChange={handleRecaptchaChange}
+            <div className="row-span-2 flex flex-col justify-center items-center">
+                {/* {!claimLoading && !claimSuccess && <GoogleReCaptchaProvider
+                        type="v2-checkbox"
+                        siteKey="6Ld0i9EqAAAAAGsF6Fge0tbNOlMvaNJskyhnvePt"
                         onError={handleError}
-                    />
-                    {error && (
-                        <div className="text-red-500 text-sm">
-                            {error.message}
-                        </div>)}
-                </GoogleReCaptchaProvider>}
+                    > */}
+                        {/* secret key: 6Ld0i9EqAAAAAArFOXfpA0LuoMVDZ5K7o6aWJQFZ */}
+                        {/* <GoogleReCaptchaCheckbox
+                            onChange={handleRecaptchaChange}
+                            onError={handleError}
+                        />
+                        {error && (
+                            <div className="text-red-500 text-sm">
+                                {error.message}
+                            </div>)}
+                    </GoogleReCaptchaProvider>} */}
+                    {!claimLoading && !claimSuccess && <ReCAPTCHA
+                        sitekey="6Ld0i9EqAAAAAGsF6Fge0tbNOlMvaNJskyhnvePt"
+                        onChange={handleRecaptchaChange}
+                    />}
                 {claimSuccess && <div className="flex flex-col gap-y-4 justify-center items-center">
-                    <div className="text-base-bold">
+                    <div className="text-base-bold px-6">
                         You’re all set! Your reward has been added to your wallet.
                     </div>
                     <div className="flex flex-col justify-center items-center">
@@ -261,6 +320,11 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
                             <IoWalletOutline className="text-white w-6 h-6" />
                         </IconButton>
                         <div className="text-sm-normal text-sky">Check Wallet</div>
+                    </div>
+                </div>}
+                {claimed && <div className="flex flex-col gap-y-4 justify-center items-center">
+                    <div className="text-base-bold">
+                        You’ve already claimed your reward.
                     </div>
                 </div>}
                 {claimLoading && <div className="flex justify-center items-center text-xl font-black font-default text-violet-950">
