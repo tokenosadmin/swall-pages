@@ -8,7 +8,8 @@ export default async function handler(
   request: NextApiRequest,
   response: NextApiResponse,
 ) {
-  //console.log('in getkv ' + request.body.myAddress.trim() + ' ' + request.body.event_id.trim())
+  console.log('in claim getkv ' + request.body.claimerAddress + ' ' + request.body.campaign_event_id)
   const data = await kvclient.get(`${request.body.claimerAddress}:${request.body.campaign_event_id}:${CLAIM_SUFFIX}`);
+  console.log('data', data)
   return response.status(200).json(data);
 }
