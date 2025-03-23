@@ -301,7 +301,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                     items-center gap-2.5 rounded-lg inline-flex text-violet-950 outline-none" placeholder='Share a few words about yourself'>
                     </textarea>
                 </div>
-                <div>
+                <div className="w-full">
                     <div className="text-sm-normal">Country or Region<span className='text-red-600'>*</span></div>
                     <Autocomplete
                         id="country-select"

@@ -20,11 +20,7 @@ interface CountdownDrawerProps {
 const InviteContactDrawer: React.FC<CountdownDrawerProps> = ({ isOpen, onClose, onConfirm, myProfile, inviteSent}) => {
 
     const [text, setText] = useState<string>(`${myProfile.full_name} invites you to join Swall and unlock community value with collective earnings. Drive engagement, fuel unlimited growth, and start earning tradeable digital assets today! 
-Join Swall Now: https://swall.xyz`)
-
-
-
-
+Join Swall Now: https://app.swall.xyz`)
 
 
     return (
@@ -32,14 +28,14 @@ Join Swall Now: https://swall.xyz`)
             <Drawer.Portal>
                 <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
                 <Drawer.Title className="text-white">Send Your Invite</Drawer.Title>
-                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[90%] fixed bottom-0 left-0 right-0 px-5">
+                <Drawer.Content className="bg-purpple rounded-t-[10px] h-[80%] fixed bottom-0 left-0 right-0 px-2">
                 <div className="text-white text-xl font-bold font-default px-2 py-4">Send Your Invite</div>
-                <div className='text-white text-sm break-words'>
+                <div className='text-white text-base break-words'>
                 Expand your connections! Invite contacts from other networks to join Swall and connect with you directly. Together, you can share, collaborate, and grow your community.
                 </div>
                     {!inviteSent && 
                     <>
-                        <textarea rows={8} className="w-full border-2 mt-4 border-gray-300 rounded-lg p-2" 
+                        <textarea rows={6} className="w-full border-2 mt-4 border-gray-300 rounded-lg p-2" 
                         value={text} onChange={(e) => setText(e.target.value)} />
                         <div className="flex justify-center gap-x-4 mt-8">
                             <ShortPrimaryButton onClick={() => onConfirm(text)}>
@@ -52,7 +48,10 @@ Join Swall Now: https://swall.xyz`)
                     </>}
                     {inviteSent && 
                     <>
-                        <div className="text-center text-white text-lg">Invitation Sent</div>
+                        <div className="w-full border mt-4 border-white rounded-xl p-2 text-white" >
+                            {text}
+                        </div>
+                        <div className="text-yellow text-base mt-2">Your invite has been sent!</div>
                         <div className="flex justify-center mt-4">
                             <LongPrimaryButton onClick={onClose}>
                                 <div className="text-white text-center">close</div>

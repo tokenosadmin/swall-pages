@@ -12,6 +12,7 @@ import CampaignPostActionsClaimed from "~/components/campaign-post-actions-claim
 import CampaignClaimActions from "~/components/campaign-claim-actions";
 import CampaignPostHeader from "~/components/campaign-post-header";
 import { getMultiplier } from "~/utils";
+import Head from "next/head";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -271,40 +272,35 @@ export default function CampaignPostPage({campaign, profile, referral, myAddress
 
 
     return (
-        <div key={campaign.event_id} className="flex flex-col w-full h-screen bg-yellow">
-            {/* <div className="flex justify-between items-end py-2 px-4">
-                <div className="flex justify-center items-center">
-                    <img src="/images/swall.png" width={70} height={38}/>
-                </div>
-                <div className="flex flex-col items-end">
-                    <div className="flex items-center gap-x-2">
-                        <IoMdTime className="w-6 h-6"/>
-                        <div className="text-violet-950 text-sm font-semibold font-default leading-tight">
-                        {campaignCountdown.days} days {campaignCountdown.hours} : {campaignCountdown.minutes} : {campaignCountdown.seconds}
-                        </div>
+        <>
+            <Head>
+                <title>Swall | Memes</title>
+                <meta name="description" content="Welcome to Swall, the world's first Memeverse DApp, where content creators and communities unite to transform memes into digital assets. Swall is more than just a platform—it's a decentralized ecosystem that empowers creators to own, monetize, and distribute their content without relying on tradit..."/>
+                <meta property="og:title" content={campaign.cta_header} />
+                <meta property="og:description" content={campaign.description} />
+                <meta property="og:image" content={campaign.ad_image} />
+                <meta property="og:image:width" content="390" />
+                <meta property="og:image:height" content="550" />
+                <meta property="og:url" content={campaign.destination_url} />
+                <meta property="og:site_name" content="Swall"></meta>
+                <meta property="og:type" content="Progressive Web App"></meta>
+            </Head>
+            <main>
+                <div key={campaign.event_id} className="flex flex-col w-full h-screen bg-yellow">
+                    <CampaignPostHeader campaign={campaign} campaignCountdown={campaignCountdown} referral={referral} myAddress={myAddress}/>
+                    <div className="w-full pb-10 bg-white">
+                        <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
+                    </div>
+                    <div className="w-full bg-yellow max-h-fit">
+                        {/* <CampaignPostActions campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange}
+                            usdMistReferralPerClaim={usdMistReferralPerClaim} decimals={decimals} referral={referral} usdMistRefereePerClaim={usdMistRefereePerClaim}/> */}
+                        {campaignEnded && <CampaignPostActionsEnded campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange} channel={channel} referral={referral} />}
+                        {fullyClaimed && <CampaignPostActionsClaimed campaign={campaign} channel={channel} myAddress={myAddress} onClaimChange={handleClaimChange} referral={referral}/>}
+                        {!campaignEnded && !fullyClaimed && <CampaignPostActions campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange}
+                            usdMistReferralPerClaim={usdMistReferralPerClaim} decimals={decimals} referral={referral} usdMistRefereePerClaim={usdMistRefereePerClaim}/>}
                     </div>
                 </div>
-            </div>
-            <div className="flex gap-x-4 justify-center py-3">
-                <div className="bg-sky w-36 h-6 rounded-lg" onClick={handleHome}>
-                    <div className="text-white text-sm font-semibold font-default text-center">Home</div>
-                </div>
-                <div className="bg-sky w-36 h-6 rounded-lg" onClick={handleMyCampaigns}>
-                    <div className="text-white text-sm font-semibold font-default text-center">My Campaigns</div>
-                </div>  
-            </div> */}
-            <CampaignPostHeader campaign={campaign} campaignCountdown={campaignCountdown} referral={referral} myAddress={myAddress}/>
-            <div className="w-full pb-10 bg-white">
-                <CampaignPostItem post={post} profile={profile} owner={campaign.owner}/>
-            </div>
-            <div className="w-full bg-yellow max-h-fit">
-                {/* <CampaignPostActions campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange}
-                    usdMistReferralPerClaim={usdMistReferralPerClaim} decimals={decimals} referral={referral} usdMistRefereePerClaim={usdMistRefereePerClaim}/> */}
-                {campaignEnded && <CampaignPostActionsEnded campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange} channel={channel} referral={referral} />}
-                {fullyClaimed && <CampaignPostActionsClaimed campaign={campaign} channel={channel} myAddress={myAddress} onClaimChange={handleClaimChange} referral={referral}/>}
-                {!campaignEnded && !fullyClaimed && <CampaignPostActions campaign={campaign} myAddress={myAddress} onClaimChange={handleClaimChange}
-                    usdMistReferralPerClaim={usdMistReferralPerClaim} decimals={decimals} referral={referral} usdMistRefereePerClaim={usdMistRefereePerClaim}/>}
-            </div>
-        </div>
+            </main>
+        </>
     )
 }   

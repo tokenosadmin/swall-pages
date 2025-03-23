@@ -110,7 +110,6 @@ export default withZkLoginSessionRequired(
                             <div className="text-zinc-400 text-xs font-normal font-default leading-tight">{profile.timestamp}</div>
                             <EllipsisHorizontalIcon className="w-6 h-6"/>
                         </div>
-                        
                     </div>
                     <div className="text-zinc-500 text-base font-normal font-default leading-tight w-full break-words mt-2">
                         {caption}
@@ -139,7 +138,7 @@ export default withZkLoginSessionRequired(
                 <div className="px-2 pb-14">
                     <ReplyMessagesList post={post} myProfile={myProfile}/>
                 </div>
-                <div className="w-screen fixed bottom-0 px-2 bg-white">
+                <div className="w-screen fixed bottom-0 px-2 bg-white pb-2">
                     <ReplyMessageInput post={post} channel={channel} multisigAddress={multisigAddress} owner={owner} myProfile={myProfile} user={user}/>
                 </div>
             </div>

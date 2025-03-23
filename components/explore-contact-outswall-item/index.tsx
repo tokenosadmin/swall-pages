@@ -12,7 +12,7 @@ import { truncate, truncateMiddle } from "utils/truncate"
 
 
 
-export default function ExploreContactItem( {user, myAddress, myProfile}
+export default function ExploreContactItem( {user, myAddress, myProfile, }
     : {user: any, myAddress: string, myProfile: any} ) {
 
     const [exploredProfile, setExploredProfile] = useState<any>(null)
@@ -37,7 +37,7 @@ export default function ExploreContactItem( {user, myAddress, myProfile}
     }, [user])
 
     const handleSendDirectMessage = async (text: string) => {
-        let event =await raven?.sendDirectMessage(exploredProfile.creator, text)
+        let event =await raven?.sendDirectMessage(exploredProfile?.creator, text)
         console.log(event)
         setInviteSent(true)
         //setInviteDrawerOpen(false)
@@ -48,23 +48,14 @@ export default function ExploreContactItem( {user, myAddress, myProfile}
     }
 
     return (
-        <div className="border-b border-gray-100 pb-2">
+    <>
+        {exploredProfile && <div className="border-b border-gray-100 pb-2">
             <div key={exploredProfile?.id} 
                 className="group flex justify-between px-2 gap-x-2 my-2">
-                {exploredProfile?.picture ? (
-                    <div className="w-12 h-12 rounded-full">
-                        <img src={exploredProfile.picture} alt="profile" className="w-full h-full rounded-full" />
-                    </div>
-                ): (
-                    <div className="w-12 h-12 rounded-full">
-                        <img src={DEFAULT_PICTURE} alt="profile" className="w-full h-full rounded-full" />
-                    </div>
-                )}
+                <div className="w-12 h-12 rounded-full">
+                    <img src={exploredProfile.picture} alt="profile" className="w-full h-full rounded-full" />
+                </div>
                 <div className="w-4/5">
-                    {/* <div className="flex justify-between">
-                        <div className="text-base font-bold font-default">{exploredProfile && truncateMiddle(exploredProfile.name, 10, '...')}</div>
-                        <div className="">not in swall</div>
-                    </div> */}
                     <div className="flex justify-between text-sky text-sm">
                         <div className="text-base font-bold font-default">{exploredProfile?.name && truncate(exploredProfile.name, 15)}</div>
                         {inviteSent && <div className="">Inivation sent</div>}
@@ -76,9 +67,6 @@ export default function ExploreContactItem( {user, myAddress, myProfile}
             </div>
             <div className="flex justify-end gap-x-2">
                 {!inviteSent && <div onClick={handleInvite} className="border border-sky rounded-3xl px-2 flex gap-x-2 items-center">
-                    {/* <div className="w-4 h-4 text-sky">
-                        <BsBoxArrowUpRight />
-                    </div> */}
                     <div className="text-sm text-sky">Invite</div>
                 </div>}
             </div>
@@ -89,5 +77,6 @@ export default function ExploreContactItem( {user, myAddress, myProfile}
                 myProfile={myProfile}
                 inviteSent={inviteSent}
             />
-        </div>)
+        </div>}
+    </>)
 }   

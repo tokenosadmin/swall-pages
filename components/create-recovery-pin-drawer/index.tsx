@@ -90,7 +90,7 @@ const CreateRecoveryPinDrawer = ({optOpen, onOptOpenChange,
         <Drawer.Portal>
             <Drawer.Overlay className="fixed inset-0 bg-gray-100" />
             <Drawer.Title className="text-white">Recovery PIN</Drawer.Title>
-            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[60%] fixed bottom-0 left-0 right-0">
+            <Drawer.Content className="bg-purpple rounded-t-[10px] h-[70%] fixed bottom-0 left-0 right-0">
                 <div className="text-white text-xl font-bold font-default p-5">Create Your 6-Digit Pin</div>
                 <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">This PIN will be required to safeguard your private key and keep your interactions secure.</div>
                 <div className="text-yellow text-sm font-normal font-default px-5 mt-2">Enter your new PIN to continue.</div>
