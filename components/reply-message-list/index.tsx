@@ -37,7 +37,6 @@ const ReplyMessagesList = ({post, myProfile}: {post: any, myProfile: any}) => {
     return (
         <div className="pb-20">
             {replies && replies.length > 0 && replies.map(m => (
-                // console.log(m.creator + ' ' + fromProfile.pubkey),
                 m.creator == myProfile?.pubkey ? (
                     <ReplyMessageMyItem key={m.id} message={m} myProfile={myProfile}/>
                 ) : (
