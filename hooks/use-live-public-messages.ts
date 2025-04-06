@@ -35,7 +35,7 @@ const useLivePublicMessages = (channelId?: string) => {
         .filter(c => muteList.pubkeys.find(x => x === c.creator) === undefined)
         .sort((a, b) => a.created - b.created), [messages, eventDeletions, channelMessageHides, channelUserMutes, muteList, []]);
         //.sort((a, b) => a.created - b.created), [messages]);
-        //console.log('in public live message ' + JSON.stringify(messages))
+
 
     return useMemo(() => clean
         .filter(c => c.root === channelId)
