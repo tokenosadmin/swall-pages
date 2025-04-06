@@ -31,10 +31,10 @@ export default function CampaignPostHeader( {campaign, campaignCountdown, referr
             </div>
             <div className="flex gap-x-4 justify-center py-3">
                 <div className="bg-sky w-36 h-6 rounded-lg" onClick={handleHome}>
-                    <div className="text-white text-sm font-semibold font-default text-center">Home</div>
+                    <div className="text-sm font-semibold font-default text-center text-white hover:cursor-pointer">Home</div>
                 </div>
                 <div className="bg-sky w-36 h-6 rounded-lg" onClick={handleMyCampaigns}>
-                    <div className="text-white text-sm font-semibold font-default text-center">My Campaigns</div>
+                    <div className="text-sm font-semibold font-default text-center text-white hover:cursor-pointer">My Campaigns</div>
                 </div>  
             </div>
         

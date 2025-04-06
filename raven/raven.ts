@@ -550,7 +550,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
     public async sendReply(channel: any, message: string, mentions?: string[], parent?: string) {
         const root = parent || channel.id;
         const relay = await this.bgRaven.where(root);
-        const tags = [['e', root, relay, 'root']];
+        const tags = [['e', root, 'root', relay]];
         if (mentions) {
             mentions.forEach(m => tags.push(['p', m]));
         }
