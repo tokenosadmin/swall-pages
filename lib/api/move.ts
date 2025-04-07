@@ -96,7 +96,7 @@ if (!process.env.NEXT_PUBLIC_RPID) {
 
 export const KV_REST_API_URL = process.env.NEXT_PUBLIC_KV_REST_API_URL || '';
 if (!process.env.NEXT_PUBLIC_KV_REST_API_URL) {
-  console.warn("Warning: API_KV_REST_API_URL is not set");
+  console.warn("Warning: KV_REST_API_URL is not set");
 }
 
 export const KV_REST_API_TOKEN = process.env.NEXT_PUBLIC_KV_REST_API_TOKEN || '';
