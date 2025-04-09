@@ -45,7 +45,7 @@ export default function CampaignPostActionsClaimed({campaign, channel, myAddress
             <div className="grid grid-cols-4 items-center pt-2 border-b-2 border-zinc-200 px-2">
                 <div className="flex flex-col col-span-3">
                     <div className="text-sm-bold leading-tight">Join the Channel</div>
-                    <div className="text-xs-normal leading-tight">Be part of the community! Share rewards, grow together, and boost your earnings effortlessly!!</div>
+                    <div className="text-xs-normal leading-tight">Be part of the community! Share rewards, grow together, and boost your earnings effortlessly!</div>
                 </div>
                 <div onClick={handleJoin} className="flex flex-col items-center col-span-1">
                     <IconButton onClick={handleJoin}>
@@ -58,8 +58,8 @@ export default function CampaignPostActionsClaimed({campaign, channel, myAddress
             </div>
             <div className="grid grid-cols-4 pt-2 border-b-8 border-yellow px-2">
                 <div className="flex flex-col col-span-3">
-                    <div className="text-sm-bold leading-tight">Join the Channel</div>
-                    <div className="text-xs-normal leading-tight">Be part of the community! Share rewards, grow together, and boost your earnings effortlessly!!</div>
+                    <div className="text-sm-bold leading-tight">Unlock More Rewards</div>
+                    <div className="text-xs-normal leading-tight">Login to explore campaigns, claim bigger rewards, and earn more daily!</div>
                 </div>
                 <div onClick={handleExplore} className="flex flex-col items-center col-span-1">
                     <IconButton onClick={handleExplore}>
