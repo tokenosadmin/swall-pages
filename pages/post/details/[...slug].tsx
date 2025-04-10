@@ -135,7 +135,7 @@ export default withZkLoginSessionRequired(
                         </div> */}
                     </div>
                 </div>
-                <div className="px-2 pb-14">
+                <div className="px-2">
                     <ReplyMessagesList post={post} myProfile={myProfile}/>
                 </div>
                 <div className="w-screen fixed bottom-0 px-2 bg-white pb-2">

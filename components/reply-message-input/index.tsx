@@ -106,7 +106,7 @@ export default function ReplyMessageInput ({post, channel, multisigAddress, owne
             created: 0
         }
         let event = await raven!.sendReply(channelTarget, content, [], post!.event_id)
-        console.log('event id is ' + event.id)
+        //console.log('event id is ' + event.id)
         let replayBody = {
             pubkey: myProfile.pubkey,
             multisig_address: multisigAddress,

@@ -124,16 +124,16 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         if (priv && pub) this.init().then();
     }
 
-    private initializeRelays() {
-        if (relays) {
-            this.readRelays = Object.keys(relays).filter(r => relays[r].read);
-            this.writeRelays = Object.keys(relays).filter(r => relays[r].write);
-            this.mainRelays = Object.keys(relays).find(r => relays[r].main);
-        }
-        console.log('readRelays', this.readRelays)
-        console.log('writeRelays', this.writeRelays)
-        console.log('mainRelays', this.mainRelays)
-    }
+    // private initializeRelays() {
+    //     if (relays) {
+    //         this.readRelays = Object.keys(relays).filter(r => relays[r].read);
+    //         this.writeRelays = Object.keys(relays).filter(r => relays[r].write);
+    //         this.mainRelays = Object.keys(relays).find(r => relays[r].main);
+    //     }
+    //     console.log('readRelays', this.readRelays)
+    //     console.log('writeRelays', this.writeRelays)
+    //     console.log('mainRelays', this.mainRelays)
+    // }
 
     private setupWorker() {
         if (this.readRelays.length > 0) {
@@ -142,16 +142,16 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
     }
 
     private async init() {
-        // 1- Get all event created by the user
-        const events = await this.fetch([{
-            authors: [this.pub],
-        }]);
-        events
-            .filter(e => e.kind !== Kind.ChannelMessage) // public messages comes with channel requests
-            .forEach(e => this.pushToEventBuffer(e));
-        this.emit(RavenEvents.Ready);
+        // // 1- Get all event created by the user
+        // const events = await this.fetch([{
+        //    // authors: [this.pub],
+        // }]);
+        // events
+        //     .filter(e => e.kind !== Kind.ChannelMessage) // public messages comes with channel requests
+        //     .forEach(e => this.pushToEventBuffer(e));
+        // this.emit(RavenEvents.Ready);
 
-        // 2- Get all incoming DMs to the user
+        // // 2- Get all incoming DMs to the user
         // const incomingDms = await this.fetch([{
         //     kinds: [Kind.EncryptedDirectMessage],
         //     '#p': [this.pub]
@@ -159,51 +159,47 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         // incomingDms.forEach(e => this.pushToEventBuffer(e));
         // this.emit(RavenEvents.DMsDone);
 
-        // 3- Get channels messages
-        // Build channel ids
-        const deletions = events.filter(x => x.kind === Kind.EventDeletion).map(x => Raven.findTagValue(x, 'e')).filter(notEmpty);
+        // // 3- Get channels messages
+        // // Build channel ids
+        // const deletions = events.filter(x => x.kind === Kind.EventDeletion).map(x => Raven.findTagValue(x, 'e')).filter(notEmpty);
 
-        const channelIds = uniq(events.map(x => {
-            if (x.kind === Kind.ChannelCreation) {
-                return x.id;
-            }
+        // const channelIds = uniq(events.map(x => {
+        //     if (x.kind === Kind.ChannelCreation) {
+        //         return x.id;
+        //     }
 
-            if (x.kind === Kind.ChannelMessage) {
-                return Raven.findTagValue(x, 'e');
-            }
+        //     if (x.kind === Kind.ChannelMessage) {
+        //         return Raven.findTagValue(x, 'e');
+        //     }
 
-            return null;
-        }).filter(notEmpty).filter(x => !deletions.includes(x)).filter(notEmpty));
+        //     return null;
+        // }).filter(notEmpty).filter(x => !deletions.includes(x)).filter(notEmpty));
 
-        // if (!channelIds.includes(GLOBAL_CHAT.id)) {
-        //     channelIds.push(GLOBAL_CHAT.id)
-        // }
+        // // Get real channel list over the channel list collected from channel creations + public messages sent.
+        // const channels = await this.fetch([
+        //     ...chunk(channelIds, 10).map((x: any) => ({
+        //         kinds: [Kind.ChannelCreation],
+        //         ids: x
+        //     }))
+        // ]);
+        // channels.forEach(x => this.pushToEventBuffer(x));
 
-        // Get real channel list over the channel list collected from channel creations + public messages sent.
-        const channels = await this.fetch([
-            ...chunk(channelIds, 10).map((x: any) => ({
-                kinds: [Kind.ChannelCreation],
-                ids: x
-            }))
-        ]);
-        channels.forEach(x => this.pushToEventBuffer(x));
+        // // Get messages for all channels found
+        // const filters = channels.map(x => x.id).map(x => ([
+        //     {
+        //         kinds: [Kind.ChannelMetadata, Kind.EventDeletion],
+        //         '#e': [x],
+        //     },
+        //     {
+        //         kinds: [Kind.ChannelMessage],
+        //         '#e': [x],
+        //         limit: MESSAGE_PER_PAGE
+        //     }
+        // ])).flat();
 
-        // Get messages for all channels found
-        const filters = channels.map(x => x.id).map(x => ([
-            {
-                kinds: [Kind.ChannelMetadata, Kind.EventDeletion],
-                '#e': [x],
-            },
-            {
-                kinds: [Kind.ChannelMessage],
-                '#e': [x],
-                limit: MESSAGE_PER_PAGE
-            }
-        ])).flat();
-
-        const promises = chunk(filters, 6).map((f: any) => this.fetch(f).then(events => events.forEach(ev => this.pushToEventBuffer(ev))));
-        await Promise.all(promises);
-
+        // const promises = chunk(filters, 6).map((f: any) => this.fetch(f).then(events => events.forEach(ev => this.pushToEventBuffer(ev))));
+        // await Promise.all(promises);
+        //this.emit(RavenEvents.Reply);
         this.emit(RavenEvents.SyncDone);
     }
 
@@ -342,6 +338,19 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         //     this.pushToEventBuffer(ev);
         // });
 
+        return events;
+    }
+
+    public async fetchReplies(root: string) {
+        console.log('in fetchReplies ' + root)
+        const filters: Filter[] = [{
+            kinds: [44],
+            '#e': [root],
+            // '#relay': ['wss://balancer.swall.xyz']  
+        }];
+        let events = await this.fetch(filters);
+        events = events.sort((a, b) => a.created_at - b.created_at);
+        console.log('in fetchReplies ' + JSON.stringify(events))
         return events;
     }
 
@@ -548,9 +557,10 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
     }
 
     public async sendReply(channel: any, message: string, mentions?: string[], parent?: string) {
-        const root = parent || channel.id;
+        const root = parent!;
+        console.log('in raven sendReply ' + JSON.stringify(root))
         const relay = await this.bgRaven.where(root);
-        const tags = [['e', root, 'root', relay]];
+        const tags = [['e', root,  root,'root', relay , 'relay', relay]];
         if (mentions) {
             mentions.forEach(m => tags.push(['p', m]));
         }
@@ -883,20 +893,24 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         }
 
         const replies: any[] = this.eventQueue.filter(x => x.kind === 44).map(ev => {
-            //console.log(JSON.stringify(ev))
+            console.log('in raven replies ' + JSON.stringify(ev))
             const root = Raven.findNip10MarkerValue(ev, 'root');
+            console.log('in raven replies root ' + JSON.stringify(root))
+            const reply = Raven.findNip10MarkerValue(ev, 'reply');
+            console.log('in raven replies reply ' + JSON.stringify(reply))
             if (!root) return null;
             const mentions = Raven.filterTagValue(ev, 'p').map((x: any) => x?.[1]).filter(notEmpty);
             return ev.content ? {
                 id: ev.id,
+                pubkey: ev.pubkey,
                 root,
+                kind: ev.kind,
                 content: ev.content,
-                creator: ev.pubkey,
                 mentions: uniq(mentions),
                 created: ev.created_at,
             } : null;
         }).filter(notEmpty);
-        //console.log(JSON.stringify(replies))
+        console.log(JSON.stringify(replies))
         if (replies.length > 0) {
             this.emit(RavenEvents.Reply, replies);
         }
@@ -1109,6 +1123,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
 
     static findNip10MarkerValue(ev: Event, marker: 'reply' | 'root' | 'mention') {
         const eTags = Raven.filterTagValue(ev, 'e');
+        console.log('in raven findNip10MarkerValue ' + JSON.stringify(eTags))
         return eTags.find((x: any) => x[3] === marker)?.[1];
     }
 }

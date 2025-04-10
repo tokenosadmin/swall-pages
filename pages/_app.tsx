@@ -39,7 +39,7 @@ export default function App({ Component, pageProps }: AppProps) {
                     type="image/png"
                     sizes="32x32"
                     />
-                    <link rel="apple-touch-icon" href="/apple-icon.png"></link>
+                    {/* <link rel="apple-touch-icon" href="/apple-icon.png"></link> */}
                 </Head>
                 <Component {...pageProps} />
             </Providers>
