@@ -59,9 +59,7 @@ const ReplyMessagesList = ({post, myProfile}: {post: any, myProfile: any}) => {
                     
                 ) : (
                     <>
-                    <ReplyMessageOtherItem key={m.id} message={m} myProfile={myProfile}/>
-                    {/* {'m ' + JSON.stringify(m)}
-                    {'myProfile?.pubkey' + myProfile?.pubkey} */}
+                        <ReplyMessageOtherItem key={m.id} message={m} myProfile={myProfile}/>
                     </>
                 )
                 
