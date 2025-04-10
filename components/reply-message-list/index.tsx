@@ -55,8 +55,6 @@ const ReplyMessagesList = ({post, myProfile}: {post: any, myProfile: any}) => {
                 m.pubkey == myProfile?.pubkey ? (
                     <>
                         <ReplyMessageMyItem key={m.id} message={m} myProfile={myProfile}/>
-                        {/* {'m.pubkey' + m.pubkey}
-                        {'myProfile?.pubkey' + myProfile?.pubkey} */}
                     </>
                     
                 ) : (
