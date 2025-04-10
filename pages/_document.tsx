@@ -5,7 +5,7 @@ export default function Document() {
     <Html lang="en">
         <Head>
           {/* <title>Swall</title> */}
-          <meta name="description" content="Welcome to Swall, the world's first Memeverse DApp, where content creators and communities unite to transform memes into digital assets. Swall is more than just a platform—it's a decentralized ecosystem that empowers creators to own, monetize, and distribute their content without relying on tradit..."/>
+          <meta name="description" content="Welcome to Swall1, the world's first Memeverse DApp, where content creators and communities unite to transform memes into digital assets. Swall is more than just a platform—it's a decentralized ecosystem that empowers creators to own, monetize, and distribute their content without relying on tradit..."/>
           <meta property="og:site_name" content="Swall"></meta>
           <meta property="og:type" content="Progressive Web App"></meta>
           {/* <meta property="og:type" content="website" />
