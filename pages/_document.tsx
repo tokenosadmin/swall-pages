@@ -8,10 +8,10 @@ export default function Document() {
           <meta name="description" content="Welcome to Swall1, the world's first Memeverse DApp, where content creators and communities unite to transform memes into digital assets. Swall is more than just a platform—it's a decentralized ecosystem that empowers creators to own, monetize, and distribute their content without relying on tradit..."/>
           <meta property="og:site_name" content="Swall"></meta>
           <meta property="og:type" content="Progressive Web App"></meta>
-          <meta property="og:type" content="website" />
+          {/* <meta property="og:type" content="website" /> */}
           <meta property="og:url" content="https://swall.xyz/" />
           <meta property="og:title" content="Swall" />
-          <meta property="og:description" content="Swall" />
+          <meta property="og:description" content="Welcome to Swall1" />
           <meta property="og:image" content="https://swall.xyz/images/og-image.jpg" />
           
           {/*<meta property="twitter:card" content="summary_large_image" />
