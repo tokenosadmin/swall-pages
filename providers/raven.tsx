@@ -247,36 +247,36 @@ const RavenProvider = (props: { children: React.ReactNode }) => {
         }
     }, [raven, eventDeletions]);
 
-        // Campaign Message
-        const handleCampaignMessage = async (data: any[]) => {
-            logger.info('handleCampaignMessages', data)
-            let result = []
-            if (data && data.length > 0) {
-                for (const d of data) {
-                    let p = await raven?.fetchProfile(d.creator)
-                    if (p) {
-                        d.name = p.userName
-                        d.avatar = p.avatar
-                    }
-                   // console.log('in community message ' + JSON.stringify(p))
-                    d.attach = JSON.parse(d.content).attach
-                    d.message =  JSON.parse(d.content).message
-                    d.caption = JSON.parse(d.content).caption
-                    
-                    result.push(d)
-                }
-            }
-            setCampaignMessages([...campaignMessages, ...result]);
-        }
-    
-        useEffect(() => {
-            raven?.removeListener(RavenEvents.CommunityMessage, handleCampaignMessage);
-            raven?.addListener(RavenEvents.CommunityMessage, handleCampaignMessage);
-    
-            return () => {
-                raven?.removeListener(RavenEvents.CommunityMessage, handleCampaignMessage);
-            }
-        }, [raven, campaignMessages]);
+    // Campaign Message
+    // const handleCampaignMessage = async (data: any[]) => {
+    //     logger.info('handleCampaignMessages', data)
+    //     let result = []
+    //     if (data && data.length > 0) {
+    //         for (const d of data) {
+    //             let p = await raven?.fetchProfile(d.creator)
+    //             if (p) {
+    //                 d.name = p.userName
+    //                 d.avatar = p.avatar
+    //             }
+    //             // console.log('in community message ' + JSON.stringify(p))
+    //             d.attach = JSON.parse(d.content).attach
+    //             d.message =  JSON.parse(d.content).message
+    //             d.caption = JSON.parse(d.content).caption
+                
+    //             result.push(d)
+    //         }
+    //     }
+    //     setCampaignMessages([...campaignMessages, ...result]);
+    // }
+
+    // useEffect(() => {
+    //     raven?.removeListener(RavenEvents.CommunityMessage, handleCampaignMessage);
+    //     raven?.addListener(RavenEvents.CommunityMessage, handleCampaignMessage);
+
+    //     return () => {
+    //         raven?.removeListener(RavenEvents.CommunityMessage, handleCampaignMessage);
+    //     }
+    // }, [raven, campaignMessages]);
 
     // Community Message
     const handleCommunityMessage = async (data: any[]) => {
@@ -318,13 +318,14 @@ const RavenProvider = (props: { children: React.ReactNode }) => {
                 d.attach = JSON.parse(d.content).attach
                 d.message =  JSON.parse(d.content).message
                 d.caption = JSON.parse(d.content).caption
-                d.name = p.userName
-                d.avatar = p.avatar
+                //console.log('in handle raven replies ' + JSON.stringify(p))
+                //sd.name = p.userName
+               // d.avatar = p.avatar
                 //console.log(JSON.stringify(d))
                 result.push(d)
             }
         }
-        //console.log(result)
+       // console.log('in handle raven replies ' + JSON.stringify(result))
 
         // const append = data.filter(x => replies.find(y => y.id === x.id) === undefined);
 
