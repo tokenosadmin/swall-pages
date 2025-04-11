@@ -15,7 +15,7 @@ async function handler(
     try {
         //console.log(req.body.multisigAddress)
         let contacts = await prisma.$queryRaw`SELECT *
-        FROM contacts where contacts.follower_multisig_address = ${req.body.multisigAddress} 
+        FROM contacts where contacts.following_multisig_address = ${req.body.multisigAddress} 
         and contacts.status = ${req.body.status}
         limit ${pageSize} offset ${offset};;`
 
