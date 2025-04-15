@@ -118,7 +118,7 @@ export default withZkLoginSessionRequired( ({session, myAddress, existingMain}
                                     className="pl-[15px] text-sm leading-none text-violet-950"
                                     htmlFor="c1"
                                 >
-                                    I agree to the Terms of Use and Privacy Policy.
+                                    I agree to the <a className="underline" href="https://www.swall.xyz/terms-of-use" target="_blank" rel="noopener noreferrer">Terms of Use</a> and <a className="underline" href="https://www.swall.xyz/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
                                 </label>
                             </div>
                         </div>

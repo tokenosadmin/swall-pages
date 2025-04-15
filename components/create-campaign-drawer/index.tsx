@@ -137,8 +137,8 @@ const CreateCampaignDrawer = ({budget, refereeTarget, campaignOwnerReward, refer
                 {inbalance && <div className="text-red-600 text-xs font-bold font-default mt-2">Your wallet doesn't have enough funds to proceed. Please top up your tokens before making a purchase.</div>}
                 <div className="flex flex-col gap-y-2 mt-4 px-2">
                     <div className="text-violet-950 text-xs-normal">Note:</div>
-                    <div className="text-violet-950 text-xs-normal">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
-                    <div className="text-violet-950 text-xs-normal">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
+                    <div className="text-violet-950 text-xs-normal">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, <a className="underline" href="https://www.swall.xyz/#comp-m7x71jjf" target="_blank" rel="noopener noreferrer">visit our support page</a>.</div>
+                    <div className="text-violet-950 text-xs-normal">*Percentage of budget allocated for all referees. For details, <a className="underline" href="https://www.swall.xyz/#comp-m7x71jjf" target="_blank" rel="noopener noreferrer">visit our support page</a>. </div>
                 </div>          
                 <div className='flex justify-center gap-x-4 w-full my-5'>
                     {inbalance && <ShortPrimaryButton onClick={() => window.location.replace(`${WALLET_HOME_ROUTE}`)}>

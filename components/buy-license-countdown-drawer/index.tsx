@@ -140,8 +140,9 @@ const BuyLicenseCountdownDrawer: React.FC<BuyLicenseCountdownDrawerProps> = ({ i
                     </div>
                     <div className="flex flex-col gap-y-2 mt-4">
                         <div className="text-white text-xs font-normal font-default">Note:</div>
-                        <div className="text-white text-xs font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
-                        <div className="text-white text-xs font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
+                        <div className="text-white text-xs font-normal font-default"><a className="underline" href="https://www.swall.xyz/#comp-m7x71jjf" target="_blank" rel="noopener noreferrer">Learn more</a> about the bonding curve</div>
+                        <div className="text-white text-xs font-normal font-default"><a className="underline" href="https://www.swall.xyz/#comp-m7x71jjf" target="_blank" rel="noopener noreferrer">Learn more</a> about unlocking exclusive perks with a member license</div>
+                        <div className="text-white text-xs font-normal font-default">Pices auto-refresh every 10 seconds. For details on pricing, <a className="underline" href="https://www.swall.xyz/#comp-m7x71jjf" target="_blank" rel="noopener noreferrer">visit our support page</a></div>
                     </div>
                     {inbalance && <div>
                         <div className="text-yellow">Insufficient balance</div>

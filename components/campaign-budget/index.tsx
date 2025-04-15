@@ -142,11 +142,11 @@ export default function CampaignBudget({budget, onBudgetChange, refereeTarget, o
             <div className="flex flex-col gap-y-2 mt-4">
                 <div className="text-xs-normal">Note:</div>
                 <div className="text-xs-normal">#Percentage of reward given to the campaign owner and referrer per referee’s claim. 
-                    For details, visit our support page.</div>
+                    For details, <a className="underline" href="https://www.swall.xyz/#comp-m7x71jjf" target="_blank" rel="noopener noreferrer">visit our support page</a>.</div>
                 <div className="text-xs-normal">*Percentage of budget allocated for all referees. 
-                    For details, visit our support page. </div>
-                <div className="text-xs-normal">*A minimum network fee is applied if the budget is less than
-                    the total gas fee for reward claims. For details, visit our support page. </div>
+                    For details, <a className="underline" href="https://www.swall.xyz/#comp-m7x71jjf" target="_blank" rel="noopener noreferrer">visit our support page</a>. </div>
+                <div className="text-xs-normal">&A minimum network fee is applied if the budget is less than
+                    the total gas fee for reward claims. For details, <a className="underline" href="https://www.swall.xyz/#comp-m7x71jjf" target="_blank" rel="noopener noreferrer">visit our support page</a>. </div>
             </div>
         </div>
     )

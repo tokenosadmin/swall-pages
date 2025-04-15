@@ -185,8 +185,8 @@ const SellLicenseCountdownDrawer: React.FC<SellLicenseCountdownDrawerProps> = ({
                     </div>
                     <div className="flex flex-col gap-y-2 mt-4">
                         <div className="text-white text-sm font-normal font-default">Note:</div>
-                        <div className="text-white text-sm font-normal font-default">#Percentage of reward given to the campaign owner and referrer per referee’s claim. For details, visit our support page.</div>
-                        <div className="text-white text-sm font-normal font-default">*Percentage of budget allocated for all referees. For details, visit our support page. </div>
+                        <div className="text-white text-sm font-normal font-default">*Profit sharing depends on your holding period and tier level. For details, <a className="underline" href="https://www.swall.xyz/#comp-m7x71jjf" target="_blank" rel="noopener noreferrer">visit our support page</a></div>
+                        <div className="text-white text-sm font-normal font-default">Prices auto-refresh every 10 seconds. For details on pricing, <a className="underline" href="https://www.swall.xyz/#comp-m7x71jjf" target="_blank" rel="noopener noreferrer">visit our support page</a> </div>
                     </div>
                     <div className="flex justify-center mt-4 gap-x-4">
                         <ShortPrimaryButton onClick={onConfirm}>

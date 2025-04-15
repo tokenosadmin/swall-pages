@@ -58,7 +58,7 @@ export default function CampaignFeeStructure({budget, refereeTarget, campaignOwn
                     <div className="text-zinc-500 text-xs font-normal font-default">Campaign Owner</div>
                 </div>
                 <div className="col-span-1">
-                    <div className="text-zinc-500 text-xs font-normal font-default">{campaignOwnerReward}%</div>
+                    <div className="text-zinc-500 text-xs font-normal font-default">{campaignOwnerReward}% <span className="text-violet-950 text-xs font-normal font-default">#</span></div>
                 </div>
                 <div className="col-span-2">
                     <div className="text-zinc-500 text-xs font-normal font-default">≈ $ { convertWith2Decimals( budget * (campaignOwnerReward / 100) / refereeTarget, 0)} per claim</div>
@@ -72,7 +72,7 @@ export default function CampaignFeeStructure({budget, refereeTarget, campaignOwn
                     <div className="text-zinc-500 text-xs font-normal font-default">Referrer</div>
                 </div>
                 <div className="col-span-1">
-                    <div className="text-zinc-500 text-xs font-normal font-default">{referrerReward}%</div>
+                    <div className="text-zinc-500 text-xs font-normal font-default">{referrerReward}%<span className="text-violet-950 text-xs font-normal font-default">#</span></div>
                 </div>
                 <div className="col-span-2">
                     <div className="text-zinc-500 text-xs font-normal font-default">≈ $ { convertWith2Decimals(budget * (referrerReward / 100) / refereeTarget, 0)} per claim</div>
@@ -86,7 +86,7 @@ export default function CampaignFeeStructure({budget, refereeTarget, campaignOwn
                     <div className="text-zinc-500 text-xs font-normal font-default">Referee</div>
                 </div>
                 <div className="col-span-1">
-                    <div className="text-zinc-500 text-xs font-normal font-default">{100 - campaignOwnerReward - referrerReward}%</div>
+                    <div className="text-zinc-500 text-xs font-normal font-default">{100 - campaignOwnerReward - referrerReward}% <span className="text-violet-950 text-xs font-normal font-default">*</span></div>
                 </div>
                 <div className="col-span-2">
                     <div className="text-zinc-500 text-xs font-normal font-default">≈ $ { convertWith2Decimals(budget * ((100 - campaignOwnerReward - referrerReward) / 100) / refereeTarget, 0)} per claim</div>
@@ -105,7 +105,7 @@ export default function CampaignFeeStructure({budget, refereeTarget, campaignOwn
                     <div className="text-violet-950 text-sm font-bold font-default">$ {budget}</div>
                 </div>
             <div className="flex justify-between py-2">
-                <div className="text-zinc-500 text-sm font-normal font-default">Network Fee (USD)</div>
+                <div className="text-zinc-500 text-sm font-normal font-default">Network Fee (USD)&</div>
                 <div className="text-violet-950 text-sm font-normal font-default">$ {networkFeeUSD}</div>
             </div>
         </div>

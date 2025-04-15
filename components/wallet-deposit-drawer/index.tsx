@@ -34,7 +34,7 @@ const WalletDepositDrawer = ({isOpen, onOpenChange, onCancel, multisigAddress}
                 <div className="text-white text-xl font-bold font-default px-5 py-2">Deposit Tokens</div>
                 <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">Please use your Wallet Address to make a deposit.</div>
                 <div className="text-white text-sm font-normal font-default px-5 mt-2 break-words">
-                    Ensure that the network you are withdrawing is set to SUI Mainnet to avoid loss of assets. <a className="underline">Learn more</a>
+                    Ensure that the network you are withdrawing is set to SUI Testnet to avoid loss of assets.<a className="underline" href="https://www.swall.xyz/#comp-m7x71jjf" target="_blank" rel="noopener noreferrer">Learn more</a>
                 </div>
                 <div className="px-5 flex justify-center">
                     <div className="bg-white rounded-xl shadow-md py-2 mt-2 px-5 w-full">

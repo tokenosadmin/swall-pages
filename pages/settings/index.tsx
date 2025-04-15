@@ -103,7 +103,7 @@ export default withZkLoginSessionRequired( ({session} : {session: any}) => {
                 </div>
                 <div className="group shadow-md flex p-2 gap-x-4 hover:bg-sky">
                     <IoDocumentTextOutline className="h-6 w-6 text-sky group-hover:text-white"/>
-                    <div className="text-sky text-base font-bold font-default group-hover:text-white">Terms of Use</div>
+                    <div className="text-sky text-base font-bold font-default group-hover:text-white"> <a className="" href="https://www.swall.xyz/terms-of-use" target="_blank" rel="noopener noreferrer">Terms of Use</a></div>
                 </div>
                 <Dialog.Root open={isOpen} onOpenChange={setIsOpen} >
                     <Dialog.Trigger asChild className="">
