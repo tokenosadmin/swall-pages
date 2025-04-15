@@ -246,7 +246,7 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
                                     Link
                                 </div>
                             </div>
-                            <div className="flex justify-end items-center px-10">
+                            {/* <div className="flex justify-end items-center px-10">
                                 <Toast.Provider swipeDirection="up">
                                     <div onClick={handleLinkCopyClick} className="text-violet-950 w-5 h-5 flex items-center">
                                         <ClipboardDocumentIcon/>
@@ -260,7 +260,7 @@ export default withZkLoginSessionRequired( ({session, campaign, profile, myAddre
                                     </Toast.Root>
                                     <Toast.Viewport />
                                 </Toast.Provider>
-                            </div>
+                            </div> */}
                         </div>
                         <div className="w-full px-8 mt-2">
                             <div className="bg-white h-auto rounded-2xl flex items-center py-2 justify-center">

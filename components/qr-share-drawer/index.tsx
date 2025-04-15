@@ -29,11 +29,10 @@ export default function QRShareDrawer({QRshareOpen, onQRshareOpenChange, link}
         }
         try {
             await navigator.share(data);
-          }
-          catch(e) {
+        }
+        catch(e) {
             console.log('share error', e);
-          }
-        //onShareOpenChange(false);   
+        }
     }
 
     return (

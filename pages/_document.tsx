@@ -11,7 +11,7 @@ export default function Document() {
           {/* <meta property="og:type" content="website" /> */}
           <meta property="og:url" content="https://swall.xyz/" />
           <meta property="og:title" content="Swall" />
-          <meta property="og:description" content="Welcome to Swall1" />
+          <meta property="og:description" content="Welcome to Swall, Join communities, earn rewards" />
           <meta property="og:image" content="https://swall.xyz/images/og-image.jpg" />
           
           {/*<meta property="twitter:card" content="summary_large_image" />

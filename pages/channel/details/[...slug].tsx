@@ -181,7 +181,7 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
                         <ArrowLeftIcon className="w-6 h-6 text-sky"/>
                     </div>
                     <div className="col-span-3 flex justify-center items-center ">
-                        <div className="text-sky text-lg font-bold font-default leading-snug grid-cols-1">{channel?.channel_name && truncate(channel?.channel_name, 30)}</div>
+                        <div className="text-sky text-lg font-bold font-default leading-snug grid-cols-1">{channel?.channel_name && truncate(channel?.channel_name, 20)}</div>
                     </div>
                     <div className="col-span-1 flex justify-end items-center gap-x-1">
                         <div className="flex items-center">

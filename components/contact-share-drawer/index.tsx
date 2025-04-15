@@ -63,7 +63,7 @@ export default function ContactShareDrawer({shareOpen, onShareOpenChange, link}
                                     Link
                                 </div>
                             </div>
-                            <div className="flex justify-end items-center">
+                            {/* <div className="flex justify-end items-center">
                                 <Toast.Provider swipeDirection="up">
                                     <div onClick={handleLinkCopyClick} className="text-white w-5 h-5 flex items-center">
                                         <ClipboardDocumentIcon/>
@@ -77,7 +77,7 @@ export default function ContactShareDrawer({shareOpen, onShareOpenChange, link}
                                     </Toast.Root>
                                     <Toast.Viewport />
                                 </Toast.Provider>
-                            </div>
+                            </div> */}
                         </div>
                         <div className="w-full px-5">
                             <div className="bg-yellow h-auto rounded-2xl flex items-center py-2 justify-center">
