@@ -1,5 +1,7 @@
 import {Capacitor} from '@capacitor/core';
 import {RelayDict, Platform} from './types/index';
+import { SWALL_RELAY_URL } from './lib/api/move';
+
 
 
 export const DEFAULT_RELAYS: any = {
@@ -10,7 +12,7 @@ export const DEFAULT_RELAYS: any = {
     'wss://relay.snort.social': {read: true, write: true, status: 'IN_USE' , main: false},
     'wss://nos.lol': {read: false, write: true, status: 'IN_USE' , main: false},
     //'ws://68.183.185.57:8008': {read: true, write: true},
-    'wss://balancer.swall.xyz': {read: true, write: true, status: 'DEFAULT' , main: true},
+    [SWALL_RELAY_URL]: {red: true, write: true, status: 'DEFAULT' , main: true},
     // 'ws://localhost:8008': {read: true, write: true},
 };
 

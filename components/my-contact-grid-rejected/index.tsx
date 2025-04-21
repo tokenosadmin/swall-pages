@@ -10,6 +10,7 @@ import { BsPersonPlus } from "react-icons/bs";
 import { truncate } from "utils/truncate"
 import ContactAcceptDrawer from "../contact-accept-drawer";
 import ContactRemoveDrawer from "../contact-remove-drawer";
+import { SWALL_RELAY_URL } from "~/lib/api/move";
 
 
 export default function MyContactGridRejected ( { rejectedContact, myAddress, myProfile, user }
@@ -55,7 +56,7 @@ export default function MyContactGridRejected ( { rejectedContact, myAddress, my
        // console.log('new followers list', new_followers_list)
         let tags = []
         for (let i = 0; i < new_followers_list.length; i++) {
-            let tag = ['p', new_followers_list[i].follower_pubkey, 'wss://balancer.swall.xyz', myProfile?.full_name]
+            let tag = ['p', new_followers_list[i].follower_pubkey, SWALL_RELAY_URL, myProfile?.full_name]
             tags.push(tag)
         }
         // create follow event

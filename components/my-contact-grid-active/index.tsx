@@ -10,6 +10,7 @@ import { FaBookmark, FaRegBookmark } from "react-icons/fa";
 import { IoChatboxEllipsesOutline } from "react-icons/io5";
 import { truncate, truncateMiddle } from "utils/truncate"
 import UnfollowDrawer from "../unfollow-drawer";
+import { SWALL_RELAY_URL } from "~/lib/api/move";
 
 
 
@@ -50,7 +51,7 @@ export default function MyContactGridActive( { followingContact, myAddress, myPr
        // console.log('new followers list', new_followers_list)
         let tags = []
         for (let i = 0; i < new_followers_list.length; i++) {
-            let tag = ['p', new_followers_list[i].follower_pubkey, 'wss://balancer.swall.xyz', myProfile?.full_name]
+            let tag = ['p', new_followers_list[i].follower_pubkey, SWALL_RELAY_URL, myProfile?.full_name]
             tags.push(tag)
         }
         // create follow event

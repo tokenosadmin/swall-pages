@@ -104,6 +104,11 @@ if (!process.env.NEXT_PUBLIC_KV_REST_API_TOKEN) {
   console.warn("Warning: KV_REST_API_TOKEN is not set");
 }
 
+export const SWALL_RELAY_URL = process.env.NEXT_PUBLIC_SWALL_RELAY_URL || '';
+if (!process.env.NEXT_PUBLIC_SWALL_RELAY_URL) {
+  console.warn("Warning: SWALL_RELAY_URL is not set");
+}
+
 
 
 

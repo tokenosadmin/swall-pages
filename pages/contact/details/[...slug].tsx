@@ -25,7 +25,7 @@ import IconButton from "~/components/ui/icon-button";
 import BottomNav from "~/components/nav/BottomNav";
 import moment from "moment-timezone";
 import QRShareDrawer from "~/components/qr-share-drawer";
-import { SHARE_HOST } from "~/lib/api/move";
+import { SHARE_HOST, SWALL_RELAY_URL } from "~/lib/api/move";
 import UnfollowDrawer from "~/components/unfollow-drawer";
 import ContactSummary from "~/components/contact-summary";
 
@@ -138,7 +138,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
             for (let i = 0; i < following_list.length; i++) {
                 let following_pubkey = following_list[i]
                 console.log('following pubkey', following_pubkey)
-                let tag = ['p', following_pubkey.following_pubkey, 'wss://balancer.swall.xyz', following_profile.full_name]
+                let tag = ['p', following_pubkey.following_pubkey, SWALL_RELAY_URL, following_profile.full_name]
                 tags.push(tag)
                 
             }
@@ -183,7 +183,7 @@ export default withZkLoginSessionRequired( ({session, following_address, followi
             for (let i = 0; i < following_list.length; i++) {
                 let following_pubkey = following_list[i]
                 if (following_pubkey !== following_profile.pubkey) {
-                    let tag = ['p', following_pubkey.following_pubkey , 'wss://balancer.swall.xyz', following_profile.full_name]
+                    let tag = ['p', following_pubkey.following_pubkey , SWALL_RELAY_URL, following_profile.full_name]
                     tags.push(tag)
                 }
             }

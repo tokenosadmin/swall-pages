@@ -11,6 +11,7 @@ import { ravenAtom } from "atoms"
 import ContactFollowDrawer from "components/contact-follow-drawer"
 import ContactUnFollowDrawer from "components/contact-unfollow-drawer"
 import ContactWithdrawDrawer from "../contact-withdraw-drawer"
+import { SWALL_RELAY_URL } from "~/lib/api/move"
 
 
 export default function ExploreContactInswallItem ({exploredProfile, myAddress, myProfile, user}
@@ -38,7 +39,7 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
         //console.log('new followers list', new_followers_list)
         let tags = []
         for (let i = 0; i < new_followers_list.length; i++) {
-            let tag = ['p', new_followers_list[i].follower_pubkey, 'wss://balancer.swall.xyz', myProfile?.full_name]
+            let tag = ['p', new_followers_list[i].follower_pubkey, SWALL_RELAY_URL, myProfile?.full_name]
             tags.push(tag)
         }
         // create follow event
@@ -71,11 +72,11 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
             multisigAddress: exploredProfile.multisig_address
         })
         //console.log('followers list', followers_list)
-        tags.push(['p', myProfile?.pubkey, 'wss://balancer.swall.xyz', myProfile?.full_name])
+        tags.push(['p', myProfile?.pubkey, SWALL_RELAY_URL, myProfile?.full_name])
         for (let i = 0; i < followers_list.length; i++) {
             let follower_pubkey = followers_list[i]
             console.log('following pubkey', follower_pubkey)
-            let tag = ['p', follower_pubkey.follower_pubkey, 'wss://balancer.swall.xyz', myProfile?.full_name]
+            let tag = ['p', follower_pubkey.follower_pubkey, SWALL_RELAY_URL, myProfile?.full_name]
             tags.push(tag)
             
         }
@@ -112,7 +113,7 @@ export default function ExploreContactInswallItem ({exploredProfile, myAddress, 
         for (let i = 0; i < following_list.length; i++) {
             let following_pubkey = following_list[i]
             if (following_pubkey !== exploredProfile.pubkey) {
-                let tag = ['p', following_pubkey.following_pubkey , 'wss://balancer.swall.xyz', exploredProfile.full_name]
+                let tag = ['p', following_pubkey.following_pubkey , SWALL_RELAY_URL, exploredProfile.full_name]
                 tags.push(tag)
             }
         }
