@@ -34,7 +34,7 @@ export type EventDeletion = { eventId: string, why: string };
 
 export type PublicMessage = { id: string, root: string, content: string, creator: string, created: number, children?: PublicMessage[], reactions?: Reaction[], mentions: any[] };
 
-export type CommunityMessage = { id: string, root: string, content: string, creator: string, created: number, children?: CommunityMessage[], reactions?: Reaction[], mentions: any[], community: boolean, myself: boolean};
+export type CommunityMessage = { id: string, root: string, content: string, pubkey: string, created: number, children?: CommunityMessage[], reactions?: Reaction[], mentions: any[], community: boolean, myself: boolean};
 
 export type DirectMessage = { id: string, root?: string, content: string, peer: string, creator: string, created: number, children?: DirectMessage[], reactions?: Reaction[], mentions: string[], decrypted: boolean };
 

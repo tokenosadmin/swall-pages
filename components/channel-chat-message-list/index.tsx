@@ -4,14 +4,14 @@ import useLiveCommunityMessages from "hooks/use-live-community-messages";
 import Loading from "../loading";
 import { useEffect, useState } from "react";
 import { useAtom } from "jotai";
-import { ravenAtom } from "~/atoms";
+import { communityMessagesAtom, ravenAtom } from "~/atoms";
 
 
 
 const ChannelChatMessagesList = ( {myProfile, channel} : {myProfile: any, channel: any} ) => {
 
    // const communityMessages = useLiveCommunityMessages(channel.event_id);
-    const [communityMessages, setCommunityMessages] = useState<any[]>([]);
+    const [communityMessages, setCommunityMessages] = useAtom(communityMessagesAtom);
     const [noMessages, setNoMessages] = useState(false);
     const [loading, setLoading] = useState(true);
     const [raven] = useAtom(ravenAtom)
@@ -41,8 +41,8 @@ const ChannelChatMessagesList = ( {myProfile, channel} : {myProfile: any, channe
         <div className="pb-20">
             {/* {JSON.stringify(directMessages)} */}
             {communityMessages && communityMessages.length > 0 && communityMessages.map(m => (
-                //console.log(m.creator + ' ' + myProfile?.pubkey),
-                m.creator == myProfile?.pubkey ? (
+                console.log(m.pubkey + ' ' + myProfile?.pubkey),
+                m.pubkey == myProfile?.pubkey ? (
                     <ChannelChatMessageMyItem key={m.id} message={m} myProfile={myProfile}/>
                 ) : (
                     <ChannelChatMessageOtherItem key={m.id} message={m} myProfile={myProfile}/>

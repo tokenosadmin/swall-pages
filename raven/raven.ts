@@ -333,10 +333,12 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
             //limit: MESSAGE_PER_PAGE
         }];
 
-        const events = await this.fetch(filters);
+        let events = await this.fetch(filters);
+        events = events.sort((a, b) => a.created_at - b.created_at);
         // events.forEach((ev) => {
         //     this.pushToEventBuffer(ev);
         // });
+        console.log('in fetchComunityMessages ' + JSON.stringify(events))
 
         return events;
     }
@@ -930,44 +932,45 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
             this.emit(RavenEvents.Reply, replies);
         }
 
-        const communityMessages: CommunityMessage[] = this.eventQueue.filter(x => x.kind === 43).map(ev => {
+        const communityMessages: CommunityMessage[] = this.eventQueue.filter(x => x.kind === Kind.ChannelMessage).map(ev => {
             const root = Raven.findNip10MarkerValue(ev, 'root');
-            //console.log('in raven community message ' + JSON.stringify(root))
+            console.log('in raven community message ' + JSON.stringify(root))
             const mentions = Raven.filterTagValue(ev, 'p').map((x: any) => x?.[1]).filter(notEmpty);
             if (!root) return null;
             let myself = ev.pubkey === this.pub
             return ev.content ? {
                 id: ev.id,
+                pubkey: ev.pubkey,
                 root,
                 content: ev.content,
-                creator: ev.pubkey,
                 mentions: uniq(mentions),
                 created: ev.created_at,
                 community: true,
                 myself: myself
             } : null;
         }).filter(notEmpty);
+        console.log('in raven community message ' + JSON.stringify(communityMessages))
         if (communityMessages.length > 0) {
             this.emit(RavenEvents.CommunityMessage, communityMessages);
         }
 
-        const publicMessages: PublicMessage[] = this.eventQueue.filter(x => x.kind === Kind.ChannelMessage).map(ev => {
-                const root = Raven.findNip10MarkerValue(ev, 'root');
-                const mentions = Raven.filterTagValue(ev, 'p').map((x: any) => x?.[1]).filter(notEmpty);
-                if (!root) return null;
-                return ev.content ? {
-                    id: ev.id,
-                    root,
-                    content: ev.content,
-                    creator: ev.pubkey,
-                    mentions: uniq(mentions),
-                    created: ev.created_at,
-                } : null;
-            }
-        ).filter(notEmpty);
-        if (publicMessages.length > 0) {
-            this.emit(RavenEvents.PublicMessage, publicMessages);
-        }
+        // const publicMessages: PublicMessage[] = this.eventQueue.filter(x => x.kind === Kind.ChannelMessage).map(ev => {
+        //         const root = Raven.findNip10MarkerValue(ev, 'root');
+        //         const mentions = Raven.filterTagValue(ev, 'p').map((x: any) => x?.[1]).filter(notEmpty);
+        //         if (!root) return null;
+        //         return ev.content ? {
+        //             id: ev.id,
+        //             root,
+        //             content: ev.content,
+        //             creator: ev.pubkey,
+        //             mentions: uniq(mentions),
+        //             created: ev.created_at,
+        //         } : null;
+        //     }
+        // ).filter(notEmpty);
+        // if (publicMessages.length > 0) {
+        //     this.emit(RavenEvents.PublicMessage, publicMessages);
+        // }
 
         Promise.all(this.eventQueue.filter(x => x.kind === Kind.EncryptedDirectMessage).map(ev => {
             const receiver = Raven.findTagValue(ev, 'p');

@@ -60,7 +60,7 @@ export default function ChannelChatMessageOtherItem({message, myProfile} : {mess
                 <ChatImageOriginal isOpen={isOpen} onOpenChange={onOpenChange} originalImageUrl={messageAttachOriginal}/>
                 {wrongFormat && <div className=" text-base font-normal font-default max-w-screen-sm break-all">wrong format</div>}
             </div>
-            <div className="flex gap-x-2 mt-2">
+            {/* <div className="flex gap-x-2 mt-2">
                 <div className="px-2 rounded-2xl border border-sky justify-center items-center flex gap-x-2 py-1">
                     <div className="text-sky w-4 h-4"><FaGift /></div>
                     <span className="text-sky text-sm font-bold">Tip</span>
@@ -70,7 +70,7 @@ export default function ChannelChatMessageOtherItem({message, myProfile} : {mess
                     <div className="text-sky w-4 h-4"><FaFlag /></div>
                     <span className="text-sky text-sm font-bold">Block</span>
                 </div>
-            </div>
+            </div> */}
         </div>
         {/* <div className="flex gap-x-2 mt-2"> */}
     </div>

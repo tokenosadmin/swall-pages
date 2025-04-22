@@ -13,7 +13,7 @@ const DMMessagesList = ( {toAddress, fromAddress, toProfile, fromProfile}
 
    // const [directMessages] = useAtom(directMessagesAtom);
    //const directMessages = useLiveDirectMessages(toProfile?.pubkey)
-   const [directMessages, setDirectMessages] = useState<any>([])
+   const [directMessages, setDirectMessages] = useAtom(directMessagesAtom)
    //const [toCurrentProfile, setToCurrentProfile] = useState<any>(null)
    //const [fromCurrentProfile, setFromCurrentProfile] = useState<any>(null)
    const [loading, setLoading] = useState<boolean>(true)
