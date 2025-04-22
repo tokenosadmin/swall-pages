@@ -539,7 +539,14 @@ export default withZkLoginSessionRequired( (
         }
     }
 
-    const handleMainChange = () => {
+    const handleMainChange = async () => {
+        if (window) {
+            window.sessionStorage.removeItem(MAIN_SUFFIX) 
+        }
+        if (user.wallet) {
+            let removeResult = await fetchPost(RECOVERY_MAIN_REMOVE_KV_API_ROUTE, {myAddress: user.wallet})
+            console.log('removeResult', removeResult)
+        }
         if (redirect && redirect.length > 0 && redirect !== asPath) {
             router.push('/authzk/login?redirectTo=' + redirect + '&mainChange=true')
         } else {

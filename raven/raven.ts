@@ -326,6 +326,21 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         }
     }
 
+    public async fetchComunityMessages(channel: string): Promise<Event[]> {
+        const filters: Filter[] = [{
+            kinds: [Kind.ChannelMessage],
+            '#e': [channel],
+            //limit: MESSAGE_PER_PAGE
+        }];
+
+        const events = await this.fetch(filters);
+        // events.forEach((ev) => {
+        //     this.pushToEventBuffer(ev);
+        // });
+
+        return events;
+    }
+
     public async fetchDirectMessages(pub: string, author: string): Promise<Event[]> {
         const filters: Filter[] = [{
             kinds: [Kind.EncryptedDirectMessage],
@@ -533,7 +548,7 @@ class Raven extends TypedEventEmitter<RavenEvents, EventHandlerMap> {
         if (mentions) {
             mentions.forEach(m => tags.push(['p', m]));
         }
-        return this.publish(43, tags, message);
+        return this.publish(Kind.ChannelMessage, tags, message);
     }
 
     public async sendPublicMessage(channel: any, message: string, mentions?: string[], parent?: string) {

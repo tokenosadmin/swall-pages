@@ -175,15 +175,15 @@ export default withZkLoginSessionRequired( ({session, channel, memberTotal, lice
 
         return (
             <div className="w-screen h-auto">
-                <div className="grid grid-cols-5 p-2">
+                <div className="grid grid-cols-7 p-2">
                     <div onClick={() => window.location.replace(`${CHANNEL_OVERVIEW_ROUTE}`)} 
                     className="text-white text-sm font-bold font-default leading-snug col-span-1">
                         <ArrowLeftIcon className="w-6 h-6 text-sky"/>
                     </div>
-                    <div className="col-span-3 flex justify-center items-center ">
+                    <div className="col-span-4 flex justify-center items-center ">
                         <div className="text-sky text-lg font-bold font-default leading-snug grid-cols-1">{channel?.channel_name && truncate(channel?.channel_name, 20)}</div>
                     </div>
-                    <div className="col-span-1 flex justify-end items-center gap-x-1">
+                    <div className="col-span-2 flex justify-end items-center gap-x-1">
                         <div className="flex items-center">
                             <div onClick={() => router.push(CHANNEL_CREATE_ROUTE)} className="flex">
                                 <AiOutlinePlus className="w-6 h-6 text-sky"/>  
