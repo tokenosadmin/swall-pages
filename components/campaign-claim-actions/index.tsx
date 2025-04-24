@@ -31,7 +31,13 @@ export default function CampaignClaimActions({campaign, referral, myAddress, usd
     
     const handleCTA = async () => {
         await incrementTotalClicks(campaign.owner, campaign.event_id)
-        window.open(campaign.destination_url, '_blank')
+        // INSERT_YOUR_CODE
+       // if (navigator.userAgent.includes('Safari') && !navigator.userAgent.includes('Chrome')) {
+            window.location.href = campaign.destination_url;
+        //} else {
+          //  window.open(campaign.destination_url, '_blank');
+       // }
+       // window.open(campaign.destination_url, '_blank')
     }
 
     const handleEarn = async () => {
