@@ -22,7 +22,7 @@ export default function CampaignPostActionsClaimed({campaign, channel, myAddress
 
     const handleExplore = async () => {
         await incrementTotalClicks(campaign.owner, campaign.event_id)
-        window.location.replace(`/${CAMPAIGN_MARKETPLACE_ROUTE}/${myAddress}`)
+        window.location.replace(`/${CAMPAIGN_MARKETPLACE_ROUTE}`)
     }
     
     return (

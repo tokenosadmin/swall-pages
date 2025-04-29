@@ -94,20 +94,12 @@ export default function CampaignClaimActions({campaign, referral, myAddress, usd
                     <div className="text-sm-normal leading-tight">Your cash reward is waiting, go ahead and grab it now!</div>
                     </div>
                 </div>
-                {earn && !claimed && <div onClick={handleEarn} className="flex flex-col items-center col-span-1">
+                {earn && <div onClick={handleEarn} className="flex flex-col items-center col-span-1">
                     <div className="flex flex-col justify-center items-center">
                         <IconButton onClick={handleEarn}>
                             <GiReceiveMoney className="w-5 h-5 text-white"/>
                         </IconButton>
                         <div className="text-sky text-sm-bold leading-tight">Earn</div>
-                    </div>
-                </div>}
-                {earn && claimed && <div onClick={() => {}} className="flex flex-col items-center col-span-1">
-                    <div className="flex flex-col justify-center items-center">
-                        <IconButtonDisabled>
-                            <GiReceiveMoney className="w-5 h-5 text-white"/>
-                        </IconButtonDisabled>
-                        <div className="text-sky/50 text-sm-bold leading-tight">Earn</div>
                     </div>
                 </div>}
                 {!earn && <div className="flex flex-col items-center col-span-1">

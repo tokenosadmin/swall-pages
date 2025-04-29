@@ -622,7 +622,7 @@ export default withZkLoginSessionRequired(({session, myAddress}
         return (
             <div className="w-screen h-auto">
                 <div className="grid grid-cols-4 p-2">
-                    <div onClick={() => window.location.replace(`${CAMPAIGN_MARKETPLACE_ROUTE}/${myAddress}`)} 
+                    <div onClick={() => window.location.replace(`${CAMPAIGN_MARKETPLACE_ROUTE}`)} 
                     className="text-sky w-5 h-5 col-span-1">
                         <ArrowLeftIcon/>
                     </div>

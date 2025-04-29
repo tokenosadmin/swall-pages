@@ -47,7 +47,7 @@ export default withZkLoginSessionRequired( ({session, campaign, coinType, myAddr
     let campaignOwnerReward = campaign.campaign_owner_reward_percentage
     let referrerReward = campaign.campaign_referral_reward_percentage
     const onBack = () => {
-        window.location.replace(`${CAMPAIGN_MARKETPLACE_ROUTE}/${myAddress}`)
+        window.location.replace(`${CAMPAIGN_MARKETPLACE_ROUTE}`)
     }
 
     useEffect(() => {

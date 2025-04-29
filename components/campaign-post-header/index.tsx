@@ -11,7 +11,7 @@ export default function CampaignPostHeader( {campaign, campaignCountdown, referr
     }
 
     const handleMyCampaigns = () => {
-        window.location.replace(`${CAMPAIGN_MARKETPLACE_ROUTE}/${myAddress}`)
+        window.location.replace(`${CAMPAIGN_MARKETPLACE_ROUTE}`)
     }
 
     return (

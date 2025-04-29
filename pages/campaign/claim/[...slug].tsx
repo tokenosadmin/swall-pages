@@ -6,7 +6,7 @@ import { useCampaignClaimMutation } from "lib/hooks/api";
 import { withZkLoginSessionRequired } from "lib/zklogin/client"
 import { GetServerSideProps } from "next";
 import { useEffect, useState } from "react";
-import { CAMPAIGN_CLAIM_MUTATEDB_API_ROUTE, CAMPAIGN_CLAIM_MUTATEKV_API_ROUTE, CAMPAIGN_TOPUP_GET_FIRST_BY_TIMESTAMP_API_ROUTE, CAMPAIGN_TOPUP_MUTATE_API_ROUTE, CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE, WALLET_HOME_ROUTE } from "const";
+import { CAMPAIGN_CLAIM_MUTATEDB_API_ROUTE, CAMPAIGN_CLAIM_MUTATEKV_API_ROUTE, CAMPAIGN_MARKETPLACE_ROUTE, CAMPAIGN_TOPUP_GET_FIRST_BY_TIMESTAMP_API_ROUTE, CAMPAIGN_TOPUP_MUTATE_API_ROUTE, CAMPAIGN_TOPUP_MUTATEDB_API_ROUTE, WALLET_HOME_ROUTE } from "const";
 import { GoogleReCaptchaProvider, GoogleReCaptchaCheckbox } from '@google-recaptcha/react';
 import { convertWith2Decimals, convertWith4Decimals, getMultiplier } from "~/utils";
 import BottomNav from "~/components/nav/BottomNav";
@@ -15,6 +15,8 @@ import IconButton from "~/components/ui/icon-button";
 import CampaignPostHeader from "~/components/campaign-post-header";
 import moment from "moment";
 import ReCAPTCHA from 'react-google-recaptcha'
+import { getMultisigKV } from "~/client/multisig";
+import LongPrimaryButton from "~/components/ui/long-primary-button";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
@@ -37,8 +39,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         referral: campaign_referral, myAddress: myAddress } };
 }
 
-export default withZkLoginSessionRequired( ({session, campaign, referral, myAddress} 
-    : {session: any, campaign: any, referral: any, myAddress: any}) => {
+export default withZkLoginSessionRequired( ({session, campaign, referral} 
+    : {session: any, campaign: any, referral: any }) => {
     
     const {user, localSession} = session
     const [errorMessage, setErrorMessage] = useState<any>(null);
@@ -56,6 +58,7 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
     const [campaignCountdown, setCampaignCountdown] = useState({days: 0, hours: 0, minutes: 0, seconds: 0});
     const [campaignEnded, setCampaignEnded] = useState(false);
     const [error, setError] = useState<Error | null>(null);
+    const [myAddress, setMyAddress] = useState('')
 
     const handleError = async () => {
         setError(error);
@@ -83,6 +86,10 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
             let usdMistRefereePerClaim = Math.round((tokenMistRefereePerClaim * tokenUSDPriceMist) / getMultiplier(decimals))
             //console.log('usdMistRefereePerClaim', usdMistRefereePerClaim)
             setUsdMistRefereePerClaim(usdMistRefereePerClaim)
+            if (user.walllet) {
+                let multisig = await getMultisigKV(user.walllet)
+                setMyAddress(multisig.multisig_address)
+            }
         }
         getData()
     }, [campaign])
@@ -326,6 +333,13 @@ export default withZkLoginSessionRequired( ({session, campaign, referral, myAddr
                     <div className="text-base-bold">
                         You’ve already claimed your reward.
                     </div>
+                    <LongPrimaryButton
+                        onClick={() => {
+                            window.location.replace(`${CAMPAIGN_MARKETPLACE_ROUTE}/${myAddress}`)
+                        }}
+                    >
+                        My Campaigns
+                    </LongPrimaryButton>
                 </div>}
                 {claimLoading && <div className="flex justify-center items-center text-xl font-black font-default text-violet-950">
                     Claiming...
