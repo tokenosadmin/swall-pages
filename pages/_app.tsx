@@ -4,6 +4,7 @@ import { ZkLoginSessionProvider } from "lib/zklogin/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Providers from "providers";
 import Head from "next/head";
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const queryClient = new QueryClient();
 
@@ -42,6 +43,7 @@ export default function App({ Component, pageProps }: AppProps) {
                     {/* <link rel="apple-touch-icon" href="/apple-icon.png"></link> */}
                 </Head>
                 <Component {...pageProps} />
+                <SpeedInsights />
             </Providers>
         </ZkLoginSessionProvider>
     </QueryClientProvider>
