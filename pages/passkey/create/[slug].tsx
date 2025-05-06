@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { RPID } from "lib/api/move";
 import { withZkLoginSessionRequired } from "lib/zklogin/client";
 import { GetServerSideProps } from "next";
-import { NEW_NOSTR_IDENTIFIER, NOSTR_CREATE_ROUTE, PASSKEY_CREATE_ROUTE, PASSKEY_RETRIEVE_BY_ADDRESS_API_ROUTE, PASSKEY_RETRIEVE_KV_API_ROUTE, RECOVERY_MAIN_CREATE_KV_API_ROUTE, RECOVERY_MAIN_RETRIEVE_KV_API_ROUTE, RECOVERY_PRE_PROFILE_RETRIEVE_KV_API_ROUTE } from "const";
+import { NEW_NOSTR_IDENTIFIER, NOSTR_CREATE_ROUTE, PASSKEY_CREATE_ROUTE } from "const";
 import { generateChallenge } from "lib/passkey";
 import { customAlphabet } from 'nanoid'
 import * as Separator from "@radix-ui/react-separator";
